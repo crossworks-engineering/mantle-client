@@ -136,13 +136,22 @@ up() {
 # badge, and the same spec passes on the next run. Seen as one or two
 # different failures per full run (a MasterDetail width that did not come back
 # after a reload, a ToggleGroup not yet on screen), never the same one twice.
-# GET only, no session; the static routes are derived from client/web/app so a
+# GET only, no session; the routes are derived from client/web/app so a
 # new screen is warmed without a list to keep. E2E_WARM=0 skips it.
+#
+# The screens of one item too (/events/[id], /contacts/[id]): each is a route
+# of its own, and a spec that opened the first item of a kind waited for its
+# compile (about 5 s on a GitHub runner, as long as expect waits), so
+# contacts.spec.ts and events.spec.ts failed on the first try and passed on
+# the retry. A `[param]` is asked as `_`, the placeholder the static build
+# exports (client/web/lib/static-param.ts); no item has to exist for the
+# route to compile.
 warm() {
   [ "${E2E_WARM:-1}" = "0" ] && return 0
   local routes n=0
-  routes="$(cd "$root/client/web/app" && find . -name page.tsx -not -path '*[[]*' \
-    | sed -e 's#/page\.tsx$##' -e 's#^\.##' -e 's#/([^/]*)##g' -e 's#^$#/#' | sort -u)"
+  routes="$(cd "$root/client/web/app" && find . -name page.tsx \
+    | sed -e 's#/page\.tsx$##' -e 's#^\.##' -e 's#/([^/]*)##g' -e 's#\[[^]]*\]#_#g' -e 's#^$#/#' \
+    | sort -u)"
   echo "→ compiling $(echo "$routes" | wc -l | tr -d ' ') screens before the suite (E2E_WARM=0 skips)"
   for r in $routes; do
     curl -s -o /dev/null --max-time 120 "$client_url$r" && n=$((n + 1))
