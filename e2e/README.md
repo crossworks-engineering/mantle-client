@@ -267,8 +267,9 @@ On a memory core that already has one, set `E2E_EMAIL` / `E2E_PASSWORD` to match
 
 `E2E_SKIP_PDF=1` skips the PDF spec on brains without the browserless sidecar.
 `E2E_CLIENT_PORT` moves the owner UI off `:3901`. Before the suite, `up`
-requests every static screen once, so `next dev` has compiled them all and no
-spec races a first compile (a minute or two; `E2E_WARM=0` skips it).
+requests every screen once (the screen of one item with `_` for its id), so
+`next dev` has compiled them all and no spec races a first compile (a minute
+or two; `E2E_WARM=0` skips it).
 
 The owner UI's own `next dev` log and pid file live outside the checkout, in
 `${TMPDIR:-/tmp}/jackdaw-e2e-<port>/` (`client.log`, `client.pid`); a failed
