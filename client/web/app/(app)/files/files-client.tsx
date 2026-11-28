@@ -237,7 +237,15 @@ function FilesView({
   const folder = currentFolder && currentFolder.path !== FILES_ROOT ? currentFolder : null;
   // Maximise from the item header collapses the folders.
   const { zen } = useZenMode();
-  const { query, setQuery, hits, searching, active: searchActive } = useFileSearch();
+  const {
+    query,
+    setQuery,
+    hits,
+    searching,
+    active: searchActive,
+    error: searchError,
+    retry: retrySearch,
+  } = useFileSearch();
   const jump = useWorkspaceJump();
 
   // ── Path jump — type/paste a path, Enter navigates ──────────
@@ -1011,7 +1019,9 @@ function FilesView({
                     <h2 className="text-sm font-medium">
                       {searching
                         ? 'Searching…'
-                        : `${(hits ?? []).length} result${(hits ?? []).length === 1 ? '' : 's'} for “${query.trim()}”`}
+                        : searchError
+                          ? 'Search failed'
+                          : `${(hits ?? []).length} result${(hits ?? []).length === 1 ? '' : 's'} for “${query.trim()}”`}
                     </h2>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       Ranked by meaning across file names, summaries and content. Name-only files
@@ -1019,7 +1029,17 @@ function FilesView({
                     </p>
                   </header>
                   <div className="flex-1 overflow-y-auto scrollbar-thin">
-                    {(hits ?? []).length === 0 && !searching ? (
+                    {searchError && !searching ? (
+                      <div
+                        role="alert"
+                        className="flex flex-col items-center gap-3 px-6 py-10 text-center text-sm text-muted-foreground"
+                      >
+                        <p>{searchError}</p>
+                        <Button variant="outline" size="sm" onClick={retrySearch}>
+                          Retry
+                        </Button>
+                      </div>
+                    ) : (hits ?? []).length === 0 && !searching ? (
                       <div className="px-6 py-10 text-center text-sm text-muted-foreground">
                         Nothing matched. Content search needs indexed files — name-only files match
                         by filename and tags alone.

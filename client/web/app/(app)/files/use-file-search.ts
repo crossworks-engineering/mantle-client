@@ -38,6 +38,13 @@ export function fileHitsOnly(results: FileSearchHit[]): FileSearchHit[] {
   return results.filter((r) => r.type === 'file');
 }
 
+/** What the results pane says when the search call failed. Before this a
+ *  failed search showed as "Nothing matched", which is a different fact. */
+export function searchErrorText(e: unknown): string {
+  const why = e instanceof Error && e.message ? e.message : '';
+  return why ? `The search failed: ${why}` : 'The search failed.';
+}
+
 export type FileSearch = {
   query: string;
   setQuery: (q: string) => void;
@@ -46,6 +53,10 @@ export type FileSearch = {
   hits: FileSearchHit[] | null;
   searching: boolean;
   active: boolean;
+  /** Set when the last search call failed; `hits` is null then. */
+  error: string | null;
+  /** Run the same search again (the Retry button of the failed state). */
+  retry: () => void;
 };
 
 export function useFileSearch(): FileSearch {
@@ -53,6 +64,8 @@ export function useFileSearch(): FileSearch {
   const [query, setQuery] = useTreeSearch();
   const [hits, setHits] = useState<FileSearchHit[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   // Which search is current. Clearing the debounce timer cancels a request
   // that has not started, but not one already in flight — so a slow answer for
   // "abc" could land after a fast one for "abcd" and put the wrong results on
@@ -64,24 +77,35 @@ export function useFileSearch(): FileSearch {
     const mine = ++generation.current;
     if (!isSearchActive(query)) {
       setHits(null);
+      setError(null);
       setSearching(false);
       return;
     }
     setSearching(true);
+    setError(null);
     const t = setTimeout(async () => {
       try {
         const res = await apiFetch<{ results: FileSearchHit[] }>(searchUrl(query, ws));
         if (generation.current !== mine) return;
         setHits(fileHitsOnly(res.results));
-      } catch {
+      } catch (e) {
         if (generation.current !== mine) return;
-        setHits([]);
+        setHits(null);
+        setError(searchErrorText(e));
       } finally {
         if (generation.current === mine) setSearching(false);
       }
     }, 300);
     return () => clearTimeout(t);
-  }, [query, ws]);
+  }, [query, ws, attempt]);
 
-  return { query, setQuery, hits, searching, active: isSearchActive(query) };
+  return {
+    query,
+    setQuery,
+    hits,
+    searching,
+    active: isSearchActive(query),
+    error,
+    retry: () => setAttempt((n) => n + 1),
+  };
 }

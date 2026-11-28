@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_QUERY, fileHitsOnly, isSearchActive, searchUrl } from './use-file-search';
+import {
+  MIN_QUERY,
+  fileHitsOnly,
+  isSearchActive,
+  searchErrorText,
+  searchUrl,
+} from './use-file-search';
 import type { FileSearchHit } from './files-shared';
 
 /** The pure decisions inside the left pane's search. The hook around them is
@@ -52,5 +58,18 @@ describe('fileHitsOnly', () => {
 
   it('survives an empty result set', () => {
     expect(fileHitsOnly([])).toEqual([]);
+  });
+});
+
+describe('searchErrorText', () => {
+  it('carries the reason of the failed call', () => {
+    expect(searchErrorText(new Error('Service unavailable'))).toBe(
+      'The search failed: Service unavailable',
+    );
+  });
+
+  it('has a text when the failure has none', () => {
+    expect(searchErrorText(null)).toBe('The search failed.');
+    expect(searchErrorText(new Error(''))).toBe('The search failed.');
   });
 });
