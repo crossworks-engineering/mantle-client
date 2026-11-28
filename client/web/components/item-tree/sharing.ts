@@ -12,7 +12,7 @@ import {
   type TreeFolder,
   type TreeKind,
 } from '@mantle/web-ui/types/tree';
-import type { GrantWorkspaceRef } from '../../lib/contract/grants';
+import type { GrantWorkspaceRef } from '@mantle/client-types';
 
 /**
  * Whether the folder's menu offers Access (W5b: the Grant Access panel on

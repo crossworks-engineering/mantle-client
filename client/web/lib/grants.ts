@@ -7,10 +7,8 @@
  * switch. A folder passes its grants to what is in it ("via folder X"); a
  * child can change that row by hand. There is no level any more.
  *
- * The wire shapes are lib/contract/grants.ts: a verbatim copy of mantle
- * packages/client-types/src/dto/grants.ts (brain W5b2 part B, 63b38c1f6).
- * Replace the copy by hand when the brain's file changes; switch to
- * @mantle/client-types once a release carries it, then delete the copy.
+ * The wire shapes are the contract's own (@mantle/client-types,
+ * dto/grants.ts). The client kept a copy until a release carried them.
  */
 import { ApiError } from '@mantle/web-ui/api-fetch';
 import type {
@@ -23,7 +21,7 @@ import type {
   GrantServedRef,
   GrantsResponse,
   ListWorkspace,
-} from './contract/grants';
+} from '@mantle/client-types';
 
 export type {
   GrantEmbed,
@@ -31,7 +29,7 @@ export type {
   GrantsResponse,
   GrantsWriteResponse,
   ListWorkspace,
-} from './contract/grants';
+} from '@mantle/client-types';
 
 /** A workspace as a list row or a chip names it. */
 export type WorkspaceRef = ListWorkspace;

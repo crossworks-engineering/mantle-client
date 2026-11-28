@@ -5,13 +5,13 @@
  * plain words. The hook and the confirm are file-reindex-ui.tsx.
  *
  * The wire shapes mirror mantle's packages/client-types/src/dto/file-status.ts
- * (contract-p5), not published yet. TODO(p5): import FileReindexAnswer and
- * FILE_REINDEX_MAX from @mantle/client-types once a release carries them.
+ * (contract-p5). FILE_REINDEX_MAX, the most ids one call takes (more go in
+ * pages), is the contract's own.
  */
+import { FILE_REINDEX_MAX } from '@mantle/client-types';
 import { capital, reasonWords } from './file-status';
 
-/** The most ids one call takes; more go in pages. */
-export const FILE_REINDEX_MAX = 200;
+export { FILE_REINDEX_MAX };
 
 export type FileReindexSkip = 'not-found' | 'not-allowed' | 'in-queue' | 'bytes-missing' | 'busy';
 

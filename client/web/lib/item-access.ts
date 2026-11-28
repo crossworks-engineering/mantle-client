@@ -2,7 +2,7 @@
  * What the brain says a login may do with one item, as the item screens read
  * it (workspaces W6b, fix round contract changes 1 and 2). Every list row and
  * item response of pages, notes, drawings, tables, files and apps carries the
- * caller's ItemCaps (lib/contract/grants.ts):
+ * caller's ItemCaps (the contract's dto/grants.ts):
  *
  * - `mayEdit`: the login may change it. False: no editor.
  * - `mayManage`: the login may delete it, share it and move it anywhere (a
@@ -22,7 +22,7 @@
  * Pure: pinned by item-access.test.ts.
  */
 import { ApiError } from '@mantle/web-ui/api-fetch';
-import type { ItemCaps } from './contract/grants';
+import type { ItemCaps } from '@mantle/client-types';
 
 export type { ItemCaps };
 

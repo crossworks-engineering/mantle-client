@@ -22,7 +22,7 @@
  * optional here so a brain before it still fits.
  *
  * LOCAL COPY (description): a login's `description` on a participant, a
- * directory entry and a person card, and PERSON_DESCRIPTION_MAX, are copied
+ * directory entry and a person card are copied
  * from the mantle branch feat/user-description (`dto/people.ts`,
  * `dto/messenger.ts`, `person-description.ts`). They go once that brain
  * release ships them in client-types; optional here, so a brain before it
@@ -92,8 +92,8 @@ type Face = {
 type DescriptionField = { description?: string | null };
 
 /** The most characters of a description, after trimming (the brain refuses
- *  more). */
-export const PERSON_DESCRIPTION_MAX = 500;
+ *  more). The contract's own number. */
+export { PERSON_DESCRIPTION_MAX } from '@mantle/client-types/person-description';
 
 /** A group's icon (an emoji, or `lucide:<name>`) and colour (an AppTint
  *  name), as a folder's. The brain sends both, null when unset. */
