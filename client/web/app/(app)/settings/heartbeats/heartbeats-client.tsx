@@ -49,7 +49,7 @@ import {
 import { useViewerAreas, useViewerLogin } from '@/components/workspaces/use-shell-workspaces';
 import { mayListUsers } from '@/app/(app)/settings/peers/peer-acts-as';
 import { slugify } from '@mantle/web-ui/slugify';
-import { heartbeatStateForSave } from './heartbeat-state';
+import { heartbeatDoneText, heartbeatStateForSave } from './heartbeat-state';
 import { play } from '@/lib/sounds/play';
 
 type HeartbeatSummary = HeartbeatDTO;
@@ -418,6 +418,7 @@ export function HeartbeatsClient() {
         await apiSend('/api/heartbeats', 'POST', body);
       }
       play('success');
+      toast.success(heartbeatDoneText(editing?.mode === 'edit' ? 'saved' : 'created', form.name));
       close();
       await queryClient.invalidateQueries({ queryKey: ['heartbeats'] });
     } catch (err) {
@@ -434,6 +435,7 @@ export function HeartbeatsClient() {
     startTransition(async () => {
       try {
         await apiSend(`/api/heartbeats/${hb.id}`, 'DELETE');
+        toast.success(heartbeatDoneText('deleted', hb.name));
         await queryClient.invalidateQueries({ queryKey: ['heartbeats'] });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : String(err));
@@ -446,6 +448,7 @@ export function HeartbeatsClient() {
     startTransition(async () => {
       try {
         await apiSend(`/api/heartbeats/${h.id}`, 'PATCH', { status: desired });
+        toast.success(heartbeatDoneText(desired === 'paused' ? 'paused' : 'resumed', h.name));
         await queryClient.invalidateQueries({ queryKey: ['heartbeats'] });
       } catch (err) {
         toast.error(err instanceof Error ? err.message : String(err));
@@ -460,6 +463,7 @@ export function HeartbeatsClient() {
     startTransition(async () => {
       try {
         await apiSend(`/api/heartbeats/${hb.id}/fire`, 'POST');
+        toast.success(heartbeatDoneText('fired', hb.name));
         await queryClient.invalidateQueries({ queryKey: ['heartbeats'] });
       } catch (err) {
         // Only the maker fires a heartbeat (403 for anyone else, W7a).

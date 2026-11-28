@@ -34,3 +34,16 @@ export function heartbeatStateForSave(
   }
   return { ok: true, state: parsed as Record<string, unknown> };
 }
+
+/** The writes of the Heartbeats screen that end with a success message. */
+export type HeartbeatDone = 'created' | 'saved' | 'deleted' | 'paused' | 'resumed' | 'fired';
+
+/**
+ * The success message after a heartbeat write. Before this a save, a delete,
+ * a pause and a fire ended with no word, so a person could not tell a write
+ * that went through from a click that did nothing.
+ */
+export function heartbeatDoneText(done: HeartbeatDone, name: string): string {
+  const what = name.trim() ? `“${name.trim()}”` : 'The heartbeat';
+  return `${what} ${done}`;
+}
