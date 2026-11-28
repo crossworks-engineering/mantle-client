@@ -70,7 +70,8 @@ describe('no role routing in the shell itself', () => {
     expect(shell).toContain("const manages = hasArea(shellAreasOf(shell), 'settings');");
     for (const chrome of [
       '{adminSeat ? <PendingQuestionWatcher /> : null}',
-      '{adminSeat ? <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} /> : null}',
+      // The palette mounts at its first open (`search.used`), for an Admin seat only.
+      '{adminSeat && search.used ? (\n          <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />',
       '{zen || !adminSeat ? null : (',
       // System matter: model spend, and banners whose route or screen is settings.
       '{manages ? contextCard : null}',

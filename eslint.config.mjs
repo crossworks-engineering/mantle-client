@@ -449,6 +449,11 @@ export default tseslint.config(
               message:
                 'useUploads() changes on each upload progress tick and would render the shell frame again each time; read useUploadActions() here.',
             },
+            {
+              name: '@/components/search/search-palette',
+              message:
+                'The search palette loads at its first open (dynamic() in this file); a plain import puts it back in the first load of each screen.',
+            },
           ],
         },
       ],

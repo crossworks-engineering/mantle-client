@@ -1,6 +1,7 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { installClientErrors } from '@/lib/client-errors';
 import { shellProbeFailure } from '@/lib/shell-probe';
 import { installSoundUnlock } from '@/lib/sounds/play';
@@ -69,13 +70,24 @@ import { OfferCard } from '@/components/oidc/offer-card';
 import { ProviderAlertBanner } from '@/components/needs-you/provider-alert-banner';
 import { UpdateNotice } from '@/components/update-notice/update-notice';
 import { ZenModeContext } from '@/components/layout/zen-mode';
-import { SearchPalette } from '@/components/search/search-palette';
 import { WorkspaceSwitcher } from '@/components/workspaces/workspace-switcher';
 import { AreaGate } from '@/components/workspaces/area-gate';
 import { ShellGate } from '@/components/layout/shell-screens';
 import { clearOldRescues, loginKeyFor } from '@/lib/login-key';
 import { noteRoute } from '@/lib/last-opened';
 import { LastOpenedLoginProvider } from '@/components/last-opened/last-opened';
+
+// The search palette is for an Admin user who presses ⌘K or the magnifier.
+// Its code loads at the first open, not with the first load of each screen.
+let paletteLoaded = false;
+const SearchPalette = dynamic(
+  () =>
+    import('@/components/search/search-palette').then((m) => {
+      paletteLoaded = true;
+      return m.SearchPalette;
+    }),
+  { ssr: false },
+);
 
 /**
  * App shell — TWO fixed regions, the left rail and the right live column,
@@ -262,7 +274,16 @@ function ShellFrame({
   // Every login reads bytes on the owner routes, in its own scope (W7e):
   // no path map, the asset token signs them cross-origin.
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  // `used`: the palette was opened once. It stays mounted from then on, so
+  // it closes with its animation and opens at once the next time.
+  const [search, setSearch] = useState({ open: false, used: false });
+  const searchOpen = search.open;
+  const setSearchOpen = useCallback((next: boolean | ((open: boolean) => boolean)) => {
+    setSearch((s) => {
+      const open = typeof next === 'function' ? next(s.open) : next;
+      return { open, used: s.used || open };
+    });
+  }, []);
   const [navCollapsed, setNavCollapsed] = useState(initialNavCollapsed);
   // Seeded from ui-prefs (like the collapse flags) before the frame mounts, so
   // the rail renders the user's width and doesn't jump on load.
@@ -501,7 +522,9 @@ function ShellFrame({
         // the palette's own, where ⌘K should still close it.
         if (typing && !t.closest('[data-slot=command-input-wrapper]')) return;
         e.preventDefault();
-        setSearchOpen((v) => !v);
+        // Until the palette's code is here, the key only opens: a second
+        // press while it loads must not close a palette nobody has seen.
+        setSearchOpen((v) => (paletteLoaded ? !v : true));
         return;
       }
       if (typing) return;
@@ -520,7 +543,7 @@ function ShellFrame({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [adminSeat]);
+  }, [adminSeat, setSearchOpen]);
 
   // Who the profile row names. Undefined until /api/shell lands, at which point
   // the row fills in — it renders a neutral "Signed in" in the meantime rather
@@ -645,7 +668,9 @@ function ShellFrame({
 
         {/* Global search palette — one instance for the whole shell, summoned by
             ⌘K or the header magnifier. */}
-        {adminSeat ? <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} /> : null}
+        {adminSeat && search.used ? (
+          <SearchPalette open={searchOpen} onOpenChange={setSearchOpen} />
+        ) : null}
 
         {/* The rail. Full window height now that nothing brackets it: it owns
             the brand, the account/theme/search controls, the nav and the
