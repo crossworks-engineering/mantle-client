@@ -38,8 +38,11 @@ describe('nav items without retired screens', () => {
         '/settings/microsoft',
         '/settings/calendar',
         '/settings/discover',
+        '/dashboard',
       ]),
     );
+    // The shared list still names the row, so the filter is what removes it.
+    expect(hrefs(SHARED_NAV_GROUPS)).toContain('/dashboard');
     for (const gone of RETIRED_NAV_HREFS) {
       expect(hrefs(NAV_GROUPS)).not.toContain(gone);
       expect(ALL_NAV_ITEMS.map((i) => i.href)).not.toContain(gone);
