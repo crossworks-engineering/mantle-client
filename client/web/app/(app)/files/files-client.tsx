@@ -92,7 +92,7 @@ import type {
   FilesDialogKind,
 } from './files-shared';
 import { useRealtime } from '@/components/realtime/use-realtime';
-import { useUploads } from '@/components/uploads/upload-provider';
+import { useUploadActions } from '@/components/uploads/upload-provider';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { Button } from '@mantle/web-ui/ui/button';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
@@ -418,7 +418,7 @@ function FilesView({
   // Hands files to the app-wide background uploader (UploadProvider) so they
   // keep uploading after you navigate away; the realtime layer refreshes this
   // list as each file lands.
-  const { enqueue } = useUploads();
+  const { enqueue } = useUploadActions();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const triggerUpload = () => fileInputRef.current?.click();
   const upload = (list: FileList | File[], parentPath = currentPath) => {

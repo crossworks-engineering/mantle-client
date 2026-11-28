@@ -413,4 +413,24 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // The shell frame is on each screen, so what it imports is in the first
+    // load of each screen, and what it reads decides how often it renders.
+    files: ['client/web/components/app-shell.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@/components/uploads/upload-provider',
+              importNames: ['useUploads'],
+              message:
+                'useUploads() changes on each upload progress tick and would render the shell frame again each time; read useUploadActions() here.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

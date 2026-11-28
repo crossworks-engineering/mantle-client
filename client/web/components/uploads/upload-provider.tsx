@@ -135,6 +135,15 @@ type UploadApi = {
 
 const UploadContext = createContext<UploadApi | null>(null);
 
+/**
+ * The parts of the uploader that are the same function for the life of the
+ * provider. They have a context of their own: a reader of `useUploads()`
+ * renders again on each progress tick (about every 150 ms per upload), and
+ * the shell frame and the Files screen need only these.
+ */
+type UploadActions = Pick<UploadApi, 'setMaxUploadBytes' | 'enqueue'>;
+const UploadActionsContext = createContext<UploadActions | null>(null);
+
 /** How many files upload at once. Sequential was slow for a 20-file batch. */
 const CONCURRENCY = 3;
 /** What an old server (no `maxUploadBytes` in /api/shell) accepts. */
@@ -578,17 +587,32 @@ export function UploadProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
+  const actions = useMemo<UploadActions>(() => ({ setMaxUploadBytes, enqueue }), [enqueue]);
+
   return (
-    <UploadContext.Provider value={api}>
-      {children}
-      <UploadClashPrompt clash={api.clash} clashMore={api.clashMore} answerClash={answerClash} />
-    </UploadContext.Provider>
+    <UploadActionsContext.Provider value={actions}>
+      <UploadContext.Provider value={api}>
+        {children}
+        <UploadClashPrompt clash={api.clash} clashMore={api.clashMore} answerClash={answerClash} />
+      </UploadContext.Provider>
+    </UploadActionsContext.Provider>
   );
 }
 
+/** The whole uploader, tasks and progress too: for the dock. It changes on
+ *  each progress tick, so a screen that only starts uploads reads
+ *  `useUploadActions()`. */
 export function useUploads(): UploadApi {
   const ctx = useContext(UploadContext);
   if (!ctx) throw new Error('useUploads must be used inside <UploadProvider>');
+  return ctx;
+}
+
+/** Start an upload, or tell the uploader the server's cap. Does not change
+ *  while files upload, so its reader does not render again on a tick. */
+export function useUploadActions(): UploadActions {
+  const ctx = useContext(UploadActionsContext);
+  if (!ctx) throw new Error('useUploadActions must be used inside <UploadProvider>');
   return ctx;
 }
 

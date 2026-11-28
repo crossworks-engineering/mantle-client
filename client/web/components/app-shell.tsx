@@ -48,7 +48,7 @@ import { LiveColumn } from '@/components/layout/live-column';
 import { Sheet, SheetContent, SheetTitle } from '@mantle/web-ui/ui/sheet';
 import { ToastProvider } from '@mantle/web-ui/ui/toast';
 import { PageTitleProvider } from '@/components/layout/page-title';
-import { UploadProvider, UploadDock, useUploads } from '@/components/uploads/upload-provider';
+import { UploadProvider, UploadDock, useUploadActions } from '@/components/uploads/upload-provider';
 import { AssistantDockProvider, useDockLayout } from '@/components/assistant/assistant-dock';
 import { AssistantPanel } from '@/components/assistant/assistant-panel';
 import { AssistantUnreadSync } from '@/components/assistant/use-assistant-unread';
@@ -342,7 +342,7 @@ function ShellFrame({
   const userAvatar = avatarOf(brand.avatar);
   // Hand the uploader the server's cap as soon as it is known, so an oversized
   // file is refused before a byte is sent, with the real number in the message.
-  const { setMaxUploadBytes } = useUploads();
+  const { setMaxUploadBytes } = useUploadActions();
   const maxUploadBytes = shell.maxUploadBytes ?? null;
   useEffect(() => {
     setMaxUploadBytes(maxUploadBytes);
