@@ -240,8 +240,8 @@ Prefer these over hand-rolled markup:
 `button`, `dialog`, `alert-dialog`, `dropdown-menu`, `input`, `label`,
 `textarea`, `checkbox`, `badge`, `select`, `tabs`, `toggle` / `toggle-group`,
 `tooltip`, `popover`, `card`, `avatar`, `separator`, `skeleton`, `switch`,
-`slider`, `radio-group`, `command`, `sheet`, `table`, `toast`, `sidebar`,
-`resizable`, `submit-button`, `field`, `secret-input`.
+`slider`, `radio-group`, `command`, `sheet`, `table`, `toast`, `resizable`,
+`submit-button`, `field`, `secret-input`.
 
 ### 4a. Our relationship to shadcn — read this before copying upstream code
 
