@@ -36,6 +36,7 @@ import { useFlushOnLeave } from '@mantle/web-ui/use-flush-on-leave';
 import { commitFailedSound } from '@/lib/sounds/events';
 import { play } from '@/lib/sounds/play';
 import type { TableDetail } from '@mantle/content-core/table-model';
+import { discardDraft } from './discard-draft';
 
 const DRAFT_DEBOUNCE_MS = 1200;
 const META_DEBOUNCE_MS = 800;
@@ -391,21 +392,15 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
   }, [clipped, committing, hasDraft, initial.id, queryClient, saveDraft, toast]);
 
   // ── Discard: throw away the draft, revert to the published grid. ──
-  const discard = useCallback(async () => {
-    try {
-      await apiSend(`/api/tables/${initial.id}/discard-draft`, 'POST');
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) return;
-      // fire-and-forget: the re-read below reflects whatever the server kept.
-    }
-    try {
-      await reloadTab();
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) return;
-      // re-read failed; leave the current grid in place.
-    }
-    toast.success('Draft discarded');
-  }, [initial.id, reloadTab, toast]);
+  const discard = useCallback(
+    () =>
+      discardDraft(
+        () => apiSend(`/api/tables/${initial.id}/discard-draft`, 'POST'),
+        reloadTab,
+        toast,
+      ),
+    [initial.id, reloadTab, toast],
+  );
 
   // Wire the global assistant overlay to this table: arm the Ledger specialist
   // and pin this table as context. When Ledger edits the draft (server-side), pull
