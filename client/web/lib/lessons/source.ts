@@ -6,12 +6,23 @@
  */
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import type { TreeFolderPage } from '@mantle/client-types';
-import { isLessonsFolder, lessonSource, parseLesson, type Lesson } from './model';
+import type { Lesson } from './model';
+
+/**
+ * The lesson model pulls in the YAML parser. This file is in the shell (the
+ * Lessons card is on each screen), so a plain import of the model put the
+ * parser in the first load of each screen. It is loaded at the first use of
+ * a lesson. Keep `./model` a type-only import here (a lint rule holds it).
+ */
+const lessonModel = () => import('./model');
 
 export type LessonEntry = { id: string; title: string };
 
 async function lessonsFolderId(): Promise<string | null> {
-  const root = await apiFetch<TreeFolderPage>('/api/tree/pages?sort=title');
+  const [{ isLessonsFolder }, root] = await Promise.all([
+    lessonModel(),
+    apiFetch<TreeFolderPage>('/api/tree/pages?sort=title'),
+  ]);
   return root.folders.find(isLessonsFolder)?.id ?? null;
 }
 
@@ -36,6 +47,7 @@ export async function loadLesson(id: string): Promise<LoadedLesson> {
   const { page } = await apiFetch<{ page: { doc: unknown } }>(
     `/api/pages/${encodeURIComponent(id)}`,
   );
+  const { lessonSource, parseLesson } = await lessonModel();
   const yaml = lessonSource(page.doc);
   if (yaml === null) return { problems: ['The page has no ```lesson block.'] };
   const parsed = parseLesson(yaml);

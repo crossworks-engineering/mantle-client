@@ -414,6 +414,27 @@ export default tseslint.config(
     },
   },
   {
+    // The Lessons card is in the shell, so this file is in the first load of
+    // each screen. The lesson model imports the YAML parser: it is loaded at
+    // the first use of a lesson (a type import is erased and stays allowed).
+    files: ['client/web/lib/lessons/source.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: './model',
+              importNames: ['isLessonsFolder', 'lessonSource', 'parseLesson'],
+              message:
+                'A plain import of the lesson model puts the YAML parser in the first load of each screen; load it with lessonModel().',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The shell frame is on each screen, so what it imports is in the first
     // load of each screen, and what it reads decides how often it renders.
     files: ['client/web/components/app-shell.tsx'],
