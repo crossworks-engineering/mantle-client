@@ -59,6 +59,12 @@ describe('the trash of brain apps', () => {
     );
   });
 
+  // The client has no "delete for good" control, so no text may promise one.
+  it('promises no delete that this client does not have', () => {
+    expect(DELETED_APP_HELD_TEXT).not.toMatch(/for good/);
+    expect(DELETED_APPS_NOTE).not.toMatch(/for good/);
+  });
+
   it('says it with no dash', () => {
     expect(DELETED_APP_HELD_TEXT).not.toMatch(DASHES);
     expect(DELETED_APPS_NOTE).not.toMatch(DASHES);

@@ -61,14 +61,15 @@ export function deletedAppRestorePath(id: string): string {
   return `${DELETED_APPS_PATH}/${encodeURIComponent(id)}/restore`;
 }
 
-/** What the trash says a deleted app does until it is gone (W6b fix round):
+/** What the trash says of a deleted app with no last day (W6b fix round):
  *  the brain owner's own deletes stay until a day; any other login's delete
- *  stays until the brain owner deletes it for good. */
-export const DELETED_APP_HELD_TEXT = 'Kept until the brain owner deletes it for good.';
+ *  is held, and the sweep never removes it. The text names no "delete for
+ *  good": this client has no such control, so it must not promise one. */
+export const DELETED_APP_HELD_TEXT = 'Kept with no end date. Restore it at any time.';
 
 /** The note under the Recently deleted apps heading. */
 export const DELETED_APPS_NOTE =
-  'Restore a deleted app with its data, for admins only. An app the brain owner deleted stays 30 days. An app another user deleted stays until the brain owner deletes it for good.';
+  'Restore a deleted app with its data, for admins only. An app the brain owner deleted stays 30 days. An app another user deleted stays with no end date.';
 
 /** One trash row's second line. `day` formats the last day. */
 export function deletedAppLine(

@@ -74,13 +74,12 @@ export const APP_DELETED_TOAST =
   'Moved to the trash. Restore it under Recently deleted apps for 30 days.';
 
 /** A delete by any login that is not the brain's owner, an Admin user too
- *  (W6b fix round 2): the app stays in the brain's trash until the owner
- *  deletes it for good (the nightly sweep never removes it). No days:
- *  nothing counts down. */
+ *  (W6b fix round 2): the app stays in the brain's trash with no end date
+ *  (the nightly sweep never removes it). No days: nothing counts down. The
+ *  texts name no "delete for good": this client has no such control. */
 export const HELD_APP_DELETE_CONFIRM =
-  'It moves to the trash with its code and data. No one can run it there. It stays in the trash until the brain owner deletes it for good.';
-export const HELD_APP_DELETED_TOAST =
-  'Moved to the trash. It stays there until the brain owner deletes it for good.';
+  'It moves to the trash with its code and data. No one can run it there. It stays in the trash with no end date.';
+export const HELD_APP_DELETED_TOAST = 'Moved to the trash. It stays there with no end date.';
 
 /** The delete confirm and toast for this login: the 30-day text for the
  *  brain owner only (useIsBrainOwner), the held text for anyone else. */

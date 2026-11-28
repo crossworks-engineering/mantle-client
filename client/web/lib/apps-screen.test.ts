@@ -80,11 +80,13 @@ describe('copy', () => {
       expect(s).not.toMatch(/[–—]/);
   });
 
-  it('a delete by anyone but the owner: kept in the trash until the owner deletes it, no days (W6b fix round 2)', () => {
+  it('a delete by anyone but the owner: kept in the trash with no end date, no days (W6b fix round 2)', () => {
     for (const s of [HELD_APP_DELETE_CONFIRM, HELD_APP_DELETED_TOAST]) {
       expect(s).not.toMatch(/\bdays?\b|\d|purge|Recently deleted|An Admin user can restore/i);
       expect(s).toMatch(/trash/);
-      expect(s).toMatch(/until the brain owner deletes it for good\.$/);
+      expect(s).toMatch(/with no end date\.$/);
+      // The client has no "delete for good" control, so no text may promise one.
+      expect(s).not.toMatch(/for good/);
     }
   });
 

@@ -3,7 +3,7 @@
 /**
  * Recently deleted apps, at the foot of the Apps list: a deleted app comes
  * back with its data, for 30 days when the brain owner deleted it, else
- * until the brain owner deletes it for good (W6b fix round). Hidden on a
+ * with no end date (W6b fix round). Hidden on a
  * brain without the route (404), and while it is empty.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
