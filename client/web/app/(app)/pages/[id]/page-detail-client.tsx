@@ -27,6 +27,7 @@ import { BackLink } from '@mantle/web-ui/layout/back-link';
 import { useExportTool } from '@/components/export/export-menu';
 import { useIsAdminUser } from '@/components/workspaces/use-shell-workspaces';
 import { itemAccess, readOnlyNote } from '@/lib/item-access';
+import { toastMetaSaveFailed } from '@/lib/meta-save';
 import { TagPill } from '@mantle/web-ui/tag-pill';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { PageEditor } from '@/components/page-editor/page-editor';
@@ -266,7 +267,9 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
 
   // ── Title / tags save live (cheap metadata, never indexes). ─────────
   const saveMeta = useCallback(async () => {
-    if (deletedRef.current) return;
+    // A read-only login cannot save, so it sends nothing (the leave flush
+    // calls this too, and a refused write would show a message for no edit).
+    if (deletedRef.current || readOnly) return;
     // `icon: ''` clears it — updatePage stores the blank and rowOf normalises a
     // blank back to null, so all the `icon ?? '📄'` fallbacks light up again.
     const payload = { title: title.trim() || 'Untitled page', tags, icon: icon ?? '' };
@@ -275,11 +278,11 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
     try {
       await apiSend(`/api/pages/${initial.id}`, 'PATCH', payload);
       metaSavedRef.current = s;
-    } catch {
-      // Silent — a failed metadata write just reverts on next load (matches the
-      // prior `if (res.ok)` no-op-on-failure). apiSend's 401 bounce still fires.
+    } catch (e) {
+      // The screen still shows what was typed; the next edit sends it again.
+      toastMetaSaveFailed(toast, e, 'the title, icon and tags');
     }
-  }, [initial.id, title, tags, icon]);
+  }, [initial.id, title, tags, icon, toast, readOnly]);
 
   // ── Commit: publish + index. The only path that touches the brain. ──
   const commit = useCallback(async () => {

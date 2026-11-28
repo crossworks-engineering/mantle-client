@@ -22,6 +22,7 @@ import { AccessSlot } from '@/components/share/access-slot';
 import { useExportTool } from '@/components/export/export-menu';
 import { useIsAdminUser } from '@/components/workspaces/use-shell-workspaces';
 import { itemAccess, readOnlyNote } from '@/lib/item-access';
+import { toastMetaSaveFailed } from '@/lib/meta-save';
 import { DrawViewer } from '@/components/draw/draw-viewer';
 import { TagPill } from '@mantle/web-ui/tag-pill';
 import { BackLink } from '@mantle/web-ui/layout/back-link';
@@ -298,7 +299,9 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
 
   // ── Title / tags save live (cheap metadata, never indexes). ───────────
   const saveMeta = useCallback(async () => {
-    if (deletedRef.current) return;
+    // A read-only login cannot save, so it sends nothing (the leave flush
+    // calls this too, and a refused write would show a message for no edit).
+    if (deletedRef.current || readOnly) return;
     // `icon`/`description: ''` clear — updateDraw stores the blank and rowOf
     // normalises it back to null, same contract as pages icons.
     const payload = {
@@ -312,10 +315,11 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
     try {
       await apiSend(`/api/draws/${initial.id}`, 'PATCH', payload);
       metaSavedRef.current = s;
-    } catch {
-      // Silent — reverts on next load; apiSend's 401 bounce still fires.
+    } catch (e) {
+      // The screen still shows what was typed; the next edit sends it again.
+      toastMetaSaveFailed(toast, e, 'the title, icon, tags and description');
     }
-  }, [initial.id, title, tags, icon, description]);
+  }, [initial.id, title, tags, icon, description, toast, readOnly]);
 
   // ── Commit: publish + index + capture the SVG snapshot. ───────────────
   const commit = useCallback(async () => {

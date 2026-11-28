@@ -36,6 +36,7 @@ import { useFlushOnLeave } from '@mantle/web-ui/use-flush-on-leave';
 import { commitFailedSound } from '@/lib/sounds/events';
 import { play } from '@/lib/sounds/play';
 import type { TableDetail } from '@mantle/content-core/table-model';
+import { toastMetaSaveFailed } from '@/lib/meta-save';
 import { discardDraft } from './discard-draft';
 
 const DRAFT_DEBOUNCE_MS = 1200;
@@ -288,12 +289,13 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
           title: title.trim() || 'Untitled table',
         });
         metaSavedRef.current = title;
-      } catch {
-        // metadata autosave is best-effort; the next edit retries.
+      } catch (e) {
+        // The next edit sends it again.
+        toastMetaSaveFailed(toast, e, 'the title');
       }
     }, META_DEBOUNCE_MS);
     return () => clearTimeout(h);
-  }, [title, initial.id]);
+  }, [title, initial.id, toast]);
 
   // Icon (emoji) saves live, same as the title.
   useEffect(() => {
@@ -302,12 +304,13 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
       try {
         await apiSend(`/api/tables/${initial.id}`, 'PATCH', { icon: icon.trim() });
         iconSavedRef.current = icon;
-      } catch {
-        // metadata autosave is best-effort; the next edit retries.
+      } catch (e) {
+        // The next edit sends it again.
+        toastMetaSaveFailed(toast, e, 'the icon');
       }
     }, META_DEBOUNCE_MS);
     return () => clearTimeout(h);
-  }, [icon, initial.id]);
+  }, [icon, initial.id, toast]);
 
   // ── Tab switching: flush pending edits, then load the other tab. ──
   const switchTab = useCallback(
