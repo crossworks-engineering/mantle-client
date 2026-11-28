@@ -4,6 +4,16 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { KeyRound, Lock, Plus, Trash2 } from 'lucide-react';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@mantle/web-ui/ui/alert-dialog';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { SecretInput } from '@mantle/web-ui/ui/secret-input';
@@ -26,6 +36,8 @@ export function PdfPasswordsClient() {
   const [label, setLabel] = useState('');
   const [password, setPassword] = useState('');
   const [pending, setPending] = useState(false);
+  // The row whose Delete was clicked: the confirm dialog is open for it.
+  const [deleteTarget, setDeleteTarget] = useState<Pw | null>(null);
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['pdf-passwords'] });
 
@@ -53,6 +65,7 @@ export function PdfPasswordsClient() {
     try {
       await apiSend(`/api/pdf-passwords/${id}`, 'DELETE');
       await invalidate();
+      toast.success('Password deleted');
     } catch {
       toast.error('Could not delete');
     }
@@ -152,8 +165,8 @@ export function PdfPasswordsClient() {
                 size="icon"
                 variant="ghost"
                 className="size-7 text-muted-foreground hover:text-destructive-ink"
-                onClick={() => remove(r.id)}
-                aria-label="Delete"
+                onClick={() => setDeleteTarget(r)}
+                aria-label={`Delete ${r.label || 'Untitled'}`}
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -161,6 +174,32 @@ export function PdfPasswordsClient() {
           ))}
         </ul>
       )}
+
+      <AlertDialog open={deleteTarget !== null} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete “{deleteTarget?.label || 'Untitled'}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The brain can no longer open a PDF that needs this password. The password cannot be
+              read back: to use it again you enter it again.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                const target = deleteTarget;
+                if (!target) return;
+                setDeleteTarget(null);
+                void remove(target.id);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

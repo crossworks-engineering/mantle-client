@@ -4,6 +4,16 @@ import { useState, useTransition } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Radio, CircleDot, ArrowRight, Power, PowerOff, Loader2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@mantle/web-ui/ui/alert-dialog';
 import { Badge } from '@mantle/web-ui/ui/badge';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@mantle/web-ui/ui/card';
@@ -169,6 +179,7 @@ function ActivateCard({
   const [pending, startTransition] = useTransition();
   // Show the key form when nothing's stored, or when the user clicks "Replace".
   const [editing, setEditing] = useState(config === null);
+  const [removeOpen, setRemoveOpen] = useState(false);
   const [authKey, setAuthKey] = useState('');
   const [hostname, setHostname] = useState(config?.hostname ?? 'mantle');
 
@@ -337,18 +348,40 @@ function ActivateCard({
               variant="ghost"
               size="sm"
               disabled={pending}
-              onClick={() =>
-                run(async () => {
-                  const r = await apiSend<NetworkResult>('/api/network/key', 'DELETE');
-                  if (r.ok) setEditing(true);
-                  return r;
-                })
-              }
+              onClick={() => setRemoveOpen(true)}
             >
               Remove
             </Button>
           </div>
         )}
+
+        <AlertDialog open={removeOpen} onOpenChange={setRemoveOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remove the network key?</AlertDialogTitle>
+              <AlertDialogDescription>
+                The stored auth key is deleted. It cannot be read back: to connect this brain to the
+                tailnet again you enter a new key.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                onClick={() => {
+                  setRemoveOpen(false);
+                  run(async () => {
+                    const r = await apiSend<NetworkResult>('/api/network/key', 'DELETE');
+                    if (r.ok) setEditing(true);
+                    return r;
+                  });
+                }}
+              >
+                Remove
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {!sidecarUp && (
           <p className="rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
