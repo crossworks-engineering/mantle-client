@@ -32,6 +32,7 @@ import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { ListPager } from '@mantle/web-ui/layout/list-pager';
 import { useRealtime } from '@/components/realtime/use-realtime';
 import { useListNav } from '@/lib/use-list-nav';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 
 /** The realtime change type the migration-0135 `runs_changed` triggers reach
@@ -421,7 +422,7 @@ export function RunsClient() {
                       </span>
                     </div>
                     <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>{new Date(r.createdAt).toLocaleString()}</span>
+                      <span>{formatDateTime(r.createdAt)}</span>
                       <span className="ml-auto tabular-nums">{usd(r.costMicroUsd)}</span>
                     </div>
                   </ListCard>

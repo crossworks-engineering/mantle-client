@@ -7,6 +7,7 @@
  * @mantle/client-types (mantle decider plan Part 3): declared here until the
  * pinned contract package carries them.
  */
+import { formatClock, formatDayTime } from '@mantle/web-ui/lib/format-datetime';
 
 /** The decider's last failure (the `decision` provider alert, open or
  *  closed). `reason` is fixed text the brain picks by code. */
@@ -114,9 +115,7 @@ export function privacyText(p: DeciderPrivacy): string {
 export function whenText(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  const time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return time;
-  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${time}`;
+  return d.toDateString() === now.toDateString() ? formatClock(d) : formatDayTime(d);
 }
 
 /** The headline: still failing, a blip so far, or fixed since. */

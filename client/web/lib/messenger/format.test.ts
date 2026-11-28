@@ -61,15 +61,21 @@ describe('listTime', () => {
   });
 
   it('a long-ago chat shows its date', () => {
-    expect(listTime(new Date(2026, 4, 1).toISOString(), NOW)).toMatch(/2026/);
+    expect(listTime(new Date(2026, 4, 1).toISOString(), NOW)).toBe('1 May 2026');
   });
 });
 
 describe('stampLabel', () => {
   it('says Today and Yesterday, then the weekday and date', () => {
-    expect(stampLabel(new Date(2026, 9, 27, 9, 5).toISOString(), NOW)).toMatch(/^Today /);
-    expect(stampLabel(new Date(2026, 9, 26, 9, 5).toISOString(), NOW)).toMatch(/^Yesterday /);
-    expect(stampLabel(new Date(2026, 9, 12, 9, 5).toISOString(), NOW)).toMatch(/12/);
+    expect(stampLabel(new Date(2026, 9, 27, 9, 5).toISOString(), NOW)).toBe('Today 09:05');
+    expect(stampLabel(new Date(2026, 9, 26, 9, 5).toISOString(), NOW)).toBe('Yesterday 09:05');
+    expect(stampLabel(new Date(2026, 9, 12, 9, 5).toISOString(), NOW)).toBe('Mon 12 Oct, 09:05');
+  });
+
+  it('adds the year when it is not this year, and the clock is 24 hour', () => {
+    expect(stampLabel(new Date(2025, 9, 13, 21, 5).toISOString(), NOW)).toBe(
+      'Mon 13 Oct 2025, 21:05',
+    );
   });
 });
 

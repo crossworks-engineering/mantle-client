@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { Button } from '@mantle/web-ui/ui/button';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { Input } from '@mantle/web-ui/ui/input';
@@ -357,7 +358,7 @@ function EmbeddingForm({
           </div>
           {failoverDate && (
             <p className="text-xs text-warning-ink">
-              ⚠ Last failed over to the backup route on {failoverDate.toLocaleString()}.
+              ⚠ Last failed over to the backup route on {formatDateTime(failoverDate)}.
             </p>
           )}
         </fieldset>

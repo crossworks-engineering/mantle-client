@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@mant
 import { Skeleton } from '@mantle/web-ui/ui/skeleton';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { formatBytes, formatCount, formatUptime } from '@mantle/web-ui/lib/format-bytes';
+import { formatTime } from '@mantle/web-ui/lib/format-datetime';
 import { formatMicroUsd } from '@mantle/web-ui/traces-format';
 import { ProviderAlertCard } from '@/components/needs-you/provider-alert-card';
 import {
@@ -189,7 +190,7 @@ function Overview({ status, onJump }: { status: StatusData; onJump: (id: Section
                 {health.isError
                   ? 'The last reading failed; showing the one before'
                   : health.data
-                    ? `${status.remote ? 'Read' : 'Live, updated'} ${new Date(health.data.ts).toLocaleTimeString()}`
+                    ? `${status.remote ? 'Read' : 'Live, updated'} ${formatTime(health.data.ts)}`
                     : 'Waiting for the first reading'}
                 {box && <span>· up {formatUptime(box.process.uptimeSec)}</span>}
               </p>

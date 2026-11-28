@@ -48,14 +48,8 @@ describe('relativeUpdatedAt', () => {
     expect(at('2026-07-20T09:00:00Z')).toBe('3h');
     expect(at('2026-07-18T12:00:00Z')).toBe('2d');
     expect(at('2026-07-06T12:00:00Z')).toBe('2w');
-    // Locale-formatted (short month + year) — build the expectation the same
-    // way so the test doesn't assume the runner's locale.
-    expect(at('2026-01-05T12:00:00Z')).toBe(
-      new Date('2026-01-05T12:00:00Z').toLocaleDateString(undefined, {
-        month: 'short',
-        year: 'numeric',
-      }),
-    );
+    // Short month + year, en-GB on every runner (formatMonthYear).
+    expect(at('2026-01-05T12:00:00Z')).toBe('Jan 2026');
   });
 
   it('clamps future timestamps (clock skew) to now', () => {

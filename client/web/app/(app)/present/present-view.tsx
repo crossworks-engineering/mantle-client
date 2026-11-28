@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Code, Expand, Presentation, RotateCcw } from 'lucide-react';
 import { CanvasSandbox } from '@mantle/share-ui/canvas-sandbox';
 import { apiUrl, withAuth } from '@mantle/web-ui/api-fetch';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { ItemHeader, type HeaderTool } from '@/components/layout/item-header';
@@ -152,7 +153,7 @@ export function PresentView({
               ? [{ label: 'Libraries', value: present.meta.libs.join(', ') }]
               : []),
             { label: 'Version', value: String(present.rev) },
-            { label: 'Updated', value: new Date(present.updatedAt).toLocaleString() },
+            { label: 'Updated', value: formatDateTime(present.updatedAt) },
           ],
         }}
         infoLabel="About this canvas"

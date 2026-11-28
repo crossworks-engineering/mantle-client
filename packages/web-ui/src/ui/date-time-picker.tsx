@@ -5,22 +5,14 @@ import { Button } from './button';
 import { Calendar } from './calendar';
 import { Input } from './input';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { formatClock, formatDayMonthYear, formatWeekday } from '../lib/format-datetime';
 import { cn } from '../lib/utils';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Friendly trigger label, en-GB-pinned so SSR matches the client (see
- *  lib/format-datetime.ts for the locale-pinning rationale). */
+/** Friendly trigger label: 'Tue 19 May 2026, 10:38'. */
 function label(d: Date): string {
-  return d.toLocaleString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
+  return `${formatWeekday(d)} ${formatDayMonthYear(d)}, ${formatClock(d)}`;
 }
 
 function withTime(date: Date, h: number, m: number): Date {

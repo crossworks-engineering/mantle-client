@@ -45,6 +45,7 @@ import {
   ListCardTitle,
 } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { play } from '@/lib/sounds/play';
 
 /** Connector shapes come from the contract package (pins ≥ 0.232.73). */
@@ -652,7 +653,7 @@ export function ConnectorsClient() {
                     )}
                     <span className="text-xs text-muted-foreground">
                       {selected.integration.mcp.lastSyncAt
-                        ? `Last synced ${new Date(selected.integration.mcp.lastSyncAt).toLocaleString()}`
+                        ? `Last synced ${formatDateTime(selected.integration.mcp.lastSyncAt)}`
                         : 'Never synced'}
                     </span>
                   </div>

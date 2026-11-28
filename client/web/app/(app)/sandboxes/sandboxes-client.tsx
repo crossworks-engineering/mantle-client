@@ -32,7 +32,7 @@ import {
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-card';
-import { timeAgo } from '@mantle/web-ui/lib/format-datetime';
+import { formatDateTime, timeAgo } from '@mantle/web-ui/lib/format-datetime';
 import { useListNav } from '@/lib/use-list-nav';
 import { cn } from '@mantle/web-ui/lib/utils';
 
@@ -236,8 +236,8 @@ function SandboxDetail({
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-4">
         <Fact label="Image" value={sandbox.image} />
         <Fact label="Network" value={sandbox.network === 'full' ? 'full egress' : 'offline'} />
-        <Fact label="Created" value={new Date(sandbox.createdAt).toLocaleString()} />
-        <Fact label="Last used" value={new Date(sandbox.lastUsedAt).toLocaleString()} />
+        <Fact label="Created" value={formatDateTime(sandbox.createdAt)} />
+        <Fact label="Last used" value={formatDateTime(sandbox.lastUsedAt)} />
       </dl>
 
       <div>

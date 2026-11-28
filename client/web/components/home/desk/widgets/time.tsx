@@ -18,6 +18,12 @@ import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@mantle/web-ui/ui/toggle-group';
 import { useToast } from '@mantle/web-ui/ui/toast';
+import {
+  formatClock,
+  formatDayMonth,
+  formatLongDay,
+  formatMonthYear,
+} from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { useNow } from '@/components/use-now';
 import type { DeskWidgetId } from '@/lib/home-desk';
@@ -86,9 +92,7 @@ export function ClockWidget({
               face === 'analog' ? 'line-clamp-2' : 'truncate',
             )}
           >
-            {d
-              ? d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
-              : '\u00a0'}
+            {formatLongDay(d, '\u00a0')}
           </p>
         </div>
       </div>
@@ -96,27 +100,16 @@ export function ClockWidget({
   );
 }
 
-/** The hours and minutes large, and beside them on one line the seconds and
- *  AM or PM (when the locale's clock has them; a 24-hour locale has none).
- *  The time grows with the card, and the small part never wraps. */
+/** The hours and minutes large (24 hour), and beside them on one line the
+ *  seconds. The time grows with the card, and the small part never wraps. */
 function DigitalTime({ date }: { date: Date | null }) {
-  const parts = date
-    ? new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).formatToParts(date)
-    : [];
-  const hm = parts
-    .filter((p) => p.type !== 'dayPeriod')
-    .map((p) => p.value)
-    .join('')
-    .trim();
-  const period = parts.find((p) => p.type === 'dayPeriod')?.value;
   return (
     <div className="flex items-baseline gap-1.5 whitespace-nowrap pb-1 font-[family-name:var(--font-page-title)]">
       <span className="text-3xl font-semibold tabular-nums leading-none tracking-tight @[13rem]:text-4xl @[17rem]:text-5xl">
-        {hm || '--:--'}
+        {formatClock(date, '--:--')}
       </span>
       <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
         {date ? String(date.getSeconds()).padStart(2, '0') : ''}
-        {period ? <span className="ml-1 uppercase">{period}</span> : null}
       </span>
     </div>
   );
@@ -245,7 +238,7 @@ export function CalendarWidget({
           onClick={() => setOffset(0)}
           title="Back to this month"
         >
-          {month ? month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : ' '}
+          {month ? formatMonthYear(month) : ' '}
         </Button>
         <div className="flex flex-1 flex-col gap-3 @lg:flex-row">
           <div className="grid flex-1 grid-cols-7 content-start gap-0.5 text-center text-xs">
@@ -301,7 +294,7 @@ export function CalendarWidget({
                           className="flex items-baseline gap-2 rounded-md px-1 py-0.5 text-sm hover:bg-accent hover:text-accent-foreground"
                         >
                           <span className="w-12 shrink-0 text-xs tabular-nums text-muted-foreground">
-                            {at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                            {formatDayMonth(at)}
                           </span>
                           <span className="min-w-0 truncate">{e.title}</span>
                         </Link>

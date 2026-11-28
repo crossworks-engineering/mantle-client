@@ -1,4 +1,5 @@
 import type { TaskPriority, TaskStatus } from '@mantle/client-types';
+import { formatClock, formatDayMonth } from '@mantle/web-ui/lib/format-datetime';
 
 /**
  * Task vocabulary shared by the list, board, detail and form. The const
@@ -113,13 +114,9 @@ export function dueLabel(iso: string, opts: { todayAsTime?: boolean } = {}): str
   const days = Math.round(diff / 86_400_000);
   if (Math.abs(days) < 1) {
     if (!opts.todayAsTime) return 'today';
-    return new Date(iso).toLocaleTimeString('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
+    return formatClock(iso);
   }
   if (days < 0) return `${Math.abs(days)}d ago`;
   if (days < 7) return `in ${days}d`;
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return formatDayMonth(iso);
 }

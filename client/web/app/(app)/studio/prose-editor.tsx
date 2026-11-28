@@ -13,6 +13,7 @@
 import { useCallback, useState } from 'react';
 import { History, Pencil, RotateCcw, Save, X } from 'lucide-react';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { Input } from '@mantle/web-ui/ui/input';
@@ -199,9 +200,7 @@ export function ProseEditor({
                 <div className="flex items-center justify-between gap-2 text-[13px]">
                   <span className="flex items-center gap-1.5">
                     <span className="font-semibold tabular-nums">v{v.version}</span>
-                    <span className="text-muted-foreground">
-                      {new Date(v.createdAt).toLocaleString()}
-                    </span>
+                    <span className="text-muted-foreground">{formatDateTime(v.createdAt)}</span>
                     {v.note && <span className="italic text-muted-foreground">· {v.note}</span>}
                   </span>
                   <span className="flex gap-1">

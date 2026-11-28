@@ -13,6 +13,7 @@ import {
   type AskHumanFormOption,
   type AskHumanFormQuestion,
 } from '@mantle/client-types';
+import { formatDate } from '@mantle/web-ui/lib/format-datetime';
 
 export type PendingRow = {
   id: string;
@@ -173,5 +174,5 @@ export function fmtRelative(iso: string): string {
   const hours = Math.round(mins / 60);
   if (hours < 24) return `${hours}h ago`;
   const days = Math.round(hours / 24);
-  return days < 7 ? `${days}d ago` : new Date(iso).toLocaleDateString('en-GB');
+  return days < 7 ? `${days}d ago` : formatDate(iso);
 }

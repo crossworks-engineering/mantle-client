@@ -2,6 +2,12 @@
  * The words and times the chat screen shows (Messenger V1 Phase 2), the pure
  * half. Pinned by format.test.ts.
  */
+import {
+  formatClock,
+  formatDayMonth,
+  formatDayMonthYear,
+  formatWeekday,
+} from '@mantle/web-ui/lib/format-datetime';
 import type { MessengerListRow, MessengerMessage, MessengerParticipant } from './dto';
 
 const MINUTE = 60_000;
@@ -15,10 +21,6 @@ function startOfDay(d: Date): number {
 /** Whole calendar days from `then` to `now` (0: the same day). */
 function daysBetween(then: Date, now: Date): number {
   return Math.round((startOfDay(now) - startOfDay(then)) / DAY);
-}
-
-function clock(d: Date): string {
-  return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 }
 
 function plural(n: number, word: string): string {
@@ -42,7 +44,7 @@ export function listTime(iso: string | null | undefined, now: Date = new Date())
   }
   if (days === 1) return 'Yesterday';
   if (days < 31) return plural(days, 'day');
-  return then.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return formatDayMonthYear(then);
 }
 
 /** The stamp between message groups: "Today 10:05", "Yesterday 10:05",
@@ -51,21 +53,16 @@ export function stampLabel(iso: string, now: Date = new Date()): string {
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return '';
   const days = daysBetween(then, now);
-  if (days === 0) return `Today ${clock(then)}`;
-  if (days === 1) return `Yesterday ${clock(then)}`;
-  const date = then.toLocaleDateString(undefined, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
-  });
-  return `${date}, ${clock(then)}`;
+  if (days === 0) return `Today ${formatClock(then)}`;
+  if (days === 1) return `Yesterday ${formatClock(then)}`;
+  const date =
+    then.getFullYear() === now.getFullYear() ? formatDayMonth(then) : formatDayMonthYear(then);
+  return `${formatWeekday(then)} ${date}, ${formatClock(then)}`;
 }
 
 /** The time under a bubble. */
 export function bubbleTime(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : clock(d);
+  return formatClock(iso, '');
 }
 
 /** Up to two initials for an avatar without a photo. */

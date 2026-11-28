@@ -1,6 +1,7 @@
 import { Gauge } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@mantle/web-ui/ui/card';
 import { formatCount } from '@mantle/web-ui/lib/format-bytes';
+import { formatDayMonth } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 import type { BrainCapacity, CapacityZone } from '@mantle/client-types';
 
@@ -110,10 +111,7 @@ function RetrievalLine({ retrieval }: { retrieval: RetrievalScore | null | undef
         Retrieval not measured yet. Add a note tagged recall-eval-cases to score it weekly.
       </p>
     );
-  const day = new Date(retrieval.at).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-  });
+  const day = formatDayMonth(retrieval.at);
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs">
       <span className="text-muted-foreground">Retrieval, last check {day}</span>

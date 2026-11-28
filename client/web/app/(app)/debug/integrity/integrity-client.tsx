@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { useToast } from '@mantle/web-ui/ui/toast';
-import { localDay } from '@mantle/web-ui/lib/format-datetime';
+import { formatDateTime, localDay } from '@mantle/web-ui/lib/format-datetime';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -202,7 +202,7 @@ function LandedRow({
           </span>
           <span
             className="shrink-0 text-[11px] tabular-nums text-muted-foreground"
-            title={new Date(item.updatedAt).toLocaleString()}
+            title={formatDateTime(item.updatedAt)}
           >
             {relTime(item.updatedAt)}
           </span>
@@ -262,9 +262,7 @@ function LandedRow({
           )}
           <div className="flex gap-2 pt-1 text-muted-foreground">
             <span className="w-24 shrink-0">added</span>
-            <span className="tabular-nums text-foreground">
-              {new Date(item.createdAt).toLocaleString()}
-            </span>
+            <span className="tabular-nums text-foreground">{formatDateTime(item.createdAt)}</span>
           </div>
           <a href={`/nodes/${item.nodeId}/history`} className="inline-block pt-1 underline">
             node biography →

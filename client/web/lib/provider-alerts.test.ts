@@ -31,9 +31,13 @@ const outage = (over: Partial<ProviderAlert> = {}): ProviderAlert => ({
 describe('provider alert words (the 2026-10-04 no-credits case)', () => {
   it('says what fails, since when, why, what it does, and how many wait', () => {
     const a = outage();
-    expect(alertHeadline(a, NOW)).toMatch(
-      // The time is in the viewer's locale (08:14, or 08:14 AM).
-      /^Embeddings are failing since \d{1,2}:\d\d(?:\s?[AP]M)?: The provider account has no credits or quota left\.$/,
+    // The time is 24 hour on every locale (formatClock).
+    expect(alertHeadline(a, NOW)).toBe(
+      'Embeddings are failing since 08:14: The provider account has no credits or quota left.',
+    );
+    // Not today: the day comes first.
+    expect(alertHeadline(a, new Date('2026-10-05T10:00:00'))).toMatch(
+      /^Embeddings are failing since 4 Oct, 08:14: /,
     );
     expect(alertImpact(a)).toBe(
       'New files are not indexed and search has less context. 30 items wait.',

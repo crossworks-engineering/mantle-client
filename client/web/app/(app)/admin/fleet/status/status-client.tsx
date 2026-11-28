@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, RefreshCw } from 'lucide-react';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
+import { formatTime } from '@mantle/web-ui/lib/format-datetime';
 import { Button } from '@mantle/web-ui/ui/button';
 import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
@@ -191,7 +192,7 @@ function Status({ data }: { data: FleetOverview }) {
             <div className="ml-auto flex shrink-0 items-center gap-2">
               {current?.state === 'ok' && (
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  Read {new Date(current.at).toLocaleTimeString()}
+                  Read {formatTime(current.at)}
                 </span>
               )}
               <Button

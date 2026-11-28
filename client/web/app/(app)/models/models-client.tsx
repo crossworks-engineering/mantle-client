@@ -47,6 +47,7 @@ import { ModelsNav } from './models-nav';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { ListCard, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import type { ExplorerModel, ModelSort } from '@mantle/client-types';
+import { formatDate } from '@mantle/web-ui/lib/format-datetime';
 import { copyText } from '@mantle/web-ui/lib/secure-context-fallbacks';
 import { JsonView } from '@mantle/web-ui/ui/json-view';
 import { play } from '@/lib/sounds/play';
@@ -507,10 +508,7 @@ function ModelDetail({ model, provider }: { model: ExplorerModel; provider?: Pro
         <Fact label="Modality" value={model.modality ?? '—'} />
         <Fact label="Input / 1M" value={fmtPrice(model.inputPricePerM)} />
         <Fact label="Output / 1M" value={fmtPrice(model.outputPricePerM)} />
-        <Fact
-          label="Released"
-          value={model.created ? new Date(model.created).toLocaleDateString() : '—'}
-        />
+        <Fact label="Released" value={model.created ? formatDate(model.created) : '—'} />
       </div>
 
       {model.extraPricing && model.extraPricing.length > 0 && (

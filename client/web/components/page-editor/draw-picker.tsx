@@ -8,6 +8,7 @@ import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
+import { formatDate } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 
 /**
@@ -210,7 +211,7 @@ export function DrawPicker({ editor }: { editor: Editor }) {
                 )
               }
               title={row.title}
-              subtitle={`Edited ${new Date(row.updatedAt).toLocaleDateString()}`}
+              subtitle={`Edited ${formatDate(row.updatedAt)}`}
             />
           ))}
           {rows.length === 0 && (

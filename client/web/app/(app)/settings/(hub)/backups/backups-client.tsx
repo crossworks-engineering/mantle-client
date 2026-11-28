@@ -17,6 +17,7 @@ import { useState, useTransition } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DatabaseBackup, FolderOpen } from 'lucide-react';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@mantle/web-ui/ui/card';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Label } from '@mantle/web-ui/ui/label';
@@ -237,15 +238,15 @@ function BackupsView({ data }: { data: BackupsData }) {
             >
               {status.ok ? (
                 <>
-                  Last backup succeeded {new Date(status.lastRunAt).toLocaleString()} (
+                  Last backup succeeded {formatDateTime(status.lastRunAt)} (
                   {status.bytes ? fmtBytes(status.bytes) : '—'}, {status.trigger})
                 </>
               ) : (
                 <>
                   Last backup <span className="font-medium">failed</span>{' '}
-                  {new Date(status.lastRunAt).toLocaleString()}: {status.error}
+                  {formatDateTime(status.lastRunAt)}: {status.error}
                   {status.lastSuccessAt && (
-                    <> — last good dump {new Date(status.lastSuccessAt).toLocaleString()}</>
+                    <> — last good dump {formatDateTime(status.lastSuccessAt)}</>
                   )}
                 </>
               )}
@@ -261,7 +262,7 @@ function BackupsView({ data }: { data: BackupsData }) {
                 <li key={d.name} className="flex items-center justify-between gap-4 py-2">
                   <span className="truncate font-mono">{d.name}</span>
                   <span className="shrink-0 text-muted-foreground">
-                    {fmtBytes(d.bytes)} · {new Date(d.mtime).toLocaleString()}
+                    {fmtBytes(d.bytes)} · {formatDateTime(d.mtime)}
                   </span>
                 </li>
               ))}

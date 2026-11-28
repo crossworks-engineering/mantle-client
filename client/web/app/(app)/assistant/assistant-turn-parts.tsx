@@ -7,7 +7,7 @@
  * already standalone, just living in the wrong file. No signatures changed.
  */
 import { FileText, Image as ImageIcon, MapPin, Mic, Send } from 'lucide-react';
-import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
+import { formatDateTime, formatTime } from '@mantle/web-ui/lib/format-datetime';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
 import type { Artifact, Message, StoredAttachment } from './assistant-turns';
 import { splitSentContext } from './assistant-turns';
@@ -40,7 +40,7 @@ export function PromptCard({ message }: { message: Message }) {
           className="text-[10px] text-muted-foreground"
           title={formatDateTime(message.createdAt)}
         >
-          {new Date(message.createdAt).toLocaleTimeString()}
+          {formatTime(message.createdAt)}
         </span>
       </div>
       {typed && <p className="whitespace-pre-wrap break-words text-foreground">{typed}</p>}

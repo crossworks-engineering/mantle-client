@@ -12,7 +12,7 @@
  */
 
 import Link from 'next/link';
-import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
+import { formatDate, formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { formatDuration, formatMicroUsd } from '@mantle/web-ui/traces-format';
 import type { NodeBiographyView } from '@mantle/client-types';
 import type { TraceDetail, TraceStepSummary } from '@mantle/web-ui/traces-format';
@@ -370,5 +370,5 @@ function timeAgo(iso: string): string {
   if (sec < 86_400) return `${Math.round(sec / 3600)}h ago`;
   const days = Math.round(sec / 86_400);
   if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return formatDate(iso);
 }

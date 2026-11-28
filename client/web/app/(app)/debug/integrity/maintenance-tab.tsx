@@ -25,6 +25,7 @@ import {
 import { Button } from '@mantle/web-ui/ui/button';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { useToast } from '@mantle/web-ui/ui/toast';
+import { formatDateTime, formatTime } from '@mantle/web-ui/lib/format-datetime';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import type {
   MaintenanceOverview,
@@ -370,8 +371,7 @@ export function MaintenanceView() {
             </h2>
             <StatePill run={run} />
             <span className="text-xs text-muted-foreground">
-              {run.live ? 'live' : 'dry-run'} · started{' '}
-              {new Date(run.startedAt).toLocaleTimeString()}
+              {run.live ? 'live' : 'dry-run'} · started {formatTime(run.startedAt)}
             </span>
             {running ? (
               <Button size="sm" variant="outline" className="ml-auto" onClick={cancel}>
@@ -424,7 +424,7 @@ export function MaintenanceView() {
                       {h.state}
                     </td>
                     <td className="p-2 whitespace-nowrap text-muted-foreground">
-                      {new Date(h.startedAt).toLocaleString()}
+                      {formatDateTime(h.startedAt)}
                     </td>
                     <td className="p-2 whitespace-nowrap text-muted-foreground">
                       {formatDuration(h.startedAt, h.finishedAt)}

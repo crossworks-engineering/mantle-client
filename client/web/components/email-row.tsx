@@ -1,4 +1,9 @@
 import Link from 'next/link';
+import {
+  formatClock,
+  formatDayMonth,
+  formatDayMonthYear,
+} from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 
 interface RowProps {
@@ -56,19 +61,14 @@ export function EmailRow(props: RowProps) {
   );
 }
 
-/** Today → "14:23", this year → "May 14", older → "May 14 2024". */
+/** Today → "14:23", this year → "14 May", older → "14 May 2024". */
 function formatDate(d: Date): string {
   const now = new Date();
   const sameDay =
     d.getFullYear() === now.getFullYear() &&
     d.getMonth() === now.getMonth() &&
     d.getDate() === now.getDate();
-  if (sameDay) {
-    return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  }
+  if (sameDay) return formatClock(d);
   const sameYear = d.getFullYear() === now.getFullYear();
-  if (sameYear) {
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  }
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  return sameYear ? formatDayMonth(d) : formatDayMonthYear(d);
 }

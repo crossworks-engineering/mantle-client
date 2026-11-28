@@ -58,6 +58,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { formatDayMonthYear } from '@mantle/web-ui/lib/format-datetime';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
@@ -1094,13 +1095,7 @@ function DateCell({
         >
           <Calendar className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           {date ? (
-            <span className="truncate">
-              {date.toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-              })}
-            </span>
+            <span className="truncate">{formatDayMonthYear(date)}</span>
           ) : (
             <span className="text-muted-foreground">—</span>
           )}

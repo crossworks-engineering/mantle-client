@@ -24,6 +24,7 @@ import { useListNav } from '@/lib/use-list-nav';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { formatDayTime, formatWeekday } from '@mantle/web-ui/lib/format-datetime';
 import { TagPill } from '@mantle/web-ui/tag-pill';
 import { ListCard, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import { useNow } from '@/components/use-now';
@@ -57,16 +58,9 @@ const GROUP_LABEL: Record<DayGroup, string> = {
   past: 'Past',
 };
 
-/** Date label for a card — pinned to en-GB so SSR matches the client. */
+/** Date label for a card: 'Tue 19 May, 10:38'. */
 function fmt(iso: string): string {
-  return new Date(iso).toLocaleString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: false,
-  });
+  return `${formatWeekday(iso)} ${formatDayTime(iso)}`;
 }
 
 type EventsListResponse = {

@@ -165,9 +165,7 @@ export function JourneyClient({
                   {it.title && <p className="truncate text-xs text-muted-foreground">{it.title}</p>}
                 </div>
                 <div className="hidden shrink-0 text-right text-[11px] text-muted-foreground sm:block">
-                  <div title={formatDateTime(it.startedAt)}>
-                    {new Date(it.startedAt).toLocaleString()}
-                  </div>
+                  <div title={formatDateTime(it.startedAt)}>{formatDateTime(it.startedAt)}</div>
                   <div className="font-mono">
                     {it.stepCount} steps · {formatDuration(it.durationMs)} ·{' '}
                     {formatMicroUsd(it.costMicroUsd)}

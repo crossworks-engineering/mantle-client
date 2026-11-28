@@ -13,6 +13,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react';
+import { formatClock } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { AiThinkingOrb } from '@/components/ai-thinking-orb';
@@ -102,15 +103,6 @@ function formatTokens(n: number): string {
   if (n < 1000) return String(n);
   const k = n / 1000;
   return `${k >= 10 ? Math.round(k) : k.toFixed(1)}k`;
-}
-
-/** Local clock time ("2:34 PM") — shown on the frozen record so the turn is
- *  timestamped at a glance. Empty string for an unparseable value. */
-function formatClock(ts: string | number | Date): string {
-  const d = ts instanceof Date ? ts : new Date(ts);
-  return Number.isNaN(d.getTime())
-    ? ''
-    : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
 /** The live "1m 23s · ~234 tokens · Thinking…" status line: a real elapsed
@@ -318,7 +310,8 @@ export function ThoughtTrail({
   const summary: string[] = [`${steps.length} step${steps.length === 1 ? '' : 's'}`];
   if (durationMs != null) summary.push(formatElapsed(durationMs));
   if (tokens != null) summary.push(`${formatTokens(tokens)} tokens`);
-  const clock = timestamp != null ? formatClock(timestamp) : '';
+  // The clock time ("14:34"), so the turn is timestamped at a glance.
+  const clock = formatClock(timestamp, '');
   if (clock) summary.push(clock);
 
   return (

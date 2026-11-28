@@ -10,6 +10,7 @@ import { Button } from '@mantle/web-ui/ui/button';
 import { Checkbox } from '@mantle/web-ui/ui/checkbox';
 import { Skeleton } from '@mantle/web-ui/ui/skeleton';
 import { useToast } from '@mantle/web-ui/ui/toast';
+import { formatDayMonth, timeAgo } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 import type { AppTint } from '@mantle/client-types/app-nav';
 import type { TreeItem, TreeKind } from '@mantle/web-ui/types/tree';
@@ -51,19 +52,6 @@ function usePinToggle(kind: TreeKind) {
       toast.error(item.pinned ? 'Could not unpin it' : 'Could not pin it');
     }
   };
-}
-
-function relTime(iso: string): string {
-  const ms = Date.now() - Date.parse(iso);
-  if (!Number.isFinite(ms)) return '';
-  const min = Math.round(ms / 60_000);
-  if (min < 1) return 'now';
-  if (min < 60) return `${min}m`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `${h}h`;
-  const d = Math.round(h / 24);
-  if (d < 7) return `${d}d`;
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
 
 function OpenScreen({ kind }: { kind: TreeKind }) {
@@ -137,7 +125,7 @@ export function KindWidget({
                   <Pin className="size-3 shrink-0 text-muted-foreground" aria-label="Pinned" />
                 ) : (
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                    {relTime(item.updatedAt)}
+                    {timeAgo(item.updatedAt)}
                   </span>
                 )}
               </Link>
@@ -250,7 +238,7 @@ export function TasksWidget({
                       late ? 'text-destructive-ink' : 'text-muted-foreground',
                     )}
                   >
-                    {due.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}
+                    {formatDayMonth(due)}
                   </span>
                 ) : null}
               </li>
@@ -467,7 +455,7 @@ export function StickyNotesWidget({
                       </span>
                     ) : null}
                     <span className="mt-auto pt-1 text-[10px] uppercase tracking-wide opacity-60">
-                      {relTime(n.updatedAt)}
+                      {timeAgo(n.updatedAt)}
                     </span>
                   </Link>
                 </li>

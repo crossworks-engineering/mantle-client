@@ -9,6 +9,8 @@
  * The `reason` is fixed text the brain picks by error code, never provider
  * text, so it is safe on a banner. Pure helpers only: no DOM here.
  */
+import { formatClock, formatDayTime } from '@mantle/web-ui/lib/format-datetime';
+
 /**
  * One open outage. Mirrors `ProviderAlert` in @mantle/client-types (mantle
  * 0.238; `model_policy` 0348, `decision` decider plan Part 3): declared here
@@ -85,9 +87,7 @@ export function alertProbes(a: ProviderAlert): boolean {
 export function sinceText(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  const time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-  if (d.toDateString() === now.toDateString()) return time;
-  return `${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${time}`;
+  return d.toDateString() === now.toDateString() ? formatClock(d) : formatDayTime(d);
 }
 
 /** The short rail label: "Embeddings are failing". */

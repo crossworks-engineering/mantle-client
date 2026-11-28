@@ -56,7 +56,13 @@ describe('the last failure', () => {
   });
 
   it('says still failing, a blip so far, or fixed since', () => {
-    expect(lastFailureHeadline(f(), now)).toMatch(/^Failing on ~typesafe\/jev-latest since /);
+    // Times are 24 hour on every locale; a day that is not today leads.
+    expect(lastFailureHeadline(f(), now)).toBe(
+      'Failing on ~typesafe/jev-latest since 08:00 (last at 09:00).',
+    );
+    expect(lastFailureHeadline(f(), new Date('2026-11-04T10:00:00'))).toBe(
+      'Failing on ~typesafe/jev-latest since 3 Nov, 08:00 (last at 3 Nov, 09:00).',
+    );
     expect(lastFailureHeadline(f({ resolvedAt: '2026-11-03T09:30:00' }), now)).toMatch(
       /^Last failure on ~typesafe\/jev-latest at .*It works again since /,
     );

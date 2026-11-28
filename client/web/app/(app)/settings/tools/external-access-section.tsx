@@ -20,6 +20,7 @@ import {
   AlertDialogTitle,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { useToast } from '@mantle/web-ui/ui/toast';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { blockedReason, toolAccessCopy } from '@/lib/tool-access-copy';
 
 /**
@@ -127,8 +128,7 @@ export function ExternalAccessSection({
       {note}
       {on && state && (
         <p className="text-xs text-muted-foreground">
-          Confirmed read-only by {who(state)} on{' '}
-          {new Date(state.confirmedReadOnlyAt).toLocaleString()}.
+          Confirmed read-only by {who(state)} on {formatDateTime(state.confirmedReadOnlyAt)}.
         </p>
       )}
       {stale && (

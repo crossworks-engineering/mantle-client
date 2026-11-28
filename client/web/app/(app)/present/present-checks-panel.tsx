@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, ScanSearch } from 'lucide-react';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import type {
@@ -176,7 +177,7 @@ function CropThumb({ id, label }: { id: string; label: string }) {
 
 function CheckRow({ item }: { item: PresentCheckItemDTO }) {
   const answer = ANSWER[item.answer];
-  const when = new Date(item.checkedAt);
+  const when = formatDateTime(item.checkedAt, '');
   return (
     <li className="flex gap-3 px-3 py-2">
       <div className="flex shrink-0 gap-1">
@@ -211,7 +212,7 @@ function CheckRow({ item }: { item: PresentCheckItemDTO }) {
         {item.reason && <p className="text-muted-foreground">{item.reason}</p>}
         <p className="text-xs text-muted-foreground">
           {item.model}
-          {Number.isNaN(when.getTime()) ? '' : ` · ${when.toLocaleString()}`}
+          {when ? ` · ${when}` : ''}
         </p>
       </div>
     </li>

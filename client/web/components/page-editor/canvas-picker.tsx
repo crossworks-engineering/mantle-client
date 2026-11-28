@@ -8,6 +8,7 @@ import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
+import { formatDate } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 
 /**
@@ -174,7 +175,7 @@ export function CanvasPicker({ editor }: { editor: Editor }) {
                     selected === i ? 'text-accent-foreground' : 'text-muted-foreground',
                   )}
                 >
-                  Edited {new Date(row.updatedAt).toLocaleDateString()}
+                  Edited {formatDate(row.updatedAt)}
                 </span>
               </span>
             </RowButton>

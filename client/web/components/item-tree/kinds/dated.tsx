@@ -1,4 +1,5 @@
 import { CalendarDays, Check } from 'lucide-react';
+import { formatClock, formatDateTime, formatDayMonth } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
 import type { TreeItem } from '@mantle/web-ui/types/tree';
 import type { TreeKindAdapter } from './types';
@@ -16,12 +17,10 @@ import type { TreeKindAdapter } from './types';
 export function dateToken(iso: string, now = Date.now()): string {
   const at = new Date(iso);
   const days = Math.round((at.getTime() - now) / 86_400_000);
-  if (Math.abs(days) < 1) {
-    return at.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-  }
+  if (Math.abs(days) < 1) return formatClock(at);
   if (days < 0 && days > -7) return `${-days}d ago`;
   if (days > 0 && days < 7) return `in ${days}d`;
-  return at.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return formatDayMonth(at);
 }
 
 /** Past its due date and not done. */
@@ -52,7 +51,7 @@ export const tasksAdapter: TreeKindAdapter = {
     const overdue = isOverdue(item);
     return (
       <span
-        title={`Due ${new Date(due).toLocaleString('en-GB')}`}
+        title={`Due ${formatDateTime(due)}`}
         className={cn(
           'flex items-center gap-1 text-[11px] tabular-nums',
           overdue ? 'text-destructive-ink' : 'text-muted-foreground',
@@ -78,7 +77,7 @@ export const eventsAdapter: TreeKindAdapter = {
     if (!start) return null;
     return (
       <span
-        title={new Date(start).toLocaleString('en-GB')}
+        title={formatDateTime(start)}
         className="text-[11px] tabular-nums text-muted-foreground"
       >
         {dateToken(start)}

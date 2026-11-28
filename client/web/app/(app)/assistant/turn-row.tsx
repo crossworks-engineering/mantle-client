@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
+import { formatDateTime, formatTime } from '@mantle/web-ui/lib/format-datetime';
 import { CopyButton } from '@mantle/web-ui/copy-button';
 import { AiThinkingOrb } from '@/components/ai-thinking-orb';
 import { ThoughtTrail } from '@/components/assistant/thought-trail';
@@ -160,7 +160,7 @@ export const TurnRow = memo(function TurnRow({
                 <div className="mt-1.5 flex items-center justify-between gap-2 pointer-events-none opacity-0 transition-opacity group-hover/turn:pointer-events-auto group-hover/turn:opacity-100">
                   <div className="flex items-baseline gap-2 text-[10px] text-muted-foreground">
                     <span title={formatDateTime(turn.response.createdAt)}>
-                      {new Date(turn.response.createdAt).toLocaleTimeString()}
+                      {formatTime(turn.response.createdAt)}
                     </span>
                     {turn.response.model && (
                       <code className="font-mono">{turn.response.model}</code>

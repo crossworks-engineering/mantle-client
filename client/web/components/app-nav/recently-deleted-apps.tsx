@@ -8,6 +8,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { formatDayMonth } from '@mantle/web-ui/lib/format-datetime';
 import { Button } from '@mantle/web-ui/ui/button';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import {
@@ -18,10 +19,6 @@ import {
   deletedAppRestorePath,
   type DeletedApp,
 } from '@/lib/space-apps';
-
-function fmtDay(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
 
 /** The brain's trash of apps, at the foot of the list. Hidden on a brain
  *  without the route, and while it is empty. */
@@ -61,7 +58,7 @@ export function RecentlyDeletedApps() {
             <div className="min-w-0 flex-1">
               <span className="block truncate text-sm">{d.title || 'Untitled'}</span>
               <span className="block text-xs text-muted-foreground">
-                {deletedAppLine(d, fmtDay)}
+                {deletedAppLine(d, (iso) => formatDayMonth(iso))}
               </span>
             </div>
             <Button

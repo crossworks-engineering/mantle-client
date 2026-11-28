@@ -1,4 +1,5 @@
 import type { NavItem } from '@mantle/web-ui/layout/nav-items';
+import { formatMonthYear } from '@mantle/web-ui/lib/format-datetime';
 import type { SearchChunkHit, SearchNodeHit } from '@mantle/client-types';
 
 /**
@@ -46,7 +47,7 @@ export function relativeUpdatedAt(iso: string, now: number = Date.now()): string
   const d = Math.round(h / 24);
   if (d < 7) return `${d}d`;
   if (d < 60) return `${Math.round(d / 7)}w`;
-  return new Date(t).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+  return formatMonthYear(t);
 }
 
 /** Row display title — search results can carry a null/empty title. */

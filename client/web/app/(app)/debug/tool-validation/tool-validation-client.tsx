@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
+import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { Badge } from '@mantle/web-ui/ui/badge';
 import {
@@ -142,7 +143,7 @@ export function ToolValidationClient() {
                       )}
                     </td>
                     <td className="px-3 py-2 text-right text-xs text-muted-foreground">
-                      {new Date(t.lastAt).toLocaleString()}
+                      {formatDateTime(t.lastAt)}
                     </td>
                   </tr>
                 ))}
@@ -189,7 +190,7 @@ export function ToolValidationClient() {
                     </Badge>
                   )}
                   <span className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
-                    {new Date(e.startedAt).toLocaleString()}
+                    {formatDateTime(e.startedAt)}
                     <Link className="underline hover:text-foreground" href={`/traces/${e.traceId}`}>
                       trace
                     </Link>

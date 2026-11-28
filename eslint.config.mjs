@@ -103,6 +103,22 @@ function cookieReaches() {
   }));
 }
 
+const DATE_MESSAGE =
+  'Print dates and times with a helper from @mantle/web-ui/lib/format-datetime (one format, en-GB, 24 hour); add a named helper there for a new shape.';
+
+/**
+ * The selectors for a date or time printed outside the one format module: a
+ * call of toLocaleDateString or toLocaleTimeString on anything. Not
+ * toLocaleString: numbers use it too, so a date printed with it is caught in
+ * review, not here.
+ */
+function localeDatePrints() {
+  return ['toLocaleDateString', 'toLocaleTimeString'].map((name) => ({
+    selector: `CallExpression[callee.property.name='${name}']`,
+    message: DATE_MESSAGE,
+  }));
+}
+
 export default tseslint.config(
   {
     // Build output, deps, generated/vendored — never linted.
@@ -338,12 +354,25 @@ export default tseslint.config(
     // any object's `.cookie` or `['cookie']`, a destructured `{ cookie }`,
     // 'cookie' named to Reflect or Object.getOwnPropertyDescriptor, and the
     // Cookie Store API.
+    //
+    // The same rule carries the date ban, because a later block that set
+    // `no-restricted-syntax` again would replace this one, not add to it.
+    // A date or time is printed by @mantle/web-ui/lib/format-datetime only,
+    // so 03/04 is the same day on every screen: toLocaleDateString and
+    // toLocaleTimeString are refused in the client (the module prints with
+    // Intl.DateTimeFormat). The block after this one gives the cookie file
+    // the date ban.
     files: ['client/web/**/*.{ts,tsx}', 'packages/web-ui/**/*.{ts,tsx}'],
     ignores: ['packages/web-ui/src/ui-prefs.ts', '**/*.test.ts', '**/*.test.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', ...cookieReaches()],
+      'no-restricted-syntax': ['error', ...cookieReaches(), ...localeDatePrints()],
       'no-restricted-globals': ['error', { name: 'cookieStore', message: COOKIE_MESSAGE }],
     },
+  },
+  {
+    // The cookie file is free of the cookie ban only, not of the date ban.
+    files: ['packages/web-ui/src/ui-prefs.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...localeDatePrints()] },
   },
   {
     // The published contract/browser-safe packages are self-contained by
