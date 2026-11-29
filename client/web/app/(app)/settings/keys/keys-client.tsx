@@ -57,16 +57,11 @@ type KeyRow = {
   service: string;
   label: string;
   masked: string;
-  /** Anthropic keys: the workspace id sent with every call. Absent from an
-   *  older brain. */
+  /** Anthropic keys: the workspace id sent with every call. */
   anthropicWorkspaceId?: string | null;
   lastUsed: string | null;
   updatedAt: string;
 };
-
-/** What the brain's key store can carry. An older brain sends none, and the
- *  form then shows no field it would drop. */
-type KeyFeatures = { anthropicWorkspaceId?: boolean };
 
 /** As the brain checks it (and its table): ASCII letters, digits, _ and -,
  *  at most 128 of them, so the id is always a legal header value. */
@@ -80,7 +75,7 @@ function workspaceIdProblem(value: string): string | undefined {
 
 /** A non-LLM service the brain's runtime can consume a key for (firecrawl,
  *  mapbox, …). Served by GET /api/keys so the list is brain-versioned — no
- *  contract-package release needed to add one. Older brains omit the field. */
+ *  contract-package release needed to add one. */
 type KnownService = {
   service: string;
   label: string;
@@ -114,10 +109,7 @@ export function KeysClient() {
   const toast = useToast();
   const keysQuery = useQuery({
     queryKey: ['keys'],
-    queryFn: () =>
-      apiFetch<{ keys: KeyRow[]; knownServices?: KnownService[]; features?: KeyFeatures }>(
-        '/api/keys',
-      ),
+    queryFn: () => apiFetch<{ keys: KeyRow[]; knownServices: KnownService[] }>('/api/keys'),
   });
   const [keys, setKeys] = useState<KeyRow[]>([]);
   const [pending, startTransition] = useTransition();
@@ -299,8 +291,7 @@ export function KeysClient() {
   }
 
   const isCustom = service === CUSTOM_SERVICE;
-  const supportsWorkspaceId = keysQuery.data?.features?.anthropicWorkspaceId === true;
-  const showWorkspaceField = supportsWorkspaceId && service === 'anthropic';
+  const showWorkspaceField = service === 'anthropic';
   const effectiveService = (isCustom ? customService : service).trim().toLowerCase();
   const provider = SUPPORTED_PROVIDERS.find((p) => p.id === service);
   const knownServices = keysQuery.data?.knownServices ?? [];
@@ -620,7 +611,6 @@ export function KeysClient() {
                 setRotateValue('');
               }}
               onDelete={() => setDeleteTarget(selectedKey)}
-              supportsWorkspaceId={supportsWorkspaceId}
               onWorkspaceSaved={(id, value) => {
                 setKeys((prev) =>
                   prev.map((k) => (k.id === id ? { ...k, anthropicWorkspaceId: value } : k)),
@@ -740,7 +730,6 @@ function KeyDetail({
   onTest,
   onRotate,
   onDelete,
-  supportsWorkspaceId,
   onWorkspaceSaved,
 }: {
   row: KeyRow;
@@ -749,7 +738,6 @@ function KeyDetail({
   onTest: () => void;
   onRotate: () => void;
   onDelete: () => void;
-  supportsWorkspaceId: boolean;
   onWorkspaceSaved: (id: string, value: string | null) => void;
 }) {
   const provider = SUPPORTED_PROVIDERS.find((p) => p.id === row.service);
@@ -801,7 +789,7 @@ function KeyDetail({
         </p>
       )}
 
-      {supportsWorkspaceId && row.service === 'anthropic' && (
+      {row.service === 'anthropic' && (
         // Keyed by row and stored value, so another key or a saved change
         // starts the field from what the brain holds.
         <WorkspaceIdField
