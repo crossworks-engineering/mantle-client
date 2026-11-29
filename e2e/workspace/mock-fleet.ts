@@ -102,9 +102,6 @@ export type MockFleet = {
   keyAnswers: Record<string, { ok: boolean; reason: string | null }>;
   /** Every key call body the brain was sent. */
   keySent: Record<string, unknown>[];
-  /** Phase 3: false leaves factsAt off the box rows and answers the matrix
-   *  404, so a screen shows no facts; withMatrix turns it on. */
-  matrixOn: boolean;
   /** Each box's last good facts and the last read's reason, by box id. */
   facts: Record<string, { facts: Facts | null; factsReason: string | null }>;
   /** The `box` query of every matrix read ('' for the whole fleet). */
@@ -128,9 +125,6 @@ export type MockFleet = {
   defaultModel: { provider: string; keyId: string } | null;
   /** Every Default Model write body (null: a clear). */
   defaultModelSent: ({ provider: string; keyId: string } | null)[];
-  /** The admin channel (POST /api/fleet/tool): false is a Control Center
-   *  before it, whose route answers 404. */
-  toolOn: boolean;
   /** A box that does not run tools, by box id: its reason (e.g. scope). */
   toolRefused: Record<string, string>;
   /** What workspace_user_set answers per change, by box id then
@@ -157,9 +151,6 @@ export type MockFleet = {
     string,
     { people: PeopleList | null; peopleReason: string | null; logins: BanLogin[] | null }
   >;
-  /** Fleet sign-in (POST /api/fleet/sso): false is a Control Center before
-   *  it, whose route answers 404. */
-  ssoOn: boolean;
   /** Each box's sign-in status as the box would answer it, by box id;
    *  absent: the box does not answer (unreachable). */
   ssoStatus: Record<string, SsoStatus>;
@@ -206,9 +197,9 @@ type SsoStatus = {
   missing: string[];
   linked: number | null;
   active: number | null;
-  /** Absent: a box before the label (mantle 0399). */
-  label?: string;
-  labelFrom?: 'env' | 'row' | 'none';
+  /** The sign-in button's label and where it comes from (mantle 0399). */
+  label: string;
+  labelFrom: 'env' | 'row' | 'none';
 };
 
 /** The password the mock takes on a Fleet sign-in save. */
@@ -216,7 +207,6 @@ export const SSO_PASSWORD = 'the right password';
 
 /** Box A in setup mode with nothing set yet; box B does not answer. */
 export function withSso(f: MockFleet): MockFleet {
-  f.ssoOn = true;
   f.ssoStatus[FLEET_BOX.id] = {
     mode: 'setup',
     modeFrom: 'row',
@@ -395,6 +385,7 @@ export function boxAFacts(at: string): Facts {
         model: 'model-a',
         enabled: true,
         assigned: false,
+        endpoint: '',
       },
       {
         slug: null,
@@ -403,6 +394,7 @@ export function boxAFacts(at: string): Facts {
         model: 'model-a',
         enabled: true,
         assigned: true,
+        endpoint: '',
       },
       {
         slug: null,
@@ -411,19 +403,28 @@ export function boxAFacts(at: string): Facts {
         model: 'model-b',
         enabled: false,
         assigned: false,
+        endpoint: '',
       },
     ],
-    workers: [{ kind: 'extraction', provider: 'openrouter', model: 'model-c', enabled: true }],
+    workers: [
+      {
+        kind: 'extraction',
+        provider: 'openrouter',
+        model: 'model-c',
+        enabled: true,
+        default: true,
+        endpoint: '',
+      },
+    ],
     counts: { workspaces: 3, apps: 2 },
     backup: { lastRunAt: at, ok: true, lastSuccessAt: at },
   };
 }
 
-/** Turns the matrix on: Box A read just now, Box B's last read failed
+/** The matrix facts: Box A read just now, Box B's last read failed
  *  (`sig`) and its old facts stay, with a failed backup. */
 export function withMatrix(f: MockFleet): MockFleet {
   const old = boxAFacts(AT);
-  f.matrixOn = true;
   f.facts = {
     [FLEET_BOX.id]: { facts: boxAFacts(new Date().toISOString()), factsReason: null },
     [FLEET_BOX_B.id]: {
@@ -455,7 +456,6 @@ export const newMockFleet = (): MockFleet => ({
   keyState: {},
   keyAnswers: {},
   keySent: [],
-  matrixOn: false,
   facts: {},
   matrixReads: [],
   writesOn: false,
@@ -468,7 +468,6 @@ export const newMockFleet = (): MockFleet => ({
   ],
   defaultModel: null,
   defaultModelSent: [],
-  toolOn: false,
   toolRefused: {},
   memberRefusals: {},
   toolSent: [],
@@ -478,7 +477,6 @@ export const newMockFleet = (): MockFleet => ({
   usersPage: 150,
   toolCalls: {},
   people: {},
-  ssoOn: false,
   ssoStatus: {},
   ssoView: {},
   ssoSent: [],
@@ -573,7 +571,6 @@ export function withPeople(f: MockFleet): MockFleet {
   const a = PEOPLE.a;
   const b = PEOPLE.b;
   const at = new Date().toISOString();
-  f.toolOn = true;
   // Box A's five logins come in three pages.
   f.usersPage = 2;
   f.people = {
@@ -790,7 +787,7 @@ function overview(f: MockFleet) {
             keyResult: f.keyState[b.id]?.keyResult ?? null,
           }
         : {}),
-      ...(f.matrixOn ? { factsAt: f.facts[b.id]?.facts?.at ?? null } : {}),
+      factsAt: f.facts[b.id]?.facts?.at ?? null,
       ...(f.writesOn
         ? {
             writeJob: f.writeState[b.id]?.writeJob
@@ -834,7 +831,6 @@ export function fleetAnswer(
   if (!path.startsWith('/api/fleet')) return null;
   if (!f) return { status: 404, body: { error: 'not found' } };
   if (path === '/api/fleet/matrix' && method === 'GET') {
-    if (!f.matrixOn) return { status: 404, body: { error: 'not found' } };
     const one = query.get('box');
     f.matrixReads.push(one ?? '');
     const boxes = f.boxes
@@ -854,7 +850,6 @@ export function fleetAnswer(
   if (path === '/api/fleet/broadcasts') return broadcastAnswer(f, method, body);
   if (path === '/api/fleet/invite' && method === 'POST') return inviteAnswer(f, body);
   if (path === '/api/fleet/tool' && method === 'POST') {
-    if (!f.toolOn) return { status: 404, body: { error: 'not found' } };
     f.toolSent.push(body);
     // The route's reply: the answers that came (each handed out once), the
     // calls still on their way, and ids no box holds.
@@ -1126,7 +1121,6 @@ function runTool(
 
 /** POST /api/fleet/sso: every ask is answered at once (nothing pending). */
 function ssoAnswer(f: MockFleet, body: Record<string, unknown>): { status: number; body: unknown } {
-  if (!f.ssoOn) return { status: 404, body: { error: 'not found' } };
   const self = body.boxId === 'self' || (Array.isArray(body.boxIds) && body.boxIds[0] === 'self');
   if (self) f.ssoSelfSent.push(body);
   else f.ssoSent.push(body);
@@ -1207,18 +1201,11 @@ function ssoAnswer(f: MockFleet, body: Record<string, unknown>): { status: numbe
         output: { ok: !reason, ...(reason ? { reason } : {}), from, status: { ...status } },
       };
     }
-    // The box's rule for a label: a box before it refuses the whole save,
-    // mode off and a .env label line refuse it. acceptUnclear: the same for
-    // a box before it.
+    // The box's rule for a label: mode off and a .env label line refuse the
+    // whole save. acceptUnclear: the same.
     if (body.do === 'set' && (label !== undefined || body.acceptUnclear !== undefined)) {
       const reason =
-        status.labelFrom === undefined
-          ? 'bad-call'
-          : status.mode === 'off'
-            ? 'mode'
-            : status.labelFrom === 'env'
-              ? 'env-wins'
-              : null;
+        status.mode === 'off' ? 'mode' : status.labelFrom === 'env' ? 'env-wins' : null;
       if (reason) {
         f.ssoView[boxId] = {
           ...(prev ?? { test: null }),

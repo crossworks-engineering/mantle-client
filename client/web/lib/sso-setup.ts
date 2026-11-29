@@ -142,14 +142,12 @@ export function labelSourceText(from: SsoLabelFrom): string {
 }
 
 /** Why the label cannot be set here now, or null when it can: the mode is
- *  off, the box .env holds it, or the box runs a release before the label. */
+ *  off, or the box .env holds it. */
 export function labelLockedText(status: {
   mode: 'off' | 'setup' | 'optional' | 'required';
   labelFrom?: SsoLabelFrom;
 }): string | null {
   if (status.mode === 'off') return 'The label can be set once the mode is not off.';
-  if (status.labelFrom === undefined)
-    return 'The box runs an older release without the button label. Update it to set the label here.';
   if (status.labelFrom === 'env')
     return 'The box .env holds it (MANTLE_OIDC_LABEL), which always wins. Change it there.';
   return null;

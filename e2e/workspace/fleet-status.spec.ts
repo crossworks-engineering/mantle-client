@@ -25,12 +25,11 @@ const BOX_C = {
 };
 
 function withFleetStatus(f: MockFleet): MockFleet {
-  f.toolOn = true;
   f.boxes.push({ ...BOX_C });
   const own = statusAnswer('/api/box-status', newMockStatus()) as { box: Record<string, unknown> };
   f.boxStatus[FLEET_BOX.id] = {
     ...own.box,
-    build: { version: '0.602.0', gitSha: 'abcdef1', buildTime: null },
+    build: { version: '0.712.38', gitSha: 'abcdef1', buildTime: null },
   };
   f.toolRefused[FLEET_BOX_B.id] = 'scope';
   f.toolDelay[BOX_C.id] = 99;
@@ -72,7 +71,7 @@ test('the nav opens Fleet status: every box with its version and mark', async ({
   await expect(boxes(page).getByRole('listitem')).toHaveCount(4);
   await expect(boxes(page).getByRole('listitem').first()).toContainText('This box');
   await expect(box(page, 'This box')).toContainText('v0.500.19');
-  await expect(box(page, 'Box A')).toContainText('v0.602.0 · All normal');
+  await expect(box(page, 'Box A')).toContainText('v0.712.38 · All normal');
   await expect(box(page, 'box-b.example.invalid')).toContainText('Refuses calls');
   await expect(box(page, 'Box C')).toContainText('Late');
 

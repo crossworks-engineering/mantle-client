@@ -30,10 +30,6 @@ import {
 } from '@/lib/fleet-tool';
 import { refusalText } from '../fleet-section';
 
-/** The users_list read: each box's outcome, or `channel: false` while the
- *  Control Center has no admin channel. */
-type PeopleRead = { channel: false } | { channel: true; outcomes: BoxOutcome[] };
-
 /** users_list on many boxes, every page, at most 50 boxes per call (the
  *  route's cap). */
 async function readUsers(boxIds: readonly string[], followUps: number) {
@@ -43,7 +39,6 @@ async function readUsers(boxIds: readonly string[], followUps: number) {
     const r = await readAllUsers(part, (ids, args) =>
       runFleetTool(ids, USERS_LIST_TOOL, args, { followUps }),
     );
-    if (r === null) return null;
     out.push(...r);
   }
   return out;
@@ -59,10 +54,7 @@ export function usePeople(fleet: FleetOverview) {
   const key = useMemo(() => [...FLEET_PEOPLE_KEY, ids.join(',')], [ids]);
   const query = useQuery({
     queryKey: key,
-    queryFn: async (): Promise<PeopleRead> => {
-      const outcomes = await readUsers(ids, 0);
-      return outcomes === null ? { channel: false } : { channel: true, outcomes };
-    },
+    queryFn: () => readUsers(ids, 0),
     enabled: ids.length > 0,
     staleTime: 60_000,
     retry: 0,
@@ -71,8 +63,8 @@ export function usePeople(fleet: FleetOverview) {
   const kept = useRef(new Map<string, FleetPeople>());
   const read = query.data;
   const boxes = useMemo(() => {
-    if (!read || !read.channel) return [];
-    const out = peopleBoxes(fleet.boxes, read.outcomes, kept.current);
+    if (!read) return [];
+    const out = peopleBoxes(fleet.boxes, read, kept.current);
     for (const b of out) if (b.people && !b.peopleReason) kept.current.set(b.id, b.people);
     return out;
   }, [read, fleet.boxes]);
@@ -83,14 +75,7 @@ export function usePeople(fleet: FleetOverview) {
       if (boxIds.length === 0) return;
       let fresh: BoxOutcome[];
       try {
-        fresh =
-          (await readUsers(boxIds, 1)) ??
-          boxIds.map((boxId) => ({
-            boxId,
-            outcome: 'not-run' as const,
-            reason: 'no-channel',
-            output: undefined,
-          }));
+        fresh = await readUsers(boxIds, 1);
       } catch {
         fresh = boxIds.map((boxId) => ({
           boxId,
@@ -99,22 +84,16 @@ export function usePeople(fleet: FleetOverview) {
           output: undefined,
         }));
       }
-      queryClient.setQueryData<PeopleRead>(key, (old) => {
-        if (!old || !old.channel) return old;
-        const others = old.outcomes.filter((a) => !boxIds.includes(a.boxId));
-        return { channel: true, outcomes: [...others, ...fresh] };
+      queryClient.setQueryData<BoxOutcome[]>(key, (old) => {
+        if (!old) return old;
+        const others = old.filter((a) => !boxIds.includes(a.boxId));
+        return [...others, ...fresh];
       });
     },
     [queryClient, key],
   );
 
-  return {
-    query,
-    /** Null while loading; false: no admin channel on this Control Center. */
-    channel: read ? read.channel : null,
-    boxes,
-    reread,
-  };
+  return { query, boxes, reread };
 }
 
 /** What a send did: false when nothing ran; else every change's answer and
@@ -156,15 +135,7 @@ export function useMembersWrite(reread: (boxIds: string[]) => Promise<void>) {
                 },
                 { followUps: TOOL_FOLLOW_UPS },
               );
-              box =
-                r === null
-                  ? {
-                      boxId: call.boxId,
-                      outcome: 'not-run',
-                      reason: 'no-channel',
-                      output: undefined,
-                    }
-                  : r.find((a) => a.boxId === call.boxId.toLowerCase());
+              box = r.find((a) => a.boxId === call.boxId.toLowerCase());
             } catch {
               box = { boxId: call.boxId, outcome: 'unknown', reason: 'network', output: undefined };
             }

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   FLEET_TOOL_PATH,
-  isNoChannel,
-  NO_CHANNEL_TEXT,
   outcomeOf,
   parseToolReply,
   runFleetTool,
@@ -78,7 +76,6 @@ describe('fleet tool (the admin channel)', () => {
       'expired',
       'bad-call',
       'not-queued',
-      'no-channel',
       'forbidden',
       'too-large',
       'invalid',
@@ -118,19 +115,9 @@ describe('fleet tool (the admin channel)', () => {
     expect(toolReasonText('error')).toBe('The box hit an error while running it.');
     expect(toolReasonText('unreachable')).toBe('This box cannot reach the box over HTTPS.');
     expect(toolReasonText('sig')).toBe('The box holds another key. Copy the key line again.');
-    expect(toolReasonText('no-channel')).toBe(NO_CHANNEL_TEXT);
     for (const r of ['busy', 'replay', 'expired', 'size']) {
       expect(toolReasonText(r)).not.toBe('The box could not run it.');
     }
-  });
-
-  it('takes only the plain not-found as no channel (audit L7)', () => {
-    const e = (status: number, body?: unknown) => Object.assign(new Error('x'), { status, body });
-    expect(isNoChannel(e(404, { error: 'not found' }))).toBe(true);
-    expect(isNoChannel(e(405))).toBe(true);
-    expect(isNoChannel(e(404, { error: 'Box not found.' }))).toBe(false);
-    expect(isNoChannel(e(404, { error: 'not found', code: 'x' }))).toBe(false);
-    expect(isNoChannel(e(400, { error: 'not found' }))).toBe(false);
   });
 
   it('runs a call, follows up a pending one, and says what stays unknown', async () => {
@@ -184,7 +171,7 @@ describe('fleet tool (the admin channel)', () => {
     expect(left).toEqual([{ boxId: A, outcome: 'unknown', reason: 'pending', output: undefined }]);
   });
 
-  it('a timeout, a 400 and a missing route each end their own way (audit L9)', async () => {
+  it('a timeout and a 400 each end their own way (audit L9)', async () => {
     const hang: Send = (_body, signal) =>
       new Promise((_r, reject) =>
         signal.addEventListener('abort', () =>
@@ -200,10 +187,6 @@ describe('fleet tool (the admin channel)', () => {
     expect(await runFleetTool([A], USERS_LIST_TOOL, {}, { send: full })).toEqual([
       { boxId: A, outcome: 'not-run', reason: 'not-queued', output: undefined },
     ]);
-    const gone: Send = async () => {
-      throw Object.assign(new Error('not found'), { status: 404, body: { error: 'not found' } });
-    };
-    expect(await runFleetTool([A], USERS_LIST_TOOL, {}, { send: gone })).toBeNull();
     // Refused by the Control Center before queueing: not run, its own words (audit N6).
     for (const [status, code] of [
       [403, 'forbidden'],

@@ -57,7 +57,6 @@ async function readBox(id: string): Promise<BoxRead> {
       timeoutMs: BOX_READ_TIMEOUT_MS,
     },
   );
-  if (out === null) return { state: 'failed', reason: 'no-channel' };
   const one = out[0];
   if (!one || one.outcome !== 'ok') return { state: 'failed', reason: one?.reason ?? 'pending' };
   const box = parseBoxStatus(one.output);

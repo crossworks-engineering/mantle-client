@@ -206,7 +206,6 @@ describe('the sign-in button label', () => {
     expect(labelSourceText('none')).toBe('The default.');
     expect(signInButtonText('Contoso')).toBe('Sign in with Contoso');
     expect(labelLockedText({ mode: 'off', labelFrom: 'none' })).toContain('not off');
-    expect(labelLockedText({ mode: 'optional' })).toContain('older release');
     expect(labelLockedText({ mode: 'required', labelFrom: 'env' })).toContain('MANTLE_OIDC_LABEL');
     expect(labelLockedText({ mode: 'required', labelFrom: 'row' })).toBeNull();
     expect(LABEL_HELP).toContain('Single sign-on');

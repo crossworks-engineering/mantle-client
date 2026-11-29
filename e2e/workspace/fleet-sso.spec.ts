@@ -396,37 +396,6 @@ for (const mode of ['optional', 'required'] as const) {
   });
 }
 
-test('a resend with acceptUnclear refused again shows why, and asks no confirm again', async ({
-  page,
-}) => {
-  const box = api.fleet!.ssoStatus[FLEET_BOX.id]!;
-  box.mode = 'optional';
-  box.secret = 'row';
-  api.fleet!.ssoTest[FLEET_BOX.id] = 'unclear';
-  await signIn(page, 'admin');
-  await page.goto(`${SSO}?box=${FLEET_BOX.id}`);
-  const main = page.getByRole('main');
-  await main.getByLabel('Client secret').fill('the-new-secret');
-  await main.getByRole('button', { name: 'Save', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Your password').fill(SSO_PASSWORD);
-  await dialog.getByRole('button', { name: 'Save sign-in' }).click();
-  await dialog.getByRole('button', { name: 'I understand, continue' }).click();
-  // The box is rolled back to a release before acceptUnclear meanwhile.
-  delete box.labelFrom;
-  delete box.label;
-  await dialog.getByLabel('Your password').fill(SSO_PASSWORD);
-  await dialog.getByRole('button', { name: 'Save sign-in' }).click();
-  await expect(dialog).toHaveCount(0);
-  await expect(
-    main.getByText('cannot save a secret after an unclear Test, so nothing was saved', {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(sent('set').map((b) => b.acceptUnclear ?? null)).toEqual([null, true]);
-});
-
 test('a new secret refused as Secret refused shows why, with no confirm', async ({ page }) => {
   const box = api.fleet!.ssoStatus[FLEET_BOX.id]!;
   box.mode = 'optional';
@@ -500,7 +469,7 @@ test('the label: set and cleared with the password in any mode but off, and held
   ]);
 });
 
-test('the label: the .env wins, and a box a release behind takes none', async ({ page }) => {
+test('the label: the .env wins', async ({ page }) => {
   const box = api.fleet!.ssoStatus[FLEET_BOX.id]!;
   box.label = 'Contoso SSO';
   box.labelFrom = 'env';
@@ -512,30 +481,6 @@ test('the label: the .env wins, and a box a release behind takes none', async ({
   await expect(main.getByText('From the box .env.')).toBeVisible();
   await expect(field).toBeDisabled();
   await expect(main.getByText('MANTLE_OIDC_LABEL', { exact: false })).toBeVisible();
-
-  // A box a release behind sends no labelFrom: the field says so.
-  delete box.labelFrom;
-  delete box.label;
-  await main.getByRole('button', { name: 'Read status' }).first().click();
-  await expect(
-    main.getByText('older release without the button label', { exact: false }),
-  ).toBeVisible();
-  await expect(field).toBeDisabled();
-
-  // The box rolled back after the read: the save is refused whole.
-  box.label = 'Single sign-on';
-  box.labelFrom = 'none';
-  await main.getByRole('button', { name: 'Read status' }).first().click();
-  await expect(field).toBeEnabled();
-  delete box.labelFrom;
-  await field.fill('Contoso');
-  await main.getByRole('button', { name: 'Save', exact: true }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Your password').fill(SSO_PASSWORD);
-  await dialog.getByRole('button', { name: 'Save sign-in' }).click();
-  await expect(
-    main.getByText('Update the box to set the label.', { exact: false }).first(),
-  ).toBeVisible();
 });
 
 test('a mode set in the box .env cannot be raised from here', async ({ page }) => {
@@ -546,15 +491,6 @@ test('a mode set in the box .env cannot be raised from here', async ({ page }) =
   await expect(main.getByRole('button', { name: 'Turn on (optional)' })).toBeDisabled();
   await expect(main.getByText('Set in .env', { exact: false })).toBeVisible();
   await expect(main.getByText('from .env').first()).toBeVisible();
-});
-
-test('a Control Center before Fleet sign-in says so', async ({ page }) => {
-  api.fleet!.ssoOn = false;
-  await signIn(page, 'admin');
-  await page.goto(SSO);
-  await expect(
-    page.getByRole('main').getByText('This Control Center runs a release before Fleet sign-in.'),
-  ).toBeVisible();
 });
 
 // --- this box: the Control Center itself (the target `self`) ----------------------------

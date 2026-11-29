@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Search, UserPlus, Users } from 'lucide-react';
+import { Search, UserPlus } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,7 +34,6 @@ import {
 import {
   filterCounts,
   filterPeople,
-  agoText,
   groupPeople,
   PEOPLE_FILTERS,
   peopleReasonText,
@@ -42,28 +41,7 @@ import {
   type PeopleFilter,
   type Person,
 } from '@/lib/fleet-people';
-import {
-  Callout,
-  DetailPane,
-  FleetScreen,
-  ListEmpty,
-  ListPane,
-  Part,
-  Pill,
-  ScreenLink,
-  useMatrixRows,
-  useParam,
-} from '../cc-kit';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@mantle/web-ui/ui/table';
-import { ccHref } from '@/lib/fleet-view';
-import { NO_CHANNEL_TEXT } from '@/lib/fleet-tool';
+import { Callout, FleetScreen, ListEmpty, ListPane, Pill, useParam } from '../cc-kit';
 import {
   canAddSomewhere,
   markText,
@@ -285,91 +263,6 @@ function LiftDialog({
   );
 }
 
-/** What shows while the Control Center has no admin channel: the login
- *  counts each box already sends in its facts, and the active bans. */
-function Fallback({ data, onLift }: { data: FleetOverview; onLift: (ban: FleetBan) => void }) {
-  const { rows } = useMatrixRows(data.boxes);
-  const byId = new Map(rows.map((r) => [r.id, r]));
-  const bans = data.bans.filter((b) => !b.liftedAt);
-  return (
-    <div className="mx-auto max-w-4xl">
-      <DetailPane icon={<Users />} title="Fleet users">
-        <Callout title="Names and workspaces show once the admin channel is on (Control Center release + each box's scope).">
-          {NO_CHANNEL_TEXT} Until then this screen shows how many logins each box has, and the bans.
-          A ban disables a person on every linked box.
-        </Callout>
-        <Part title="Logins on each box">
-          <div className="overflow-x-auto rounded-lg border border-border scrollbar-thin">
-            <Table aria-label="Logins on each box">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Box</TableHead>
-                  <TableHead className="text-right">Admins</TableHead>
-                  <TableHead className="text-right">Members</TableHead>
-                  <TableHead className="text-right">Disabled</TableHead>
-                  <TableHead className="text-right">All</TableHead>
-                  <TableHead className="text-right">As of</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {data.boxes.map((b) => {
-                  const facts = byId.get(b.id)?.facts ?? null;
-                  const l = facts?.status?.logins ?? null;
-                  return (
-                    <TableRow key={b.id}>
-                      <TableCell className="font-medium">{boxName(b)}</TableCell>
-                      {l ? (
-                        <>
-                          <TableCell className="text-right tabular-nums">{l.admin}</TableCell>
-                          <TableCell className="text-right tabular-nums">{l.member}</TableCell>
-                          <TableCell className="text-right tabular-nums">{l.disabled}</TableCell>
-                          <TableCell className="text-right tabular-nums">{l.total}</TableCell>
-                          <TableCell className="text-right text-muted-foreground">
-                            {agoText(facts!.at)}
-                          </TableCell>
-                        </>
-                      ) : (
-                        <TableCell colSpan={5} className="text-right text-muted-foreground">
-                          {b.loginCount === null ? 'No facts yet' : `${b.loginCount} logins`}
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        </Part>
-        <Part
-          title={`Active bans (${bans.length})`}
-          action={<ScreenLink href={ccHref('bans')}>Open Bans</ScreenLink>}
-        >
-          {bans.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No active ban.</p>
-          ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {bans.map((b) => (
-                <li
-                  key={b.id}
-                  className="flex items-center justify-between gap-3 px-3 py-2 text-sm"
-                >
-                  <span className="min-w-0 break-all">
-                    {banKeysText(b)}
-                    {b.reason ? <span className="text-muted-foreground">: {b.reason}</span> : null}
-                  </span>
-                  <Button size="sm" variant="outline" onClick={() => onLift(b)}>
-                    {b.kind === 'archive' ? 'Retire ban' : 'Lift ban'}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Part>
-      </DetailPane>
-    </div>
-  );
-}
-
 function People({ data, refresh }: { data: FleetOverview; refresh: () => void }) {
   const read = usePeople(data);
   const query = read.query;
@@ -412,15 +305,7 @@ function People({ data, refresh }: { data: FleetOverview; refresh: () => void })
       </div>
     );
   }
-  if (read.channel === false) {
-    return (
-      <>
-        <Fallback data={data} onLift={(ban) => setLifting({ ban, emails: ban.emails })} />
-        {liftDialog}
-      </>
-    );
-  }
-  if (query.isError || read.channel === null) {
+  if (query.isError || !query.data) {
     return <p className="p-6 text-sm text-destructive-ink">Could not load the people.</p>;
   }
 

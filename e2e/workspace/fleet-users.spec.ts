@@ -8,7 +8,6 @@ import {
   newMockFleet,
   PEOPLE,
   SSO_PASSWORD,
-  withMatrix,
   withPeople,
 } from './mock-fleet';
 import { inviteState } from './mock-fleet-invite';
@@ -307,31 +306,6 @@ test('a box that has not opened its admin tools says so, the others show', async
   await expect(people(page).getByRole('listitem')).toHaveCount(5);
   await expect(card(page, 'erin@example.com')).toHaveCount(0);
   await expect(card(page, 'ann@example.com').getByText(BOX_B)).toHaveCount(0);
-});
-
-test('a Control Center before the admin channel: counts, bans and one calm callout', async ({
-  page,
-}) => {
-  api.fleet = withMatrix(withPeople(newMockFleet()));
-  api.fleet.toolOn = false;
-  await signIn(page, 'admin');
-  await page.goto(USERS);
-  const main = page.getByRole('main');
-  await expect(
-    main.getByText(
-      "Names and workspaces show once the admin channel is on (Control Center release + each box's scope).",
-    ),
-  ).toBeVisible();
-  const counts = main.getByRole('table', { name: 'Logins on each box' });
-  const rowA = counts.getByRole('row').filter({ hasText: 'Box A' });
-  await expect(rowA.getByRole('cell')).toHaveText(['Box A', '1', '3', '0', '4', /ago|just now/]);
-  await expect(main.getByText('carol@example.com')).toBeVisible();
-  await shot(page, 'fleet-users-fallback');
-  await main.getByRole('button', { name: 'Lift ban' }).click();
-  const dialog = page.getByRole('alertdialog');
-  await expect(dialog.getByText('carol@example.com')).toBeVisible();
-  await dialog.getByRole('button', { name: 'Lift ban' }).click();
-  await expect.poll(() => api.fleet!.lifted.length).toBe(1);
 });
 
 test('a box whose answer is too large shows nothing, and says so', async ({ page }) => {

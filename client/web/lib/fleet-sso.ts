@@ -67,8 +67,8 @@ export type FleetSsoStatus = {
   missing: string[];
   linked: number | null;
   active: number | null;
-  /** The sign-in button's label in use, and where it comes from. Absent
-   *  from a box a release behind (mantle 0399). */
+  /** The sign-in button's label in use, and where it comes from (mantle
+   *  0399). */
   label?: string;
   labelFrom?: SsoLabelFrom;
 };
@@ -161,7 +161,7 @@ export type FleetSsoAsk =
 /** Which fields of the form a box takes now. Tenant and client: only in
  *  setup mode, and only while the box .env does not hold them. Secret: in
  *  any mode but off, unless the .env holds it. Label: in any mode but off,
- *  unless the .env holds it or the box is a release before it. No status:
+ *  unless the .env holds it. No status:
  *  nothing yet. */
 export function formRules(status: FleetSsoStatus | null): {
   tenant: boolean;

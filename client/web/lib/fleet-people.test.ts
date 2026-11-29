@@ -785,7 +785,6 @@ describe('fleet people', () => {
     const f = (await readAllUsers(['a', 'b'], failing))!;
     expect(f[0]).toMatchObject({ outcome: 'unknown', reason: 'pending' });
     expect(f[1]).toMatchObject({ outcome: 'ok' });
-    expect(await readAllUsers(['a'], async () => null)).toBeNull();
 
     // The ids read are not the box's count (a login made or removed while
     // the pages were read): marked changed, never shown as complete.

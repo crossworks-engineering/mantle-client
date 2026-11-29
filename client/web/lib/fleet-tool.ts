@@ -125,7 +125,6 @@ const NOT_RUN = new Set([
   'expired',
   'bad-call',
   'not-queued',
-  'no-channel',
   'forbidden',
   'too-large',
   'invalid',
@@ -184,30 +183,11 @@ export function toolReasonText(code: string | null, tool?: string): string {
       return 'The Control Center did not answer within 35 seconds.';
     case 'network':
       return 'The Control Center could not be reached.';
-    case 'no-channel':
-      return NO_CHANNEL_TEXT;
     case 'bad-reply':
       return 'The box gave a reply this box cannot read.';
     default:
       return reasonText(code) ?? 'The box could not run it.';
   }
-}
-
-/** What the screen says while the route is missing. */
-export const NO_CHANNEL_TEXT = 'This Control Center runs a release before the admin channel.';
-
-/** Whether an error is the plain not-found of a Control Center without the
- *  route (a 404 or 405 whose body is `{ error: 'not found' }` or none). Any
- *  other 4xx is a real answer. */
-export function isNoChannel(err: unknown): boolean {
-  const e = err as { status?: unknown; body?: unknown } | null;
-  if (e?.status !== 404 && e?.status !== 405) return false;
-  const body = e.body;
-  if (body === undefined || body === null) return true;
-  if (typeof body !== 'object') return false;
-  const keys = Object.keys(body);
-  const error = (body as Record<string, unknown>).error;
-  return keys.length === 1 && typeof error === 'string' && /^not found$/i.test(error.trim());
 }
 
 /** A POST to the route. `signal` aborts it. */
@@ -251,10 +231,9 @@ async function post(send: Send, body: unknown, timeoutMs: number): Promise<unkno
   }
 }
 
-/** The code of a failed POST: no channel, nothing queued (400), a timeout,
+/** The code of a failed POST: nothing queued (400), a refusal, a timeout,
  *  or the network. */
 function failCode(err: unknown, ctlAborted: boolean): string {
-  if (isNoChannel(err)) return 'no-channel';
   if (ctlAborted || (err as { name?: string } | null)?.name === 'AbortError') return 'timeout';
   const status = (err as { status?: unknown } | null)?.status;
   // Refused by the Control Center before any call was queued: never run.
@@ -268,14 +247,14 @@ function failCode(err: unknown, ctlAborted: boolean): string {
 /**
  * Run `name` on each of `boxIds` and wait for every box's outcome: the
  * first POST, then up to `followUps` asks for the calls still pending,
- * `gapMs` apart. Null when the Control Center has no admin channel.
+ * `gapMs` apart.
  */
 export async function runFleetTool(
   boxIds: readonly string[],
   name: string,
   args: Record<string, unknown>,
   opts: ToolRunOptions = {},
-): Promise<BoxOutcome[] | null> {
+): Promise<BoxOutcome[]> {
   const send = opts.send ?? defaultSend;
   const timeoutMs = opts.timeoutMs ?? TOOL_POST_TIMEOUT_MS;
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -304,7 +283,6 @@ export async function runFleetTool(
     });
   } catch (err) {
     const code = failCode(err, false);
-    if (code === 'no-channel') return null;
     return rest(NOT_RUN.has(code) ? 'not-run' : 'unknown', code);
   }
   reply.answers.forEach(answer);
@@ -319,8 +297,7 @@ export async function runFleetTool(
       });
       next.answers.forEach(answer);
       pending = next.pending;
-    } catch (err) {
-      if (isNoChannel(err)) break;
+    } catch {
       // A follow-up that fails is asked again next round.
     }
   }

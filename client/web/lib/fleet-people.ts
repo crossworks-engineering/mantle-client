@@ -1117,7 +1117,7 @@ export const USERS_READ_DEADLINE_MS = 180_000;
 export type RunUsersList = (
   boxIds: string[],
   args: { offset: number; limit: number },
-) => Promise<BoxOutcome[] | null>;
+) => Promise<BoxOutcome[]>;
 
 /**
  * Every page of every box's users_list: one call for all boxes at offset
@@ -1128,7 +1128,7 @@ export type RunUsersList = (
  * a box past MAX_USER_PAGES, past USERS_READ_DEADLINE_MS, or past the
  * login cap is marked truncated; a box whose logins changed while they were
  * read (the ids read differ from its `total`) is marked `changed`. Neither
- * shows as a complete list. Null: no admin channel.
+ * shows as a complete list.
  */
 export async function readAllUsers(
   boxIds: readonly string[],
@@ -1136,10 +1136,9 @@ export async function readAllUsers(
   pages = MAX_USER_PAGES,
   deadlineMs = USERS_READ_DEADLINE_MS,
   now: () => number = Date.now,
-): Promise<BoxOutcome[] | null> {
+): Promise<BoxOutcome[]> {
   const until = now() + deadlineMs;
   const first = await run([...boxIds], { offset: 0, limit: USERS_PAGE });
-  if (first === null) return null;
   return Promise.all(
     first.map(async (box): Promise<BoxOutcome> => {
       if (box.outcome !== 'ok' || !isObj(box.output) || !Array.isArray(box.output.logins)) {
@@ -1161,12 +1160,10 @@ export async function readAllUsers(
           return cut('truncated');
         }
         offset = next;
-        const r = (await run([box.boxId], { offset, limit: USERS_PAGE }))?.find(
+        const r = (await run([box.boxId], { offset, limit: USERS_PAGE })).find(
           (x) => x.boxId === box.boxId,
         );
-        if (!r) {
-          return { boxId: box.boxId, outcome: 'not-run', reason: 'no-channel', output: undefined };
-        }
+        if (!r) return cut('gone');
         if (r.outcome !== 'ok' || !isObj(r.output) || !Array.isArray(r.output.logins)) {
           return r.outcome === 'ok'
             ? { boxId: box.boxId, outcome: 'unknown', reason: 'bad-reply', output: undefined }

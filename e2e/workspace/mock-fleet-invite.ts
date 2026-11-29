@@ -41,7 +41,6 @@ export function inviteAnswer(
   f: MockFleet,
   body: Record<string, unknown>,
 ): { status: number; body: unknown } {
-  if (!f.toolOn) return { status: 404, body: { error: 'not found' } };
   const s = inviteState(f);
   const { password, ...rest } = body;
   s.sent.push(rest);

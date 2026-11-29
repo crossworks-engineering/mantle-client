@@ -84,7 +84,6 @@ import {
   type SsoFrom,
   type SsoStep,
 } from '@/lib/fleet-sso';
-import { isNoChannel } from '@/lib/fleet-tool';
 import {
   LABEL_HELP,
   labelChange,
@@ -1118,14 +1117,6 @@ function FleetSso() {
       setRefreshing(false);
     }
   };
-
-  if (query.isError && !query.data && isNoChannel(query.error)) {
-    return (
-      <div className="p-6 text-sm text-muted-foreground">
-        This Control Center runs a release before Fleet sign-in.
-      </div>
-    );
-  }
 
   return (
     <MasterDetail

@@ -98,7 +98,7 @@ describe('fleet sign-in (POST /api/fleet/sso)', () => {
       tenant: true,
       clientId: true,
       secret: true,
-      label: false,
+      label: true,
       test: true,
     });
     expect(formRules(status({ issuerFrom: 'env', clientIdFrom: 'env' }))).toMatchObject({
