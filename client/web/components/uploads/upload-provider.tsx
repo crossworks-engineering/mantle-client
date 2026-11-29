@@ -146,13 +146,12 @@ const UploadActionsContext = createContext<UploadActions | null>(null);
 
 /** How many files upload at once. Sequential was slow for a 20-file batch. */
 const CONCURRENCY = 3;
-/** What an old server (no `maxUploadBytes` in /api/shell) accepts. */
-const LEGACY_LIMIT_BYTES = 64 * 1024 * 1024;
+/** The cap until /api/shell gives the box's own (`maxUploadBytes`). */
+const FALLBACK_LIMIT_BYTES = 64 * 1024 * 1024;
 
 /**
- * A 409 with no reason: a brain before file history refuses any taken name,
- * and a newer one a name the login may not change. Look at the file that
- * holds the name: the same bytes mean the upload is already done; other
+ * A 409 with no reason: a name the login may not change. Look at the file
+ * that holds the name: the same bytes mean the upload is already done; other
  * bytes mean a different version stays there. Null when the folder could
  * not be read.
  */
@@ -358,8 +357,8 @@ export function UploadProvider({ children }: { children: React.ReactNode }) {
           settleRef.current(step === 'override' ? [id] : [], step === 'skip' ? [id] : []);
         }
       } else if (refusal) {
-        // A name this login may not write over (or a brain before file
-        // history). The same bytes there are still "Already here".
+        // A name this login may not write over. The same bytes there are
+        // still "Already here".
         const verdict = entry.replace ? null : await checkClash(entry.file, entry.parentPath);
         if (verdict === 'same' || verdict === 'same-size') {
           update(id, {
@@ -402,7 +401,7 @@ export function UploadProvider({ children }: { children: React.ReactNode }) {
     (input: FileList | File[], parentPath: string) => {
       const files = Array.from(input).filter((f) => f.size > 0);
       if (files.length === 0) return;
-      const limit = limitRef.current ?? LEGACY_LIMIT_BYTES;
+      const limit = limitRef.current ?? FALLBACK_LIMIT_BYTES;
       const batch = `b${batchSeqRef.current++}`;
       const fresh: UploadTask[] = [];
       const refused: string[] = [];

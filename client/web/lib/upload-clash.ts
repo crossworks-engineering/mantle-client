@@ -10,7 +10,7 @@
  *    the same upload again with `replace=true`; the brain keeps the old bytes
  *    as an earlier version. "...all" holds for the rest of that batch only.
  *  - A 409 with no reason: the name is taken by a file the login may not
- *    change (or a brain from before file history). Override would not help.
+ *    change. Override would not help.
  */
 import { isNameClash } from './upload-progress';
 

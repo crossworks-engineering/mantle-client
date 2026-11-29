@@ -41,18 +41,14 @@ export function overLimitMessage(size: number, limit: number): string {
 
 /**
  * The upload's form, in the order the brain reads it: the folder, then
- * `confirm` and `replace` (write over a file of the same name in place), then
- * the file itself. A field after the file part would reach the brain only
- * once the bytes had.
- *
- * `confirm` is always sent: a new file takes its folder's sharing with no
- * question (owner's word, 2026-11-12). A brain from before that still asks
- * for it on a shared folder, and takes this yes; a newer brain ignores it.
+ * `replace` (write over a file of the same name in place), then the file
+ * itself. A field after the file part would reach the brain only once the
+ * bytes had. A new file takes its folder's sharing with no question (owner's
+ * word, 2026-11-12).
  */
 export function uploadForm(parentPath: string, file: Blob, replace = false): FormData {
   const form = new FormData();
   form.set('parentPath', parentPath);
-  form.set('confirm', 'true');
   if (replace) form.set('replace', 'true');
   form.set('file', file);
   return form;
