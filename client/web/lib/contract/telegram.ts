@@ -24,7 +24,7 @@ export type AgentTelegramChat = {
   status: 'pending' | 'allowed' | 'denied';
   lastMessageAt: string | null;
   /** The user the chat is paired to, null when none (pending, blocked, or
-   *  its login is gone). Optional: absent from a brain before W7d. */
+   *  its login is gone). */
   loginId?: string | null;
   /** That user's name, else email, for the list; null with no login. */
   pairedTo?: string | null;
