@@ -25,7 +25,6 @@ import { ItemTree } from '@/components/item-tree/item-tree';
 import { useTreeSearch } from '@/components/item-tree/use-tree-search';
 import { presentAdapter } from '@/components/item-tree/kinds/simple';
 import { treeKey } from '@/components/item-tree/tree-api';
-import { useTreeServes } from '@/components/item-tree/use-tree-kinds';
 import { shareMarksOf } from '@/components/share/access-stack';
 import { itemAccess } from '@/lib/item-access';
 import { PresentView, type PresentDetail } from './present-view';
@@ -45,7 +44,6 @@ export function PresentClient() {
   const { zen } = useZenMode();
   // The canvas in the address (`/present/<id>`).
   const address = useItemAddress('present');
-  const treeServes = useTreeServes('present');
   const [treeQuery, setTreeQuery] = useTreeSearch();
 
   const [selectedId, setSelectedId] = useState<string | null>(address.id);
@@ -101,40 +99,32 @@ export function PresentClient() {
         // Maximise collapses the folders (the list stays mounted).
         listCollapsed={zen}
         list={
-          treeServes === false ? (
-            <div className="flex h-full items-center justify-center p-6 text-center">
-              <p className="text-sm text-muted-foreground">
-                This brain does not have Present yet. Update the brain to use it.
-              </p>
-            </div>
-          ) : (
-            <aside className="flex h-full flex-col bg-muted/20">
-              <ItemTree
-                kind="present"
-                adapter={presentAdapter}
-                selectedItemId={selectedId}
-                query={treeQuery}
-                onQueryChange={setTreeQuery}
-                searchPlaceholder="Search canvases and folders…"
-                onOpenItem={(item) => {
-                  setOpenedRow(item);
-                  select(item.id);
-                }}
-                itemActions={(item) =>
-                  itemAccess(item).manage ? (
-                    <DropdownMenuItem
-                      className="text-destructive-ink focus:text-destructive-ink"
-                      onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
-                    >
-                      <Trash2 />
-                      Delete…
-                    </DropdownMenuItem>
-                  ) : null
-                }
-                onChanged={() => void queryClient.invalidateQueries({ queryKey: ['presents'] })}
-              />
-            </aside>
-          )
+          <aside className="flex h-full flex-col bg-muted/20">
+            <ItemTree
+              kind="present"
+              adapter={presentAdapter}
+              selectedItemId={selectedId}
+              query={treeQuery}
+              onQueryChange={setTreeQuery}
+              searchPlaceholder="Search canvases and folders…"
+              onOpenItem={(item) => {
+                setOpenedRow(item);
+                select(item.id);
+              }}
+              itemActions={(item) =>
+                itemAccess(item).manage ? (
+                  <DropdownMenuItem
+                    className="text-destructive-ink focus:text-destructive-ink"
+                    onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
+                  >
+                    <Trash2 />
+                    Delete…
+                  </DropdownMenuItem>
+                ) : null
+              }
+              onChanged={() => void queryClient.invalidateQueries({ queryKey: ['presents'] })}
+            />
+          </aside>
         }
         detail={
           active ? (
@@ -155,11 +145,9 @@ export function PresentClient() {
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-1 p-6 text-center">
               <p className="text-sm text-muted-foreground">Select a canvas.</p>
-              {treeServes === false ? null : (
-                <p className="text-xs text-muted-foreground">
-                  To make one, ask the assistant to draw, animate or present something.
-                </p>
-              )}
+              <p className="text-xs text-muted-foreground">
+                To make one, ask the assistant to draw, animate or present something.
+              </p>
             </div>
           )
         }
