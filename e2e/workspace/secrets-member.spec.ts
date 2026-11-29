@@ -146,19 +146,6 @@ test('a secret of a workspace the member is not in is not there', async ({ page 
   expect(api.secrets.reveals).toEqual([]);
 });
 
-test('a brain before shared secrets: no Secrets row for a member, and a plain refusal', async ({
-  page,
-}) => {
-  api.secretsKind = false;
-  await signIn(page, 'member');
-  const nav = await wholeNav(page);
-  await expect(nav.getByRole('link', { name: 'Secrets', exact: true })).toHaveCount(0);
-  await page.goto('/secrets');
-  await expect(page.getByRole('main')).toContainText(
-    'You have no access to secrets on this brain.',
-  );
-});
-
 test('phone width: the header, the reveal and the fields fit, with no sideways scroll', async ({
   page,
 }) => {

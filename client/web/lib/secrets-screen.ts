@@ -5,14 +5,12 @@
  *
  * The client adds no rights rule. It asks the brain two things it already
  * says:
- *  - GET /api/shell `treeKinds`: the kinds this login browses as a tree. A
- *    brain with shared secrets names `secrets` there for a member.
+ *  - GET /api/shell `treeKinds`: the kinds this login browses as a tree.
  *  - the caps on each secret (`mayEdit`, `mayManage`, `mayMove`), read by
  *    `itemAccess` as on every item screen.
  *
- * A login with the keys area keeps the entry on any brain, as before. For
- * any other login the entry shows only when the brain names the kind, so a
- * brain before shared secrets does not offer a screen that only refuses.
+ * The entry shows for a login with the keys area, or when the shell names
+ * `secrets` in `treeKinds`.
  *
  * Pure helpers only: no DOM here. Pinned by secrets-screen.test.ts.
  */
@@ -21,8 +19,7 @@ import { hasArea, shellAreasOf } from './workspaces';
 
 export const SECRETS_HREF = '/secrets';
 
-/** What the screen says to a login the brain refuses (a brain before shared
- *  secrets, for a login without the keys area). */
+/** What the screen says when the brain refuses this login a secret (a 403). */
 export const SECRETS_REFUSED_TEXT = 'You have no access to secrets on this brain.';
 
 /** What the detail pane says when the brain answers that a secret is not
@@ -34,8 +31,8 @@ const isSecretsPath = (href: string): boolean =>
   href.startsWith(`${SECRETS_HREF}/`) ||
   href.startsWith(`${SECRETS_HREF}?`);
 
-/** Whether the shell offers the Secrets screen to its login: the keys area
- *  (every brain), or `secrets` among the shell's `treeKinds`. True for no
+/** Whether the shell offers the Secrets screen to its login: the keys area,
+ *  or `secrets` among the shell's `treeKinds`. True for no
  *  shell yet, so nothing hides while it loads. */
 export function secretsOfferedOf(shell: unknown): boolean {
   if (shell === null || typeof shell !== 'object') return true;
