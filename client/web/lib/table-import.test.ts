@@ -6,7 +6,6 @@ import {
   TABLE_IMPORT_FAILED,
   TABLE_IMPORT_MAX_BYTES,
   TABLE_IMPORT_MAY_LAND,
-  TABLE_IMPORT_NEEDS_UPDATE,
   TABLE_IMPORT_WRONG_TYPE,
   TableImportAnswerLost,
   importTable,
@@ -141,7 +140,7 @@ describe('importTable', () => {
 
   it('a 2xx with no table is not this route', async () => {
     reply = { status: 200, body: '<!doctype html>' };
-    await expect(importTable(csv())).rejects.toThrow(TABLE_IMPORT_NEEDS_UPDATE);
+    await expect(importTable(csv())).rejects.toThrow(TABLE_IMPORT_FAILED);
   });
 
   it('a Cancel rejects as aborted, with nothing to show', async () => {
@@ -298,14 +297,6 @@ describe('the words of a failed import', () => {
         },
       }),
     ).toBe('You are not in that workspace.');
-  });
-
-  it('a 404 or a 405 says this brain needs an update', async () => {
-    expect(await failure({ status: 404, body: { error: 'not found' } })).toBe(
-      TABLE_IMPORT_NEEDS_UPDATE,
-    );
-    expect(await failure({ status: 405, body: '' })).toBe(TABLE_IMPORT_NEEDS_UPDATE);
-    expect(tableImportError(new UploadHttpError(404, 'x', null))).toBe(TABLE_IMPORT_NEEDS_UPDATE);
   });
 
   it('any 5xx after every byte went out: the table may still land', async () => {

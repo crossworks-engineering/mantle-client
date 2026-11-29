@@ -12,9 +12,6 @@ export const TABLE_IMPORT_ACCEPT = '.xlsx,.xls,.csv';
 
 export const TABLE_IMPORT_WRONG_TYPE = 'This takes an .xlsx, .xls or .csv file.';
 
-/** A brain before this route answers 404 or 405. */
-export const TABLE_IMPORT_NEEDS_UPDATE = 'This brain needs an update before it can import a table.';
-
 /** Every byte went out and the answer never came back: the table may land. */
 export const TABLE_IMPORT_MAY_LAND =
   'The file was sent, but the answer was lost. The table may still appear. Check the list before you try again.';
@@ -44,7 +41,6 @@ export const TABLE_IMPORT_FAILED = 'Could not import this file. Try again.';
 export function tableImportError(err: unknown): string {
   if (!(err instanceof Error)) return TABLE_IMPORT_FAILED;
   if (err instanceof UploadHttpError) {
-    if (err.status === 404 || err.status === 405) return TABLE_IMPORT_NEEDS_UPDATE;
     // A proxy's page: `xhrUpload` has only the status line, which says nothing to a person.
     if (err.message.startsWith(`${err.status} `)) return TABLE_IMPORT_FAILED;
   }
@@ -89,6 +85,6 @@ export async function importTable(
     throw allSent && answerLost(err) ? new TableImportAnswerLost() : err;
   }
   // A 2xx with no table is not this route (a proxy's page, say).
-  if (!answer.table?.id) throw new Error(TABLE_IMPORT_NEEDS_UPDATE);
+  if (!answer.table?.id) throw new Error(TABLE_IMPORT_FAILED);
   return answer.table;
 }

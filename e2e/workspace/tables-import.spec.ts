@@ -21,7 +21,6 @@ test.afterEach(async () => {
 });
 
 const CSV = { mimeType: 'text/csv', buffer: Buffer.from('Name\nFirst row\n') };
-const NEEDS_UPDATE = 'This brain needs an update before it can import a table.';
 const MAY_LAND =
   'The file was sent, but the answer was lost. The table may still appear. Check the list before you try again.';
 
@@ -161,19 +160,6 @@ test('a refusal shows the server words; the file stays to try again', async ({ p
   await dialog.getByRole('button', { name: 'Import table' }).click();
   await expect(dialog).toBeHidden();
   await expect.poll(() => api.importedTables.length).toBe(1);
-});
-
-test('a brain with no such route says it needs an update', async ({ page }) => {
-  await signIn(page, 'admin');
-  const dialog = await openImport(page);
-
-  api.tableImportAnswer = { status: 404, body: { error: 'not found' } };
-  await pickAndSend(page);
-  await expect(dialog.getByRole('alert')).toHaveText(NEEDS_UPDATE);
-
-  api.tableImportAnswer = { status: 405, body: {} };
-  await dialog.getByRole('button', { name: 'Import table' }).click();
-  await expect(dialog.getByRole('alert')).toHaveText(NEEDS_UPDATE);
 });
 
 const listReads = () =>
@@ -391,7 +377,7 @@ async function uploadToFiles(page: Page, name: string) {
 test('the dock says where a spreadsheet went, only on a box with the line', async ({ page }) => {
   await signIn(page, 'admin');
 
-  // An older brain sends no field: no line.
+  // A box that makes Tables (no `noAutoTables`): no line.
   await uploadToFiles(page, 'old.csv');
   await expect(page.getByText('Uploaded 1 file')).toBeVisible();
   await expect(page.getByText(HINT)).toHaveCount(0);
