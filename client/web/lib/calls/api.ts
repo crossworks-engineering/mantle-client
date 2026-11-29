@@ -25,7 +25,7 @@ export const callsKeys = {
 export const CAPABILITIES_FRESH_MS = 60_000;
 
 export const callsApi = {
-  /** 404 on a brain before calls: the caller reads that as calls off. */
+  /** `calls: false` when the Calls service is off on this brain. */
   capabilities: () => apiFetch<MessengerCapabilities>(`${BASE}/capabilities`),
   /** Start the chat's call, or join the open one: a token either way. */
   start: (id: string, body: MessengerCallStartRequest) =>
