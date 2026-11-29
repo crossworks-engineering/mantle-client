@@ -23,10 +23,11 @@ export function belowFloor(version: unknown): boolean {
   const got = parts(version);
   const floor = parts(BRAIN_FLOOR);
   if (!got || !floor) return false;
-  for (let i = 0; i < 3; i++) {
-    if (got[i] !== floor[i]) return got[i] < floor[i];
-  }
-  return false;
+  const [major, minor, patch] = got;
+  const [floorMajor, floorMinor, floorPatch] = floor;
+  if (major !== floorMajor) return major < floorMajor;
+  if (minor !== floorMinor) return minor < floorMinor;
+  return patch < floorPatch;
 }
 
 /** Which side must update, from the brain's `/api/version` answer: `brain`
