@@ -66,8 +66,8 @@ else is a plain 404.
   this part of the brain."; `/review` and `/team-admin` land on the home.
 - `company-sign-in.spec.ts`: Admin > Company sign-in in each mode: the secret
   in `setup`, the SCIM token on a Control Center only, the lock, the `.env`
-  values, the refusals, a brain before the screen, the search palette, the
-  redirect from the old Settings path (`mock-sso-setup.ts`).
+  values, the refusals, the search palette, the redirect from the old
+  Settings path (`mock-sso-setup.ts`).
 - `fleet.spec.ts`: the Control Center screens, on a Control Center only: the
   CC tab of the rail and its ten rows; the Overview with what needs an admin;
   the linked boxes, one linked and one removed; a ban previewed then made in
@@ -134,16 +134,14 @@ else is a plain 404.
   offered only to a login that has Tasks (`tasksKind` turns them on).
 - `tables-import.spec.ts`: Import on the Tables screen takes the three types
   and refuses another, opens the new table in the workspace picked, shows the
-  brain's words for a refusal and says a brain with no such route needs an
-  update; the upload dock's line for a spreadsheet shows only when the shell
-  says `noAutoTables`.
+  brain's words for a refusal; the upload dock's line for a spreadsheet shows
+  only when the shell says `noAutoTables`.
 - `tree-tabs.spec.ts`: the tree's view tabs (Folders, Recent, Most used,
   A to Z) fold to icons, each named by its label, when the list is dragged
   narrow, and never overlap, at the smallest, default and largest font size.
 - `pipelines.spec.ts`: Settings > Pipelines, read only: the list from a fixed
   answer with its counts and On, one GET and no write; a dash for a count the
-  brain did not make and the partial note; one calm line on a brain before
-  pipelines (404).
+  brain did not make and the partial note.
 
 CI runs them on every push and pull request (the `e2e-workspace` job in
 `.github/workflows/verify.yml`), with no brain and nothing configured.

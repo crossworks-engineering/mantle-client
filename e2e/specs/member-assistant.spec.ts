@@ -4,8 +4,7 @@ import { ANY_LOGIN, GONE_ROUTE, MEMBER_OPEN, outside, outsideRoutes } from '../w
 
 /**
  * A member chats with its assistant in the panel (W7c, W7f), against a real
- * brain from the W7c release on: it needs the member chat routes, so it does
- * not run against an older brain. Signs in through /login as the member
+ * brain with the member chat routes. Signs in through /login as the member
  * named in E2E_MEMBER_EMAIL / E2E_MEMBER_PASSWORD (skipped without them),
  * opens the assistant panel, sends one message, and checks every request the
  * page made is a route the brain opens to a member: what every login asks,
