@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { useToast } from '@mantle/web-ui/ui/toast';
@@ -24,12 +24,8 @@ import { deskItemHref } from '@/lib/home-desk';
  * Stored on the LOGIN's profile (PUT /api/profile/nav-favorites, read back in
  * GET /api/shell as `navFavorites`), so favourites follow the person to
  * another browser, another machine and the desktop app. They used to live in
- * this browser's localStorage only; the first load against a brain that
- * stores them moves that list up once (see `useNavFavorites`).
- *
- * A brain on an older release doesn't send `navFavorites` at all. Against one
- * of those this falls back to localStorage exactly as before, which is why the
- * storage half below is still here.
+ * this browser's localStorage only; the first load moves that list up once
+ * (see `useNavFavorites`), which is why the storage read below is still here.
  *
  * ── Why this one is LIVE ──────────────────────────────────────────────────
  * The nav's old usage ranking deliberately froze per mount, because a menu that
@@ -45,25 +41,15 @@ const KEY = 'mantle_nav_favorites_v1';
 const MIGRATED_KEY = 'mantle_nav_favorites_migrated_v1';
 
 /**
- * The LOCAL list (a brain from before favourites were saved to the profile)
- * belongs to the LOGIN, now that a device can hold several: two people sharing
- * a browser should not curate each other's sidebar. `scope` is the active
+ * The LOCAL list a browser kept before the profile did belongs to the LOGIN:
+ * two people sharing a browser kept a list each. `scope` is the active
  * session's id; without one (a cookie sign-in from before sessions, or a test)
- * the list is the browser-wide one it always was. On a brain that saves them to
- * the profile, favourites are the login's there and this does not apply.
- *
- * Nobody's stars are lost to this. A login with no list of its own yet reads
- * the browser-wide one, and its first toggle writes that inherited list, plus
- * the change, under its own key. The browser-wide list is never deleted: it is
- * what the next login added to this device starts from.
+ * the list is the browser-wide one. A login with no list of its own reads the
+ * browser-wide one, so no stars are lost when it moves up.
  */
 function keyFor(scope?: string | null): string {
   return scope ? `${KEY}:${scope}` : KEY;
 }
-
-/** Same-tab notification. `storage` only fires in OTHER tabs, so a click would
- *  update localStorage and leave the star in this one unfilled until reload. */
-const EVENT = 'mantle:nav-favorites';
 
 /** Just enough of the Storage interface to be faked in a test. The pure half of
  *  this module takes one, so the rules below can be pinned without a DOM. */
@@ -84,36 +70,6 @@ export function readFavorites(store: FavoritesStore, scope?: string | null): str
     return Array.isArray(parsed) ? parsed.filter((h): h is string => typeof h === 'string') : [];
   } catch {
     return [];
-  }
-}
-
-/**
- * Add or remove one href, returning the new list.
- *
- * New stars APPEND. Ordering by anything cleverer — most used, alphabetical —
- * would move rows the owner placed deliberately, and the point of pinning is
- * that the row stays where it was put.
- */
-export function toggleFavoriteIn(
-  store: FavoritesStore,
-  href: string,
-  scope?: string | null,
-): string[] {
-  const next = toggledList(readFavorites(store, scope), href);
-  writeFavoritesIn(store, next, scope);
-  return next;
-}
-
-/** Store a whole list (a move, on a brain from before the profile kept it). */
-export function writeFavoritesIn(
-  store: FavoritesStore,
-  list: readonly string[],
-  scope?: string | null,
-): void {
-  try {
-    store.setItem(keyFor(scope), JSON.stringify(list));
-  } catch {
-    /* quota / private mode: the list just won't persist */
   }
 }
 
@@ -139,7 +95,13 @@ export function favoriteItems<I extends NavItem>(
 /** Narrowing helper so callers can build the group without repeating the type. */
 export type FavoritesGroup = Pick<NavGroup, 'label' | 'items'>;
 
-/** Toggle one href in a list (pure; new stars append, see toggleFavoriteIn). */
+/**
+ * Add or remove one href, returning the new list.
+ *
+ * New stars APPEND. Ordering by anything cleverer — most used, alphabetical —
+ * would move rows the owner placed deliberately, and the point of pinning is
+ * that the row stays where it was put.
+ */
 export function toggledList(list: readonly string[], href: string): string[] {
   return list.includes(href) ? list.filter((h) => h !== href) : [...list, href];
 }
@@ -200,9 +162,9 @@ export function favoriteEntries<I extends NavItem>(
  * The list without the item entries the brain did not send (the item is
  * deleted, or the login no longer reads it). Applied on every save, so a
  * hidden entry does not hold one of the 40 places for long. `items`
- * undefined: a brain that resolves no items, where nothing is dropped.
- * A screen's href is never dropped here: a row can hide for a while (Chats
- * on a brain before the messenger) and come back.
+ * undefined: the shell has not answered, so nothing is dropped. A screen's
+ * href is never dropped here: a row can hide for a while (Email while the
+ * Sync service is off) and come back.
  */
 export function pruned(
   list: readonly string[],
@@ -235,8 +197,8 @@ type ShellFavorites = { navFavorites?: string[]; navFavoriteItems?: NavFavoriteI
  * request). Until it lands the list is EMPTY, the honest shared state for the
  * first paint; the server has no localStorage and the shell has no data yet.
  *
- * `itemsSupported`: the brain resolves item entries (sends
- * `navFavoriteItems`). Only then is an item offered a favorite.
+ * `itemsSupported`: the shell has answered with `navFavoriteItems`. Only
+ * then is an item offered a favorite.
  */
 export function useNavFavorites(): {
   favorites: string[];
@@ -260,24 +222,8 @@ export function useNavFavorites(): {
     select: (d: ShellFavorites) => ({ list: d.navFavorites, items: d.navFavoriteItems }),
   });
   const loaded = shell.isSuccess;
-  const server = shell.data?.list; // undefined once loaded ⇒ a brain that predates this
+  const server = shell.data?.list;
   const serverItems = shell.data?.items;
-  const legacy = loaded && server === undefined;
-
-  // Legacy path: this browser's localStorage, live across tabs, as before.
-  const [local, setLocal] = useState<string[]>([]);
-  useEffect(() => {
-    if (!legacy) return;
-    const sync = () => setLocal(readFavorites(window.localStorage, activeSession()?.id));
-    sync();
-    // Both: `storage` for other tabs, the custom event for this one.
-    window.addEventListener('storage', sync);
-    window.addEventListener(EVENT, sync);
-    return () => {
-      window.removeEventListener('storage', sync);
-      window.removeEventListener(EVENT, sync);
-    };
-  }, [legacy]);
 
   const save = useCallback(
     async (next: string[], prev: string[], nextItems?: NavFavoriteItem[]) => {
@@ -325,18 +271,12 @@ export function useNavFavorites(): {
     }
   }, [loaded, server, save]);
 
-  const favorites = useMemo(() => (legacy ? local : (server ?? [])), [legacy, local, server]);
+  const favorites = useMemo(() => server ?? [], [server]);
   const items = useMemo(() => serverItems ?? [], [serverItems]);
 
   const toggleFavorite = useCallback(
     (href: string, item?: NavFavoriteItem) => {
       const adding = !favorites.includes(href);
-      if (legacy) {
-        if (adding && favorites.length >= NAV_FAVORITES_MAX) return toast.error(FAVORITES_FULL);
-        setLocal(toggleFavoriteIn(window.localStorage, href, activeSession()?.id));
-        window.dispatchEvent(new CustomEvent(EVENT));
-        return;
-      }
       if (server === undefined) return; // not loaded yet
       const base = pruned(server, serverItems);
       if (adding && base.length >= NAV_FAVORITES_MAX) return toast.error(FAVORITES_FULL);
@@ -347,7 +287,7 @@ export function useNavFavorites(): {
           : undefined;
       void save(next, server, nextItems);
     },
-    [favorites, legacy, server, serverItems, save, toast],
+    [favorites, server, serverItems, save, toast],
   );
 
   const moveFavorite = useCallback(
@@ -355,17 +295,10 @@ export function useNavFavorites(): {
       // By entry, not by row: a hidden entry between two rows must not shift
       // the move by one.
       const at = (list: readonly string[]) => [list.indexOf(entry), list.indexOf(to)] as const;
-      if (legacy) {
-        const next = moved(local, ...at(local));
-        writeFavoritesIn(window.localStorage, next, activeSession()?.id);
-        setLocal(next);
-        window.dispatchEvent(new CustomEvent(EVENT));
-        return;
-      }
       if (server === undefined) return;
       void save(pruned(moved(server, ...at(server)), serverItems), server);
     },
-    [legacy, local, server, serverItems, save],
+    [server, serverItems, save],
   );
 
   const isFavorite = useCallback((href: string) => favorites.includes(href), [favorites]);

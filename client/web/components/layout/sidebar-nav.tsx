@@ -93,15 +93,15 @@ export function SidebarNav({
   // filter finds "Backups" or "Audit log" by typing again rather than only ⌘K.
   //
   // Screens the login may not manage are not offered (plan 7.1: they hide by
-  // the areas /api/shell names; a brain before W5a names none, so all show).
+  // the areas /api/shell names).
   const areas = useShellWorkspaces()?.areas;
   // The Favorites / Work / Settings choice is an Admin user's (any Admin
   // area: holdsAdminSeat; nav-scope.ts, railGroups): a member sees what it
   // may open, flat, under its Favorites.
   const scoped = holdsAdminSeat(areas);
   // Chats (Messenger V1 Phase 2): hidden when the brain answers its unread
-  // count with 404 (a brain before the messenger), else with that count,
-  // the one sum of people, groups and assistant replies.
+  // count with 404, else with that count, the one sum of people, groups and
+  // assistant replies.
   const messenger = useMessengerUnread();
   // Company sign-in: only while the brain says the mode is on.
   const ssoSetupShown = useSsoSetupShown(areas);

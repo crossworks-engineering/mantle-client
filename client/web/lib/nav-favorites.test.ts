@@ -9,7 +9,7 @@ import {
   moved,
   pruned,
   readFavorites,
-  toggleFavoriteIn,
+  toggledList,
   type FavoritesStore,
   type NavFavoriteItem,
 } from './nav-favorites';
@@ -31,14 +31,11 @@ const icon = Bot as LucideIcon;
 const KEY = 'mantle_nav_favorites_v1';
 
 /** A localStorage stand-in — the whole reason the pure half takes a store. */
-function fakeStore(seed?: string): FavoritesStore & { raw: () => string | null } {
-  let value: string | null = seed ?? null;
+function fakeStore(seed?: string): FavoritesStore {
+  const value: string | null = seed ?? null;
   return {
     getItem: () => value,
-    setItem: (_k: string, v: string) => {
-      value = v;
-    },
-    raw: () => value,
+    setItem: () => {},
   };
 }
 
@@ -72,44 +69,24 @@ describe('readFavorites', () => {
   });
 });
 
-describe('toggleFavoriteIn', () => {
-  it('adds, then removes, and persists both times', () => {
-    const store = fakeStore();
-    expect(toggleFavoriteIn(store, '/pages')).toEqual(['/pages']);
-    expect(JSON.parse(store.raw()!)).toEqual(['/pages']);
-    expect(toggleFavoriteIn(store, '/pages')).toEqual([]);
-    expect(JSON.parse(store.raw()!)).toEqual([]);
+describe('toggledList', () => {
+  it('adds, then removes', () => {
+    expect(toggledList([], '/pages')).toEqual(['/pages']);
+    expect(toggledList(['/pages'], '/pages')).toEqual([]);
   });
 
   it('appends, so a row stays where it was put', () => {
     // Any cleverer order — alphabetical, most-used — would move rows the owner
     // placed by hand, which is the one thing pinning promises not to do.
-    const store = fakeStore();
-    toggleFavoriteIn(store, '/tasks');
-    toggleFavoriteIn(store, '/pages');
-    toggleFavoriteIn(store, '/files');
-    expect(readFavorites(store)).toEqual(['/tasks', '/pages', '/files']);
+    expect(toggledList(toggledList(['/tasks'], '/pages'), '/files')).toEqual([
+      '/tasks',
+      '/pages',
+      '/files',
+    ]);
   });
 
   it('removes from the middle without disturbing the rest', () => {
-    const store = fakeStore(JSON.stringify(['/a', '/b', '/c']));
-    expect(toggleFavoriteIn(store, '/b')).toEqual(['/a', '/c']);
-  });
-
-  it('writes under the documented key', () => {
-    // Pinned because changing it silently empties every existing owner's list.
-    const store = fakeStore();
-    let writtenKey = '';
-    toggleFavoriteIn(
-      {
-        getItem: store.getItem,
-        setItem: (k: string) => {
-          writtenKey = k;
-        },
-      },
-      '/pages',
-    );
-    expect(writtenKey).toBe(KEY);
+    expect(toggledList(['/a', '/b', '/c'], '/b')).toEqual(['/a', '/c']);
   });
 });
 
@@ -191,26 +168,14 @@ describe('favourites per login', () => {
     expect(readFavorites(store, 'session-a')).toEqual(['/pages']);
   });
 
-  it('its first change is written under its own key, inherited stars included', () => {
-    const store = keyedStore({ [KEY]: JSON.stringify(['/pages']) });
-    expect(toggleFavoriteIn(store, '/tasks', 'session-a')).toEqual(['/pages', '/tasks']);
-    expect(JSON.parse(store.map.get(`${KEY}:session-a`)!)).toEqual(['/pages', '/tasks']);
-    // The browser-wide list is what the NEXT login added here starts from.
-    expect(JSON.parse(store.map.get(KEY)!)).toEqual(['/pages']);
-  });
-
-  it('two logins on one browser do not curate each other', () => {
-    const store = keyedStore();
-    toggleFavoriteIn(store, '/pages', 'session-a');
-    toggleFavoriteIn(store, '/tasks', 'session-b');
-    expect(readFavorites(store, 'session-a')).toEqual(['/pages']);
-    expect(readFavorites(store, 'session-b')).toEqual(['/tasks']);
-  });
-
-  it('a login that unstarred everything stays empty rather than re-inheriting', () => {
-    const store = keyedStore({ [KEY]: JSON.stringify(['/pages']) });
-    toggleFavoriteIn(store, '/pages', 'session-a');
-    expect(readFavorites(store, 'session-a')).toEqual([]);
+  it('reads its own list under its own key, not the browser-wide one', () => {
+    const store = keyedStore({
+      [KEY]: JSON.stringify(['/pages']),
+      [`${KEY}:session-a`]: JSON.stringify(['/tasks']),
+      [`${KEY}:session-b`]: JSON.stringify([]),
+    });
+    expect(readFavorites(store, 'session-a')).toEqual(['/tasks']);
+    expect(readFavorites(store, 'session-b')).toEqual([]);
   });
 });
 
@@ -253,7 +218,7 @@ describe('favorite items (an app, a page, a file...)', () => {
     expect(pruned(list, [page])).toEqual(['/chats', page.href, '/settings/profile']);
   });
 
-  it('nothing goes on a brain that resolves no items', () => {
+  it('nothing goes before the shell names the items', () => {
     const list = [itemFavoriteHref(GONE), '/settings/profile'];
     expect(pruned(list, undefined)).toEqual(list);
   });
