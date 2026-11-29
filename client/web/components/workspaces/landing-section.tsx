@@ -70,10 +70,10 @@ export function LandingSection({
   landingApp,
 }: {
   workspace: Workspace;
-  /** The detail's `landingApp` (absent: no section). */
+  /** The detail's `landingApp` (null or absent: the built-in Desk). */
   landingApp: WorkspaceLandingApp | null | undefined;
 }) {
-  if (landingApp === undefined) return null;
+  const current = landingApp ?? null;
   return (
     <WorkspaceSection
       title="Landing page"
@@ -81,9 +81,9 @@ export function LandingSection({
       description="What users see at Desk while this is their current workspace."
     >
       {canSetLanding(workspace) ? (
-        <LandingPicker key={landingValue(landingApp)} workspace={workspace} current={landingApp} />
+        <LandingPicker key={landingValue(current)} workspace={workspace} current={current} />
       ) : (
-        <p className="text-sm">{landingText(landingApp)}</p>
+        <p className="text-sm">{landingText(current)}</p>
       )}
     </WorkspaceSection>
   );

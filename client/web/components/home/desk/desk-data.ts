@@ -325,8 +325,8 @@ export function useKindItems(
     queryKey: marksKey(kind, 'recent'),
     queryFn: () => fetchMarks(kind, 'recent'),
   });
-  // Never `custom` (every kind's first sort since the contract named it):
-  // the newest are asked of a brain that may not serve it.
+  // Never `custom` (every kind's first sort): that is the order people set
+  // by dragging, and the widget wants the newest.
   const sorts = TREE_KIND_SPECS[kind].sorts.filter((s) => s !== 'custom');
   const sort = sorts.includes('updated') ? 'updated' : (sorts[0] ?? 'name');
   const marked = (pinned.data?.items.length ?? 0) + (recent.data?.items.length ?? 0);
