@@ -24,18 +24,11 @@ afterEach(() => {
 describe('reading the desk', () => {
   it("reads the login's desk from its own route", async () => {
     fetchDesk.mockResolvedValue(state(3));
-    expect(await readDesk()).toEqual({ local: false, state: state(3) });
+    expect(await readDesk()).toEqual(state(3));
     expect(fetchDesk).toHaveBeenCalledWith('/api/profile/home-desk');
   });
 
-  it('keeps the desk in this browser on a brain from before the route (404, 405)', async () => {
-    for (const status of [404, 405]) {
-      fetchDesk.mockRejectedValueOnce(failure(status));
-      expect(await readDesk()).toEqual({ local: true });
-    }
-  });
-
-  it('lets any other failure fail the read (the desk shown stays)', async () => {
+  it('lets a failure fail the read (the desk shown stays)', async () => {
     fetchDesk.mockRejectedValueOnce(failure(500));
     await expect(readDesk()).rejects.toThrow('status 500');
     fetchDesk.mockRejectedValueOnce(new TypeError('Failed to fetch'));

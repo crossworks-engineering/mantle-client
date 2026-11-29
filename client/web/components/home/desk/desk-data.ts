@@ -26,8 +26,8 @@ import {
   parseDesk,
   type DeskPrefs,
 } from '@/lib/home-desk';
-import { createDeskSaver, statusOf, type DeskSaver } from '@/lib/home-desk-saver';
-import { forgetStored, readStored, writeStored } from '@/lib/safe-storage';
+import { createDeskSaver, type DeskSaver } from '@/lib/home-desk-saver';
+import { forgetStored, readStored } from '@/lib/safe-storage';
 
 /**
  * The desk's data: the login it belongs to, where it is kept, and what each
@@ -61,7 +61,7 @@ function brain(): string {
 
 /** Per brain and per login: on a shared device one login's desk is never
  *  another's, and the same person keeps a desk per brain. The desk's query
- *  key, and its localStorage key on a brain before the desk's route. */
+ *  key, and the localStorage key of a desk kept before desk saving v2. */
 export function deskStorageKey(brainOrigin: string, loginId: string): string {
   return `${PREFIX}${encodeURIComponent(brainOrigin)}:${encodeURIComponent(loginId)}`;
 }
@@ -70,24 +70,11 @@ export function deskQueryKey(storageKey: string) {
   return ['home-desk', storageKey] as const;
 }
 
-/**
- * What GET /api/profile/home-desk said: the stored desk and its version, or
- * `local` on a brain from before the route (404, or 405 from a build that
- * had only the PUT): the desk is kept in this browser's storage there, per
- * brain and login, and nothing is sent.
- */
-export type DeskRead = { local: false; state: HomeDeskState } | { local: true };
-
-/** Read the desk. A read older than a save that landed meanwhile is the
- *  saver's to refuse (`DeskSaver.read`). */
-export async function readDesk(): Promise<DeskRead> {
-  try {
-    return { local: false, state: await apiFetch<HomeDeskState>('/api/profile/home-desk') };
-  } catch (err) {
-    const status = statusOf(err);
-    if (status === 404 || status === 405) return { local: true };
-    throw err;
-  }
+/** Read the desk: GET /api/profile/home-desk, the stored desk and its
+ *  version. A read older than a save that landed meanwhile is the saver's to
+ *  refuse (`DeskSaver.read`). */
+export function readDesk(): Promise<HomeDeskState> {
+  return apiFetch<HomeDeskState>('/api/profile/home-desk');
 }
 
 /**
@@ -161,8 +148,7 @@ function savingFor(storageKey: string, loginId: string, qc: QueryClient): DeskSa
   if (known) return known;
   const queryKey = deskQueryKey(storageKey);
   const keep = (state: HomeDeskState) => {
-    const read: DeskRead = { local: false, state };
-    qc.setQueryData<DeskRead>(queryKey, read);
+    qc.setQueryData<HomeDeskState>(queryKey, state);
     // The profile holds a desk now: this browser's copy from before desk
     // saving v2, if any, is retired (carriedDesk).
     forgetStored(storageKey);
@@ -209,11 +195,10 @@ function savingFor(storageKey: string, loginId: string, qc: QueryClient): DeskSa
  * way out. A profile that never had a desk takes the one this browser kept
  * before desk saving v2, once (carriedDesk).
  *
- * On a brain from before the desk's route the desk stays in this browser's
- * storage, per brain and per login. Null until the shell names the login
- * and the desk has been read, which only happens after hydration, so the
- * server and the first client render agree. A read that fails shows the
- * default desk, saved nowhere until a read lands.
+ * Null until the shell names the login and the desk has been read, which
+ * only happens after hydration, so the server and the first client render
+ * agree. A read that fails shows the default desk, saved nowhere until a
+ * read lands.
  */
 export function useDeskPrefs(loginId: string | null, kinds: readonly TreeKind[] | null) {
   const qc = useQueryClient();
@@ -261,25 +246,21 @@ export function useDeskPrefs(loginId: string | null, kinds: readonly TreeKind[] 
       if (read.isError && first) show(defaultDesk(kindList));
       return;
     }
-    if (data.local) {
-      if (first) show(parseDesk(readStored(key)) ?? defaultDesk(kindList));
-      return;
-    }
     // A read is shown only when the saver has nothing on its way and the
     // read is not older than it. Else the first paint (the Desk opened
     // again) shows the desk the saver holds: a change still on its way, or
     // kept from a save that failed, is never replaced by the brain's older
     // one.
-    if (!saving.saver.read(data.state)) {
+    if (!saving.saver.read(data)) {
       if (first) {
-        show(saving.saver.latest ?? deskFrom(data.state.homeDesk) ?? defaultDesk(kindList));
+        show(saving.saver.latest ?? deskFrom(data.homeDesk) ?? defaultDesk(kindList));
       }
       return;
     }
     // A profile that never had a desk takes the one this browser kept
     // before desk saving v2, once: shown, and saved from version 0 (carryUp).
-    const carried = first ? carriedDesk(data.state, readStored(key)) : null;
-    show(carried ?? deskFrom(data.state.homeDesk) ?? defaultDesk(kindList));
+    const carried = first ? carriedDesk(data, readStored(key)) : null;
+    show(carried ?? deskFrom(data.homeDesk) ?? defaultDesk(kindList));
     if (carried) void carryUp(saving.saver, carried, () => forgetStored(key));
   }, [key, saving, kindsKey, read.data, read.isError, show]);
 
@@ -294,9 +275,7 @@ export function useDeskPrefs(loginId: string | null, kinds: readonly TreeKind[] 
       if (!prev || !key) return;
       const next = fn(prev);
       show(next);
-      const data = qc.getQueryData<DeskRead>(deskQueryKey(key));
-      if (data?.local) writeStored(key, JSON.stringify(deskToWire(next)));
-      else if (data) saving?.saver.save(next);
+      if (qc.getQueryData<HomeDeskState>(deskQueryKey(key))) saving?.saver.save(next);
     },
     [key, qc, saving, show],
   );

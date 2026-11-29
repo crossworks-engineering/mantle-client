@@ -66,8 +66,7 @@ function LandingFor({ ws }: { ws: string | null }) {
       ws={ws}
       workspaces={workspaces}
       scope={scope}
-      // A brain before the landing pages answers no /api/home: the desk
-      // without the workspace's counts.
+      // A failed read of /api/home: the desk without the workspace's counts.
       hub={home.data?.hub ?? null}
       actions={
         <Button variant="outline" size="sm" onClick={() => openAssistant()}>
