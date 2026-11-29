@@ -1,7 +1,6 @@
 /**
  * A workspace's look (task 5edc9149): the picked colour and icon, else the
- * neutral colour and the default icon of its kind; an older brain's fields
- * stand in for the kind.
+ * neutral colour and the default icon of its kind.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -43,10 +42,9 @@ describe('resolveWorkspaceLook', () => {
 });
 
 describe('workspaceKindOf', () => {
-  it("the brain's kind, else an older brain's fields, else other", () => {
-    expect(workspaceKindOf({ kind: 'team', isAdmin: true })).toBe('team');
-    expect(workspaceKindOf({ isAdmin: true })).toBe('admin');
-    expect(workspaceKindOf({ private: true })).toBe('private');
+  it("the brain's kind, else other", () => {
+    expect(workspaceKindOf({ kind: 'team' })).toBe('team');
+    expect(workspaceKindOf({ kind: 'private' })).toBe('private');
     expect(workspaceKindOf({})).toBe('other');
     expect(workspaceKindOf(null)).toBe('other');
   });

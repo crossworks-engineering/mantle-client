@@ -10,8 +10,6 @@ import {
   addableHits,
   addableResources,
   connectorKindLabel,
-  isMissingConnectorOptionsRoute,
-  olderBrainConnectorOptions,
   archiveConfirmText,
   areaForPath,
   canArchiveWorkspace,
@@ -154,7 +152,7 @@ describe('areas', () => {
     expect(mayOpenPath(['users'], p)).toBe(true);
     expect(mayOpenPath(['settings', 'assistants', 'connectors', 'keys'], p)).toBe(false);
     expect(mayOpenPath([], p)).toBe(false);
-    // A brain before System gives an Admin user every area: still open.
+    // An Admin user who is also a System user holds every area: still open.
     expect(mayOpenPath(['settings', 'users', 'assistants', 'connectors', 'keys'], p)).toBe(true);
     expect(mayOpenPath(undefined, p)).toBe(true);
   });
@@ -325,8 +323,6 @@ describe('shellRoleOf and isAdminUserShell', () => {
   it('a role this build does not know fails closed, as a member (W8: no client role)', () => {
     expect(shellRoleOf({ role: 'guest' })).toBe('member');
     expect(shellRoleOf({ role: 7 })).toBe('member');
-    // A brain before W8 could still name a client login: never the owner screens.
-    expect(shellRoleOf({ role: 'client' })).toBe('member');
   });
   it('no shell yet: no role', () => {
     expect(shellRoleOf(undefined)).toBeNull();
@@ -688,21 +684,6 @@ describe('lists', () => {
     expect(connectorKindLabel('api')).toBe('API');
   });
 
-  it('an older brain (no connector-options route): its MCP connectors, none held', () => {
-    expect(isMissingConnectorOptionsRoute(new ApiError('Not found', 404))).toBe(true);
-    // A workspace the caller may not see is a 404 with its code: no fallback.
-    expect(
-      isMissingConnectorOptionsRoute(
-        new ApiError('Workspace not found.', 404, { error: 'x', code: 'not_found' }),
-      ),
-    ).toBe(false);
-    expect(isMissingConnectorOptionsRoute(new ApiError('Forbidden', 403))).toBe(false);
-    expect(isMissingConnectorOptionsRoute(new Error('offline'))).toBe(false);
-    expect(olderBrainConnectorOptions([{ slug: 'drive', name: 'Drive' }])).toEqual([
-      { slug: 'drive', name: 'Drive', kind: 'mcp', held: false },
-    ]);
-  });
-
   it('finds the workspaces a login is in, Admin first, archived left out', () => {
     const detail = (w: Workspace, loginIds: string[]): WorkspaceDetail => ({
       workspace: w,
@@ -967,14 +948,6 @@ describe('the System workspace', () => {
       { id: 't', name: 'Team', isAdmin: false, moderator: false },
     ];
     expect(switcherWorkspaces(shell).map((w) => w.id)).toEqual(['a', 't']);
-    // An older brain sends no mark: nothing is left out.
-    const older = shell.map((w) => ({
-      id: w.id,
-      name: w.name,
-      isAdmin: w.isAdmin,
-      moderator: w.moderator,
-    }));
-    expect(switcherWorkspaces(older)).toHaveLength(3);
   });
 
   it('finds the System id in the first list that names it, else null', () => {

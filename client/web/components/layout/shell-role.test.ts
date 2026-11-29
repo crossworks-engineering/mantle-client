@@ -31,8 +31,6 @@ describe('RoleSwitch', () => {
 
   it('a role it does not know is a member: never the owner screen', () => {
     expect(render({ role: 'guest' }, sw())).toBe('<p>MEMBER</p>');
-    // A brain before W8 naming a client login.
-    expect(render({ role: 'client' }, sw())).toBe('<p>MEMBER</p>');
   });
 
   it('a spinner, never the owner screen, before the shell has answered', () => {

@@ -111,13 +111,12 @@ export function useViewerLogin():
   return data ?? undefined;
 }
 
-/** The shell with `noAutoTables`, which the published @mantle/client-types
- *  does not carry yet; optional, as an older brain does not send it. */
+/** The shell with `noAutoTables`, optional on the wire type. */
 type ShellWithNoAutoTables = Shell & { noAutoTables?: boolean };
 
 /**
  * Whether this box keeps a spreadsheet upload in Files and makes no Table of
- * it: false until the shell has answered, and from a brain that does not say.
+ * it: false until the shell has answered.
  */
 export function useNoAutoTables(): boolean {
   const { data } = useQuery({

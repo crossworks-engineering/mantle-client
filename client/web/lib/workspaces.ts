@@ -16,7 +16,6 @@ import type {
   Workspace,
   WorkspaceArchivePreview,
   WorkspaceConnectorKind,
-  WorkspaceConnectorOption,
   WorkspaceDetailResponse as WorkspaceDetail,
   WorkspaceResource,
   WorkspaceUser,
@@ -137,8 +136,7 @@ export const PATH_AREAS: ReadonlyArray<readonly [prefix: string, area: Area | nu
   ['/settings', 'settings'],
   // The brain's content screens, mail reading and approvals: every Admin
   // user (the users area). The technical screens below are the System
-  // workspace's (settings). A brain before System gives an Admin user every
-  // area, so nothing changes there.
+  // workspace's (settings).
   ['/journal', 'users'],
   ['/contacts', 'users'],
   ['/recall', 'users'],
@@ -235,7 +233,7 @@ export function canManageWorkspace(
 }
 
 /** The System workspace (owner, 2026-11-19): the Admin users who also hold
- *  the technical areas. Absent from a brain before it: false. */
+ *  the technical areas. `isSystem` is absent on any other workspace. */
 export function isSystemWorkspace(ws: { isSystem?: boolean }): boolean {
   return ws.isSystem === true;
 }
@@ -697,21 +695,6 @@ export function connectorKindLabel(kind: WorkspaceConnectorKind): string {
   return kind === 'mcp' ? 'MCP' : 'API';
 }
 
-/** The brain has no GET /api/workspaces/:id/connector-options (an older
- *  brain): a 404 without a workspace refusal's code. A workspace the caller
- *  may not see is a 404 too, with `code: 'not_found'`. */
-export function isMissingConnectorOptionsRoute(err: unknown): boolean {
-  return err instanceof ApiError && err.status === 404 && typeof err.body?.code !== 'string';
-}
-
-/** An older brain's add list: its MCP connectors (/api/mcp-connectors), all
- *  it offered before the brain answered the list itself. */
-export function olderBrainConnectorOptions(
-  connectors: readonly { slug: string; name: string }[],
-): WorkspaceConnectorOption[] {
-  return connectors.map((c) => ({ slug: c.slug, name: c.name, kind: 'mcp', held: false }));
-}
-
 // ── The switcher's choice (a per-login preference) ─────────────────────────
 
 /** The switcher's value for "All my workspaces". */
@@ -726,9 +709,9 @@ export function switcherWorkspaces<T extends { id: string; isSystem?: boolean }>
 }
 
 /** The System workspace's id from the lists the client has (the shell's,
- *  then GET /api/workspaces), or null when none names it (an older brain,
- *  or a login that sees no System). For lists that carry only an id, such
- *  as the Grant Access panel's "Add workspace". */
+ *  then GET /api/workspaces), or null when none names it (a login that sees
+ *  no System). For lists that carry only an id, such as the Grant Access
+ *  panel's "Add workspace". */
 export function systemWorkspaceId(
   ...lists: (readonly { id: string; isSystem?: boolean }[] | null | undefined)[]
 ): string | null {

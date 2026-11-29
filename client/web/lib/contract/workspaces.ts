@@ -11,7 +11,7 @@ import type { AppTint } from '@mantle/client-types/app-nav';
 
 /** The Admin areas (plan 1.4). An Admin workspace user holds `users`; the
  *  other four (settings, assistants, connectors, keys) only while they are
- *  also a user of the System workspace (a brain before System: all five). */
+ *  also a user of the System workspace. */
 export type WorkspaceArea = 'settings' | 'users' | 'assistants' | 'connectors' | 'keys';
 
 export const WORKSPACE_AREAS: readonly WorkspaceArea[] = [
@@ -31,8 +31,7 @@ export type WorkspaceKind = 'admin' | 'team' | 'private' | 'other';
  * (this list and screen, /api/shell's switcher list, and the chips of the
  * lists and the tree). `color` is a tint key of the folder palette, `icon`
  * an emoji or `lucide:<name>`, the folder vocabulary; null = the default:
- * the neutral colour, and the client's default icon for `kind`. Absent from
- * an older brain (read it as null and 'other').
+ * the neutral colour, and the client's default icon for `kind`.
  */
 export type WorkspaceLook = {
   color?: AppTint | null;
@@ -55,7 +54,7 @@ export type Workspace = WorkspaceLook & {
    *  technical areas (settings, assistants, connectors, keys). Only a
    *  System user adds someone, and only an Admin user can be added; there
    *  is no Moderator tick to set (every user is one). Absent (read it as
-   *  false) on any other workspace and from a brain before it. */
+   *  false) on any other workspace. */
   isSystem?: boolean;
   /** The built-in workspaces: Admin, and System (Team too before 0286).
    *  They cannot be renamed or archived (hide Rename and Archive there).
@@ -119,7 +118,7 @@ export type WorkspaceDetailResponse = {
    *  or removed, only cloned to use elsewhere. */
   hasHistory: boolean;
   /** The workspace's landing page (task d78e7bde): its home app, or null
-   *  for the built-in Desk. Absent from an older brain. */
+   *  for the built-in Desk. */
   landingApp?: WorkspaceLandingApp | null;
 };
 

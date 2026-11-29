@@ -22,19 +22,15 @@ export const WORKSPACE_DEFAULT_ICONS: Readonly<Record<WorkspaceKind, string>> = 
 
 const KINDS = Object.keys(WORKSPACE_DEFAULT_ICONS) as WorkspaceKind[];
 
-/** What a look is read from: a workspace row, a switcher entry or a chip.
- *  `isAdmin` and `private` stand in for `kind` from an older brain. */
-export type LookSource = WorkspaceLook & { isAdmin?: boolean; private?: true };
+/** What a look is read from: a workspace row, a switcher entry or a chip. */
+export type LookSource = WorkspaceLook;
 
 /** A look ready to draw: a tint or null (the neutral colour), and an icon. */
 export type ResolvedLook = { color: AppTint | null; icon: string; kind: WorkspaceKind };
 
-/** The workspace's kind: the brain's, else what an older brain's fields say. */
+/** The workspace's kind: the brain's, else other (none known). */
 export function workspaceKindOf(w: LookSource | null | undefined): WorkspaceKind {
-  if (w?.kind && KINDS.includes(w.kind)) return w.kind;
-  if (w?.isAdmin) return 'admin';
-  if (w?.private) return 'private';
-  return 'other';
+  return w?.kind && KINDS.includes(w.kind) ? w.kind : 'other';
 }
 
 /** The look to draw: the picked colour and icon, else the defaults. */

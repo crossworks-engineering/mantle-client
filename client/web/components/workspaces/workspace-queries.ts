@@ -6,9 +6,7 @@ import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import {
   USER_SEARCH_DEBOUNCE_MS,
   WORKSPACES_KEY,
-  isMissingConnectorOptionsRoute,
   nextUserSearchOffset,
-  olderBrainConnectorOptions,
   userSearchReady,
   workspaceKey,
   type ArchivePreview,
@@ -93,18 +91,10 @@ export const connectorOptionsKey = (id: string) => [...workspaceKey(id), 'connec
 
 /** GET /api/workspaces/:id/connector-options: every connector the
  *  workspace may hold, MCP and HTTP API alike, by the brain's own rule (the
- *  attach's). An older brain has no such route: its MCP connectors then. */
+ *  attach's). */
 export async function fetchConnectorOptions(id: string): Promise<WorkspaceConnectorOption[]> {
-  try {
-    const r = await apiFetch<WorkspaceConnectorOptionsResponse>(`${one(id)}/connector-options`);
-    return r.connectors;
-  } catch (err) {
-    if (!isMissingConnectorOptionsRoute(err)) throw err;
-    const r = await apiFetch<{ connectors: { slug: string; name: string }[] }>(
-      '/api/mcp-connectors',
-    );
-    return olderBrainConnectorOptions(r.connectors);
-  }
+  const r = await apiFetch<WorkspaceConnectorOptionsResponse>(`${one(id)}/connector-options`);
+  return r.connectors;
 }
 
 export function useConnectorOptions(id: string, enabled: boolean) {

@@ -70,7 +70,7 @@ export function LandingSection({
   landingApp,
 }: {
   workspace: Workspace;
-  /** The detail's `landingApp` (absent from an older brain: no section). */
+  /** The detail's `landingApp` (absent: no section). */
   landingApp: WorkspaceLandingApp | null | undefined;
 }) {
   if (landingApp === undefined) return null;
