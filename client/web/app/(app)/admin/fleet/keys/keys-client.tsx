@@ -166,9 +166,5 @@ function Keys({ data, refresh }: { data: FleetOverview; refresh: () => void }) {
 }
 
 export function KeysClient() {
-  return (
-    <FleetScreen needs="keys">
-      {(data, refresh) => <Keys data={data} refresh={refresh} />}
-    </FleetScreen>
-  );
+  return <FleetScreen>{(data, refresh) => <Keys data={data} refresh={refresh} />}</FleetScreen>;
 }

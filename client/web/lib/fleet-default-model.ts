@@ -30,25 +30,20 @@ export type DefaultModelView = {
   choices: DefaultModelChoice[];
 };
 
-/** What the pickers can list with: a provider and its key, or why not.
- *  `older`: the brain has no Default Model yet (a release behind). */
+/** What the pickers can list with: a provider and its key, or why not. */
 export type DefaultModelState =
   | { kind: 'loading' }
-  | { kind: 'older' }
   | { kind: 'error' }
   | { kind: 'unset' }
   | { kind: 'key-missing'; provider: string; providerName: string }
   | { kind: 'set'; provider: string; providerName: string; key: DefaultModelKey };
 
-/** The state of the read (pure). `notFound` is a 404: a brain before the
- *  Default Model. */
+/** The state of the read (pure). */
 export function defaultModelState(input: {
   loading: boolean;
-  notFound: boolean;
   data: DefaultModelView | undefined;
 }): DefaultModelState {
   if (input.loading) return { kind: 'loading' };
-  if (input.notFound) return { kind: 'older' };
   const d = input.data;
   if (!d) return { kind: 'error' };
   if (!d.provider) return { kind: 'unset' };
@@ -68,8 +63,6 @@ export function pickerNote(state: DefaultModelState): string | null {
       return 'No Default Model is set, so there is no model list. Set one on the Overview, under Default Model. You can still type a model id.';
     case 'key-missing':
       return `The Default Model's key for ${state.providerName} is gone. Pick another on the Overview, under Default Model. You can still type a model id.`;
-    case 'older':
-      return 'This brain is a release behind: it has no Default Model yet. Type the model id.';
     case 'error':
       return 'Could not read the Default Model. Type the model id.';
   }

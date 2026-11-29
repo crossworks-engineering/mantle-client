@@ -113,9 +113,5 @@ function Notice({ data, refresh }: { data: FleetOverview; refresh: () => void })
 }
 
 export function NoticeClient() {
-  return (
-    <FleetScreen needs="writes">
-      {(data, refresh) => <Notice data={data} refresh={refresh} />}
-    </FleetScreen>
-  );
+  return <FleetScreen>{(data, refresh) => <Notice data={data} refresh={refresh} />}</FleetScreen>;
 }

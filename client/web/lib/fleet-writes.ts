@@ -55,11 +55,6 @@ export type FleetWriteAnswer = FleetWriteChange &
 
 export type FleetWriteResult = { results: FleetWriteAnswer[] };
 
-/** Whether the box rows carry the write job field: any linked box does. */
-export function fleetWritesOffered(boxes: readonly FleetBox[]): boolean {
-  return boxes.some((b) => b.writeJob !== undefined);
-}
-
 /** Whether any box still has changes waiting: the screen reads again soon. */
 export function writeUpdatePending(boxes: readonly FleetBox[] | undefined): boolean {
   return (boxes ?? []).some((b) => (b.writeJob?.changes.length ?? 0) > 0);

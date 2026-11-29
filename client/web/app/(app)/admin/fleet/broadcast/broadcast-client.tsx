@@ -188,9 +188,7 @@ function Broadcast({ data, refresh }: { data: FleetOverview; refresh: () => void
                   <Spinner size={20} /> Loading…
                 </div>
               ) : list.isError ? (
-                <p className="text-sm text-muted-foreground">
-                  Could not read the broadcasts. A brain a release behind has none yet.
-                </p>
+                <p className="text-sm text-muted-foreground">Could not read the broadcasts.</p>
               ) : broadcasts.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Nothing sent yet.</p>
               ) : (

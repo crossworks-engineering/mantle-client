@@ -56,15 +56,13 @@ function sameOrigin(url: string, origin: string): boolean {
   }
 }
 
-/** A model as one box runs it: the id (`''`: no model), null where the box
- *  has no facts or no such item, undefined where it is not known which one
- *  runs (a box before the workers' `default` flag, with two of a kind). */
-export type BoxModel = string | null | undefined;
+/** A model as one box runs it: the id (`''`: no model), or null where the
+ *  box has no facts or no such item. */
+export type BoxModel = string | null;
 
-/** What one box runs for an item: its route (provider, and endpoint print:
- *  undefined from a box before the print) and model, or null and undefined
- *  as for BoxModel. */
-export type BoxRun = { provider: string; endpoint?: string; model: string } | null | undefined;
+/** What one box runs for an item: its route (provider and endpoint print)
+ *  and model, or null as for BoxModel. */
+export type BoxRun = { provider: string; endpoint: string; model: string } | null;
 
 const modelOf = (run: BoxRun): BoxModel => (run ? run.model : run);
 
@@ -75,10 +73,9 @@ export type CompareLine = {
   right: BoxModel;
   leftProvider: string | null;
   rightProvider: string | null;
-  /** Endpoint prints; undefined where the box sends none (a release
-   *  behind), null where it does not run the item. */
-  leftEndpoint: string | null | undefined;
-  rightEndpoint: string | null | undefined;
+  /** Endpoint prints; null where the box does not run the item. */
+  leftEndpoint: string | null;
+  rightEndpoint: string | null;
   /** Both boxes run it, with different models. */
   differs: boolean;
   /** Only one of the two boxes runs it. */
@@ -118,9 +115,8 @@ export function compareLines(
 
 /** Whether a line's model can go from one side to the other: both boxes
  *  run it on the same route, the same provider and endpoint print (a model
- *  id means something on one route only; a box before the print cannot
- *  show it, so no copy), they differ, and the source model is one the
- *  brain takes. */
+ *  id means something on one route only), they differ, and the source model
+ *  is one the brain takes. */
 export function canCopy(line: CompareLine, from: 'left' | 'right'): boolean {
   const model = line[from];
   return line.differs && typeof model === 'string' && MODEL_ID.test(model) && sameRoute(line);
@@ -173,21 +169,11 @@ export function workerKinds(rows: readonly FleetMatrixRow[]): string[] {
 }
 
 /** The worker that runs this kind on a box (`default`: the runtime's own
- *  pick, sent by the box). A box before the flag: its one worker of the
- *  kind, else not known. Null where the box has no facts or runs no worker
- *  of the kind. */
+ *  pick, sent by the box). Null where the box has no facts or runs no
+ *  worker of the kind. */
 export function workerRun(row: FleetMatrixRow, kind: string): BoxRun {
-  const all = (row.facts?.workers ?? []).filter((w) => w.kind === kind);
-  if (all.length === 0) return null;
-  const run = (w: (typeof all)[number]) => ({
-    provider: w.provider,
-    endpoint: w.endpoint,
-    model: w.model,
-  });
-  const flagged = all.find((w) => w.default === true);
-  if (flagged) return run(flagged);
-  if (all.some((w) => w.default === false)) return null; // flags sent, none runs it
-  return all.length === 1 ? run(all[0]!) : undefined;
+  const w = row.facts?.workers.find((x) => x.kind === kind && x.default);
+  return w ? { provider: w.provider, endpoint: w.endpoint, model: w.model } : null;
 }
 
 /** The model of the worker that runs this kind on a box (workerRun). */

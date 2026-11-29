@@ -250,9 +250,5 @@ function Pools({ data, refresh }: { data: FleetOverview; refresh: () => void }) 
 }
 
 export function PoolsClient() {
-  return (
-    <FleetScreen needs="writes">
-      {(data, refresh) => <Pools data={data} refresh={refresh} />}
-    </FleetScreen>
-  );
+  return <FleetScreen>{(data, refresh) => <Pools data={data} refresh={refresh} />}</FleetScreen>;
 }

@@ -161,5 +161,5 @@ function Changes({ data }: { data: FleetOverview }) {
 }
 
 export function ChangesClient() {
-  return <FleetScreen needs="writes">{(data) => <Changes data={data} />}</FleetScreen>;
+  return <FleetScreen>{(data) => <Changes data={data} />}</FleetScreen>;
 }

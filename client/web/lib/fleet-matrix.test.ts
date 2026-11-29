@@ -110,7 +110,7 @@ describe('the fleet matrix (phase 3)', () => {
     expect(backupTone(null)).toBe('none');
     expect(backupTone({ lastRunAt: 'x', ok: true, lastSuccessAt: 'x' })).toBe('ok');
     expect(backupTone({ lastRunAt: 'x', ok: false, lastSuccessAt: null })).toBe('bad');
-    const a = { role: 'agent', provider: 'p', model: 'm', enabled: true };
+    const a = { role: 'agent', provider: 'p', model: 'm', enabled: true, endpoint: '' };
     expect(agentName({ ...a, slug: 'coder', assigned: false })).toBe('coder');
     expect(agentName({ ...a, slug: null, assigned: true })).toBe('Own assistant');
     expect(agentName({ ...a, slug: null, assigned: false })).toBe('Custom agent');
@@ -124,13 +124,21 @@ describe('the fleet matrix (phase 3)', () => {
       model,
       enabled,
       assigned: false,
+      endpoint: '',
     });
     expect(
       modelsInUse({
         agents: [agent('b'), agent('a'), agent('b'), agent('c', false), agent('')],
         workers: [
-          { kind: 'extract', provider: 'openrouter', model: 'a', enabled: true },
-          { kind: 'x', provider: 'openai', model: 'a', enabled: true },
+          {
+            kind: 'extract',
+            provider: 'openrouter',
+            model: 'a',
+            enabled: true,
+            default: true,
+            endpoint: '',
+          },
+          { kind: 'x', provider: 'openai', model: 'a', enabled: true, default: true, endpoint: '' },
         ],
       }),
     ).toEqual([

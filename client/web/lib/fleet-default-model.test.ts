@@ -25,33 +25,22 @@ const view = (v: Partial<DefaultModelView>): DefaultModelView => ({
 });
 
 describe('defaultModelState', () => {
-  it('loading, older brain, failed read', () => {
-    expect(defaultModelState({ loading: true, notFound: false, data: undefined }).kind).toBe(
-      'loading',
-    );
-    expect(defaultModelState({ loading: false, notFound: true, data: undefined }).kind).toBe(
-      'older',
-    );
-    expect(defaultModelState({ loading: false, notFound: false, data: undefined }).kind).toBe(
-      'error',
-    );
+  it('loading, failed read', () => {
+    expect(defaultModelState({ loading: true, data: undefined }).kind).toBe('loading');
+    expect(defaultModelState({ loading: false, data: undefined }).kind).toBe('error');
   });
 
   it('unset, key gone, set', () => {
-    expect(defaultModelState({ loading: false, notFound: false, data: view({}) }).kind).toBe(
-      'unset',
-    );
+    expect(defaultModelState({ loading: false, data: view({}) }).kind).toBe('unset');
     expect(
       defaultModelState({
         loading: false,
-        notFound: false,
         data: view({ provider: 'openrouter', providerName: 'OpenRouter', problem: 'key-missing' }),
       }),
     ).toEqual({ kind: 'key-missing', provider: 'openrouter', providerName: 'OpenRouter' });
     expect(
       defaultModelState({
         loading: false,
-        notFound: false,
         data: view({ provider: 'openrouter', providerName: 'OpenRouter', key: K2 }),
       }),
     ).toEqual({ kind: 'set', provider: 'openrouter', providerName: 'OpenRouter', key: K2 });
@@ -66,11 +55,10 @@ describe('pickerNote', () => {
     expect(
       pickerNote({ kind: 'key-missing', provider: 'openrouter', providerName: 'OpenRouter' }),
     ).toMatch(/OpenRouter is gone/);
-    expect(pickerNote({ kind: 'older' })).toMatch(/release behind/);
   });
 
   it('never has an em dash', () => {
-    for (const k of ['unset', 'older', 'error'] as const) {
+    for (const k of ['unset', 'error'] as const) {
       expect(pickerNote({ kind: k })).not.toContain(String.fromCharCode(0x2014));
     }
   });

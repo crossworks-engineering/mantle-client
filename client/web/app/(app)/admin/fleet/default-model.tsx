@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cpu } from 'lucide-react';
-import { ApiError, apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@mantle/web-ui/ui/field';
 import {
@@ -50,13 +50,8 @@ export function useDefaultModel() {
     queryKey: FLEET_DEFAULT_MODEL_KEY,
     queryFn: () => apiFetch<DefaultModelView>(FLEET_DEFAULT_MODEL_PATH),
     staleTime: 60_000,
-    retry: (n, err) => !(err instanceof ApiError && err.status === 404) && n < 2,
   });
-  const state = defaultModelState({
-    loading: query.isLoading,
-    notFound: query.error instanceof ApiError && query.error.status === 404,
-    data: query.data,
-  });
+  const state = defaultModelState({ loading: query.isLoading, data: query.data });
   return { query, state };
 }
 
@@ -152,8 +147,6 @@ export function defaultModelLine(state: DefaultModelState): string {
       return `${state.providerName}: its key is gone`;
     case 'unset':
       return 'Not set: model pickers have no list';
-    case 'older':
-      return 'Not on this brain yet';
     case 'loading':
       return 'Loading…';
     case 'error':
@@ -188,11 +181,6 @@ export function DefaultModelPane() {
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <Spinner size={20} /> Loading…
         </div>
-      ) : state.kind === 'older' ? (
-        <p className="text-sm text-muted-foreground">
-          This brain is a release behind: it does not have the Default Model yet. Model pickers take
-          a typed model id until it is updated.
-        </p>
       ) : state.kind === 'error' ? (
         <p className="text-sm text-destructive-ink">Could not read the Default Model.</p>
       ) : (

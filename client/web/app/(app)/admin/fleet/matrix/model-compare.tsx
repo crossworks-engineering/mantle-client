@@ -54,12 +54,7 @@ import {
   type BoxRun,
   type CompareLine,
 } from '@/lib/fleet-models';
-import {
-  answerText,
-  FLEET_SETTINGS_PATH,
-  fleetWritesOffered,
-  type FleetWriteChange,
-} from '@/lib/fleet-writes';
+import { answerText, FLEET_SETTINGS_PATH, type FleetWriteChange } from '@/lib/fleet-writes';
 import { ccHref } from '@/lib/fleet-view';
 import { Part, Pill, ScreenLink, useParam } from '../cc-kit';
 import { ConfirmSend, useFleetSend } from '../fleet-writes';
@@ -106,7 +101,6 @@ function BoxPicker({
 
 function ModelText({ model, provider }: { model: BoxModel; provider: string | null }) {
   if (model === null) return <span className="text-muted-foreground">Not on this box</span>;
-  if (model === undefined) return <span className="text-muted-foreground">Not known</span>;
   return (
     <span className="min-w-0">
       {model === '' ? (
@@ -148,14 +142,13 @@ type Pair = {
   setLeft: (id: string) => void;
   setRight: (id: string) => void;
   onlyDiffer: boolean;
-  writes: boolean;
   refresh: () => void;
 };
 
 /** One table of the compare: a row per item, the two boxes' models, the
  *  marks and the copy actions, each after one question. */
 function CompareTable({ spec, pair }: { spec: Spec; pair: Pair }) {
-  const { rows, boxes, ids, onlyDiffer, writes, refresh } = pair;
+  const { rows, boxes, ids, onlyDiffer, refresh } = pair;
   const queryClient = useQueryClient();
   const row = (s: Side) => rows.find((r) => r.id === ids[s]);
   const box = (s: Side) => boxes.find((b) => b.id === ids[s]);
@@ -262,7 +255,7 @@ function CompareTable({ spec, pair }: { spec: Spec; pair: Pair }) {
   };
 
   const copyButton = (line: CompareLine, from: Side) => {
-    if (!writes || !copyable(line, from)) return null;
+    if (!copyable(line, from)) return null;
     const to = other(from);
     const label = `Use this model on ${name(to)}`;
     const Icon = from === 'left' ? ArrowRight : ArrowLeft;
@@ -302,7 +295,7 @@ function CompareTable({ spec, pair }: { spec: Spec; pair: Pair }) {
   const allButton = (from: Side) => {
     const to = other(from);
     const n = countable(from);
-    if (!writes || n === 0) return null;
+    if (n === 0) return null;
     const more = n > MAX_MODEL_CHANGES ? ` (first ${MAX_MODEL_CHANGES})` : '';
     return (
       <Button
@@ -393,13 +386,7 @@ function CompareTable({ spec, pair }: { spec: Spec; pair: Pair }) {
                         <span className="font-medium">{line.key}</span>
                         {line.differs && <Pill tone="warn">differs</Pill>}
                         {line.oneSided && <Pill>one box</Pill>}
-                        {line.differs && !sameRoute(line) && (
-                          <Pill>
-                            {line.leftEndpoint === undefined || line.rightEndpoint === undefined
-                              ? 'update to copy'
-                              : 'other route'}
-                          </Pill>
-                        )}
+                        {line.differs && !sameRoute(line) && <Pill>other route</Pill>}
                       </div>
                       {note && <div className="mt-1">{note}</div>}
                     </TableCell>
@@ -514,7 +501,6 @@ export function ModelCompare({
     setLeft,
     setRight,
     onlyDiffer,
-    writes: fleetWritesOffered(boxes),
     refresh,
   };
   const slugs = shippedSlugs(rows);

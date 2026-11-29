@@ -4,7 +4,6 @@ import {
   answerText,
   changeLabel,
   FLEET_SETTINGS_PATH,
-  fleetWritesOffered,
   LABEL,
   parseSlugs,
   PROVIDER,
@@ -44,11 +43,6 @@ const workerModel: FleetWriteChange = {
 describe('fleet writes (phase 4)', () => {
   it('posts the settings to their route', () => {
     expect(FLEET_SETTINGS_PATH).toBe('/api/fleet/settings');
-  });
-
-  it('is offered while a box is linked', () => {
-    expect(fleetWritesOffered([{ ...box, writeJob: null }])).toBe(true);
-    expect(fleetWritesOffered([])).toBe(false);
   });
 
   it('reads again while a box has changes waiting', () => {

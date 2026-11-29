@@ -212,13 +212,13 @@ describe('agent models, two boxes', () => {
 });
 
 describe('AI worker models, two boxes', () => {
-  const w = (kind: string, model: string, def?: boolean) => ({
+  const w = (kind: string, model: string, def = false) => ({
     kind,
     provider: 'openrouter',
     model,
     enabled: true,
     endpoint: '',
-    ...(def === undefined ? {} : { default: def }),
+    default: def,
   });
   const box = (workers: ReturnType<typeof w>[] | null): FleetMatrixRow => ({
     id: 'r',
@@ -240,42 +240,45 @@ describe('AI worker models, two boxes', () => {
     ).toEqual(['extractor', 'vision']);
   });
 
-  it('reads the worker that runs the kind: the flagged one, else the only one', () => {
+  it('reads the worker that runs the kind: the flagged one', () => {
     // Flagged (a rolled box).
     expect(
       currentWorkerModel(box([w('vision', 'a', false), w('vision', 'b', true)]), 'vision'),
     ).toBe('b');
     // Flags sent, none runs the kind: nothing to compare.
     expect(currentWorkerModel(box([w('vision', 'a', false)]), 'vision')).toBeNull();
-    // A box before the flag: its one worker of the kind, else not known.
-    expect(currentWorkerModel(box([w('vision', 'a')]), 'vision')).toBe('a');
-    expect(currentWorkerModel(box([w('vision', 'a'), w('vision', 'b')]), 'vision')).toBeUndefined();
     expect(currentWorkerModel(box([w('vision', 'a')]), 'stt')).toBeNull();
     expect(currentWorkerModel(box(null), 'vision')).toBeNull();
   });
 
-  it('compares by kind; a model not known never differs nor copies', () => {
+  it('compares by kind, the worker that runs it on each box', () => {
     const left = box([w('vision', 'a', true), w('stt', 's-1', true), w('embedding', 'e-1', true)]);
-    const right = box([w('vision', 'x'), w('vision', 'y'), w('stt', 's-2'), w('embedding', 'e-2')]);
+    const right = box([
+      w('vision', 'x', true),
+      w('vision', 'y'),
+      w('stt', 's-2', true),
+      w('embedding', 'e-2', true),
+    ]);
     const lines = compareLines(['embedding', 'stt', 'vision'], left, right, workerRun);
     expect(lines[2]).toEqual({
       key: 'vision',
       left: 'a',
-      right: undefined,
+      right: 'x',
       leftProvider: 'openrouter',
-      rightProvider: null,
+      rightProvider: 'openrouter',
       leftEndpoint: '',
-      rightEndpoint: null,
-      differs: false,
+      rightEndpoint: '',
+      differs: true,
       oneSided: false,
     });
-    expect(canCopy(lines[2]!, 'left')).toBe(false);
+    expect(canCopy(lines[2]!, 'left')).toBe(true);
     expect(lines[1]).toMatchObject({ differs: true });
     // Embedding is never set by the fleet.
     expect(workerKindSettable('embedding')).toBe(false);
     expect(workerKindSettable('stt')).toBe(true);
     expect(copyAllLines(lines, 'left', workerKindSettable)).toEqual([
       { key: 'stt', provider: 'openrouter', endpoint: '', model: 's-1' },
+      { key: 'vision', provider: 'openrouter', endpoint: '', model: 'a' },
     ]);
   });
 
@@ -299,23 +302,12 @@ describe('AI worker models, two boxes', () => {
     expect(copyAllLines(lines, 'left')).toEqual([]);
   });
 
-  it('never copies across endpoints, nor to or from a box that sends none', () => {
-    const at = (endpoint: string | undefined, model: string) => {
-      const { endpoint: _e, ...rest } = w('vision', model, true);
-      void _e;
-      return endpoint === undefined ? rest : { ...rest, endpoint };
-    };
-    const pair = (l: string | undefined, r: string | undefined) =>
-      compareLines(
-        ['vision'],
-        box([at(l, 'a') as never]),
-        box([at(r, 'b') as never]),
-        workerRun,
-      )[0]!;
+  it('never copies across endpoints', () => {
+    const at = (endpoint: string, model: string) => ({ ...w('vision', model, true), endpoint });
+    const pair = (l: string, r: string) =>
+      compareLines(['vision'], box([at(l, 'a')]), box([at(r, 'b')]), workerRun)[0]!;
     expect(canCopy(pair('a1b2c3d4e5f6', 'a1b2c3d4e5f6'), 'left')).toBe(true);
     expect(canCopy(pair('a1b2c3d4e5f6', ''), 'left')).toBe(false);
-    expect(canCopy(pair(undefined, ''), 'left')).toBe(false);
-    expect(canCopy(pair('', undefined), 'right')).toBe(false);
     expect(sameRoute(pair('', ''))).toBe(true);
   });
 });

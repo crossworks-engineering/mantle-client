@@ -192,9 +192,5 @@ function Models({ data, refresh }: { data: FleetOverview; refresh: () => void })
 }
 
 export function ModelsClient() {
-  return (
-    <FleetScreen needs="writes">
-      {(data, refresh) => <Models data={data} refresh={refresh} />}
-    </FleetScreen>
-  );
+  return <FleetScreen>{(data, refresh) => <Models data={data} refresh={refresh} />}</FleetScreen>;
 }

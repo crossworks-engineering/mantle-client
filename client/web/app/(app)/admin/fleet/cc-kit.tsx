@@ -95,13 +95,11 @@ function Plain({ tone = 'muted', children }: { tone?: 'muted' | 'bad'; children:
 /**
  * The frame of one Control Center screen: it reads the Fleet and says so
  * plainly when it cannot show the screen (loading, a failed read, a box that
- * is not a Control Center). `needs` names the part of the brain the screen
- * is for; it no longer changes what the frame shows.
+ * is not a Control Center).
  */
 export function FleetScreen({
   children,
 }: {
-  needs?: 'keys' | 'matrix' | 'writes';
   children: (data: FleetOverview, refresh: () => void) => ReactNode;
 }) {
   const { query, refresh } = useFleet();

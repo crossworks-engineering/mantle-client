@@ -557,9 +557,5 @@ function Matrix({ data, refresh }: { data: FleetOverview; refresh: () => void })
 }
 
 export function MatrixClient() {
-  return (
-    <FleetScreen needs="matrix">
-      {(data, refresh) => <Matrix data={data} refresh={refresh} />}
-    </FleetScreen>
-  );
+  return <FleetScreen>{(data, refresh) => <Matrix data={data} refresh={refresh} />}</FleetScreen>;
 }

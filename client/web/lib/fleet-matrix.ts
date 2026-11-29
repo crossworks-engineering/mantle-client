@@ -33,7 +33,7 @@ export type FleetFacts = {
     assigned: boolean;
     /** Its endpoint print: 12 hex of its base URL's hash, '' for the
      *  provider's own. */
-    endpoint?: string;
+    endpoint: string;
   }[];
   /** `default`: the worker that runs its kind (the runtime's own pick);
    *  `endpoint`: its endpoint print. */
@@ -42,8 +42,8 @@ export type FleetFacts = {
     provider: string;
     model: string;
     enabled: boolean;
-    default?: boolean;
-    endpoint?: string;
+    default: boolean;
+    endpoint: string;
   }[];
   counts: { workspaces: number; apps: number };
   backup: { lastRunAt: string; ok: boolean; lastSuccessAt: string | null } | null;

@@ -161,9 +161,5 @@ function Groups({ data, refresh }: { data: FleetOverview; refresh: () => void })
 }
 
 export function GroupsClient() {
-  return (
-    <FleetScreen needs="writes">
-      {(data, refresh) => <Groups data={data} refresh={refresh} />}
-    </FleetScreen>
-  );
+  return <FleetScreen>{(data, refresh) => <Groups data={data} refresh={refresh} />}</FleetScreen>;
 }
