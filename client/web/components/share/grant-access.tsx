@@ -310,7 +310,7 @@ function GrantAccessPanel({
 
   /** A folder change waits for its confirm: how many items gain or lose. */
   const askFolder = async (change: GrantChange, verb: string, run: () => Promise<unknown>) => {
-    let preview: FolderGrantPreview | null = null;
+    let preview: FolderGrantPreview;
     try {
       preview = await apiFetch<FolderGrantPreview>(folderPreviewUrl(nodeId, change), {
         cache: 'no-store',
