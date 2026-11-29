@@ -1,19 +1,14 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, apiFetch } from '@mantle/web-ui/api-fetch';
+import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { hasArea } from '@/lib/workspaces';
 import { SSO_SETUP_KEY, SSO_SETUP_PATH, type SsoSetupStatus } from '@/lib/sso-setup';
 
-/** The one read of the status, for the sidebar and the screen. A box with
- *  company sign-in off may answer 404: that reads as off too. */
-export async function readSsoSetup(): Promise<SsoSetupStatus> {
-  try {
-    return await apiFetch<SsoSetupStatus>(SSO_SETUP_PATH);
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) return { mode: 'off' };
-    throw err;
-  }
+/** The one read of the status, for the sidebar and the screen. With the
+ *  mode off the brain answers `{ mode: 'off' }`. */
+export function readSsoSetup(): Promise<SsoSetupStatus> {
+  return apiFetch<SsoSetupStatus>(SSO_SETUP_PATH);
 }
 
 /** One set of options for the one key: the sidebar, the palette and the screen. */

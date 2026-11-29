@@ -26,8 +26,9 @@ export type MockSsoSetup = {
   envLabel: string | null;
   /** Each save that went through: a secret sent, and the label sent. */
   saves: { secret?: true; label?: string }[];
-  /** What the status read answers instead (404: off; 500: a failed read). */
-  statusAnswer: number | null;
+  /** What the status read answers instead: a status code (500: a failed
+   *  read), or 'off' (the mode turned off since). */
+  statusAnswer: number | 'off' | null;
   /** A status read waits on this: a box that does not answer. */
   statusHold: Promise<void> | null;
   /** What a write answers instead: the hold's 403 or the one 429. */
@@ -102,6 +103,7 @@ export function ssoSetupAnswer(
   cc: boolean,
 ): { status: number; body: unknown } | null {
   if (path === '/api/users/sso-setup' && method === 'GET') {
+    if (s.statusAnswer === 'off') return { status: 200, body: { mode: 'off' } };
     if (s.statusAnswer) return { status: s.statusAnswer, body: { error: 'no' } };
     return { status: 200, body: statusOf(s, cc) };
   }

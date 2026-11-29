@@ -45,15 +45,14 @@ function target(): string {
   return desktopShell()?.oidc ? APP_TARGET : `${window.location.origin}/auth/oidc`;
 }
 
-/** GET /api/auth/oidc/config. Off, or a 404 (a box with company sign-in off
- *  may answer one): the sign-in screen stays as it is. A read that fails says
- *  nothing and throws, so it is asked again and never kept as an answer. */
+/** GET /api/auth/oidc/config. Off: the sign-in screen stays as it is. A read
+ *  that fails says nothing and throws, so it is asked again and never kept as
+ *  an answer. */
 export async function readOidcConfig(): Promise<OidcConfigDTO> {
   const res = await fetch(apiUrl('/api/auth/oidc/config'), {
     credentials: 'omit',
     signal: AbortSignal.timeout(SIGN_IN_TIMEOUT_MS),
   });
-  if (res.status === 404) return { mode: 'off' };
   if (!res.ok) throw new Error(`config ${res.status}`);
   const body = (await res.json()) as OidcConfigDTO;
   return body.mode === 'optional' || body.mode === 'required' ? body : { mode: 'off' };

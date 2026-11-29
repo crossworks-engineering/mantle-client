@@ -241,9 +241,9 @@ describe('abandonFlow', () => {
 });
 
 describe('readOidcConfig', () => {
-  it('a 404 is off; when on, the label comes along', async () => {
+  it('off is off; when on, the label comes along', async () => {
     const { readOidcConfig } = await load();
-    answer = () => json(404, {});
+    answer = () => json(200, { mode: 'off' });
     expect(await readOidcConfig()).toEqual({ mode: 'off' });
     answer = () => json(200, { mode: 'required', label: 'Co' });
     expect(await readOidcConfig()).toEqual({ mode: 'required', label: 'Co' });
@@ -254,6 +254,8 @@ describe('readOidcConfig', () => {
   it('a read that fails is no answer: it throws, to be asked again', async () => {
     const { readOidcConfig } = await load();
     answer = () => json(500, {});
+    await expect(readOidcConfig()).rejects.toThrow();
+    answer = () => json(404, {});
     await expect(readOidcConfig()).rejects.toThrow();
     answer = () => {
       throw new TypeError('offline');

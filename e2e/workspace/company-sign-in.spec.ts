@@ -306,18 +306,6 @@ test('a missing .env line is named', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('a status read that answers 404: no entry, and the address says off', async ({ page }) => {
-  api.ssoSetup.statusAnswer = 404;
-  const answered = page.waitForResponse((r) => r.url().endsWith('/api/users/sso-setup'));
-  await signIn(page, 'admin');
-  await answered;
-  expect([...(await rowsInAnyScope(page, ['Users', 'Company sign-in']))]).toEqual(['Users']);
-  await page.goto(PATH);
-  await expect(
-    page.getByRole('main').getByText('Company sign-in is off on this box.'),
-  ).toBeVisible();
-});
-
 test('the search palette offers it only while the sidebar does', async ({ page }) => {
   const paletteRow = async () => {
     await page.keyboard.press('Control+k');
@@ -375,7 +363,7 @@ test('a status read that answers off does not take away a token shown once', asy
   await main.getByRole('button', { name: 'Make SCIM token' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.locator('#sso-setup-password').fill(PASSWORD);
-  api.ssoSetup.statusAnswer = 404;
+  api.ssoSetup.statusAnswer = 'off';
   await dialog.getByRole('button', { name: 'Make token' }).click();
   await expect(main.getByText('Company sign-in is off on this box.')).toBeVisible();
   await expect(main.getByText('made-scim-token-1')).toBeVisible();
