@@ -5,20 +5,8 @@ import { useZenMode } from '@/components/layout/zen-mode';
 import { itemAccess } from '@/lib/item-access';
 import { useRememberLastOpened } from '@/components/last-opened/last-opened';
 import { useCallback, useEffect, useState } from 'react';
-import { WorkspaceChips } from '@/components/share/workspace-chips';
-import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  AppWindow,
-  Loader2,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Plus,
-  Table2,
-  Trash2,
-  Upload,
-} from 'lucide-react';
-import { useListNav } from '@/lib/use-list-nav';
+import { Loader2, PanelLeftClose, PanelLeftOpen, Plus, Table2, Trash2, Upload } from 'lucide-react';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useRealtime } from '@/components/realtime/use-realtime';
@@ -26,7 +14,6 @@ import { SetPageTitle } from '@/components/layout/page-title';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
-import { TagPill } from '@mantle/web-ui/tag-pill';
 import { parseFlag, serialiseFlag, usePersistedState } from '@/lib/use-persisted-state';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import {
@@ -47,102 +34,37 @@ import {
   AlertDialogTitle,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
-import { Badge } from '@mantle/web-ui/ui/badge';
-import { ListPager } from '@mantle/web-ui/layout/list-pager';
-import { ItemCard, ItemCardAction, ItemIcon, UpdatedStamp } from '@/components/item-list/item-card';
-import {
-  ItemListEmpty,
-  ItemListHeader,
-  ItemListScroll,
-  NewButton,
-} from '@/components/item-list/item-list-header';
-import { ClearFilter, SortMenu, TagFilter } from '@/components/item-list/item-filters';
-import { useCardDetails } from '@/components/item-list/use-card-details';
+import { NewButton } from '@/components/item-list/item-list-header';
 import { useIsAdminUser } from '@/components/workspaces/use-shell-workspaces';
 import { DropdownMenuItem } from '@mantle/web-ui/ui/dropdown-menu';
 import { ItemTree } from '@/components/item-tree/item-tree';
 import { useTreeSearch } from '@/components/item-tree/use-tree-search';
 import { tablesAdapter } from '@/components/item-tree/kinds/simple';
 import { treeKey } from '@/components/item-tree/tree-api';
-import { useTreeServes } from '@/components/item-tree/use-tree-kinds';
 import { useFileNewItem } from '@/components/item-tree/use-file-new-item';
 import type { TreeFolder } from '@mantle/web-ui/types/tree';
 import { TableDetailClient } from './[id]/table-detail-client';
 import { TableImportDialog } from './table-import-dialog';
-import type { TableDetail, TableRow, TableSort } from '@mantle/content-core/table-model';
-
-const SORTS: TableSort[] = ['edited', 'newest', 'oldest', 'title'];
-
-const SORT_LABELS: Record<TableSort, string> = {
-  edited: 'Last edited',
-  newest: 'Newest',
-  oldest: 'Oldest',
-  title: 'Title A–Z',
-};
-
-type TablesListResponse = {
-  tables: TableRow[];
-  total: number;
-  page: number;
-  pageSize: number;
-  tags: { tag: string; count: number }[];
-};
+import type { TableDetail, TableRow } from '@mantle/content-core/table-model';
 
 export function TablesShell() {
   // Maximise from the item header collapses the list too.
   const { zen } = useZenMode();
-  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const { pending: navPending, go } = useListNav();
-
-  // URL is the source of truth (matches the old SSR page).
-  const page = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1);
-  const query = searchParams.get('q')?.trim() ?? '';
-  const activeTag = searchParams.get('tag')?.trim() || null;
-  const sortParam = searchParams.get('sort');
-  const sort: TableSort = SORTS.includes(sortParam as TableSort)
-    ? (sortParam as TableSort)
-    : 'edited';
   // Import into an existing table is a route only an Admin user may call
   // (W6b), so the New table dialog offers it to them alone. Import on this
   // list makes a new table, and any member may.
   const isAdminUser = useIsAdminUser();
-  const [details, changeDetails] = useCardDetails('mantle_tables_card_details_v1');
 
-  // The item tree when this brain serves it for tables (docs/folder-tree.md);
-  // the paged card list for a brain before it, or if a tree call 404s.
-  const treeServes = useTreeServes('tables');
-  const [treeGone, setTreeGone] = useState(false);
-  const showTree = treeServes === true && !treeGone;
+  // The item tree of tables and folders (docs/folder-tree.md).
   const [treeQuery, setTreeQuery] = useTreeSearch();
 
-  const listQuery = useQuery({
-    queryKey: ['tables', { q: query, tag: activeTag, sort, page }],
-    queryFn: () => {
-      const qs = new URLSearchParams();
-      if (query) qs.set('q', query);
-      if (activeTag) qs.set('tag', activeTag);
-      if (sort !== 'edited') qs.set('sort', sort);
-      if (page > 1) qs.set('page', String(page));
-      return apiFetch<TablesListResponse>(`/api/tables?${qs.toString()}`);
-    },
-    placeholderData: (prev) => prev,
-    enabled: !showTree,
-  });
-
-  const rows = showTree ? [] : (listQuery.data?.tables ?? []);
-  const total = listQuery.data?.total ?? 0;
-  const pageSize = listQuery.data?.pageSize ?? 50;
-  const tags = listQuery.data?.tags ?? [];
-
-  // The full selected table (grid + draft) — a separate fetch since list rows
-  // are summaries. Defaults to the first row (master-detail convention).
-  // The table in the address (`/tables/<id>`); an old `?selected=` link
-  // moves there.
+  // The full selected table (grid + draft), a separate fetch since tree rows
+  // are summaries. The table in the address (`/tables/<id>`); an old
+  // `?selected=` link moves there.
   const address = useItemAddress('tables', 'selected');
-  const urlSelected = address.id;
-  const selectedId = urlSelected ?? rows[0]?.id ?? null;
+  const selectedId = address.id;
   const selectedTableQuery = useQuery({
     queryKey: ['tables', selectedId],
     queryFn: () =>
@@ -168,10 +90,9 @@ export function TablesShell() {
   const selectedTable: TableDetail | null =
     selectedTableQuery.data?.id === selectedId ? selectedTableQuery.data : null;
   // Tables opens on this table next time (lib/last-opened.ts): one the user
-  // picked and that loaded, not the first row shown by default.
-  useRememberLastOpened('tables', urlSelected && selectedTable ? selectedTable.id : null);
+  // picked and that loaded.
+  useRememberLastOpened('tables', selectedTable ? selectedTable.id : null);
 
-  const [searchInput, setSearchInput] = useState(query);
   const [createOpen, setCreateOpen] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [creating, setCreating] = useState(false);
@@ -211,15 +132,6 @@ export function TablesShell() {
   useRealtime(['table'], () => {
     void queryClient.invalidateQueries({ queryKey: ['tables'] });
   });
-
-  // Debounced search → URL.
-  useEffect(() => {
-    const h = setTimeout(() => {
-      if (searchInput.trim() === query) return;
-      go({ q: searchInput.trim() || null, page: 1 });
-    }, 350);
-    return () => clearTimeout(h);
-  }, [searchInput]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openCreate = (folder: TreeFolder | null = null) => {
     setNewTitle('');
@@ -273,28 +185,8 @@ export function TablesShell() {
     if (wasSelected) address.close();
   }, [deleteTarget, selectedId, address, queryClient, toast]);
 
-  if (!showTree && listQuery.isPending) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Spinner />
-      </div>
-    );
-  }
-  if (!showTree && listQuery.isError && !listQuery.data) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm">
-        <p className="text-muted-foreground">
-          {listQuery.error instanceof Error ? listQuery.error.message : 'Failed to load tables.'}
-        </p>
-        <Button variant="outline" size="sm" onClick={() => listQuery.refetch()}>
-          Retry
-        </Button>
-      </div>
-    );
-  }
-
-  // New, Import, and the collapse toggle (the rail brings the list back): the
-  // same row above the tree and above the older list.
+  // New, Import, and the collapse toggle (the rail brings the list back),
+  // above the tree.
   const listActions = (
     <>
       <NewButton onClick={() => openCreate()} />
@@ -380,148 +272,37 @@ export function TablesShell() {
         // round trip — see the prop's note in master-detail.tsx.
         listCollapsed={collapsed || zen}
         list={
-          showTree ? (
-            <aside className="flex h-full flex-col bg-muted/20">
-              <ItemTree
-                kind="tables"
-                adapter={tablesAdapter}
-                selectedItemId={pendingId ?? selectedId}
-                query={treeQuery}
-                onQueryChange={setTreeQuery}
-                searchPlaceholder="Search tables and folders…"
-                newItemInFolder={{
-                  label: 'table',
-                  icon: Table2,
-                  onCreate: (f) => openCreate(f),
-                }}
-                actions={listActions}
-                onOpenItem={(item) => selectTable(item.id)}
-                itemActions={(item) =>
-                  itemAccess(item).manage ? (
-                    <DropdownMenuItem
-                      className="text-destructive-ink focus:text-destructive-ink"
-                      onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
-                    >
-                      <Trash2 />
-                      Delete…
-                    </DropdownMenuItem>
-                  ) : null
-                }
-                // A share or a move changes the level the open item is read
-                // at: its header badge and client thread follow.
-                onChanged={() => void queryClient.invalidateQueries({ queryKey: ['tables'] })}
-                onUnsupported={() => setTreeGone(true)}
-              />
-            </aside>
-          ) : (
-            <>
-              <ItemListHeader
-                search={searchInput}
-                onSearch={setSearchInput}
-                placeholder="Search tables…"
-                actions={listActions}
-              >
-                <SortMenu
-                  value={sort}
-                  labels={SORT_LABELS}
-                  onChange={(v) => go({ sort: v === 'edited' ? null : v, page: null })}
-                />
-                <TagFilter
-                  tags={tags}
-                  activeTag={activeTag}
-                  onSelect={(t) => go({ tag: t, page: null })}
-                  details={details}
-                  onDetailsChange={changeDetails}
-                  allLabel="All tables"
-                />
-                {activeTag && (
-                  <ClearFilter
-                    onClear={() => go({ tag: null, page: null })}
-                    title="Clear tag filter"
-                  />
-                )}
-              </ItemListHeader>
-
-              <ItemListScroll pending={navPending}>
-                {rows.length === 0 ? (
-                  <ItemListEmpty>
-                    {query || activeTag
-                      ? 'No tables match your search or filter.'
-                      : 'No tables yet.'}
-                  </ItemListEmpty>
-                ) : (
-                  rows.map((t) => (
-                    <ItemCard
-                      key={t.id}
-                      id={t.id}
-                      kind="table"
-                      title={t.title}
-                      icon={
-                        pendingId === t.id ? (
-                          <ItemIcon
-                            fallback={
-                              <Loader2 className="animate-spin text-muted-foreground" aria-hidden />
-                            }
-                          />
-                        ) : (
-                          <ItemIcon emoji={t.icon || '📊'} fallback={null} />
-                        )
-                      }
-                      badge={<WorkspaceChips item={t} className="mt-0.5" />}
-                      selected={selectedId === t.id || pendingId === t.id}
-                      onSelect={() => selectTable(t.id)}
-                      footerStart={
-                        <>
-                          <UpdatedStamp at={t.updatedAt} />
-                          <span className="truncate text-xs text-muted-foreground tabular-nums">
-                            · {t.columnCount} cols · {t.rowCount} rows
-                          </span>
-                        </>
-                      }
-                      actions={
-                        itemAccess(t).manage ? (
-                          <ItemCardAction
-                            label={`Delete ${t.title}`}
-                            title="Delete table"
-                            destructive
-                            onClick={() => setDeleteTarget(t)}
-                          >
-                            <Trash2 />
-                          </ItemCardAction>
-                        ) : null
-                      }
-                    >
-                      {/* App-bound export: read-only here, edited in the app.
-                            The card is one big click target, so the chip is a
-                            plain badge; the DETAIL's badge is the link. */}
-                      {t.appLink && (
-                        <Badge variant="secondary" className="gap-1 font-normal">
-                          <AppWindow className="size-3" aria-hidden />
-                          App table{t.appLink.appName ? ` · ${t.appLink.appName}` : ''}
-                        </Badge>
-                      )}
-                      {details && t.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1">
-                          {t.tags.map((tag) => (
-                            <TagPill key={tag} tag={tag} />
-                          ))}
-                        </div>
-                      )}
-                    </ItemCard>
-                  ))
-                )}
-              </ItemListScroll>
-
-              <ListPager
-                page={page}
-                total={total}
-                pageSize={pageSize}
-                pending={navPending}
-                onGo={(p) => go({ page: p > 1 ? p : null })}
-                noun={{ one: 'table', many: 'tables' }}
-              />
-            </>
-          )
+          <aside className="flex h-full flex-col bg-muted/20">
+            <ItemTree
+              kind="tables"
+              adapter={tablesAdapter}
+              selectedItemId={pendingId ?? selectedId}
+              query={treeQuery}
+              onQueryChange={setTreeQuery}
+              searchPlaceholder="Search tables and folders…"
+              newItemInFolder={{
+                label: 'table',
+                icon: Table2,
+                onCreate: (f) => openCreate(f),
+              }}
+              actions={listActions}
+              onOpenItem={(item) => selectTable(item.id)}
+              itemActions={(item) =>
+                itemAccess(item).manage ? (
+                  <DropdownMenuItem
+                    className="text-destructive-ink focus:text-destructive-ink"
+                    onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
+                  >
+                    <Trash2 />
+                    Delete…
+                  </DropdownMenuItem>
+                ) : null
+              }
+              // A share or a move changes the level the open item is read
+              // at: its header badge and client thread follow.
+              onChanged={() => void queryClient.invalidateQueries({ queryKey: ['tables'] })}
+            />
+          </aside>
         }
         // The editor brings its own sticky toolbar above a scrolling grid, so
         // it keeps its own scroller. `h-full overflow-hidden` means the pane's
@@ -555,9 +336,7 @@ export function TablesShell() {
               <>
                 <SetPageTitle title="Tables" />
                 <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
-                  {!showTree && rows.length === 0
-                    ? 'Create a table to get started.'
-                    : 'Select a table.'}
+                  Select a table.
                 </div>
               </>
             )}
