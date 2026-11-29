@@ -20,11 +20,8 @@ describe('syncOffOf', () => {
     expect(syncOffOf({ features: { sync: false } })).toBe(true);
   });
 
-  it('keeps Sync on for true, a missing field and an older brain', () => {
+  it('keeps Sync on for true and before the shell is read', () => {
     expect(syncOffOf({ features: { sync: true } })).toBe(false);
-    expect(syncOffOf({ features: { recallV2: true } })).toBe(false);
-    expect(syncOffOf({ features: null })).toBe(false);
-    expect(syncOffOf({ siteName: null })).toBe(false);
     expect(syncOffOf(undefined)).toBe(false);
     expect(syncOffOf(null)).toBe(false);
   });

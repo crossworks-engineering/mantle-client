@@ -5,8 +5,8 @@
  * Linking a mailbox or a calendar feed is the Sync service's own screen
  * (/settings/sync, a sandboxed frame): no provider code in this client.
  *
- * The rule is one check: hidden only when the brain says `sync: false`. A
- * brain before the field sends nothing, and then nothing hides.
+ * The rule is one check: hidden only when the brain says `sync: false`.
+ * Until the shell is read, nothing hides.
  *
  * Pure helpers only: no DOM here.
  */
@@ -26,8 +26,8 @@ export const SYNC_OFF_TEXT =
  */
 export type SyncShellFeatures = { sync?: boolean };
 
-/** Whether the shell says Sync is off: only an explicit `false`. True, a
- *  missing field, a shell without `features` and no shell at all keep it on. */
+/** Whether the shell says Sync is off: only an explicit `false`. True and
+ *  no shell yet keep it on. */
 export function syncOffOf(shell: unknown): boolean {
   if (shell === null || typeof shell !== 'object') return false;
   const features = (shell as { features?: SyncShellFeatures | null }).features;

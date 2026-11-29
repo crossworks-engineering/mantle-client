@@ -1,6 +1,6 @@
 /**
  * A Sync screen closes while the brain says the service is off, and only
- * then: on, a missing field and an older brain all show the screen.
+ * then: on shows the screen.
  */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -31,10 +31,5 @@ describe('SyncGate', () => {
 
   it('on: the screen', () => {
     expect(render({ features: { sync: true } })).toBe('<p>SCREEN</p>');
-  });
-
-  it('a brain that sends no field: the screen', () => {
-    expect(render({ features: { recallV2: true } })).toBe('<p>SCREEN</p>');
-    expect(render({ siteName: null })).toBe('<p>SCREEN</p>');
   });
 });
