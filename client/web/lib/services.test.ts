@@ -172,7 +172,7 @@ describe('the one line per service card', () => {
 });
 
 describe('offWarning', () => {
-  it('reads the brain line, and is null from an older brain', () => {
+  it('reads the brain line, and is null when none', () => {
     expect(offWarning(svc())).toBeNull();
     const withLine = svc({ offWarning: 'PDF export stops.' } as Partial<
       ServiceInfo['description']

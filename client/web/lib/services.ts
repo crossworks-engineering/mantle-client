@@ -38,8 +38,8 @@ export type {
  *  costs) are in the screen's help topic, mantle docs/guide/06-help/services.md.
  *  Not "mini apps": those run without sandboxes, and switching sandboxes off
  *  leaves them alone. The parser service, which reads every file, is core
- *  and has no switch; an older brain may still list `media`, which falls
- *  back to its own description. */
+ *  and has no switch. A service not named here falls back to its own
+ *  description. */
 export const SERVICE_ENABLES: Partial<Record<ServiceName, string>> = {
   sandboxes: 'Lets the coder and app agents build, run and test code in isolated workspaces.',
   'local-embedder':
@@ -66,8 +66,7 @@ export function serviceSwitchHref(name: string): string {
 export type ServiceName = OptionalServiceName | 'local-embedder' | 'helpers';
 
 /** The one-line warning the confirm dialog shows before a service goes off
- *  (the embedder while this brain embeds with it, the helpers), or null.
- *  Older brains send none. */
+ *  (the embedder while this brain embeds with it, the helpers), or null. */
 export function offWarning(svc: ServiceInfo): string | null {
   const d: ServiceInfo['description'] & { offWarning?: string | null } = svc.description;
   return d.offWarning ?? null;
