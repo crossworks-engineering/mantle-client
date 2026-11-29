@@ -86,7 +86,7 @@ type RouteState = {
 
 /** A same-model backup route the brain could add at once (brain 0.238):
  *  the other provider whose key is saved (OpenAI direct and OpenRouter serve
- *  the same vectors). Absent on older brains. */
+ *  the same vectors). null: none to suggest. */
 type BackupSuggestion = {
   provider: string;
   apiKeyId: string;
@@ -98,7 +98,7 @@ type EmbeddingData = {
   config: ConfigDTO | null;
   columnDims: number;
   keys: KeyOpt[];
-  suggestBackup?: BackupSuggestion | null;
+  suggestBackup: BackupSuggestion | null;
 };
 
 /** Outer query-gate so the page stays data-free. The inner form mounts only
@@ -131,7 +131,7 @@ export function EmbeddingClient() {
       config={d.config}
       columnDims={d.columnDims}
       keys={d.keys}
-      suggestBackup={d.suggestBackup ?? null}
+      suggestBackup={d.suggestBackup}
     />
   );
 }
@@ -284,7 +284,7 @@ function EmbeddingForm({
     startTransition(async () => {
       try {
         const res = await apiSend<
-          | { ok: true; model: string; suggestBackup?: BackupSuggestion | null }
+          | { ok: true; model: string; suggestBackup: BackupSuggestion | null }
           | { ok: false; error: string }
         >('/api/embedding', 'POST', body);
         if (res.ok) {

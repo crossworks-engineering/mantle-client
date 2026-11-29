@@ -25,8 +25,8 @@ export type LaneSetting = {
  *  shape is small, so it does not need a contract package bump. */
 export type ExtractionStatus = {
   concurrency: LaneSetting;
-  /** Books at once, the book lane (brain v0.709); absent from an older brain. */
-  book_concurrency?: LaneSetting;
+  /** Books at once, the book lane (brain v0.709). */
+  book_concurrency: LaneSetting;
   /** null when the queue could not be read (brain v0.709). */
   queue: {
     running: number;
