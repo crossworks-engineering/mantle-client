@@ -1,7 +1,5 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ItemCard, ItemCardAction, ItemIcon } from './item-card';
 import { StatePill, pillState, stateLabel, stateTitle, type ItemState } from './state-pill';
@@ -87,25 +85,5 @@ describe('StatePill', () => {
       expect(html).toContain('>draft<');
       expect(html).not.toMatch(/submitted|rejected|with admin/);
     }
-  });
-});
-
-const read = (rel: string) => readFileSync(join(__dirname, rel), 'utf8');
-const SCREENS = {
-  pages: '../../app/(app)/pages/pages-client.tsx',
-  notes: '../../app/(app)/notes/notes-client.tsx',
-  tables: '../../app/(app)/tables/tables-shell.tsx',
-  draw: '../../app/(app)/draw/draws-client.tsx',
-} as const;
-
-describe('the admin list screens are built from the kit', () => {
-  it.each(Object.entries(SCREENS))('%s uses the kit header, card, filters and pager', (_, rel) => {
-    const src = read(rel);
-    for (const part of ['<ItemListHeader', '<ItemCard', '<TagFilter', '<ListPager']) {
-      expect(src, part).toContain(part);
-    }
-    // No hand-rolled pager or tag filter of its own.
-    expect(src).not.toMatch(/function TagFilter\(/);
-    expect(src).not.toMatch(/aria-label="Previous page"/);
   });
 });

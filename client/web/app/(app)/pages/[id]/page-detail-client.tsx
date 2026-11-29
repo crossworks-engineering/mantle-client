@@ -2,7 +2,6 @@
 
 import { useRememberLastOpened } from '@/components/last-opened/last-opened';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTreeServes } from '@/components/item-tree/use-tree-kinds';
 import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Editor, JSONContent } from '@tiptap/react';
@@ -85,9 +84,8 @@ type PageDetail = {
    *  commit so a stale write from a second device or the Pages agent conflicts
    *  (409) instead of clobbering newer edits. */
   draftRev?: number;
-  /** The folder the page sits in (folder phase 7): null at the top level;
-   *  absent from a brain before the pages tree. */
-  folderId?: string | null;
+  /** The folder the page sits in (folder phase 7): null at the top level. */
+  folderId: string | null;
 };
 
 // The body autosaves into a private *draft* (cheap, never rendered or indexed).
@@ -160,8 +158,6 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
   // Delete without mayManage. A snapshot copy keeps Delete for its author.
   const access = itemAccess(initial);
   const readOnly = !access.edit;
-  // The Folder index slash item needs the pages tree (folder phase 7).
-  const treeServes = useTreeServes('pages');
   const toast = useToast();
 
   const initialDoc = (initial.draft ?? initial.doc) as JSONContent;
@@ -1102,7 +1098,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
                       content={seedDoc ?? initialDoc}
                       pageId={initial.id}
                       folderId={initial.folderId}
-                      folderIndex={treeServes === true}
+                      folderIndex
                       markerMode={markerMode}
                       marks={marks}
                       diff={reviewMode ? diffOverlay : null}
