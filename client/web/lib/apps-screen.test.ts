@@ -34,8 +34,6 @@ describe('appsLegacyHref', () => {
   it('leaves a current URL alone', () => {
     expect(appsLegacyHref(sp(''), true)).toBeNull();
     expect(appsLegacyHref(sp('q=weather&id=a1'), true)).toBeNull();
-    // The paged list (a brain before the tree) still pages.
-    expect(appsLegacyHref(sp('page=2&q=x'), false)).toBeNull();
   });
 
   it('drops the paged list params the tree does not read', () => {
@@ -43,13 +41,9 @@ describe('appsLegacyHref', () => {
     expect(appsLegacyHref(sp('page=3&sort=title&q=weather'), true)).toBe('/apps?q=weather');
   });
 
-  it('drops sort on the paged list too, and keeps its page', () => {
-    expect(appsLegacyHref(sp('page=2&sort=newest'), false)).toBe('/apps?page=2');
-  });
-
   it('drops an old member app review link (its review param, gone in W5c)', () => {
     expect(appsLegacyHref(sp('review=m1'), true)).toBe('/apps');
-    expect(appsLegacyHref(sp('review=m1&id=a1'), false)).toBe('/apps?id=a1');
+    expect(appsLegacyHref(sp('review=m1&id=a1'), true)).toBe('/apps?id=a1');
   });
 
   it('reads ?selected= as ?id=', () => {

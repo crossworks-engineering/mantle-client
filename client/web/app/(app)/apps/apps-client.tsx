@@ -7,18 +7,15 @@ import { HeaderPill } from '@/components/layout/item-header';
 import { shareMarksOf } from '@/components/share/access-stack';
 import { AccessSlot } from '@/components/share/access-slot';
 import { itemAccess } from '@/lib/item-access';
-import { noteListAnswer } from '@/lib/workspace-filter';
-import { useListWorkspace } from '@/components/workspaces/use-list-workspace';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AppWindow, Plus, Trash2, Pencil } from 'lucide-react';
-import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { AppWindow, Trash2, Pencil } from 'lucide-react';
+import { apiSend } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@mantle/web-ui/ui/field';
-import { Badge } from '@mantle/web-ui/ui/badge';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import {
@@ -39,32 +36,26 @@ import {
   AlertDialogTitle,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { useToast } from '@mantle/web-ui/ui/toast';
-import { useListNav } from '@/lib/use-list-nav';
 import { syncSelectionParam } from '@/lib/url-sync';
-import { ListPager } from '@mantle/web-ui/layout/list-pager';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { AppSandbox } from '@mantle/share-ui/app-sandbox';
 import { ownerAppSandboxProps } from '@/lib/owner-app-sandbox';
 import { useAppToolConfirm } from '@/components/app-nav/use-app-tool-confirm';
 import { AppLoader } from '@/components/app-nav/app-loader';
 import { SurfaceErrorBoundary } from '@mantle/web-ui/ui/error-boundary';
-import { WorkspaceChips } from '@/components/share/workspace-chips';
 import { useZenMode } from '@/components/layout/zen-mode';
-import type { AppDetail, AppRow } from '@mantle/client-types';
+import type { AppDetail } from '@mantle/client-types';
 import { RecentlyDeletedApps } from '@/components/app-nav/recently-deleted-apps';
 import { APP_NAV_KEY, useAppNav } from '@/components/app-nav/use-app-nav';
-import { AppTile } from '@/components/app-nav/app-tile';
 import { AppTreePills } from '@/components/app-nav/app-tree-pills';
 import { DropdownMenuItem } from '@mantle/web-ui/ui/dropdown-menu';
-import { ItemCard } from '@/components/item-list/item-card';
-import { ItemListHeader, ItemListScroll, NewButton } from '@/components/item-list/item-list-header';
+import { NewButton } from '@/components/item-list/item-list-header';
 import { ItemTree } from '@/components/item-tree/item-tree';
 import { useFileNewItem } from '@/components/item-tree/use-file-new-item';
 import type { TreeFolder } from '@mantle/web-ui/types/tree';
 import { useTreeSearch } from '@/components/item-tree/use-tree-search';
 import { appsAdapter } from '@/components/item-tree/kinds/apps';
 import { treeKey } from '@/components/item-tree/tree-api';
-import { useTreeServes } from '@/components/item-tree/use-tree-kinds';
 import { DELETED_APPS_KEY } from '@/lib/space-apps';
 import {
   APP_SHARE_HINT,
@@ -79,9 +70,7 @@ import { useIsAdminUser, useIsBrainOwner } from '@/components/workspaces/use-she
 import { AppItemHeader } from '@/components/app-nav/app-item-header';
 import { play } from '@/lib/sounds/play';
 
-type AppsPage = { apps: AppRow[]; total: number; page: number; pageSize: number };
-
-/** What the delete dialog needs, from the tree or the list. */
+/** What the delete dialog needs. */
 type DeleteTarget = { id: string; title: string };
 
 /**
@@ -93,15 +82,13 @@ type DeleteTarget = { id: string; title: string };
  * changes an app (Builder, Code, History, Activity, the switches) is its own
  * screen, /apps/<id>, as an editor is for a page or a drawing.
  *
- * The trash sits at the foot of the list. A brain that does not serve Apps as a
- * tree kind keeps the paged list (GET /api/apps), as Draw does.
+ * The trash sits at the foot of the list.
  */
 export function AppsClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const toast = useToast();
   const queryClient = useQueryClient();
-  const { pending, go } = useListNav();
   const { zen } = useZenMode();
   // The tree row an app was opened from: its share marks, for Access.
   const [openedRow, setOpenedRow] = useState<unknown>(null);
@@ -113,8 +100,6 @@ export function AppsClient() {
   // The 30-day trash text is the brain owner's only (GET /api/shell isOwner).
   const deleteCopy = appDeleteCopy(useIsBrainOwner());
 
-  const page = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1);
-  const query = searchParams.get('q')?.trim() ?? '';
   // The owner's screen gives the open app its own address (`/apps/<id>`,
   // `?edit=1` to edit); a member's keeps `?id=` beside the tree, as
   // `/apps/<id>` is a member's runner.
@@ -122,20 +107,15 @@ export function AppsClient() {
   const address = useItemAddress('apps', member ? undefined : 'id');
   const urlId = member ? appsUrlId(searchParams) : (address.id ?? appsUrlId(searchParams));
 
-  // The item tree when this brain serves it for apps (docs/folder-tree.md);
-  // the paged list for a brain before it, or if a tree call 404s.
-  const treeServes = useTreeServes('apps');
-  const [treeGone, setTreeGone] = useState(false);
-  const showTree = treeServes === true && !treeGone;
+  // The item tree of apps and folders (docs/folder-tree.md).
   const [treeQuery, setTreeQuery] = useTreeSearch();
 
   // An old link (the paged list's `sort` and `page`, a `?selected=`) is
   // rewritten in place, so the address bar says what the screen shows.
   useEffect(() => {
-    if (treeServes === undefined) return;
-    const to = appsLegacyHref(searchParams, showTree);
+    const to = appsLegacyHref(searchParams, true);
     if (to) router.replace(to, { scroll: false });
-  }, [searchParams, showTree, treeServes, router]);
+  }, [searchParams, router]);
 
   // The picked app (`?id=`), shown in the pane beside the tree. It lives in
   // client state; `select` mirrors it to the URL with replaceState (no
@@ -169,40 +149,10 @@ export function AppsClient() {
     else if (id !== address.id || address.editing) address.open(id);
   }
 
-  // The paged list's search box; the tree's lives in the tree.
-  const [searchInput, setSearchInput] = useState(query);
-  useEffect(() => setSearchInput(query), [query]);
-  useEffect(() => {
-    if (showTree || searchInput === query) return;
-    const t = setTimeout(() => go({ q: searchInput || null, page: null }), 300);
-    return () => clearTimeout(t);
-  }, [showTree, searchInput, query, go]);
-
-  // The switcher's workspace (W5b): the list shows its items only.
-  const ws = useListWorkspace();
-  const listQuery = useQuery({
-    queryKey: ['apps', { query, page, ws }],
-    queryFn: () => {
-      const qs = new URLSearchParams({ page: String(page) });
-      if (query) qs.set('q', query);
-      if (ws) qs.set('ws', ws);
-      return apiFetch<AppsPage>(`/api/apps?${qs.toString()}`).then((r) => noteListAnswer(r, ws));
-    },
-    placeholderData: (prev) => prev,
-    enabled: treeServes !== undefined && !showTree,
-  });
-  const rows = useMemo(
-    () => (showTree ? [] : (listQuery.data?.apps ?? [])),
-    [showTree, listQuery.data],
-  );
-
-  // The first card when nothing is picked (the paged list only, as on the
-  // other screens: the tree opens on its folders with nothing picked).
-  const activeId = selectedId ?? rows[0]?.id ?? null;
   // The picked app as its own screen reads it: the same query and the same
   // cached shape (appDetailQuery), so opening it from here is instant.
-  const activeQuery = useQuery({ ...appDetailQuery(activeId ?? ''), enabled: !!activeId });
-  const active = activeQuery.data?.app.id === activeId ? activeQuery.data.app : null;
+  const activeQuery = useQuery({ ...appDetailQuery(selectedId ?? ''), enabled: !!selectedId });
+  const active = activeQuery.data?.app.id === selectedId ? activeQuery.data.app : null;
 
   // New, and "New app inside" a tree folder (where the new app goes).
   const [createOpen, setCreateOpen] = useState(false);
@@ -221,7 +171,7 @@ export function AppsClient() {
     try {
       await apiSend(`/api/apps/${deleteTarget.id}`, 'DELETE');
       toast.success(deleteCopy.toast);
-      if (deleteTarget.id === activeId) select(null);
+      if (deleteTarget.id === selectedId) select(null);
       setDeleteTarget(null);
       void queryClient.invalidateQueries({ queryKey: ['apps'] });
       void queryClient.invalidateQueries({ queryKey: APP_NAV_KEY });
@@ -235,7 +185,6 @@ export function AppsClient() {
   }
 
   const newButton = <NewButton onClick={() => openCreate()} title="New app" />;
-  const listLoading = treeServes === undefined || (!showTree && listQuery.isPending);
 
   return (
     <>
@@ -253,125 +202,36 @@ export function AppsClient() {
         list={
           <div className="flex h-full min-h-0 flex-col">
             <div className="flex min-h-0 flex-1 flex-col">
-              {listLoading ? (
-                <div className="flex h-full items-center justify-center p-6">
-                  <Spinner />
-                </div>
-              ) : showTree ? (
-                <aside className="flex h-full min-h-0 flex-col bg-muted/20">
-                  <ItemTree
-                    kind="apps"
-                    adapter={appsAdapter}
-                    selectedItemId={activeId}
-                    query={treeQuery}
-                    onQueryChange={setTreeQuery}
-                    searchPlaceholder="Search apps and folders…"
-                    actions={newButton}
-                    newItemInFolder={{ label: 'app', icon: AppWindow, onCreate: openCreate }}
-                    onOpenItem={(item) => {
-                      setOpenedRow(item);
-                      select(item.id);
-                    }}
-                    itemActions={(item) =>
-                      itemAccess(item).manage ? (
-                        <DropdownMenuItem
-                          className="text-destructive-ink focus:text-destructive-ink"
-                          onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
-                        >
-                          <Trash2 />
-                          Delete…
-                        </DropdownMenuItem>
-                      ) : null
-                    }
-                    // A share or a move changes the level the open app is read
-                    // at: its header badge follows.
-                    onChanged={() => void queryClient.invalidateQueries({ queryKey: ['apps'] })}
-                    onUnsupported={() => setTreeGone(true)}
-                  />
-                </aside>
-              ) : listQuery.isError && !listQuery.data ? (
-                <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground">
-                  <p>Could not load apps.</p>
-                  <Button variant="outline" size="sm" onClick={() => void listQuery.refetch()}>
-                    Retry
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <ItemListHeader
-                    search={searchInput}
-                    onSearch={setSearchInput}
-                    placeholder="Search apps…"
-                    actions={newButton}
-                  />
-                  <ItemListScroll pending={pending}>
-                    {rows.length === 0 ? (
-                      <div className="space-y-3 px-1 py-8 text-center">
-                        <p className="text-sm text-muted-foreground">
-                          {query
-                            ? 'No app matches this search.'
-                            : 'No apps yet. Create one, or ask the assistant to build one.'}
-                        </p>
-                        {query ? (
-                          <Button variant="outline" size="sm" onClick={() => go({ q: null })}>
-                            Clear search
-                          </Button>
-                        ) : (
-                          <Button variant="outline" size="sm" onClick={() => openCreate()}>
-                            <Plus />
-                            New app
-                          </Button>
-                        )}
-                      </div>
-                    ) : (
-                      rows.map((app) => (
-                        <ItemCard
-                          key={app.id}
-                          id={app.id}
-                          kind="app"
-                          title={app.title}
-                          icon={<AppTile icon={app.icon} color={app.color} size="sm" />}
-                          badge={
-                            <span className="flex shrink-0 items-center gap-1">
-                              {wasInTrash(app) ? (
-                                <Badge variant="outline" className="shrink-0">
-                                  was in your trash
-                                </Badge>
-                              ) : null}
-                              {app.hasDraft && (
-                                <span
-                                  className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
-                                  title="Unpublished draft"
-                                  aria-label="Unpublished draft"
-                                />
-                              )}
-                              <AppTreePills id={app.id} />
-                              <WorkspaceChips item={app} hub={app.isHub} className="mt-0.5" />
-                            </span>
-                          }
-                          selected={activeId === app.id}
-                          onSelect={() => select(app.id)}
-                          updatedAt={app.updatedAt}
-                        >
-                          {app.description ? (
-                            <p className="line-clamp-2 text-xs text-muted-foreground">
-                              {app.description}
-                            </p>
-                          ) : null}
-                        </ItemCard>
-                      ))
-                    )}
-                  </ItemListScroll>
-                  <ListPager
-                    page={page}
-                    total={listQuery.data?.total ?? 0}
-                    pageSize={listQuery.data?.pageSize ?? 50}
-                    pending={pending}
-                    onGo={(p) => go({ page: p > 1 ? p : null })}
-                    noun={{ one: 'app', many: 'apps' }}
-                  />
-                </>
-              )}
+              <aside className="flex h-full min-h-0 flex-col bg-muted/20">
+                <ItemTree
+                  kind="apps"
+                  adapter={appsAdapter}
+                  selectedItemId={selectedId}
+                  query={treeQuery}
+                  onQueryChange={setTreeQuery}
+                  searchPlaceholder="Search apps and folders…"
+                  actions={newButton}
+                  newItemInFolder={{ label: 'app', icon: AppWindow, onCreate: openCreate }}
+                  onOpenItem={(item) => {
+                    setOpenedRow(item);
+                    select(item.id);
+                  }}
+                  itemActions={(item) =>
+                    itemAccess(item).manage ? (
+                      <DropdownMenuItem
+                        className="text-destructive-ink focus:text-destructive-ink"
+                        onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
+                      >
+                        <Trash2 />
+                        Delete…
+                      </DropdownMenuItem>
+                    ) : null
+                  }
+                  // A share or a move changes the level the open app is read
+                  // at: its header badge follows.
+                  onChanged={() => void queryClient.invalidateQueries({ queryKey: ['apps'] })}
+                />
+              </aside>
             </div>
             {admin ? <RecentlyDeletedApps /> : null}
           </div>
@@ -392,7 +252,7 @@ export function AppsClient() {
               onDelete={() => setDeleteTarget({ id: active.id, title: active.title })}
               onDuplicate={() => void duplicate(active.id)}
             />
-          ) : activeId && activeQuery.isPending ? (
+          ) : selectedId && activeQuery.isPending ? (
             <div className="flex h-full items-center justify-center">
               <Spinner />
             </div>
@@ -400,7 +260,7 @@ export function AppsClient() {
             <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
               <div className="flex flex-col items-center gap-2">
                 <AppWindow className="size-8 opacity-50" aria-hidden />
-                {activeId ? 'This app could not be loaded.' : 'Select an app.'}
+                {selectedId ? 'This app could not be loaded.' : 'Select an app.'}
               </div>
             </div>
           )
