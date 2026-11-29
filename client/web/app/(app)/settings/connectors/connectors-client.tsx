@@ -81,11 +81,10 @@ type CatalogEntry = {
 type ListResponse = {
   connectors: ConnectorRow[];
   catalog: CatalogEntry[];
-  /** The callback an OAuth app must list as a (Web) redirect URI. Absent on
-   *  brains older than the pre-registered-app release. */
-  oauthRedirectUri?: string;
-  /* An older brain also sends `microsoftApp` (the Settings → Microsoft app,
-   * gone in Sync M4); it is not read. */
+  /** The callback an OAuth app must list as a (Web) redirect URI. */
+  oauthRedirectUri: string;
+  /* The brain also sends `microsoftApp` ({ configured: false }: the
+   * Settings → Microsoft app, gone in Sync M4); it is not read. */
 };
 type SyncResult = {
   added: number;
