@@ -1,12 +1,10 @@
 /**
  * Settings > Pipelines renders the brain's list from one answer, as cards
- * with the open one's detail beside them. A phase 1 brain (rows with no
- * `kind`): every pipeline with its version, what it reads and its counts,
- * and a plain read-only detail. A phase 2 brain: each card wears its role
- * (Router, Reader, Transformer); the detail's form is made from each
- * option's spec; a reader and an `after` pipeline show every workspace with
- * a switch, on unless the off list holds it; a test result shows its tabs
- * and that nothing was written.
+ * with the open one's detail beside them. Each card wears its role
+ * (Router, Reader, Transformer) with its version, what it reads and its
+ * counts; the detail's form is made from each option's spec; a reader and
+ * an `after` pipeline show every workspace with a switch, on unless the off
+ * list holds it; a test result shows its tabs and that nothing was written.
  */
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -23,7 +21,6 @@ import {
   TEST_BUSY,
   type PipelineList,
   type PipelineRow,
-  type PipelineStats,
   type PipelineTestResult,
 } from '@/lib/pipelines';
 import { WORKSPACES_KEY } from '@/lib/workspaces';
@@ -46,16 +43,19 @@ vi.mock('@mantle/web-ui/ui/master-detail', async () => {
 const { PipelinesClient, PipelinesScreen } = await import('./pipelines-client');
 const { PipelineDetail, TestResult } = await import('./pipeline-detail');
 
-/** A fixed answer of GET /api/pipelines, as a phase 1 brain gives it. */
+/** A fixed answer of GET /api/pipelines (made-up counts): two readers,
+ *  on in every workspace, with no options and no run yet. */
 const LIST: PipelineList = {
   api: 1,
   pipelines: [
     {
       id: 'sheet',
       name: 'Spreadsheet',
+      description: '',
       version: '1.0.0',
       source: 'builtin',
       start: 'upload',
+      kind: 'reader',
       reads: ['xlsx', 'xls', 'csv'],
       weight: 'light',
       shapes: [],
@@ -63,13 +63,25 @@ const LIST: PipelineList = {
       tools: [],
       files: 1,
       older: 1,
+      names: [],
+      claims: [],
+      workspaces: 'all',
+      offIn: [],
+      after: null,
+      tabs: [],
+      options: [],
+      versions: [],
+      runs: null,
+      lastRunAt: null,
     },
     {
       id: 'drawing-cad',
       name: 'CAD drawing',
+      description: '',
       version: '1.0.0',
       source: 'builtin',
       start: 'upload',
+      kind: 'reader',
       reads: ['dwg', 'dxf', 'dgn'],
       weight: 'heavy',
       shapes: ['drawing-v1', 'circuit-v1'],
@@ -77,24 +89,24 @@ const LIST: PipelineList = {
       tools: [],
       files: 0,
       older: 0,
+      names: [],
+      claims: [],
+      workspaces: 'all',
+      offIn: [],
+      after: null,
+      tabs: [],
+      options: [],
+      versions: [],
+      runs: null,
+      lastRunAt: null,
     },
   ],
   countsPartial: false,
 };
 
-/** A row as an older brain sends it, with fields the 0.607.0 contract type
- *  holds required left out. The type does not describe it: one cast, here. */
-const older = (row: Partial<PipelineRow>) => row as PipelineRow;
-
-/** A phase 2 reader of a server before M8, with one option of each type
- *  (made up). */
-const READER: PipelineRow = older({
+/** A reader with one option of each type (made up). */
+const READER: PipelineRow = {
   ...LIST.pipelines[1]!,
-  kind: 'reader',
-  workspaces: 'all',
-  offIn: [],
-  after: null,
-  tabs: [],
   options: [
     {
       name: 'box_width',
@@ -118,21 +130,18 @@ const READER: PipelineRow = older({
       value: ['FV', 'PT'],
     },
   ],
-});
+};
 
-/** A phase 2 `after` pipeline of a server before M8, off in one workspace
- *  (made up). */
-const AFTER: PipelineRow = older({
+/** An `after` pipeline, off in one workspace (made up). */
+const AFTER: PipelineRow = {
   ...LIST.pipelines[1]!,
   id: 'site-tags',
   name: 'Site tags',
   kind: 'after',
-  workspaces: 'all',
   offIn: ['w2'],
   after: 'texts-v1',
   tabs: ['Site tags'],
-  options: [],
-});
+};
 
 const text = (html: string) =>
   html
@@ -178,7 +187,7 @@ afterEach(() => {
   url.params = new URLSearchParams();
 });
 
-describe('Settings > Pipelines, a phase 1 brain', () => {
+describe('Settings > Pipelines, the list', () => {
   it('a card per pipeline with its version, reads, files and the older line', () => {
     const { list } = panes(screen(LIST));
     expect(cards(list).map(titleOf)).toEqual(['Spreadsheet', 'CAD drawing']);
@@ -195,29 +204,24 @@ describe('Settings > Pipelines, a phase 1 brain', () => {
       expect(t, want).toContain(want);
     }
     expect(t).not.toContain(COUNTS_PARTIAL);
-    // A row with no kind has no role: no pill.
-    expect(list).not.toContain('data-role');
   });
 
-  it('the first card is open: a plain detail with its facts, nothing to change', () => {
+  it('the first card is open: its detail on the right', () => {
     const { list, detail } = panes(screen(LIST));
     expect(cards(list)[0]).toContain('data-selected="true"');
     expect(cards(list)[1]).not.toContain('data-selected');
     const t = text(detail);
     expect(detail).toMatch(/<h2[^>]*>.*Spreadsheet/);
     for (const want of [
-      'A pipeline reads a file into its database when the file is uploaded.',
-      'Version 1.0.0',
+      'Role Reader',
       'Reads .xlsx, .xls, .csv',
-      'Files 1',
-      'State On',
+      'Version 1.0.0',
+      NO_RUN_YET,
       '1 file was read by an older version or with other options',
+      'Read the 1 older file again',
     ]) {
       expect(t, want).toContain(want);
     }
-    // The header's one Info button, and nothing to change under it.
-    expect(onlyInfoButton(detail)).toBe(true);
-    expect(detail).not.toMatch(/<input|<form|role="switch"/);
   });
 
   it('a count the brain did not make is a dash, and partial counts say so', () => {
@@ -230,7 +234,6 @@ describe('Settings > Pipelines, a phase 1 brain', () => {
     // The card shows the dash alone, as the detail does.
     expect(text(html.list)).toContain('· -');
     expect(text(html.list)).not.toContain('- files');
-    expect(text(html.detail)).toContain('Files -');
     expect(text(html.list + html.detail)).not.toContain('older version');
     expect(text(html.list)).toContain(COUNTS_PARTIAL);
   });
@@ -248,7 +251,7 @@ describe('Settings > Pipelines, a phase 1 brain', () => {
   });
 });
 
-describe('Settings > Pipelines, a phase 2 brain', () => {
+describe('Settings > Pipelines, readers and Transformers', () => {
   it('each card wears its role; the off count shows only above 0', () => {
     const list: PipelineList = { ...LIST, pipelines: [READER, AFTER] };
     const all = cards(panes(screen(list)).list);
@@ -335,13 +338,6 @@ describe('Settings > Pipelines, a phase 2 brain', () => {
     expect(text(two)).toContain('Archived');
   });
 
-  it('a row of an older server (no offIn) is on everywhere', () => {
-    const { offIn: _o, ...old } = AFTER;
-    const html = render(createElement(PipelineDetail, { row: older(old) }), WS);
-    expect(text(html)).toContain('On in every workspace');
-    expect(wsSwitch(html, 'South site')).toBe('true');
-  });
-
   it('the test part shows a fixed result, and that nothing was written', () => {
     const result: PipelineTestResult = {
       status: 'ok',
@@ -413,9 +409,9 @@ describe('Settings > Pipelines, a phase 2 brain', () => {
   });
 });
 
-/** The fields of an M8 server on the reader (made up): a current version, an
- *  older one, and files read before versions were recorded. */
-const STATS: PipelineStats = {
+/** The description, runs and versions of the reader (made up): a current
+ *  version, an older one, and files read before versions were recorded. */
+const STATS: Pick<PipelineRow, 'description' | 'versions' | 'runs' | 'lastRunAt'> = {
   description: 'Reads a CAD drawing into its texts, lines and symbols.',
   versions: [
     { version: '1.1.0', files: 120 },
@@ -427,7 +423,7 @@ const STATS: PipelineStats = {
 };
 const M8: PipelineRow = { ...READER, version: '1.1.0', files: 163, older: 43, ...STATS };
 
-describe('Settings > Pipelines, an M8 server: description, runs, versions', () => {
+describe('Settings > Pipelines: description, runs, versions', () => {
   it('the description shows on the card, cut to two lines', () => {
     const list: PipelineList = { ...LIST, pipelines: [M8, AFTER] };
     const card = cards(panes(screen(list)).list)[0]!;
@@ -470,18 +466,14 @@ describe('Settings > Pipelines, an M8 server: description, runs, versions', () =
     expect(one).toContain('Read the 1 older file again');
   });
 
-  it('a row with no versions (a server before M8) shows none of the new parts', () => {
-    const t = text(render(createElement(PipelineDetail, { row: { ...READER, older: 5 } })));
-    for (const not of [NO_RUN_YET, 'Runs:', 'files read', 'older files again']) {
-      expect(t, not).not.toContain(not);
-    }
+  it('a row with no description has no snippet on its card', () => {
     const list: PipelineList = { ...LIST, pipelines: [READER] };
     expect(cards(panes(screen(list)).list)[0]).not.toContain('line-clamp-2');
   });
 });
 
 /** A router row as the server gives it (mantle feat/router-2r; made up). */
-const ROUTER: PipelineRow & PipelineStats = {
+const ROUTER: PipelineRow = {
   ...M8,
   id: 'pdf-router',
   name: 'PDF router',
@@ -575,11 +567,14 @@ describe('Settings > Pipelines, a router and kinds the client does not know', ()
   });
 
   it('an unknown kind is a plain, read-only row and detail', () => {
-    // A future kind with none of the phase 2 parts: nothing may fail.
-    const { options: _o, workspaces: _w, offIn: _f, tabs: _t, ...bare } = READER;
-    // The contract type lists three kind words, and says to show an unknown
-    // one as a plain row: the test says so with one cast.
-    const odd = older({ ...bare, id: 'sorter-1', name: 'Sorter', kind: 'sorter' } as object);
+    // The contract type lists the kind words it knows, and says to show an
+    // unknown one as a plain row: the test says so with one cast.
+    const odd = {
+      ...READER,
+      id: 'sorter-1',
+      name: 'Sorter',
+      kind: 'sorter',
+    } as unknown as PipelineRow;
     const list: PipelineList = { ...LIST, pipelines: [odd] };
     const card = cards(panes(screen(list)).list)[0]!;
     expect(text(card)).toContain('Sorter');
@@ -587,14 +582,6 @@ describe('Settings > Pipelines, a router and kinds the client does not know', ()
     const html = render(createElement(PipelineDetail, { row: odd }));
     expect(text(html)).toContain('Role Sorter');
     expect(html).not.toMatch(/<button|<input|<form/);
-  });
-
-  it('an older server (no router, no claims) shows the reader as before', () => {
-    const t = text(render(createElement(PipelineDetail, { row: READER })));
-    expect(t).toContain('Role Reader');
-    expect(t).toContain('Options and workspaces');
-    expect(t).toContain('Run test');
-    expect(t).not.toContain('the router names');
   });
 });
 
@@ -652,16 +639,6 @@ describe('Settings > Pipelines, own pipelines (P3-3)', () => {
     const t = text(detail);
     expect(t).toContain(NOT_ON_DISK);
     expect(t).toContain('Write the files again');
-  });
-
-  it('another problem shows its line and offers nothing else', () => {
-    const clash = {
-      ...OWN,
-      problem: 'A built-in now reads .lx9. Remove this one, or install it for another extension.',
-    };
-    const t = text(panes(screen({ ...LIST, pipelines: [clash] })).detail);
-    expect(t).toContain('A built-in now reads .lx9.');
-    expect(t).not.toContain('Write the files again');
   });
 
   it("a code gives its short line, with the brain's sentence under it", () => {

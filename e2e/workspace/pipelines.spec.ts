@@ -6,14 +6,14 @@ import { scopedNav } from './shell-nav';
 
 /**
  * Settings > Pipelines, a card per pipeline with the open one's detail on
- * the right. Phase 1: the readers that make a file's database, read only.
- * Phase 2: each card wears its role, a card opens its detail, Save sends a
- * PATCH with the changed values only, and a test runs on one file. The pipelines routes,
- * /api/workspaces and the file search are fixed answers given in the
- * browser; the rest is the in-memory brain.
+ * the right. Each card wears its role, a card opens its detail, Save sends
+ * a PATCH with the changed values only, and a test runs on one file. The
+ * pipelines routes, /api/workspaces and the file search are fixed answers
+ * given in the browser; the rest is the in-memory brain.
  */
 
-/** A phase 1 brain's answer, as one was given (made-up counts). */
+/** The brain's answer (made-up counts): five readers, on in every
+ *  workspace, with no options and no run yet. */
 const LIST = {
   api: 1,
   pipelines: [
@@ -33,16 +33,28 @@ const LIST = {
   ].map(([id, name, reads, weight, shapes, files, older]) => ({
     id,
     name,
+    description: '',
     version: '1.0.0',
     source: 'builtin',
     start: 'upload',
+    kind: 'reader',
     reads,
+    names: [],
+    claims: [] as string[],
     weight,
     shapes,
     workers: [],
     tools: [],
+    workspaces: 'all',
+    offIn: [] as string[],
+    after: null,
+    tabs: [] as string[],
+    options: [],
     files,
     older,
+    versions: [],
+    runs: null as number | null,
+    lastRunAt: null as string | null,
   })),
   countsPartial: false,
 };
@@ -110,19 +122,17 @@ test('an admin opens Pipelines from Settings: the list, its counts, one GET and 
   await expect(list.getByText(/read by an older version/)).toHaveCount(1);
   await expect(list.getByText('5 pipelines')).toBeVisible();
   await expect(page.getByText(/counts are partial/)).toHaveCount(0);
-  // A phase 1 row has no role: no pill, and no switch in the list.
-  await expect(list.locator('[data-role]')).toHaveCount(0);
+  // A role pill on each card, and no switch in the list.
+  await expect(list.locator('[data-role="reader"]')).toHaveCount(5);
   await expect(list.getByRole('switch')).toHaveCount(0);
-  // The first card is open: its plain facts on the right, nothing to press.
+  // The first card is open: its detail on the right.
   await expect(sheet).toHaveAttribute('data-selected', 'true');
-  await expect(header(detail)).toHaveText('Spreadsheet');
+  await expect(header(detail)).toHaveText('SpreadsheetReader');
   const facts = detail.getByRole('region', { name: 'Overview' });
-  await expect(facts).toContainText('A pipeline reads a file into its database');
-  await expect(facts).toContainText('StateOn');
-  // The one button is the header's Info; nothing to change under it.
-  await expect(detail.getByRole('button')).toHaveCount(1);
+  await expect(facts).toContainText('RoleReader');
+  await expect(facts).toContainText('No run yet.');
+  await expect(facts.getByRole('button', { name: 'Read the 1 older file again' })).toBeVisible();
   await expect(detail.getByRole('button', { name: 'About this pipeline' })).toBeVisible();
-  await expect(detail.getByRole('switch')).toHaveCount(0);
   // Another card opens its own facts.
   await card(list, 'CAD drawing').click();
   await expect(header(detail)).toHaveText('CAD drawing');
@@ -146,19 +156,13 @@ test('null counts are a dash, and partial counts say so', async ({ page }) => {
   await expect(list.getByText(/The counts are partial/)).toBeVisible();
 });
 
-/** A phase 2 brain's answer: the same rows with their state (made-up
- *  options), on in every workspace, and one `after` pipeline that is off in
- *  South site (WS[1] below). */
+/** The same rows with made-up options, and one `after` pipeline that is
+ *  off in South site (WS[1] below). */
 const LIST2 = {
   ...LIST,
   pipelines: [
     ...LIST.pipelines.map((p) => ({
       ...p,
-      kind: 'reader',
-      workspaces: 'all',
-      offIn: [] as string[],
-      after: null,
-      tabs: [],
       options:
         p.id === 'drawing-pdf'
           ? [
@@ -178,11 +182,14 @@ const LIST2 = {
     {
       id: 'site-tags',
       name: 'Site tags',
+      description: '',
       version: '1.0.0',
       source: 'builtin',
       start: 'upload',
       kind: 'after',
       reads: ['dwg', 'pdf'],
+      names: [],
+      claims: [] as string[],
       weight: 'light',
       shapes: [],
       workers: [],
@@ -206,6 +213,9 @@ const LIST2 = {
       ],
       files: 3,
       older: 2,
+      versions: [],
+      runs: null as number | null,
+      lastRunAt: null as string | null,
     },
   ],
 };
@@ -228,10 +238,10 @@ const WS = ['North site', 'South site'].map((name, i) => ({
 
 type Sent = { method: string; path: string; body: unknown };
 
-/** A phase 2 brain: the list, PATCH (the row back with no counts and the
+/** The brain: the list, PATCH (the row back with no counts and the
  *  words upper case and sorted, as the brain gives them), the test, the
  *  workspaces and one file in the search. Keeps every write. */
-async function routePhase2(page: Page): Promise<Sent[]> {
+async function routeSettings(page: Page): Promise<Sent[]> {
   const sent: Sent[] = [];
   await page.route(
     (u) => u.pathname.startsWith('/api/pipelines'),
@@ -315,10 +325,10 @@ async function routePhase2(page: Page): Promise<Sent[]> {
   return sent;
 }
 
-test('phase 2: a reader is on in every workspace, Save sends the changed option only, then its off list', async ({
+test('a reader is on in every workspace, Save sends the changed option only, then its off list', async ({
   page,
 }) => {
-  const sent = await routePhase2(page);
+  const sent = await routeSettings(page);
   await signIn(page, 'admin');
   await page.goto('/settings/pipelines');
   const { list, detail } = await panes(page);
@@ -387,10 +397,10 @@ test('no click, an edit on the first card, a search that hides it: the detail an
   expect(seen.every((m) => m === 'GET')).toBe(true);
 });
 
-test('phase 2: a Transformer shows its role and its off count; switches and words are saved as offIn', async ({
+test('a Transformer shows its role and its off count; switches and words are saved as offIn', async ({
   page,
 }) => {
-  const sent = await routePhase2(page);
+  const sent = await routeSettings(page);
   await signIn(page, 'admin');
   await page.goto('/settings/pipelines');
   const { list, detail } = await panes(page);
@@ -448,8 +458,8 @@ test('phase 2: a Transformer shows its role and its off count; switches and word
   });
 });
 
-/** An M8 brain: LIST2 with a description, the runs and the files by version
- *  on each row (made up). CAD drawing is at 1.1.0 with 43 older files. */
+/** LIST2 with a description, the runs and the files by version on each row
+ *  (made up). CAD drawing is at 1.1.0 with 43 older files. */
 const LIST3 = {
   ...LIST2,
   pipelines: LIST2.pipelines.map((p) =>
@@ -472,7 +482,7 @@ const LIST3 = {
   ),
 };
 
-test('M8: the description, the runs, the files by version, and the re-read of the older files', async ({
+test('the description, the runs, the files by version, and the re-read of the older files', async ({
   page,
 }) => {
   let gets = 0;
@@ -549,7 +559,7 @@ test('M8: the description, the runs, the files by version, and the re-read of th
   await expect(sheet.getByRole('button', { name: /older files? again/ })).toHaveCount(0);
 });
 
-/** A router brain: LIST3 with the router row and the PDF reader's claims, as
+/** LIST3 with the router row and the PDF reader's claims, as
  *  the server gives them (mantle feat/router-2r; made-up counts). */
 const LIST4 = {
   ...LIST3,

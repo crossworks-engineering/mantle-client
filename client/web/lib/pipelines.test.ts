@@ -6,19 +6,16 @@ import {
   claimsText,
   countText,
   filterPipelines,
-  hasState,
   keepCounts,
   kindText,
   nameLines,
   neverRan,
   offFromOn,
-  offInOf,
   offText,
   olderText,
   readsText,
   rereadLabel,
   setBody,
-  statsOf,
   takesFile,
   usedInText,
   versionLines,
@@ -39,7 +36,6 @@ import {
   PROBLEM_LINES,
   replacesText,
   type PickedFile,
-  type PipelineList,
   type PipelineRow,
 } from './pipelines';
 import type { PipelineProblemCode } from '@mantle/client-types';
@@ -85,10 +81,6 @@ const ROW: PipelineRow = {
 
 const AFTER: PipelineRow = { ...ROW, id: 'site-tags', kind: 'after', offIn: ['w1'] };
 
-/** A row as an older brain sends it, with fields the 0.607.0 contract type
- *  holds required left out. The type does not describe it: one cast, here. */
-const older = (row: Partial<PipelineRow>) => row as PipelineRow;
-
 /** A row with a kind word a later brain may send. The contract type lists
  *  three words and says to show an unknown one as a plain row. */
 const laterKind = (row: PipelineRow, kind: string) => ({ ...row, kind }) as PipelineRow;
@@ -122,15 +114,6 @@ describe('Settings > Pipelines words', () => {
   });
 });
 
-describe('a phase 1 brain is known by a row with no kind', () => {
-  it('rows with kind are phase 2; any row without is phase 1', () => {
-    const list: PipelineList = { api: 1, pipelines: [ROW], countsPartial: false };
-    expect(hasState(list)).toEqual([ROW]);
-    const { kind: _k, ...v1 } = ROW;
-    expect(hasState({ ...list, pipelines: [v1] })).toBeNull();
-  });
-});
-
 describe('Save sends the changed values only', () => {
   it('nothing changed: no body', () => {
     expect(setBody(ROW, { width: 30, frames: false, words: ['AB'] }, [])).toBeNull();
@@ -159,13 +142,6 @@ describe('Save sends the changed values only', () => {
     for (const off of [[], ['w1'], ['w1', 'w2']]) {
       expect(setBody(AFTER, { ...same, width: 7 }, off)).not.toHaveProperty('workspaces');
     }
-  });
-
-  it('an older server sends no offIn: on everywhere, and no crash', () => {
-    const { offIn: _o, ...old } = ROW;
-    expect(offInOf(older(old))).toEqual([]);
-    expect(usedInText(older(old))).toBe('Every workspace');
-    expect(setBody(older(old), { width: 30, frames: false, words: ['AB'] }, [])).toBeNull();
   });
 
   it('the summary line and the off list from the switches', () => {
@@ -203,12 +179,6 @@ describe('Settings > Pipelines, the M8 fields', () => {
     lastRunAt: '2026-11-02T09:30:00.000Z',
   };
 
-  it('a row with no versions is a server before M8: no fields', () => {
-    const { versions: _v, ...beforeM8 } = ROW;
-    expect(statsOf(beforeM8)).toBeNull();
-    expect(statsOf({ ...ROW, ...stats })).toEqual(stats);
-  });
-
   it('current is the row version; every other is older; null is before versions', () => {
     expect(versionLines('1.1.0', stats.versions)).toEqual([
       '1 file read with 1.1.0 (current)',
@@ -235,7 +205,7 @@ describe('Settings > Pipelines, the M8 fields', () => {
     const saved = { ...ROW, ...stats, files: null, older: null, versions: [], runs: null };
     const kept = keepCounts(saved, { ...ROW, ...stats });
     expect(kept.files).toBe(4);
-    expect(statsOf(kept)).toEqual(stats);
+    expect(kept).toMatchObject(stats);
   });
 });
 
@@ -291,12 +261,6 @@ describe('Settings > Pipelines, the router and the kinds', () => {
     );
     expect(claimsText({ ...ROW, claims: [] })).toBeNull();
   });
-
-  it('an older server sends no names and no claims: nothing shows', () => {
-    const { names: _n, claims: _c, ...old } = ROUTER;
-    expect(nameLines(older(old))).toEqual([]);
-    expect(claimsText(ROW)).toBeNull();
-  });
 });
 
 describe('filterPipelines: the search of the list', () => {
@@ -334,12 +298,6 @@ describe('filterPipelines: the search of the list', () => {
     expect(ids('reader pdf')).toEqual(['drawing-pdf']);
     expect(ids('reader dwg')).toEqual([]);
     expect(ids('nothing like this')).toEqual([]);
-  });
-
-  it('a phase 1 row (no kind) has no role to match', () => {
-    const { kind: _k, ...v1 } = ROW;
-    expect(filterPipelines([v1], 'reader')).toEqual([]);
-    expect(filterPipelines([v1], 'pdf')).toHaveLength(1);
   });
 });
 

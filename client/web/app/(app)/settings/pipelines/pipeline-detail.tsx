@@ -57,7 +57,6 @@ import {
   nameLines,
   neverRan,
   offFromOn,
-  offInOf,
   offText,
   olderText,
   optionValues,
@@ -67,7 +66,6 @@ import {
   readsText,
   rereadLabel,
   setBody,
-  statsOf,
   takesFile,
   testStatusText,
   versionLines,
@@ -77,8 +75,6 @@ import {
   type PipelineOption,
   type PipelinePackageAnswer,
   type PipelineRow,
-  type PipelineRowV1,
-  type PipelineStats,
   type PipelineTestResult,
 } from '@/lib/pipelines';
 
@@ -118,7 +114,7 @@ export function PipelineDetail({ row }: { row: PipelineRow }) {
 
 function ChangeableDetail({ row }: { row: PipelineRow }) {
   const [form, setForm] = useState(() => optionValues(row));
-  const [off, setOff] = useState<string[]>(() => [...offInOf(row)]);
+  const [off, setOff] = useState<string[]>(() => [...row.offIn]);
   return (
     <div className="space-y-6">
       <Overview row={row} />
@@ -133,9 +129,8 @@ function Overview({ row }: { row: PipelineRow }) {
   const writes = (row.kind === 'after' ? row.tabs : row.shapes) ?? [];
   const names = nameLines(row);
   const claims = claimsText(row);
-  const stats = statsOf(row);
   return (
-    <Part title="Overview" hint={stats?.description || undefined}>
+    <Part title="Overview" hint={row.description || undefined}>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         <dt className="text-muted-foreground">Role</dt>
         <dd>{kindText(row)}</dd>
@@ -169,26 +164,26 @@ function Overview({ row }: { row: PipelineRow }) {
       </dl>
       {claims && <p className="mt-4 text-sm">{claims}</p>}
       {router && <p className="mt-4 text-sm text-muted-foreground">{ROUTER_WORKSPACES}</p>}
-      {stats && <RunsAndVersions row={row} stats={stats} />}
+      <RunsAndVersions row={row} />
     </Part>
   );
 }
 
-/** M8: the runs, the files by version, and the re-read of the older ones.
+/** The runs, the files by version, and the re-read of the older ones.
  *  "current" is the row's own version; "older" is the server's number. */
-function RunsAndVersions({ row, stats }: { row: PipelineRow; stats: PipelineStats }) {
+function RunsAndVersions({ row }: { row: PipelineRow }) {
   const queryClient = useQueryClient();
   const [reread, setReread] = useState(false);
-  const lines = versionLines(row.version, stats.versions);
+  const lines = versionLines(row.version, row.versions);
   const older = olderText(row.older);
   const label = canChange(row) ? rereadLabel(row.older) : null;
   return (
     <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
       <p>
-        {neverRan(stats)
+        {neverRan(row)
           ? NO_RUN_YET
-          : `Runs: ${countText(stats.runs)}. Last run: ${
-              stats.lastRunAt ? formatDateTime(stats.lastRunAt) : '-'
+          : `Runs: ${countText(row.runs)}. Last run: ${
+              row.lastRunAt ? formatDateTime(row.lastRunAt) : '-'
             }.`}
       </p>
       {lines.length > 0 && (
@@ -255,7 +250,7 @@ function SettingsPart({
       );
       // Show what the brain kept (a word list comes back upper case, sorted).
       setForm(optionValues(saved));
-      setOff([...offInOf(saved)]);
+      setOff([...saved.offIn]);
       toast.success(`Saved ${saved.name}`);
     },
     onError: (err) => setError(errText(err)),
@@ -562,7 +557,7 @@ const getPackage = (id: string) => apiFetch<PipelinePackageAnswer>(`${pipelinePa
  * as `<id>-<version>.json`) and Remove, with the one confirm every remove
  * has. A built-in shows neither.
  */
-export function OwnHeaderButtons({ p }: { p: PipelineRowV1 }) {
+export function OwnHeaderButtons({ p }: { p: PipelineRow }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const [confirm, setConfirm] = useState(false);
@@ -634,7 +629,7 @@ export function OwnHeaderButtons({ p }: { p: PipelineRowV1 }) {
  * problem with an act, the files not on disk, has "Write the files again":
  * the row's own package, sent to the install route as it is.
  */
-export function ProblemLine({ p }: { p: PipelineRowV1 }) {
+export function ProblemLine({ p }: { p: PipelineRow }) {
   const queryClient = useQueryClient();
   const toast = useToast();
   const problem = problemText(p);

@@ -28,36 +28,30 @@ import { HeaderInfoButton, HeaderPill, ItemHeader } from '@/components/layout/it
 import { ListSearchBar, ListSearchEmpty, useListQuery } from '@/components/list-search';
 import {
   COUNTS_PARTIAL,
-  PIPELINE_STATE,
   PIPELINES_PATH,
   canChange,
   countText,
   filterPipelines,
-  hasState,
   isOwn,
-  offInOf,
   olderText,
   problemOf,
   readsText,
   roleWord,
-  statsOf,
   usedInText,
   type PipelineList,
   type PipelineRow,
-  type PipelineRowV1,
 } from '@/lib/pipelines';
 import { AddPipelineDialog } from './add-pipeline-dialog';
 import { OwnHeaderButtons, PipelineDetail, ProblemLine } from './pipeline-detail';
 
-/** What a pipeline does, said once: the quiet first line of the plain detail. */
+/** What a pipeline does, said once: in the header's Info, and when none is open. */
 const PIPELINE_LINE = 'A pipeline reads a file into its database when the file is uploaded.';
 
 /**
  * Settings > Pipelines: one GET for the list. The list is a card per
  * pipeline; the open card's detail sits on the right, where an Admin sets a
  * reader's or a Transformer's options, switches it off in a workspace, and
- * tests it on one file. A router, and a phase 1 brain's row (no `kind`),
- * show their facts only.
+ * tests it on one file. A router shows its facts only.
  */
 export function PipelinesClient() {
   const query = useQuery({
@@ -99,18 +93,13 @@ const ROLE_TONE: Readonly<Record<string, string>> = {
 };
 const PLAIN_TONE = 'border-muted-foreground/40 text-muted-foreground';
 
-const kindOf = (p: PipelineRowV1): string | undefined =>
-  'kind' in p ? (p as { kind?: string }).kind : undefined;
-
-function RoleIcon({ kind }: { kind: string | undefined }) {
-  const Icon = (kind && Object.hasOwn(ROLE_ICON, kind) && ROLE_ICON[kind]) || Workflow;
+function RoleIcon({ kind }: { kind: string }) {
+  const Icon = (Object.hasOwn(ROLE_ICON, kind) && ROLE_ICON[kind]) || Workflow;
   return <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />;
 }
 
-/** The role in a pill: Router, Reader, Transformer, Agent. None for a phase
- *  1 row, which has no `kind`. */
-function RolePill({ kind, className }: { kind: string | undefined; className?: string }) {
-  if (!kind) return null;
+/** The role in a pill: Router, Reader, Transformer, Agent. */
+function RolePill({ kind, className }: { kind: string; className?: string }) {
   return (
     <span
       data-role={kind}
@@ -127,18 +116,13 @@ function RolePill({ kind, className }: { kind: string | undefined; className?: s
 
 /** "12 files"; a dash alone when the count is not known, as the detail
  *  shows it; nothing for a row that has no files of its own (a router). */
-function filesText(p: PipelineRowV1, row: PipelineRow | undefined): string | null {
-  if (p.files === null) return row && !canChange(row) ? null : countText(null);
+function filesText(p: PipelineRow): string | null {
+  if (p.files === null) return canChange(p) ? countText(null) : null;
   return p.files === 1 ? '1 file' : `${countText(p.files)} files`;
 }
 
 /** The list on the left, the open pipeline on the right. */
 export function PipelinesScreen({ list }: { list: PipelineList }) {
-  const rows = hasState(list);
-  const byId = useMemo(
-    () => new Map<string, PipelineRow>(rows?.map((r) => [r.id, r]) ?? []),
-    [rows],
-  );
   const search = useListQuery();
   const shown = useMemo(
     () => filterPipelines(list.pipelines, search.query),
@@ -207,7 +191,6 @@ export function PipelinesScreen({ list }: { list: PipelineList }) {
                 <PipelineCard
                   key={p.id}
                   p={p}
-                  row={byId.get(p.id)}
                   selected={open?.id === p.id}
                   onClick={() => setPickedId(p.id)}
                 />
@@ -221,11 +204,11 @@ export function PipelinesScreen({ list }: { list: PipelineList }) {
           <div>
             <ItemHeader
               sticky
-              visual={<RoleIcon kind={kindOf(open)} />}
+              visual={<RoleIcon kind={open.kind} />}
               title={open.name}
               badges={
                 <>
-                  <RolePill kind={kindOf(open)} />
+                  <RolePill kind={open.kind} />
                   {isOwn(open) && <HeaderPill>Own</HeaderPill>}
                 </>
               }
@@ -241,11 +224,7 @@ export function PipelinesScreen({ list }: { list: PipelineList }) {
             />
             <div className="space-y-6 p-6">
               {problemOf(open) && <ProblemLine key={`problem:${open.id}`} p={open} />}
-              {byId.get(open.id) ? (
-                <PipelineDetail key={`${open.id}@${open.version}`} row={byId.get(open.id)!} />
-              ) : (
-                <PlainDetail p={open} />
-              )}
+              <PipelineDetail key={`${open.id}@${open.version}`} row={open} />
             </div>
           </div>
         ) : (
@@ -265,21 +244,18 @@ export function PipelinesScreen({ list }: { list: PipelineList }) {
  */
 function PipelineCard({
   p,
-  row,
   selected = false,
   onClick,
 }: {
-  p: PipelineRowV1;
-  /** The phase 2 row; undefined on a phase 1 brain. */
-  row?: PipelineRow;
+  p: PipelineRow;
   selected?: boolean;
   onClick?: () => void;
 }) {
-  const kind = kindOf(p);
-  const files = filesText(p, row);
+  const kind = p.kind;
+  const files = filesText(p);
   const older = olderText(p.older);
-  const off = row && canChange(row) && offInOf(row).length > 0 ? usedInText(row) : null;
-  const description = statsOf(p)?.description;
+  const off = canChange(p) && p.offIn.length > 0 ? usedInText(p) : null;
+  const description = p.description;
   const problem = problemOf(p);
   return (
     <ListCard selected={selected} onClick={onClick}>
@@ -312,26 +288,5 @@ function PipelineCard({
         </div>
       )}
     </ListCard>
-  );
-}
-
-/** A phase 1 brain's row: its plain facts, read only. */
-function PlainDetail({ p }: { p: PipelineRowV1 }) {
-  const older = olderText(p.older);
-  return (
-    <section aria-label="Overview" className="space-y-4 text-sm">
-      <p className="text-muted-foreground">{PIPELINE_LINE}</p>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        <dt className="text-muted-foreground">Version</dt>
-        <dd className="font-mono text-xs leading-5">{p.version}</dd>
-        <dt className="text-muted-foreground">Reads</dt>
-        <dd>{readsText(p.reads)}</dd>
-        <dt className="text-muted-foreground">Files</dt>
-        <dd className="tabular-nums">{countText(p.files)}</dd>
-        <dt className="text-muted-foreground">State</dt>
-        <dd>{PIPELINE_STATE}</dd>
-      </dl>
-      {older && <p className="text-warning-ink">{older}</p>}
-    </section>
   );
 }

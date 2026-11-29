@@ -25,7 +25,7 @@ import {
   type PackageRead,
   type PickedFile,
   type PipelineInstallAnswer,
-  type PipelineRowV1,
+  type PipelineRow,
 } from '@/lib/pipelines';
 
 /** The files of a folder pick, each read as bytes; a file the browser
@@ -58,7 +58,7 @@ export function AddPipelineDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The list's rows: an own one of the same id is replaced. */
-  rows: readonly PipelineRowV1[];
+  rows: readonly PipelineRow[];
   onAdded: (id: string) => void;
 }) {
   const queryClient = useQueryClient();

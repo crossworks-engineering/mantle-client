@@ -1,18 +1,15 @@
 /**
  * Settings > Pipelines: the readers that make a file's database, and the
  * Transformers (`after` in the data) that add tabs to it (mantle
- * docs/pipelines.md). The brain
- * answers GET /api/pipelines for an Admin with the settings area; another
- * login gets 403. A phase 1 brain
- * gives rows with no `kind`: the screen shows them read only. A phase 2
- * brain takes PATCH /api/pipelines/:id (options, the off list) and
+ * docs/pipelines.md). The brain answers GET /api/pipelines for an Admin
+ * with the settings area; another login gets 403. It takes
+ * PATCH /api/pipelines/:id (options, the off list) and
  * POST /api/pipelines/:id/test. A router row (`kind: 'router'`) names the
  * kind of a file; it is read only, as is a kind word this client does not
  * know (`canChange`). Pure helpers only: no DOM here.
  */
 
 import type {
-  PipelineList as WireList,
   PipelinePackage,
   PipelinePackageFile,
   PipelineProblemCode,
@@ -23,33 +20,12 @@ import type {
 } from '@mantle/client-types';
 import { matchesQuery } from './tool-search';
 
-export type { PipelineInstallAnswer, PipelineRow, PipelineTestResult } from '@mantle/client-types';
-
-/** The fields of a row that a phase 1 brain gives, and the only ones it
- *  gives. */
-export type PipelineRowV1 = Pick<
+export type {
+  PipelineInstallAnswer,
+  PipelineList,
   PipelineRow,
-  | 'id'
-  | 'name'
-  | 'version'
-  | 'source'
-  | 'start'
-  | 'reads'
-  | 'weight'
-  | 'shapes'
-  | 'workers'
-  | 'tools'
-  | 'files'
-  | 'older'
->;
-
-/** The fields M8 added to a row. A server before M8 sends none of them:
- *  read them through `statsOf`. */
-export type PipelineStats = Pick<PipelineRow, 'description' | 'versions' | 'runs' | 'lastRunAt'>;
-
-/** The list as any brain answers it: its rows are phase 1 rows until
- *  `hasState` says they carry `kind`. */
-export type PipelineList = Omit<WireList, 'pipelines'> & { pipelines: PipelineRowV1[] };
+  PipelineTestResult,
+} from '@mantle/client-types';
 
 export type PipelineOption = PipelineRow['options'][number];
 
@@ -65,9 +41,6 @@ export const pipelinePath = (id: string) => `${PIPELINES_PATH}/${encodeURICompon
 /** What the screen says when the counts stopped at the brain's cap. */
 export const COUNTS_PARTIAL = 'The counts are partial: the box stopped counting at its limit.';
 
-/** The state of a pipeline on a phase 1 brain: it has no switch, so it is on. */
-export const PIPELINE_STATE = 'On';
-
 /** A router has no off switch: it runs where its readers run. */
 export const ROUTER_WORKSPACES = 'A router is used wherever its readers are.';
 
@@ -76,19 +49,6 @@ export const NOTHING_WRITTEN = 'Nothing was written.';
 
 /** A test the parser had no slot for. It is no failure. */
 export const TEST_BUSY = 'The reader is busy. Try again.';
-
-/** The M8 fields of a row, or null for a server before M8 (a row with no
- *  `versions`): that one shows none of them. */
-export function statsOf(row: PipelineRowV1): PipelineStats | null {
-  const r = row as PipelineRowV1 & Partial<PipelineStats>;
-  if (!Array.isArray(r.versions)) return null;
-  return {
-    description: typeof r.description === 'string' ? r.description : '',
-    versions: r.versions,
-    runs: r.runs ?? null,
-    lastRunAt: r.lastRunAt ?? null,
-  };
-}
 
 /** One line for each version count. "current" is the row's own `version`;
  *  every other line is "older". The client holds no version rule. */
@@ -104,8 +64,8 @@ export function versionLines(version: string, versions: readonly PipelineVersion
 export const NO_RUN_YET = 'No run yet.';
 
 /** True when the pipeline never ran: no count above 0 and no last run. */
-export function neverRan(stats: Pick<PipelineStats, 'runs' | 'lastRunAt'>): boolean {
-  return !stats.runs && stats.lastRunAt === null;
+export function neverRan(row: Pick<PipelineRow, 'runs' | 'lastRunAt'>): boolean {
+  return !row.runs && row.lastRunAt === null;
 }
 
 /** The label of the re-read button, or null when there is nothing older. */
@@ -114,13 +74,6 @@ export function rereadLabel(older: number | null): string | null {
   return older === 1
     ? 'Read the 1 older file again'
     : `Read the ${countText(older)} older files again`;
-}
-
-/** The rows of a phase 2 brain, or null for a phase 1 brain (a row with no
- *  `kind`): that one gets the read-only list. */
-export function hasState(list: PipelineList): PipelineRow[] | null {
-  const rows = list.pipelines;
-  return rows.every((r) => 'kind' in r) ? (rows as PipelineRow[]) : null;
 }
 
 /**
@@ -147,8 +100,7 @@ export const ROLE_WORDS: Readonly<Record<string, string>> = {
 
 /** The role of a row in one word. An unknown word is shown as the server
  *  gives it, with a capital. */
-export function roleWord(kind: string | undefined): string {
-  if (!kind) return '-';
+export function roleWord(kind: string): string {
   return Object.hasOwn(ROLE_WORDS, kind)
     ? ROLE_WORDS[kind]!
     : kind[0]!.toUpperCase() + kind.slice(1);
@@ -166,23 +118,19 @@ export function kindText(row: PipelineRow): string {
  *  an unknown kind). */
 export function usedInText(row: PipelineRow): string {
   if (!canChange(row)) return kindText(row);
-  const n = offInOf(row).length;
+  const n = row.offIn.length;
   return n > 0 ? `Off in ${n}` : 'Every workspace';
 }
 
-/** The kinds a router can name, one line each. Empty when the server sent
- *  none. */
+/** The kinds a router can name, one line each. */
 export function nameLines(row: PipelineRow): string[] {
-  const names = Array.isArray(row.names) ? row.names : [];
-  return names.map((n) => (n.decider ? `${n.kind} (only by the decider's answer)` : n.kind));
+  return row.names.map((n) => (n.decider ? `${n.kind} (only by the decider's answer)` : n.kind));
 }
 
-/** One line of the kinds a reader claims, or null when it claims none (or
- *  the server sent none). */
+/** One line of the kinds a reader claims, or null when it claims none. */
 export function claimsText(row: PipelineRow): string | null {
-  const claims = Array.isArray(row.claims) ? row.claims : [];
-  if (claims.length === 0) return null;
-  return `Reads a file only when the router names one of these kinds: ${claims.join(', ')}.`;
+  if (row.claims.length === 0) return null;
+  return `Reads a file only when the router names one of these kinds: ${row.claims.join(', ')}.`;
 }
 
 /** A count as the screen shows it: a dash when the brain did not count. */
@@ -202,12 +150,6 @@ export function olderText(older: number | null): string | null {
   return older === 1
     ? '1 file was read by an older version or with other options'
     : `${countText(older)} files were read by an older version or with other options`;
-}
-
-/** The workspaces a pipeline is off in. A server before WO sends no
- *  `offIn`: that is on everywhere. */
-export function offInOf(row: PipelineRow): string[] {
-  return Array.isArray(row.offIn) ? row.offIn : [];
 }
 
 /** The summary line of the workspaces part. */
@@ -260,19 +202,20 @@ export function setBody(
   const body: PipelineSetBody = {};
   const options = changedOptions(row, form);
   if (Object.keys(options).length > 0) body.options = options;
-  if (!same([...offInOf(row)].sort(), [...off].sort())) body.offIn = [...off];
+  if (!same([...row.offIn].sort(), [...off].sort())) body.offIn = [...off];
   return Object.keys(body).length > 0 ? body : null;
 }
 
 /** The row a Save answers, with the list's counts kept: the PATCH answer
- *  has `files` and `older` null, and (M8) no versions and no runs. */
-export function keepCounts(saved: PipelineRow, was: PipelineRowV1): PipelineRow {
-  const stats = statsOf(was);
+ *  does not count (`files` and `older` null). */
+export function keepCounts(saved: PipelineRow, was: PipelineRow): PipelineRow {
   return {
     ...saved,
     files: was.files,
     older: was.older,
-    ...(stats ? { versions: stats.versions, runs: stats.runs, lastRunAt: stats.lastRunAt } : {}),
+    versions: was.versions,
+    runs: was.runs,
+    lastRunAt: was.lastRunAt,
   };
 }
 
@@ -298,7 +241,7 @@ export function testStatusText(r: PipelineTestResult): string {
 
 /** Does this pipeline take a file of this name? By its extension, as the
  *  brain matches it; the test picker lists these files only. */
-export function takesFile(row: PipelineRowV1, name: string): boolean {
+export function takesFile(row: Pick<PipelineRow, 'reads'>, name: string): boolean {
   const dot = name.lastIndexOf('.');
   return dot > 0 && row.reads.includes(name.slice(dot + 1).toLowerCase());
 }
@@ -306,22 +249,13 @@ export function takesFile(row: PipelineRowV1, name: string): boolean {
 /**
  * The search of the list: the name, the id, the role word ("reader" finds
  * the readers, "transformer" the `after` ones), the extensions and the
- * description, case-insensitive; every word must hit. A phase 1 row has no
- * role. The list arrives whole, so this filters the loaded rows.
+ * description, case-insensitive; every word must hit. The list arrives
+ * whole, so this filters the loaded rows.
  */
-export function filterPipelines<T extends PipelineRowV1>(rows: readonly T[], query: string): T[] {
+export function filterPipelines(rows: readonly PipelineRow[], query: string): PipelineRow[] {
   if (!query.trim()) return [...rows];
   return rows.filter((r) =>
-    matchesQuery(
-      [
-        r.name,
-        r.id,
-        'kind' in r ? roleWord((r as { kind?: string }).kind) : null,
-        readsText(r.reads),
-        statsOf(r)?.description,
-      ],
-      query,
-    ),
+    matchesQuery([r.name, r.id, roleWord(r.kind), readsText(r.reads), r.description], query),
   );
 }
 
@@ -496,7 +430,7 @@ export function readPackage(picked: readonly PickedFile[]): PackageRead {
  *  version rule here: the brain refuses a lower version, or the same
  *  version with other files, with its own sentence. */
 export function replacesText(
-  rows: readonly PipelineRowV1[],
+  rows: readonly PipelineRow[],
   manifest: Pick<ManifestFacts, 'id' | 'version'>,
 ): string | null {
   const row = rows.find((r) => r.id === manifest.id && r.source === 'own');
@@ -511,10 +445,10 @@ export function packageFileName(id: string, version: string | null): string {
 }
 
 /** Is it an own pipeline (Download, Remove, the Own pill)? */
-export const isOwn = (row: PipelineRowV1) => row.source === 'own';
+export const isOwn = (row: Pick<PipelineRow, 'source'>) => row.source === 'own';
 
-/** A row's problem fields, when it carries them. */
-type WithProblem = PipelineRowV1 & Partial<Pick<PipelineRow, 'problem' | 'problemCode'>>;
+/** A row's problem fields: null when it runs. */
+type WithProblem = Pick<PipelineRow, 'problem' | 'problemCode'>;
 
 /** The problem of a row, or null: it runs. */
 export function problemOf(row: WithProblem): string | null {
