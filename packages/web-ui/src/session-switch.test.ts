@@ -136,24 +136,7 @@ describe('switchSession · same-origin box', () => {
     expect(registry.sessionToken(b.id)).toBe('b.sig');
   });
 
-  it("a member login's 403 from /api/shell is a live bearer, not a brain that is down", async () => {
-    const { registry, switcher } = await fresh();
-    const m = registry.signInSession({ email: 'm@example.com', token: 'm.sig' })!;
-    registry.signInSession({ email: 'a@example.com', token: 'a.sig' });
-    respond = (call) =>
-      call.url.endsWith('/api/shell')
-        ? ({
-            ok: false,
-            status: 403,
-            json: () => Promise.resolve({ reason: 'member-login' }),
-          } as unknown as { ok: boolean; status: number })
-        : { ok: true, status: 200 };
-
-    expect(await switcher.switchSession(m.id)).toBe('switched');
-    expect(registry.activeSession()?.id).toBe(m.id);
-  });
-
-  it('a 403 that names no login role (a proxy, a WAF) changes nothing', async () => {
+  it('a 403 from /api/shell (a proxy, a WAF) changes nothing', async () => {
     const { registry, switcher } = await fresh();
     const b = registry.signInSession({ email: 'b@example.com', token: 'b.sig' })!;
     const a = registry.signInSession({ email: 'a@example.com', token: 'a.sig' })!;
@@ -363,17 +346,6 @@ describe('desktop: admin, then a member login, then back', () => {
       landings.push(tokenStore.get());
       return to;
     });
-    // A brain before W5c answers /api/shell for a member bearer with its role
-    // refusal: the bearer is alive (W8 answers every login 200).
-    respond = (call) =>
-      bearerOf(call) === 'Bearer member.sig' && call.url.endsWith('/api/shell')
-        ? ({
-            ok: false,
-            status: 403,
-            json: () => Promise.resolve({ reason: 'member-login' }),
-          } as unknown as { ok: boolean; status: number })
-        : { ok: true, status: 200 };
-
     // Admin in use, as the member is reached: the admin's asset token is out.
     expect(registry.setActiveSession(admin.id)).toBe(true);
     assets.setAssetToken('admin-asset');
@@ -458,11 +430,10 @@ describe('the desktop shell', () => {
  * count as "the next login held here", so a sign-out probed the bearer it had
  * just revoked once per copy before it reached the sign-in screen, and left
  * every copy listed as signed out. The brain here revokes on mobile-logout
- * and answers /api/shell as a real one does: 401 for a revoked bearer, the
- * role refusal for a live member bearer (as a brain before W5c did).
+ * and answers /api/shell as a real one does: 401 for a revoked bearer, 200
+ * for a live one, admin or member.
  */
 describe('signing out with copies of the login still listed', () => {
-  const roles: Record<string, 'admin' | 'member'> = {};
   let revoked: Set<string>;
 
   function brain() {
@@ -473,13 +444,7 @@ describe('signing out with copies of the login still listed', () => {
       if (path === '/api/auth/mobile-logout' && auth) revoked.add(auth);
       if (path !== '/api/shell' || !auth) return { ok: true, status: 200 };
       if (revoked.has(auth)) return { ok: false, status: 401 };
-      const role = roles[auth] ?? 'admin';
-      if (role === 'admin') return { ok: true, status: 200 };
-      return {
-        ok: false,
-        status: 403,
-        json: () => Promise.resolve({ reason: `${role}-login` }),
-      } as unknown as { ok: boolean; status: number };
+      return { ok: true, status: 200 };
     };
   }
 
@@ -513,7 +478,6 @@ describe('signing out with copies of the login still listed', () => {
   for (const role of ['admin', 'member'] as const) {
     it(`${role}: with no other login, goes straight to the sign-in screen and lists nothing`, async () => {
       brain();
-      roles['me.sig'] = role;
       const { registry, switcher } = await fresh();
       registry.signInSession({ email: 'me@example.com', token: 'me.sig' });
       addCopies(registry, 'me.sig', 3);
@@ -528,8 +492,6 @@ describe('signing out with copies of the login still listed', () => {
 
     it(`${role}: with another login held, lands on it with a page load`, async () => {
       brain();
-      roles['me.sig'] = role;
-      roles['other.sig'] = 'member';
       const { registry, switcher } = await fresh();
       const other = registry.signInSession({ email: 'other@example.com', token: 'other.sig' })!;
       registry.signInSession({ email: 'me@example.com', token: 'me.sig' });
@@ -547,7 +509,6 @@ describe('signing out with copies of the login still listed', () => {
 
   it('member in the desktop shell: copies in the keychain go too, and it lands on the sign-in screen', async () => {
     brain();
-    roles['member.sig'] = 'member';
     const vault = scopedVault();
     stubDesktop(vault);
     const { registry, switcher } = await fresh();
@@ -564,7 +525,6 @@ describe('signing out with copies of the login still listed', () => {
 
   it('member in the desktop shell, an admin held too: lands on the admin', async () => {
     brain();
-    roles['member.sig'] = 'member';
     const vault = scopedVault();
     stubDesktop(vault);
     const { registry, switcher } = await fresh();
@@ -646,8 +606,6 @@ describe('signing out with copies of the login still listed', () => {
 
   it('member with rotated copies: every copy bearer is revoked too, and it lands on the other login', async () => {
     brain();
-    roles[tok('u1', 'live')] = 'member';
-    roles['other.sig'] = 'member';
     const { registry, switcher } = await fresh();
     const other = registry.signInSession({ email: 'other@example.com', token: 'other.sig' })!;
     registry.signInSession({ email: 'me@example.com', token: tok('u1', 'live') });
@@ -684,7 +642,6 @@ describe('signing out with copies of the login still listed', () => {
     brain();
     const admin = tok('anchor', 'a1');
     const member = tok('anchor', 'm1', 'member-login');
-    roles[member] = 'member';
     const { registry, switcher } = await fresh();
     registry.signInSession({ email: 'a@example.com', token: admin });
     registry.listSessions(); // the load-time repair has run

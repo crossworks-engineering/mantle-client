@@ -69,20 +69,6 @@ export function switchableSessions(): Session[] {
     .sort((a, b) => b.lastUsedAt - a.lastUsedAt);
 }
 
-/** The "not this kind of login" refusal of a brain before W5c: /api/shell
- *  answered a member login 403 with `member-login`. The bearer is alive; it
- *  is only not an admin's. (W5c on: every login gets the shell. There is no
- *  client login since W8.) */
-async function isRoleRefusal(res: Response): Promise<boolean> {
-  if (res.status !== 403) return false;
-  try {
-    const body = (await res.json()) as { reason?: unknown } | null;
-    return body?.reason === 'member-login';
-  } catch {
-    return false;
-  }
-}
-
 async function probe(token: string): Promise<'ok' | 'refused' | 'unreachable'> {
   try {
     const res = await fetch(apiUrl('/api/shell'), {
@@ -92,7 +78,8 @@ async function probe(token: string): Promise<'ok' | 'refused' | 'unreachable'> {
       credentials: 'omit',
     });
     if (res.status === 401) return 'refused';
-    if (res.ok || (await isRoleRefusal(res))) return 'ok';
+    // Every login gets the shell (W5c), so only a 200 is a live bearer.
+    if (res.ok) return 'ok';
     return 'unreachable';
   } catch {
     return 'unreachable';
