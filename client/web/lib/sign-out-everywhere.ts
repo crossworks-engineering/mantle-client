@@ -40,10 +40,6 @@ export function everywhereOutcome(status: number, body: unknown): EverywhereOutc
       : null;
   if (status >= 200 && status < 300) return { kind: 'ok' };
   if (status === 401) return { kind: 'signed-out' };
-  // A brain from before the route took `signOut` refuses the body as empty.
-  if (status === 400 && error === 'Nothing to update.') {
-    return { kind: 'error', message: 'This brain cannot do that yet. Update it first.' };
-  }
   // A known refusal (a System user's login, by an Admin user outside System).
   const known = status < 500 ? formerClientText(bodyReason(body)) : null;
   if (known) return { kind: 'error', message: known };

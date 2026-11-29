@@ -59,7 +59,7 @@ describe('returnToConsent', () => {
     expect(d.markReturn).toHaveBeenCalledWith(1_000_000);
   });
 
-  it('goes nowhere when the brain refuses the upgrade (a client, an old brain)', async () => {
+  it('goes nowhere when the brain refuses the upgrade', async () => {
     const d = deps({ upgrade: vi.fn(async () => false) });
     expect(await returnToConsent(CONSENT, d)).toBe(false);
     expect(d.assign).not.toHaveBeenCalled();

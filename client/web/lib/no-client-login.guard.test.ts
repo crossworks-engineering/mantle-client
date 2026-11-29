@@ -8,8 +8,8 @@ import { describe, expect, it } from 'vitest';
  * an admin or a member, and it signs in with its password. No source of the
  * app, the UI kit or the e2e helpers names the code
  * routes or a 'client' login role in code. Comments may tell the history
- * (they are stripped before the scan); tests may feed an old brain's values
- * (they are not scanned). Paths are the repo's.
+ * (they are stripped before the scan); tests may feed a role no brain sends
+ * now (they are not scanned). Paths are the repo's.
  */
 const REPO = fileURLToPath(new URL('../../..', import.meta.url));
 const ROOTS = ['client/web/', 'packages/web-ui/src/', 'e2e/'];

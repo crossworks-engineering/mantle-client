@@ -67,13 +67,6 @@ describe('sign out everywhere: the requests', () => {
 });
 
 describe('everywhereOutcome', () => {
-  it('says the brain is too old when it refuses the body as empty', () => {
-    expect(everywhereOutcome(400, { error: 'Nothing to update.' })).toEqual({
-      kind: 'error',
-      message: 'This brain cannot do that yet. Update it first.',
-    });
-  });
-
   it("passes on the brain's own refusal, and hides a server error's", () => {
     expect(everywhereOutcome(404, { error: 'User not found.' })).toEqual({
       kind: 'error',

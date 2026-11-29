@@ -75,9 +75,8 @@ export function LoginClient({
 
   const bootQuery = useQuery({
     queryKey: ['auth-bootstrap-state'],
-    // setupCodeRequired is absent on a brain from before the setup code.
     queryFn: () =>
-      apiFetch<{ firstRun: boolean; setupCodeRequired?: boolean }>('/api/auth/bootstrap-state'),
+      apiFetch<{ firstRun: boolean; setupCodeRequired: boolean }>('/api/auth/bootstrap-state'),
   });
   const firstRun = bootQuery.data?.firstRun ?? false;
   const setupCodeRequired = bootQuery.data?.setupCodeRequired ?? false;
