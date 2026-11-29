@@ -202,10 +202,7 @@ describe('WorkspaceSections, Admin user view', () => {
     expect(html.split(`class="${WORKSPACE_GRID}`).length - 1).toBe(2 + users + resources);
   });
 
-  it('picks a colour and icon with the folder picker, from a brain that sends the look (task 5edc9149)', () => {
-    // This fixture is an older brain's: no kind, so no field (audit M1: its
-    // PATCH would refuse a look as "Nothing to update").
-    expect(html).not.toContain('id="workspace-look"');
+  it('picks a colour and icon with the folder picker (task 5edc9149)', () => {
     const withLook = render(
       createElement(WorkspaceSections, {
         detail: detail({ kind: 'team', color: 'teal', icon: null }),
@@ -584,7 +581,7 @@ describe('WorkspaceSections, the System workspace', () => {
     });
   });
 
-  it('an older brain (no isSystem): a workspace named System is an ordinary one', () => {
+  it('no isSystem: a workspace named System is an ordinary one', () => {
     const html = render(
       createElement(WorkspaceSections, {
         detail: detail({ name: 'System' }),
@@ -695,8 +692,6 @@ describe('built-in workspaces (Admin and Team)', () => {
     c.setQueryData(workspaceKey(d.workspace.id), d);
     options(c);
   };
-  // Team from a brain before contract change 20 (no builtIn): the fallback.
-  const team = detail({ builtIn: undefined, adminModerated: true });
   // Team as the brain sends it after change 20.
   const teamNow = detail({ builtIn: true, adminModerated: true });
   const admin = detail({
@@ -704,13 +699,12 @@ describe('built-in workspaces (Admin and Team)', () => {
     name: 'Admin',
     isAdmin: true,
     adminModerated: false,
-    builtIn: undefined,
+    builtIn: true,
   });
 
   for (const [label, d] of [
-    ['Team (fallback)', team],
     ['Team (builtIn)', teamNow],
-    ['Admin (fallback)', admin],
+    ['Admin', admin],
   ] as const) {
     it(`${label}: no Archive, the name is read only, connectors as any workspace`, () => {
       const html = render(
@@ -906,10 +900,6 @@ describe('the Landing page section (task d78e7bde)', () => {
       { held: false, appId: null, title: null, ready: false },
     );
     expect(out).toContain('no longer holds');
-  });
-
-  it('an older brain sends none: no section', () => {
-    expect(html({})).not.toContain('Landing page');
   });
 });
 

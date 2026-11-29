@@ -305,7 +305,7 @@ function AboutForm({
   workspace: Workspace;
   /** The brain lets an Admin user set the contact, nobody else. */
   contactEditable: boolean;
-  /** The colour and icon field (canSetLook): absent from an older brain. */
+  /** The colour and icon field (canSetLook). */
   lookEditable: boolean;
 }) {
   const toast = useToast();
