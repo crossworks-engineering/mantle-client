@@ -82,12 +82,11 @@ const SCREENS = [
   // A box with sandboxes off renders an explainer instead of the screen, so this
   // row SKIPS itself there rather than failing. Said out loud, because a
   // silently-skipped row is indistinguishable from a passing one. The copy is
-  // "switched off on this box" since Service switches (Settings > Services);
-  // older brains still say "not enabled", so both match.
+  // "switched off on this box" (Service switches, Settings > Services).
   {
     path: '/sandboxes',
     id: 'sandboxes',
-    needsFeature: /Sandboxes are (switched off on this box|not enabled)/,
+    needsFeature: /Sandboxes are switched off on this box/,
   },
   // Team admin has no row: Review moved into the workspaces (part 2), and
   // the grids left (Requests, Shared links) show an empty state until they
