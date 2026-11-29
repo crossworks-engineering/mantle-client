@@ -36,7 +36,7 @@ vi.mock('@mantle/web-ui/api-fetch', async (importOriginal) => ({
 
 const { AppInformationalSwitch } = await import('./app-informational-switch');
 
-const app = (dataReadOnly: boolean | undefined) =>
+const app = (dataReadOnly: boolean) =>
   ({ id: 'app-1', name: 'Orders', dataReadOnly }) as unknown as AppDetail;
 
 function render(a: AppDetail, qc = new QueryClient()) {
@@ -59,12 +59,6 @@ describe('the Informational switch (contract 36)', () => {
   it('says what each state means', () => {
     expect(render(app(true)).html).toContain(APP_INFORMATIONAL_HINT_ON);
     expect(render(app(false)).html).toContain(APP_INFORMATIONAL_HINT_OFF);
-  });
-
-  it('is not shown by a brain that does not know the flag', () => {
-    const { html } = render(app(undefined));
-    expect(html).not.toContain('role="switch"');
-    expect(html).not.toContain('Informational');
   });
 
   it('sends PATCH /api/apps/:id { dataReadOnly } and loads the Access panel again', async () => {

@@ -10,7 +10,6 @@ import {
   APP_INFORMATIONAL_LABEL,
   informationalHint,
   informationalPatch,
-  supportsInformational,
 } from '@/lib/app-informational';
 import { grantsKey } from '@/lib/grants';
 import type { AppDetail } from '@mantle/client-types';
@@ -21,8 +20,7 @@ import type { AppDetail } from '@mantle/client-types';
  * grants say; off, the grants' Write switches decide. It changes no grant,
  * so it asks no confirm. One PATCH of the owner app route; the cached app
  * detail takes the answer in place (never a refetch, which would re-sync
- * the editor's source tree), and the app's Access panel loads again. Shown
- * only when the app detail carries `dataReadOnly`.
+ * the editor's source tree), and the app's Access panel loads again.
  */
 export function AppInformationalSwitch({ app }: { app: AppDetail }) {
   const qc = useQueryClient();
@@ -30,7 +28,6 @@ export function AppInformationalSwitch({ app }: { app: AppDetail }) {
   const id = useId();
   // The value being sent, until the brain answers; then the app's own.
   const [sending, setSending] = useState<boolean | null>(null);
-  if (!supportsInformational(app)) return null;
   const on = sending ?? app.dataReadOnly === true;
 
   const change = async (next: boolean) => {

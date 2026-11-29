@@ -162,7 +162,7 @@ function AppDetailView({ app }: { app: AppDetail }) {
   // tree and would drop unsaved editor changes for a cosmetic write.
   const { data: nav, setAppLook } = useAppNav();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const settingsShown = useAppSettingsShown(app);
+  const settingsShown = useAppSettingsShown();
   const face = nav?.apps.find((a) => a.id === app.id);
   const icon = face ? face.icon : app.icon;
   const color = face ? face.color : app.color;

@@ -37,12 +37,6 @@ export function informationalHint(on: boolean): string {
   return on ? APP_INFORMATIONAL_HINT_ON : APP_INFORMATIONAL_HINT_OFF;
 }
 
-/** Is the admin's switch shown: the app detail carries the flag. No level
- *  gate since W5b2: who reads the app is its grants. */
-export function supportsInformational(app: { dataReadOnly?: boolean | null }): boolean {
-  return typeof app.dataReadOnly === 'boolean';
-}
-
 /** The owner app PATCH body for the switch. */
 export function informationalPatch(on: boolean): AppDataReadOnlyPatch {
   return { dataReadOnly: on };

@@ -25,8 +25,8 @@ function Pill({ pill }: { pill: AppPill }) {
 /**
  * The pills on an app in an app menu (brain team apps Phase 3): R or R/W for
  * what the viewer may do with its data, as the brain sent it (`dataAccess`),
- * and for an admin an MCP pill while the app's MCP access is on. Nothing for
- * a brain that sends no field.
+ * and for an admin an MCP pill while the app's MCP access reaches anyone
+ * (`mcpReach`).
  */
 export function AppDataPills({ app, admin = false }: { app: object; admin?: boolean }) {
   const data = appDataPill(app);

@@ -7,7 +7,6 @@ import {
   informationalHint,
   informationalPatch,
   isInformational,
-  supportsInformational,
 } from './app-informational';
 
 /**
@@ -29,22 +28,6 @@ describe('an informational app', () => {
   it('says quietly that it is read, not written', () => {
     expect(APP_INFORMATIONAL_NOTE).toMatch(/^Informational: /);
     expect(APP_INFORMATIONAL_NOTE).toMatch(/read/);
-  });
-
-  it('shows the switch only to a brain that knows the flag', () => {
-    expect(supportsInformational({ dataReadOnly: false })).toBe(true);
-    expect(supportsInformational({ dataReadOnly: true })).toBe(true);
-    expect(supportsInformational({})).toBe(false);
-    expect(supportsInformational({ dataReadOnly: null })).toBe(false);
-  });
-
-  it('has no level gate since W5b2 (grants decide who reads the app)', () => {
-    for (const audience of ['admin', 'public', null, undefined]) {
-      expect(
-        supportsInformational({ dataReadOnly: false, audience } as { dataReadOnly: boolean }),
-        String(audience),
-      ).toBe(true);
-    }
   });
 
   it('sends the flag, and says what it means and what it is otherwise', () => {
