@@ -60,7 +60,6 @@
     "./live-turn": "./src/live-turn.tsx",
     "./model-choices": "./src/model-choices.ts",
     "./page-outline": "./src/page-outline.tsx",
-    "./page-tree": "./src/page-tree.ts",
     "./query-provider": "./src/query-provider.tsx",
     "./runners-types": "./src/runners-types.ts",
     "./runtime-env": "./src/runtime-env.ts",
