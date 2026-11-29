@@ -17,14 +17,14 @@ describe('agentDeleteOutcome', () => {
         deletedMessages: 152,
         deletedDigests: 3,
       }),
-    ).toEqual({ message: 'Deleted Paul and 152 messages.', warn: false });
+    ).toBe('Deleted Paul and 152 messages.');
     expect(
       agentDeleteOutcome('Paul', 'delete', {
         ok: true,
         conversation: 'delete',
         deletedMessages: 1,
         deletedDigests: 0,
-      }).message,
+      }),
     ).toBe('Deleted Paul and 1 message.');
   });
 
@@ -36,13 +36,6 @@ describe('agentDeleteOutcome', () => {
         deletedMessages: 0,
         deletedDigests: 0,
       }),
-    ).toEqual({ message: 'Deleted Paul. Its conversation is kept.', warn: false });
-  });
-
-  it('warns when an older brain ignored the delete request', () => {
-    // A brain before v0.232.312 answers { ok: true } and keeps the messages.
-    const out = agentDeleteOutcome('Paul', 'delete', { ok: true });
-    expect(out.warn).toBe(true);
-    expect(out.message).toMatch(/kept its conversation/);
+    ).toBe('Deleted Paul. Its conversation is kept.');
   });
 });

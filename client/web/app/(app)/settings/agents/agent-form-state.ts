@@ -148,17 +148,9 @@ export const CORPUS_MAP_MAX_CHARS = 50_000;
 
 export type AgentAvatar = AgentAvatarDTO;
 
-/** `thinkingEffort` (brain migration 0228) is spelled out here so the screen
- *  builds against a contract package from before the field. Absent on the wire
- *  = a brain without per-agent effort: the select hides and the save omits it. */
+/** An agent as the screen reads it, `thinkingEffort` in the client's own
+ *  effort type (lib/thinking-effort). null = inherit the profile. */
 export type AgentSummary = AgentDTO & { thinkingEffort?: AgentThinkingEffort | null };
-
-/** Whether this brain stores a per-agent thinking effort (it sends the key on
- *  every agent, null included). With no agents to look at, assume yes: an older
- *  brain drops the unknown key on save, which costs nothing. */
-export function brainHasAgentThinkingEffort(agents: readonly AgentSummary[]): boolean {
-  return agents.length === 0 || agents.some((a) => 'thinkingEffort' in a);
-}
 
 export type ApiKeyOption = { id: string; service: string; label: string; masked: string };
 
@@ -472,8 +464,7 @@ export function defaultToolLoading(role: Role, model: string): ToolLoading {
  * The `params` an agent save sends. The brain stores params WHOLE and checks
  * them strictly, so this writes exactly the keys it accepts: the form's own
  * fields, plus `top_p` carried over from the saved row (no field for it here,
- * but a save must not wipe it). Off values are omitted (absent = off), so a
- * brain from before a key never sees it unless the person turns it on.
+ * but a save must not wipe it). Off values are omitted (absent = off).
  * `tool_loading` goes back exactly as loaded: absent stays absent (the brain
  * picks, map for an assistant), and a set mode, `full` included, is sent.
  */
@@ -495,9 +486,7 @@ export function agentParamsFromForm(
   return params;
 }
 
-/** A memory_config write: a value sets the key, `null` clears it (brain
- *  v0.238.18+ removes the key; before that only the keys whose schema allows
- *  null took it, see below). */
+/** A memory_config write: a value sets the key, `null` clears it. */
 export type MemoryConfigPatch = { [K in keyof MemoryConfig]?: MemoryConfig[K] | null };
 
 /**
@@ -506,9 +495,8 @@ export type MemoryConfigPatch = { [K in keyof MemoryConfig]?: MemoryConfig[K] | 
  * (corpus_map_limit, chunk_limit, the Journal keys, the manifest's tool caps,
  * anything set by SQL or the Studio) keeps its stored value. A field the person
  * empties must go back to the default, so it is sent as null:
- * history_window_hours always (every brain takes null there), corpus_map_chars
- * only when the saved agent had one (a brain from before null-clears would
- * refuse a null it never stored).
+ * history_window_hours always, corpus_map_chars only when the saved agent had
+ * one (there is nothing to clear otherwise).
  */
 export function agentMemoryConfigFromForm(
   form: Pick<

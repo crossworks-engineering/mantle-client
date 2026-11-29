@@ -8,7 +8,7 @@ import { resolveProvider } from './use-model-catalog';
  *  - the provider's model list (`/api/models?provider=`): a direct provider's
  *    row carries `contextTokens` when the brain knows it (Anthropic's own
  *    `max_input_tokens`, else the OpenRouter window for that model's
- *    OpenRouter id; an older brain sends none for Anthropic);
+ *    OpenRouter id);
  *  - the OpenRouter map (`/api/model-context`), keyed by OpenRouter slug,
  *    which only matches a direct id when the two are spelled alike.
  *

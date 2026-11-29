@@ -69,7 +69,6 @@ import {
 } from './agent-delete';
 import {
   ROLES,
-  brainHasAgentThinkingEffort,
   agentMemoryConfigFromForm,
   agentParamsFromForm,
   cloneFormFromAgent,
@@ -166,9 +165,6 @@ export function AgentsClient() {
   });
 
   const agents = useMemo(() => agentsQuery.data ?? [], [agentsQuery.data]);
-  // A brain from before per-agent thinking effort neither sends nor stores it:
-  // hide the select there and leave the field out of the save.
-  const hasThinkingEffort = brainHasAgentThinkingEffort(agents);
   const apiKeys = keysQuery.data ?? [];
   const tailnetPeers = tailnetQuery.data ?? [];
   // Only enabled skills / tool groups are grantable; TTS pickers want kind='tts'.
@@ -439,9 +435,9 @@ export function AgentsClient() {
       skillSlugs: form.skillSlugs,
       toolGroupSlugs: form.toolGroupSlugs,
       avatar: form.avatar,
-      // null = inherit the profile. Always sent (where the brain has it) so
-      // switching back to Inherit persists.
-      ...(hasThinkingEffort ? { thinkingEffort: form.thinkingEffort } : {}),
+      // null = inherit the profile. Always sent so switching back to Inherit
+      // persists.
+      thinkingEffort: form.thinkingEffort,
       ...(editing.mode === 'create' ? { slug: form.slug.trim() } : {}),
     };
 
@@ -450,32 +446,9 @@ export function AgentsClient() {
     setSaving(true);
     try {
       // Both POST and PATCH return `{ agent: row }` (dates already ISO).
-      let saved: AgentSummary | undefined;
-      let droppedParts = false;
-      try {
-        ({ agent: saved } = await apiSend<{ agent: AgentSummary }>(url, method, body));
-      } catch (err) {
-        // A brain that predates the avatar builder rejects the whole save over
-        // the one unknown `parts` key (its Avatar schema is strict). Retry once
-        // without the pins so the rest of the form still lands, and say so.
-        // The message must name `parts` specifically — zod's strict error lists
-        // the offending keys — so a rejection of some OTHER unknown key never
-        // strips a user's pins on a brain that actually supports them.
-        const strict =
-          err instanceof Error && /unrecognized key[^:]*:.*\bparts\b/i.test(err.message);
-        if (!strict || !form.avatar?.parts) throw err;
-        droppedParts = true;
-        ({ agent: saved } = await apiSend<{ agent: AgentSummary }>(url, method, {
-          ...body,
-          avatar: { style: form.avatar.style, seed: form.avatar.seed },
-        }));
-      }
+      const { agent: saved } = await apiSend<{ agent: AgentSummary }>(url, method, body);
       play('success');
-      if (droppedParts) {
-        toast.error('Saved, but this brain is too old to keep pinned avatar parts.');
-      } else {
-        toast.success(editing.mode === 'create' ? 'Agent created' : 'Agent saved');
-      }
+      toast.success(editing.mode === 'create' ? 'Agent created' : 'Agent saved');
       // Keep focus on the just-saved row instead of dropping back to the
       // empty-detail state. Promote the saved record into `editing` (turning a
       // create into an edit naturally — slug/id are now known) and resync the
@@ -490,17 +463,8 @@ export function AgentsClient() {
       }
       await invalidateAgentQueries(queryClient);
     } catch (err) {
-      // A brain from before v0.238.8 rejects the unknown `tool_loading` key.
       play('danger');
-      const oldBrain =
-        err instanceof Error && /unrecognized key[^:]*:.*\btool_loading\b/i.test(err.message);
-      toast.error(
-        oldBrain
-          ? 'This brain is too old for tool loading modes (it needs v0.238.8 or later). Set Tool loading to Default and save again.'
-          : err instanceof Error
-            ? err.message
-            : 'Save failed.',
-      );
+      toast.error(err instanceof Error ? err.message : 'Save failed.');
     } finally {
       setSaving(false);
     }
@@ -517,9 +481,7 @@ export function AgentsClient() {
       toast.error(err instanceof Error ? err.message : 'Delete failed.');
       return;
     }
-    const outcome = agentDeleteOutcome(a.name, mode, res);
-    if (outcome.warn) toast.info(outcome.message);
-    else toast.success(outcome.message);
+    toast.success(agentDeleteOutcome(a.name, mode, res));
     if (editing?.mode === 'edit' && editing.agent.id === a.id) closeDialog();
     await invalidateAgentQueries(queryClient);
   };
@@ -1304,9 +1266,7 @@ export function AgentsClient() {
                               </FieldHint>
                             </Field>
                             <ToolLoadingField form={form} setForm={setForm} />
-                            {hasThinkingEffort && (
-                              <ThinkingEffortField form={form} setForm={setForm} />
-                            )}
+                            <ThinkingEffortField form={form} setForm={setForm} />
                           </fieldset>
 
                           {editing.mode === 'edit' && (

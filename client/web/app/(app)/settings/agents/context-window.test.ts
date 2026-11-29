@@ -41,7 +41,8 @@ describe('resolveContextWindow', () => {
         catalog: [],
       }),
     ).toEqual({ kind: 'unknown', openRouterSlug: false });
-    // An older brain's direct row has no window: still not an OpenRouter hint.
+    // A direct row with no window (the brain does not know it): still not an
+    // OpenRouter hint.
     expect(
       resolveContextWindow({
         provider: 'anthropic',

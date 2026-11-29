@@ -3,7 +3,6 @@ import {
   ROLES,
   agentMemoryConfigFromForm,
   agentParamsFromForm,
-  brainHasAgentThinkingEffort,
   cloneFormFromAgent,
   defaultToolLoading,
   emptyForm,
@@ -184,13 +183,6 @@ describe('thinking effort on the form', () => {
     expect(formFromAgent(row({ thinkingEffort: null })).thinkingEffort).toBeNull();
     expect(formFromAgent(row({})).thinkingEffort).toBeNull();
   });
-
-  it('detects a brain that stores it by the key, null included', () => {
-    expect(brainHasAgentThinkingEffort([row({ thinkingEffort: null })])).toBe(true);
-    expect(brainHasAgentThinkingEffort([row({})])).toBe(false);
-    // Nothing to look at (a fresh brain): show it; an older brain drops the key.
-    expect(brainHasAgentThinkingEffort([])).toBe(true);
-  });
 });
 
 describe('tool loading and the params a save sends', () => {
@@ -343,7 +335,7 @@ describe('corpus map size and the memory_config a save sends', () => {
     expect(agentMemoryConfigFromForm(form, stored).corpus_map_chars).toBeNull();
   });
 
-  it('no stored size and an empty field sends nothing (an older brain refuses null)', () => {
+  it('no stored size and an empty field sends nothing (nothing to clear)', () => {
     const mc = agentMemoryConfigFromForm(formFromAgent(row({})), {});
     expect(mc).not.toHaveProperty('corpus_map_chars');
   });

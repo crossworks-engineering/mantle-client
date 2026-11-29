@@ -8,13 +8,12 @@
 
 export type ConversationMode = 'keep' | 'delete';
 
-/** What the brain answers. `conversation` and the counts are absent on a
- *  brain older than v0.232.312, which ignores the query and always keeps. */
+/** What the brain answers. */
 export type AgentDeleteResponse = {
   ok: boolean;
-  conversation?: ConversationMode;
-  deletedMessages?: number;
-  deletedDigests?: number;
+  conversation: ConversationMode;
+  deletedMessages: number;
+  deletedDigests: number;
 };
 
 export function agentDeletePath(id: string, mode: ConversationMode): string {
@@ -25,24 +24,14 @@ function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
-/** The toast after a delete. `warn` is set when the brain did not do what
- *  was asked: an older brain kept the conversation the owner chose to delete. */
+/** The toast after a delete. */
 export function agentDeleteOutcome(
   name: string,
   asked: ConversationMode,
   res: AgentDeleteResponse,
-): { message: string; warn: boolean } {
-  if (asked === 'delete' && res.conversation !== 'delete') {
-    return {
-      message: `Deleted ${name}. This brain kept its conversation; update the brain to delete it.`,
-      warn: true,
-    };
-  }
+): string {
   if (asked === 'delete') {
-    return {
-      message: `Deleted ${name} and ${plural(res.deletedMessages ?? 0, 'message')}.`,
-      warn: false,
-    };
+    return `Deleted ${name} and ${plural(res.deletedMessages, 'message')}.`;
   }
-  return { message: `Deleted ${name}. Its conversation is kept.`, warn: false };
+  return `Deleted ${name}. Its conversation is kept.`;
 }

@@ -100,10 +100,6 @@ describe('catalogFromResponse', () => {
     const c = catalogFromResponse({ models: [], needsKey: true });
     expect(c.models).toEqual([]);
     expect(c.error).toBe(NEEDS_KEY_MESSAGE);
-    // An older brain answers needsKey with a key saved under another label:
-    // the text must not claim none is saved.
-    expect(NEEDS_KEY_MESSAGE).toMatch(/^No usable API key/);
-    expect(NEEDS_KEY_MESSAGE).not.toMatch(/is saved/);
   });
 
   it("shows the brain's text for a refused key", () => {
@@ -113,15 +109,6 @@ describe('catalogFromResponse', () => {
 
   it('says so for a provider with no list API', () => {
     expect(catalogFromResponse({ models: [], unsupported: true }).error).toBe(UNSUPPORTED_MESSAGE);
-  });
-
-  // A brain from before keyId ignores the parameter and answers in the same
-  // shape, listing with its own key: the picker takes that list as it is.
-  it("takes an older brain's answer, which ignored the picked key", () => {
-    const c = catalogFromResponse({ models: [model('claude-x')] });
-    expect(c.models).toHaveLength(1);
-    expect(c.error).toBeNull();
-    expect(catalogFromResponse({ models: [], needsKey: true }).error).toBe(NEEDS_KEY_MESSAGE);
   });
 
   it('says so when the answer had no catalog in it at all', () => {

@@ -39,8 +39,7 @@ export function resolveProvider(provider: string | undefined | null): string {
 /**
  * The catalog for `provider`, listed with the picked key when there is one.
  * The key decides the list: a key saved under any label but `default` used to
- * list nothing, because the brain looked up the `default` label only. A brain
- * from before `keyId` ignores it and lists with its own pick, as before.
+ * list nothing, because the brain looked up the `default` label only.
  */
 export function catalogUrl(provider: string | undefined | null, keyId?: string | null): string {
   const base = `/api/models?provider=${encodeURIComponent(resolveProvider(provider))}`;
@@ -76,10 +75,9 @@ export function catalogQueryKey(
 }
 
 /** What the list says when the brain finds no key it can use for the
- *  provider: none saved, or (an older brain that ignores the picked key) none
- *  labelled 'default'. Says "usable", so it is true in both cases. */
+ *  provider. */
 export const NEEDS_KEY_MESSAGE =
-  'No usable API key for this provider. Add one at /settings/keys (an older brain uses only a key labelled "default"), then pick it above.';
+  'No usable API key for this provider. Add one at /settings/keys, then pick it above.';
 /** What the list says for a provider with no model list API. */
 export const UNSUPPORTED_MESSAGE =
   'This provider publishes no model list. Type the model id it documents.';
