@@ -45,9 +45,9 @@ function target(): string {
   return desktopShell()?.oidc ? APP_TARGET : `${window.location.origin}/auth/oidc`;
 }
 
-/** GET /api/auth/oidc/config. A brain from before company sign-in answers 404:
- *  off, and the sign-in screen stays as it is. A read that fails says nothing
- *  and throws, so it is asked again and never kept as an answer. */
+/** GET /api/auth/oidc/config. Off, or a 404 (a box with company sign-in off
+ *  may answer one): the sign-in screen stays as it is. A read that fails says
+ *  nothing and throws, so it is asked again and never kept as an answer. */
 export async function readOidcConfig(): Promise<OidcConfigDTO> {
   const res = await fetch(apiUrl('/api/auth/oidc/config'), {
     credentials: 'omit',

@@ -241,7 +241,7 @@ describe('abandonFlow', () => {
 });
 
 describe('readOidcConfig', () => {
-  it('a brain from before it is off; on brains the label comes along', async () => {
+  it('a 404 is off; when on, the label comes along', async () => {
     const { readOidcConfig } = await load();
     answer = () => json(404, {});
     expect(await readOidcConfig()).toEqual({ mode: 'off' });
