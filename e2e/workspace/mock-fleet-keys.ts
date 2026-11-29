@@ -2,14 +2,12 @@
  * Key status on the fleet on the in-memory brain (mantle
  * docs/control-center.md, "Key status on the fleet"): GET /api/fleet/keys
  * and POST /api/fleet/keys/test, in the brain's shapes. The state hangs off
- * the fleet object, so mock-fleet.ts keeps its own shape. Off (the default)
- * is a Control Center a release behind: both routes answer 404.
+ * the fleet object, so mock-fleet.ts keeps its own shape.
  */
 import type { FleetKeyBox, FleetKeyLine } from '@mantle/client-types';
 import { FLEET_BOX, FLEET_BOX_B, type MockFleet } from './mock-fleet';
 
 export type KeyStatusState = {
-  on: boolean;
   /** GET's boxes, in its order: `self` first, then the linked boxes. */
   boxes: FleetKeyBox[];
   /** What a box answers Test now, by id; absent: `ok`. */
@@ -26,12 +24,11 @@ export type KeyStatusState = {
 
 const states = new WeakMap<MockFleet, KeyStatusState>();
 
-/** The key status state of `f` (made on first use, off). */
+/** The key status state of `f` (made on first use, no boxes). */
 export function keyStatusState(f: MockFleet): KeyStatusState {
   let s = states.get(f);
   if (!s) {
     s = {
-      on: false,
       boxes: [],
       testAnswers: {},
       afterPending: {},
@@ -89,10 +86,9 @@ export const SELF_BOX = () =>
 
 /** The five states on three boxes: this box (works, stale), Box A
  *  (failed with an older key, never tested, no test; its last read failed),
- *  Box B a release behind. */
+ *  Box B whose kept facts carry no key status (`old-box`). */
 export function withKeyStatus(f: MockFleet): MockFleet {
   const s = keyStatusState(f);
-  s.on = true;
   s.boxes = [
     SELF_BOX(),
     keyBox({
@@ -164,7 +160,6 @@ export function keyStatusAnswer(
   body: Record<string, unknown>,
 ): { status: number; body: unknown } {
   const s = keyStatusState(f);
-  if (!s.on) return { status: 404, body: { error: 'not found' } };
   if (path === '/api/fleet/keys' && method === 'GET') {
     s.reads += 1;
     return { status: 200, body: { boxes: s.boxes } };

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, CircleDashed, CircleX, KeyRound, Minus, Server } from 'lucide-react';
-import { ApiError, apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
@@ -63,14 +63,9 @@ import {
   useParam,
 } from '../cc-kit';
 
-/** The read. Null: a Control Center a release behind (no such route). */
-async function readKeyStatus(): Promise<FleetKeyStatus | null> {
-  try {
-    return await apiFetch<FleetKeyStatus>(FLEET_KEY_STATUS_PATH);
-  } catch (err) {
-    if (err instanceof ApiError && (err.status === 404 || err.status === 405)) return null;
-    throw err;
-  }
+/** The read. */
+function readKeyStatus(): Promise<FleetKeyStatus> {
+  return apiFetch<FleetKeyStatus>(FLEET_KEY_STATUS_PATH);
 }
 
 const ALL = 'all';
@@ -496,7 +491,7 @@ function KeyStatus({ data }: { data: FleetOverview }) {
         'POST',
         boxIds ? { boxIds } : {},
       );
-      queryClient.setQueryData<FleetKeyStatus | null>(FLEET_KEY_STATUS_KEY, (old) =>
+      queryClient.setQueryData<FleetKeyStatus>(FLEET_KEY_STATUS_KEY, (old) =>
         old ? withTested(old, answer) : old,
       );
       setTested((prev) => ({ ...prev, ...testedById(answer) }));
@@ -533,14 +528,6 @@ function KeyStatus({ data }: { data: FleetOverview }) {
       </div>
     );
   }
-  if (status === null) {
-    return (
-      <div className="p-6 text-sm text-muted-foreground">
-        This brain is a release behind: it does not have the key status yet.
-      </div>
-    );
-  }
-
   return (
     <MasterDetail
       id="cc-key-status"

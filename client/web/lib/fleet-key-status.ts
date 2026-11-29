@@ -152,7 +152,6 @@ export function readFailNote(
 const TESTED: Record<string, { tone: Tone; text: string }> = {
   ok: { tone: 'ok', text: 'Tested just now.' },
   scope: { tone: 'bad', text: 'This box refuses the Control Center. Nothing was tested.' },
-  'bad-call': { tone: 'warn', text: 'This box is a release behind: update the box to test here.' },
   unreachable: { tone: 'bad', text: 'Could not reach the box. Nothing was tested.' },
   'http-500': { tone: 'bad', text: 'A test could not run on that box.' },
   busy: { tone: 'warn', text: 'The box is busy: 10 calls already wait. Try again later.' },
@@ -176,7 +175,8 @@ export function testCallFailText(err: unknown): string {
 }
 
 /** Whether Test now can help this box: not on a box that refuses the CC,
- *  one a release behind, or the CC's own without the Keys area. */
+ *  one whose kept facts carry no key status (`old-box`), or the CC's own
+ *  without the Keys area. */
 export function canTest(box: Pick<FleetKeyBox, 'keysReason'>): boolean {
   return (
     box.keysReason !== 'old-box' && box.keysReason !== 'scope' && box.keysReason !== 'keys-area'

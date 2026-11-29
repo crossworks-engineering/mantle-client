@@ -173,7 +173,6 @@ describe('testAnswerText', () => {
   it('each tested code in plain words', () => {
     expect(testAnswerText('ok')).toEqual({ tone: 'ok', text: 'Tested just now.' });
     expect(testAnswerText('scope').text).toMatch(/refuses the Control Center/);
-    expect(testAnswerText('bad-call').text).toMatch(/update the box/);
     expect(testAnswerText('unreachable').text).toMatch(/Could not reach the box/);
     expect(testAnswerText('http-500').text).toBe('A test could not run on that box.');
     expect(testAnswerText('busy').text).toMatch(/10 calls already wait/);

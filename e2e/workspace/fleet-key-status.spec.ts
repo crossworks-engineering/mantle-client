@@ -242,7 +242,7 @@ test('Test all: each box answers in plain words; pending reads again later', asy
   api.fleet = withKeyStatus(newMockFleet());
   const s = keyStatusState(api.fleet);
   s.testAnswers[FLEET_BOX.id] = 'pending';
-  s.testAnswers[FLEET_BOX_B.id] = 'bad-call';
+  s.testAnswers[FLEET_BOX_B.id] = 'scope';
   // Box A's run comes after the wait: the next read has its fresh lines.
   s.afterPending[FLEET_BOX.id] = keyBox({
     ...s.boxes[1]!,
@@ -256,7 +256,7 @@ test('Test all: each box answers in plain words; pending reads again later', asy
   await main.getByRole('button', { name: 'Test all' }).click();
   await expect(card(main, 'self')).toContainText('Tested just now.');
   await expect(card(main, FLEET_BOX.id)).toContainText('No answer yet. Reading again shortly.');
-  await expect(card(main, FLEET_BOX_B.id)).toContainText('update the box');
+  await expect(card(main, FLEET_BOX_B.id)).toContainText('refuses the Control Center');
   expect(s.sent).toEqual([{}]);
   const reads = s.reads;
   // The read again, a little later: Box A's fresh line.
@@ -318,7 +318,6 @@ test('every tested code, an unknown one, and a 429', async ({ page }) => {
 test('a box with no lines says why; Test now only where it can help', async ({ page }) => {
   api.fleet = newMockFleet();
   const s = keyStatusState(api.fleet);
-  s.on = true;
   const reasons = {
     'old-box': 'Update this box to see its keys.',
     scope: 'This box refuses the Control Center.',
@@ -377,17 +376,11 @@ test('a box with no lines says why; Test now only where it can help', async ({ p
   }
 });
 
-test('off a Control Center, and on one a release behind', async ({ page }) => {
+test('off a Control Center', async ({ page }) => {
   api.fleet = null;
   const main = await open(page, { ready: false });
   await expect(main.getByText('This box is not a Control Center.')).toBeVisible();
   await expect(main.getByRole('table')).toHaveCount(0);
-
-  api.fleet = newMockFleet();
-  await page.reload();
-  await expect(
-    main.getByText('This brain is a release behind: it does not have the key status yet.'),
-  ).toBeVisible();
 });
 
 test('after a key set from Provider keys, the key status reads again once the box answers', async ({
