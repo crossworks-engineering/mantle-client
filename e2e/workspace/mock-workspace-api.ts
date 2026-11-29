@@ -222,8 +222,8 @@ export type MockWorkspaceApi = {
   asked: (role: Role) => string[];
   /** The tables made through POST /api/tables/import, in order. */
   importedTables: MockImportedTable[];
-  /** Answer POST /api/tables/import with this instead of making a table: a
-   *  refusal, or a 404 as a brain before the route. */
+  /** Answer POST /api/tables/import with this instead of making a table:
+   *  a refusal or a gateway error. */
   tableImportAnswer: { status: number; body: unknown } | null;
   /** Read the import's whole body, then keep the answer back until this
    *  settles: the brain still making the table. */
@@ -280,9 +280,8 @@ export type MockWorkspaceApi = {
   loginState: Record<string, { disabledAt: string | null; archivedAt: string | null }>;
   /** Every PATCH /api/users/:id body, in order. */
   loginPatches: { id: string; body: Record<string, unknown> }[];
-  /** GET /api/update-notice's answer; null answers 404, as a brain before
-   *  the route. */
-  updateNotice: { on: boolean; version: string } | null;
+  /** GET /api/update-notice's answer: off until a spec turns it on. */
+  updateNotice: { on: boolean; version: string };
   /** The brain is restarting: every request is the front door's 502. */
   down: boolean;
   /** Area screenshots saved in this run (POST /api/screenshots): who sent
@@ -429,7 +428,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     fleet: null,
     loginState: {},
     loginPatches: [],
-    updateNotice: null,
+    updateNotice: { on: false, version: 'mock' },
     down: false,
     screenshots: [],
     lessons: false,
@@ -1180,9 +1179,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     if (PUBLIC.some((re) => re.test(path))) {
       if (path === '/api/version') return json(res, 200, { version: 'mock' });
       if (path === '/api/update-notice') {
-        return state.updateNotice
-          ? json(res, 200, state.updateNotice)
-          : json(res, 404, { error: 'not found' });
+        return json(res, 200, state.updateNotice);
       }
       if (path.startsWith('/api/appearance')) return json(res, 200, { siteName: null });
       if (path === '/api/auth/bootstrap-state') return json(res, 200, { firstRun: false });

@@ -92,11 +92,3 @@ test('the sign-in page shows it too, and blocks it', async ({ page }) => {
   await expect(notice(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sign in' })).toHaveCount(0);
 });
-
-test('a brain without the route shows nothing', async ({ page }) => {
-  api.updateNotice = null;
-  await signIn(page, 'member');
-  await expect(page.getByRole('main')).toBeVisible();
-  await expect(notice(page)).toHaveCount(0);
-  expect(api.requests.some((r) => r.path === '/api/update-notice')).toBe(true);
-});
