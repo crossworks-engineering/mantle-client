@@ -147,7 +147,6 @@ export function PeerToolAccess({
       if (p) {
         onChanged({
           actsAsLoginId: p.actsAsLoginId,
-          actsAsRole: p.actsAsRole ?? null,
           writeEnabled: p.writeEnabled,
           allowedRiskyTools: p.allowedRiskyTools,
         });
@@ -164,7 +163,7 @@ export function PeerToolAccess({
     }
   };
 
-  const bound = access.actsAsLoginId !== null || !!access.actsAsRole;
+  const bound = access.actsAsLoginId !== null;
   const setActsAs = (v: string) => save({ actsAs: v === ACTS_AS_NONE ? null : v });
   const actsAsHint = bound
     ? 'Changing it usually turns Write and the risky tools off again.'

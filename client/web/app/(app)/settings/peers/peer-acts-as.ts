@@ -27,9 +27,6 @@ export type ActsAsLogin = {
 
 export type ActsAsBinding = {
   actsAsLoginId: string | null;
-  /** Not sent since W8 (PeerRow.actsAsRole went); peer-access.tsx still
-   *  carries it. */
-  actsAsRole?: string | null;
 };
 
 export type ActsAsOption = { value: string; label: string };
