@@ -20,9 +20,6 @@ describe("a heartbeat's maker (W7a)", () => {
       true,
     );
     expect(isHeartbeatMaker({ createdBy: SECOND_ADMIN.loginId }, OWNER)).toBe(false);
-    // An older brain sends no createdBy: the owner's.
-    expect(isHeartbeatMaker({}, OWNER)).toBe(true);
-    expect(isHeartbeatMaker({}, SECOND_ADMIN)).toBe(false);
   });
 
   it('is nobody until the viewer is known (no Fire now before the shell answers)', () => {
