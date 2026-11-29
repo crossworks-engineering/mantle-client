@@ -32,7 +32,7 @@ import type { TaskRow } from './task-detail';
 /**
  * Where this box can send a task (`GET /api/tasks/submit`). Its own query
  * key, outside `['tasks']`, so a task refresh does not read it again. A
- * brain before submit answers 404: no targets, so nothing to send with.
+ * failed read gives no targets, so nothing to send with.
  */
 export function useSubmitTargets(): SubmitTarget[] {
   const query = useQuery({

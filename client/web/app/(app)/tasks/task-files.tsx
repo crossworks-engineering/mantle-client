@@ -31,7 +31,7 @@ import {
 } from '@/lib/task-files';
 
 /** The one-task read, which alone carries `files` (a list never does).
- *  Absent on a brain before files on tasks: no files, the button stays. */
+ *  Absent from a row seeded from a create answer: no files yet. */
 type TaskWithFiles = TaskRow & { files?: TaskFile[] };
 
 const filePath = (taskId: string, fileId: string) => `/api/tasks/${taskId}/files/${fileId}`;
