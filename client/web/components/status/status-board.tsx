@@ -84,8 +84,8 @@ function description(id: SectionId): string {
 /**
  * The Status board: every section, top to bottom, in the detail pane. Each
  * section is an anchor the list scrolls to. It reads what `useStatus`
- * fetched; a part whose answer has not come shows a skeleton, and a part a
- * brain does not serve (an older brain) is left out with a line saying so.
+ * fetched; a part whose answer has not come shows a skeleton, and a part
+ * whose answer failed is left out with a line saying so.
  */
 export function StatusBoard({
   status,
@@ -640,7 +640,7 @@ function Queues({ status }: { status: StatusData }) {
               <p className="text-sm text-muted-foreground">
                 {status.box.isPending
                   ? 'Loading the extraction queue.'
-                  : 'This brain does not report its extraction queue yet.'}
+                  : 'The extraction queue could not be read.'}
               </p>
             )}
             <div className="grid grid-cols-3 gap-3 border-t pt-3">

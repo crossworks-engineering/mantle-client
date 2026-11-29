@@ -42,8 +42,8 @@ export function pctLevel(pct: number | null | undefined): Level {
 /**
  * The box_status collector's answer (mantle server/web/lib/box-status.ts,
  * schema 1): numbers and booleans only. Declared here until the pinned
- * contract package carries it. Absent on a brain before the route: the
- * screen then reads the same numbers from the other answers where it can.
+ * contract package carries it. While it has not come, or when it fails, the
+ * screen reads the same numbers from the other answers where it can.
  */
 export type BoxStatus = {
   schema: 1;
@@ -343,7 +343,8 @@ export type SidecarInputs = {
   services: ServicesView | null;
   /** /api/updates `available`: the updater sidecar answers. */
   updaterUp: boolean | null;
-  /** /api/box-status `containers`, null from a brain before it. */
+  /** /api/box-status `containers`, null where the brain cannot read the
+   *  updater's file. */
   containers?: Record<string, BoxContainerState> | null;
   /** For the restart signal; Date.now() when absent. */
   now?: number;

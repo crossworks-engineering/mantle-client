@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ApiError, apiFetch } from '@mantle/web-ui/api-fetch';
+import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { CONTRACT_VERSION } from '@mantle/web-ui/version';
 import { updateNeeded } from '@/lib/brain-floor';
 import type {
@@ -70,10 +70,6 @@ const BOX_MS = 30_000;
 const SERVICES_MS = 30_000;
 const DASHBOARD_MS = 60_000;
 
-/** A brain before a route answers 404: that part is simply not shown. */
-const no404 = (count: number, err: unknown) =>
-  !(err instanceof ApiError && err.status === 404) && count < 2;
-
 /**
  * Everything the Status screen reads, polled while it is open (react-query
  * stops polling in a hidden tab). The keys are the other screens' own
@@ -90,13 +86,11 @@ export function useStatus() {
     queryKey: ['status', 'box'],
     queryFn: () => apiFetch<BoxStatusView>('/api/box-status', { cache: 'no-store' }),
     refetchInterval: BOX_MS,
-    retry: no404,
   });
   const services = useQuery({
     queryKey: ['/api/services'],
     queryFn: () => apiFetch<ServicesView>('/api/services'),
     refetchInterval: SERVICES_MS,
-    retry: no404,
   });
   const dashboard = useQuery({
     queryKey: ['dashboard'],
