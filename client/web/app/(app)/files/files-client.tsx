@@ -36,10 +36,8 @@ import {
   Play,
   Plus,
   RefreshCw,
-  Search,
   Trash2,
   Upload,
-  X,
 } from 'lucide-react';
 import { KIND_TINT, describeFile } from '@mantle/web-ui/lib/mime-label';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
@@ -65,17 +63,14 @@ import {
 } from './folder-upload';
 import type { FolderUploadPlan, TreeFile } from './folder-upload';
 import { ChildFolders, DualPane } from './files-panes';
-import { FolderTreeRail } from './folder-tree-rail';
 import { ItemTree } from '@/components/item-tree/item-tree';
 import { filesAdapter } from '@/components/item-tree/kinds/files';
-import { useTreeServes } from '@/components/item-tree/use-tree-kinds';
 import {
   FILES_ROOT,
   cascadeOutcome,
   describeDerivedCounts,
   effectiveFolderIndexing,
   fmtRelative,
-  fmtSize,
   sumDerivedCounts,
   dismissDialog,
   fileFolderHref,
@@ -203,12 +198,6 @@ function FilesView({
   const foldersByPath = useMemo(() => new Map(tree.map((f) => [f.path, f])), [tree]);
   const foldersById = useMemo(() => new Map(tree.map((f) => [f.id, f])), [tree]);
 
-  // The left pane is the item tree when this brain serves it (its shell names
-  // `files` in `treeKinds`); an older brain, or a tree call that 404s, keeps
-  // the folder rail below.
-  const treeServes = useTreeServes('files');
-  const [treeGone, setTreeGone] = useState(false);
-  const showTree = treeServes === true && !treeGone;
   const folderIndexing = effectiveFolderIndexing(currentPath, foldersByPath);
 
   // ── View + sort ────────────────────────────────────────────────
@@ -263,11 +252,9 @@ function FilesView({
     navigateFolder(normalized);
   };
 
-  // ── Recent — the cross-tree "where did that upload land" view ──
-  // A view across every folder: Recent, or Data files (file-data.tsx).
-  // Not read: the files whose content was not read (a push lands here with
-  // ?unread=1).
-  const [crossView, setCrossView] = useState<null | 'recent' | 'data' | 'unread'>(() =>
+  // A view across every folder: Data files (file-data.tsx), or Not read: the
+  // files whose content was not read (a push lands here with ?unread=1).
+  const [crossView, setCrossView] = useState<null | 'data' | 'unread'>(() =>
     searchParams.get('unread') === '1' ? 'unread' : null,
   );
   // A push tapped while Files is open lands here as a new ?unread=1.
@@ -275,7 +262,6 @@ function FilesView({
   useEffect(() => {
     if (unreadAsked) setCrossView('unread');
   }, [unreadAsked]);
-  const recentView = crossView === 'recent';
   // A file opened from Not read or Needs attention: in its own folder.
   const openFromView = (f: FileRow) => {
     setCrossView(null);
@@ -286,12 +272,6 @@ function FilesView({
   };
   // Data files from a folder's header: that folder and below; from the rail: all.
   const [dataUnder, setDataUnder] = useState<string | null>(null);
-  const recentQuery = useQuery({
-    queryKey: ['files', 'recent'],
-    queryFn: () =>
-      apiFetch<{ files: FileRow[] }>('/api/files/files?recent=1&limit=100').then((r) => r.files),
-    enabled: recentView,
-  });
 
   const sortedFiles = useMemo(() => {
     const dir = sort.dir === 'asc' ? 1 : -1;
@@ -331,7 +311,8 @@ function FilesView({
     id: string;
     filename: string;
     versions?: number;
-    /** For the sheet's rows on an older brain (detailsFallback). */
+    /** For the sheet's rows when the processing route answers 404
+     *  (detailsFallback). */
     parentPath?: string | null;
     mimeType?: string | null;
     mayEdit?: boolean;
@@ -558,8 +539,7 @@ function FilesView({
   const targetsOf = (f: FileRow) =>
     selectedFileIds.has(f.id) && pickedRows.length > 1 ? pickedRows : [f];
   // A move goes through the tree's Move dialog (who would see it, the
-  // folder confirm, a partial failure by name), so it needs the tree.
-  const treeMove = showTree;
+  // folder confirm, a partial failure by name).
   // `from` is the folder the files sit in (not the screen's, which may
   // still show the folder before while the next one loads); unknown when
   // they sit in several.
@@ -592,7 +572,7 @@ function FilesView({
     <FileRowMenu
       file={f}
       targets={targetsOf(f)}
-      treeMove={treeMove}
+      treeMove
       open={menuFor === f.id}
       onOpenChange={(o) => setMenuFor(o ? f.id : null)}
       onOpen={() => openFile(f.id)}
@@ -764,223 +744,152 @@ function FilesView({
              `h-full` because a grid item stretched to the row and a flex item
              does not — without it the tinted background stops wherever the
              tree happens to end. */
-            showTree ? (
-              <aside className="flex h-full flex-col bg-muted/20">
-                <ItemTree
-                  kind="files"
-                  adapter={filesAdapter}
-                  rootLabel="All files"
-                  selectedItemId={openFileId}
-                  selectedFolderPath={openFileId || searchActive ? null : currentPath}
-                  revealPath={currentPath}
-                  query={query}
-                  onQueryChange={setQuery}
-                  searchPlaceholder="Search files and folders…"
-                  actions={
-                    attention ? (
-                      <Button
-                        variant={crossView === 'unread' ? 'secondary' : 'outline'}
-                        size="icon-sm"
-                        aria-label="Needs attention"
-                        title="Needs attention: files to read again"
-                        onClick={() => {
-                          if (openFileId) openFile(null);
-                          setCrossView('unread');
-                        }}
-                      >
-                        <FileWarning />
-                      </Button>
-                    ) : undefined
-                  }
-                  // Like New with that folder open: the dialog picks the type,
-                  // and the file is made in the folder and opens there.
-                  newItemInFolder={{
-                    label: 'file',
-                    icon: FileText,
-                    onCreate: (f) => {
-                      setCrossView(null);
-                      navigateFolder(f.path);
-                      setDialog({ kind: 'createFile', ext: 'md', parentPath: f.path });
-                    },
-                  }}
-                  onOpenFolder={(f) => {
+            <aside className="flex h-full flex-col bg-muted/20">
+              <ItemTree
+                kind="files"
+                adapter={filesAdapter}
+                rootLabel="All files"
+                selectedItemId={openFileId}
+                selectedFolderPath={openFileId || searchActive ? null : currentPath}
+                revealPath={currentPath}
+                query={query}
+                onQueryChange={setQuery}
+                searchPlaceholder="Search files and folders…"
+                actions={
+                  attention ? (
+                    <Button
+                      variant={crossView === 'unread' ? 'secondary' : 'outline'}
+                      size="icon-sm"
+                      aria-label="Needs attention"
+                      title="Needs attention: files to read again"
+                      onClick={() => {
+                        if (openFileId) openFile(null);
+                        setCrossView('unread');
+                      }}
+                    >
+                      <FileWarning />
+                    </Button>
+                  ) : undefined
+                }
+                // Like New with that folder open: the dialog picks the type,
+                // and the file is made in the folder and opens there.
+                newItemInFolder={{
+                  label: 'file',
+                  icon: FileText,
+                  onCreate: (f) => {
                     setCrossView(null);
-                    navigateFolder(f?.path ?? FILES_ROOT);
-                  }}
-                  onOpenItem={(item, where) => {
-                    const sp = new URLSearchParams();
-                    sp.set(
-                      'path',
-                      where.folderPath ??
-                        (where.folderId ? foldersById.get(where.folderId)?.path : null) ??
-                        FILES_ROOT,
-                    );
-                    sp.set('file', item.id);
-                    router.push(`/files?${sp.toString()}`);
-                  }}
-                  itemActions={(item, where) => (
-                    <>
+                    navigateFolder(f.path);
+                    setDialog({ kind: 'createFile', ext: 'md', parentPath: f.path });
+                  },
+                }}
+                onOpenFolder={(f) => {
+                  setCrossView(null);
+                  navigateFolder(f?.path ?? FILES_ROOT);
+                }}
+                onOpenItem={(item, where) => {
+                  const sp = new URLSearchParams();
+                  sp.set(
+                    'path',
+                    where.folderPath ??
+                      (where.folderId ? foldersById.get(where.folderId)?.path : null) ??
+                      FILES_ROOT,
+                  );
+                  sp.set('file', item.id);
+                  router.push(`/files?${sp.toString()}`);
+                }}
+                itemActions={(item, where) => (
+                  <>
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        setDetails({
+                          id: item.id,
+                          filename: item.title,
+                          versions: treeItemVersions(item),
+                          parentPath:
+                            where.folderPath ??
+                            (where.folderId ? foldersById.get(where.folderId)?.path : null) ??
+                            FILES_ROOT,
+                          mayEdit: itemAccess(item).edit,
+                        })
+                      }
+                    >
+                      <Info />
+                      Details
+                    </DropdownMenuItem>
+                    {itemAccess(item).edit && !reindex.gone ? (
                       <DropdownMenuItem
-                        onSelect={() =>
-                          setDetails({
-                            id: item.id,
-                            filename: item.title,
-                            versions: treeItemVersions(item),
-                            parentPath:
-                              where.folderPath ??
-                              (where.folderId ? foldersById.get(where.folderId)?.path : null) ??
-                              FILES_ROOT,
-                            mayEdit: itemAccess(item).edit,
-                          })
-                        }
+                        onSelect={() => reindexFiles([{ ...item, filename: item.title }])}
                       >
-                        <Info />
-                        Details
+                        <RefreshCw />
+                        Reindex
                       </DropdownMenuItem>
-                      {itemAccess(item).edit && !reindex.gone ? (
-                        <DropdownMenuItem
-                          onSelect={() => reindexFiles([{ ...item, filename: item.title }])}
-                        >
-                          <RefreshCw />
-                          Reindex
-                        </DropdownMenuItem>
-                      ) : null}
-                      {hasHistory(treeItemVersions(item)) ? (
-                        <HistoryMenuItem
-                          onSelect={() => fileHistory.open({ id: item.id, filename: item.title })}
-                        />
-                      ) : null}
-                      {showRunEntry(itemAccess(item).edit, runGone) ? (
-                        <DropdownMenuItem
-                          onSelect={() =>
-                            setDialog({
-                              kind: 'run',
-                              target: { kind: 'file', id: item.id, name: item.title },
-                            })
-                          }
-                        >
-                          <Play />
-                          Run a pipeline…
-                        </DropdownMenuItem>
-                      ) : null}
-                      {itemAccess(item).edit ? (
-                        <DropdownMenuItem
-                          onSelect={() =>
-                            setDialog({
-                              kind: 'rename',
-                              target: {
-                                kind: 'file',
-                                id: item.id,
-                                filename: item.title,
-                                extension: item.subtype ?? '',
-                              },
-                            })
-                          }
-                        >
-                          <Pencil />
-                          Rename…
-                        </DropdownMenuItem>
-                      ) : null}
-                      {itemAccess(item).manage ? (
-                        <DropdownMenuItem
-                          className="text-destructive-ink focus:text-destructive-ink"
-                          onSelect={() => setDialog({ kind: 'bulkDelete', ids: [item.id] })}
-                        >
-                          <Trash2 />
-                          Delete…
-                        </DropdownMenuItem>
-                      ) : null}
-                    </>
-                  )}
-                  folderActions={(f) =>
-                    showRunEntry(itemAccess(f).edit, runGone) ? (
+                    ) : null}
+                    {hasHistory(treeItemVersions(item)) ? (
+                      <HistoryMenuItem
+                        onSelect={() => fileHistory.open({ id: item.id, filename: item.title })}
+                      />
+                    ) : null}
+                    {showRunEntry(itemAccess(item).edit, runGone) ? (
                       <DropdownMenuItem
                         onSelect={() =>
                           setDialog({
                             kind: 'run',
-                            target: { kind: 'folder', id: f.id, name: f.name },
+                            target: { kind: 'file', id: item.id, name: item.title },
                           })
                         }
                       >
                         <Play />
                         Run a pipeline…
                       </DropdownMenuItem>
-                    ) : null
-                  }
-                  onChanged={refresh}
-                  onUnsupported={() => setTreeGone(true)}
-                  fileDrop={{ over: drop.over, rootPath: FILES_ROOT }}
-                />
-              </aside>
-            ) : (
-              <aside className="flex h-full flex-col bg-muted/20">
-                <div className="space-y-2 border-b border-border p-2">
-                  <div className="relative">
-                    <Search
-                      className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-                      aria-hidden
-                    />
-                    <Input
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
-                      placeholder="Filter folders, search files…"
-                      aria-label="Filter folders and search files"
-                      className="h-9 pl-8 pr-8"
-                    />
-                    {query && (
-                      <Button
-                        variant="ghost"
-                        size="icon-2xs"
-                        aria-label="Clear search"
-                        onClick={() => setQuery('')}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    ) : null}
+                    {itemAccess(item).edit ? (
+                      <DropdownMenuItem
+                        onSelect={() =>
+                          setDialog({
+                            kind: 'rename',
+                            target: {
+                              kind: 'file',
+                              id: item.id,
+                              filename: item.title,
+                              extension: item.subtype ?? '',
+                            },
+                          })
+                        }
                       >
-                        <X aria-hidden />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-                <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin p-2">
-                  <FolderTreeRail
-                    tree={tree}
-                    currentPath={crossView ? '' : currentPath}
-                    onNavigate={(p) => {
-                      setCrossView(null);
-                      setQuery('');
-                      navigateFolder(p);
-                    }}
-                    filter={query.trim()}
-                    recentActive={recentView}
-                    onRecent={() => setCrossView('recent')}
-                    unreadActive={crossView === 'unread'}
-                    attention={attention}
-                    onUnread={() => {
-                      if (openFileId) openFile(null);
-                      setCrossView('unread');
-                    }}
-                    dataActive={crossView === 'data'}
-                    onData={() => {
-                      if (openFileId) openFile(null);
-                      setDataUnder(null);
-                      setCrossView('data');
-                    }}
-                    onNewFolder={(parentPath) => setDialog({ kind: 'createFolder', parentPath })}
-                    onNewFile={(parentPath) => {
-                      setCrossView(null);
-                      navigateFolder(parentPath);
-                      setDialog({ kind: 'createFile', ext: 'md', parentPath });
-                    }}
-                    onRename={(f) =>
-                      setDialog({
-                        kind: 'rename',
-                        target: { kind: 'folder', id: f.id, slug: f.slug },
-                      })
-                    }
-                  />
-                </div>
-              </aside>
-            )
+                        <Pencil />
+                        Rename…
+                      </DropdownMenuItem>
+                    ) : null}
+                    {itemAccess(item).manage ? (
+                      <DropdownMenuItem
+                        className="text-destructive-ink focus:text-destructive-ink"
+                        onSelect={() => setDialog({ kind: 'bulkDelete', ids: [item.id] })}
+                      >
+                        <Trash2 />
+                        Delete…
+                      </DropdownMenuItem>
+                    ) : null}
+                  </>
+                )}
+                folderActions={(f) =>
+                  showRunEntry(itemAccess(f).edit, runGone) ? (
+                    <DropdownMenuItem
+                      onSelect={() =>
+                        setDialog({
+                          kind: 'run',
+                          target: { kind: 'folder', id: f.id, name: f.name },
+                        })
+                      }
+                    >
+                      <Play />
+                      Run a pipeline…
+                    </DropdownMenuItem>
+                  ) : null
+                }
+                onChanged={refresh}
+                fileDrop={{ over: drop.over, rootPath: FILES_ROOT }}
+              />
+            </aside>
           }
           detail={
             /* ── Main pane ─────────────────────────────────────────
@@ -1002,7 +911,7 @@ function FilesView({
                 <FileEditor
                   key={openFileId}
                   fileId={openFileId}
-                  treeMove={treeMove}
+                  treeMove
                   onClose={() => openFile(null)}
                   onSaved={refresh}
                   onLoaded={(file) => {
@@ -1124,64 +1033,6 @@ function FilesView({
                 />
               ) : crossView === 'unread' ? (
                 <UnreadFilesView onOpen={openFromView} />
-              ) : recentView ? (
-                /* ── Recent files, whole tree ──────────────────────── */
-                <div className="flex h-full flex-col overflow-hidden">
-                  <SetPageTitle title="Recent files" />
-                  <header className="border-b border-border px-6 py-3">
-                    <h2 className="text-sm font-medium">Recent files</h2>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Newest changes across every folder — an upload or edit puts a file back on
-                      top.
-                    </p>
-                  </header>
-                  <div className="flex-1 overflow-y-auto scrollbar-thin">
-                    <ul className="divide-y divide-border">
-                      {(recentQuery.data ?? []).map((f) => {
-                        const d = describeFile(f.mimeType, f.filename);
-                        const RecentIcon = d.icon;
-                        return (
-                          <li key={f.id}>
-                            <RowButton
-                              onClick={() => {
-                                setCrossView(null);
-                                const sp = new URLSearchParams();
-                                sp.set('path', f.parentPath);
-                                sp.set('file', f.id);
-                                router.push(`/files?${sp.toString()}`);
-                              }}
-                              className="flex w-full items-center gap-3 px-6 py-2 text-left hover:bg-muted/30"
-                            >
-                              <RecentIcon
-                                aria-hidden
-                                className={`size-4 shrink-0 ${KIND_TINT[d.kind]}`}
-                              />
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-medium">
-                                  {f.filename}
-                                </span>
-                                <span className="block truncate text-xs text-muted-foreground">
-                                  {f.parentPath}
-                                </span>
-                              </span>
-                              <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                                {fmtSize(f.sizeBytes)}
-                              </span>
-                              <span className="w-20 shrink-0 text-right text-xs text-muted-foreground">
-                                {fmtRelative(f.updatedAt)}
-                              </span>
-                            </RowButton>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {recentQuery.data && recentQuery.data.length === 0 && (
-                      <div className="px-6 py-10 text-center text-sm text-muted-foreground">
-                        No files yet.
-                      </div>
-                    )}
-                  </div>
-                </div>
               ) : (
                 <>
                   <SetPageTitle title={currentFolder?.slug ?? 'files'} />
@@ -1467,7 +1318,7 @@ function FilesView({
                   {view !== 'dual' && (
                     <SelectionBar
                       rows={pickedRows}
-                      treeMove={treeMove}
+                      treeMove
                       onMove={() => moveFiles(pickedRows)}
                       onDelete={() => setDialog({ kind: 'bulkDelete' })}
                       onReindex={reindex.gone ? undefined : () => reindexFiles(pickedRows)}
