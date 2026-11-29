@@ -9,15 +9,13 @@
  *   Moderator of its home). False: no Delete, no Grant Access.
  * - `mayMove`: the login may move it (a Moderator of its home, or of a
  *   workspace that holds it: a shared item moves inside that workspace,
- *   the brain refuses a folder outside it). False: no Move. A brain before
- *   it sends none: Move follows `mayManage`.
+ *   the brain refuses a folder outside it). False: no Move.
  * - `readOnly: true` with `snapshotOf`: a snapshot copy of an accepted item
  *   (the author's copy, in its private or Former user workspace). Nobody
  *   edits it, moves it or shares it; its author may delete it.
  *
- * A field the brain does not send (a brain before the fix round) leaves that
- * control on: the brain decides each write, and a refusal shows in its own
- * words.
+ * A field the item does not carry leaves that control on: the brain
+ * decides each write, and a refusal shows in its own words.
  *
  * Pure: pinned by item-access.test.ts.
  */
@@ -50,8 +48,7 @@ export type ItemAccess = {
   edit: boolean;
   /** Delete. */
   manage: boolean;
-  /** Move: drag, the Move menu, a new parent or folder (`mayMove`, else
-   *  `mayManage`). */
+  /** Move: drag, the Move menu, a new parent or folder (`mayMove`). */
   move: boolean;
   /** Grant Access. */
   share: boolean;
@@ -63,12 +60,11 @@ export function itemAccess(item: object | null | undefined): ItemAccess {
   const it = (item ?? {}) as { mayEdit?: unknown; mayManage?: unknown; mayMove?: unknown };
   const copy = isReadOnlyItem(item);
   const manage = it.mayManage !== false;
-  const move = it.mayMove === undefined ? manage : it.mayMove !== false;
   return {
     copy,
     edit: !copy && it.mayEdit !== false,
     manage,
-    move: move && !copy,
+    move: it.mayMove !== false && !copy,
     share: manage && !copy,
   };
 }

@@ -24,7 +24,6 @@ import {
   grantUrl,
   grantsKey,
   grantsUrl,
-  isNoGrants,
   withConfirm,
   isItemGone,
   ITEM_GONE_TEXT,
@@ -317,10 +316,8 @@ function GrantAccessPanel({
         cache: 'no-store',
       });
     } catch (e) {
-      if (!isNoGrants(e)) {
-        toast.error(grantErrorText(e, 'Could not count the items in this folder'));
-        return;
-      }
+      toast.error(grantErrorText(e, 'Could not count the items in this folder'));
+      return;
     }
     const words = folderConfirm(change, preview);
     asks.confirm({
@@ -435,9 +432,7 @@ function GrantAccessPanel({
     return (
       <p className="flex items-center gap-1 text-xs text-muted-foreground">
         {q.isError ? (
-          isNoGrants(q.error) ? (
-            'Workspaces need a newer brain. Update the brain in Settings > Updates.'
-          ) : isItemGone(q.error) ? (
+          isItemGone(q.error) ? (
             ITEM_GONE_TEXT
           ) : (
             grantErrorText(q.error, 'Could not load who can see this.')

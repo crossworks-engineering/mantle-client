@@ -515,7 +515,7 @@ describe('GrantAccessView and the System workspace', () => {
     expect(html).not.toContain('Add workspace');
   });
 
-  it('an older brain (no System known): nothing is left out', () => {
+  it('no System known (a login that sees none): nothing is left out', () => {
     const v = view({ addable: [...view().addable, SYS] });
     expect(offered(v, null)).toEqual(['Admin', 'System', 'Xylo']);
   });

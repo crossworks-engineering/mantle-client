@@ -146,8 +146,17 @@ export const FILE = {
 
 const ALL_AREAS = ['settings', 'users', 'assistants', 'connectors', 'keys'];
 /** The kinds the tree serves, by the tree's own name (a member's: the
- *  brain's reader kinds). */
-const MEMBER_TREE_KINDS = ['files', 'notes', 'pages', 'draw', 'tables'];
+ *  brain's reader kinds, as v0.712.38 names them). */
+const MEMBER_TREE_KINDS = [
+  'files',
+  'notes',
+  'pages',
+  'draw',
+  'tables',
+  'apps',
+  'present',
+  'secrets',
+];
 
 const tokenOf = (role: Role) => `ws-e2e-${role}-bearer`;
 const roleOfToken = (header: string | undefined): Role | null => {
@@ -222,13 +231,12 @@ export type MockWorkspaceApi = {
   /** Cut the line once the answer has begun: the browser sees a network fault
    *  with every byte sent. */
   tableImportCut: boolean;
-  /** GET /api/shell's `noAutoTables`; undefined sends no field, as an older
-   *  brain. */
+  /** GET /api/shell's `noAutoTables`; undefined sends no field (the client
+   *  reads it as false). */
   noAutoTables: boolean | undefined;
   /** GET /api/shell's `features.sync`: the optional Sync service (email,
-   *  contacts) is on. Default true; undefined sends no field,
-   *  as an older brain. */
-  sync: boolean | undefined;
+   *  contacts) is on. Default true. */
+  sync: boolean;
   /** What GET /api/shell says in `onboarded`, for every login (default true). */
   onboarded: boolean;
   /** The pages made in this run, with the workspace each landed in. */
@@ -321,10 +329,6 @@ export type MockWorkspaceApi = {
   chats: MockChats;
   /** Shared secrets (mock-secrets.ts). */
   secrets: MockSecrets;
-  /** The brain shares secrets (its migration 0400): it names `secrets`
-   *  among a member's tree kinds and answers a member's secrets routes.
-   *  False: a brain before it, which refuses a member there. */
-  secretsKind: boolean;
   close: () => Promise<void>;
 };
 
@@ -450,7 +454,6 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
       field: WORKSPACES.field,
       board: WORKSPACES.board,
     }),
-    secretsKind: true,
     close: async () => undefined,
   };
 
@@ -540,15 +543,11 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     isOwner: role === 'admin',
     workspaces: shellWorkspaces(role),
     areas: role === 'admin' ? ALL_AREAS : [],
-    treeKinds: [
-      ...MEMBER_TREE_KINDS,
-      ...(state.secretsKind ? ['secrets'] : []),
-      ...(state.tasksKind ? ['tasks'] : []),
-    ],
+    treeKinds: [...MEMBER_TREE_KINDS, ...(state.tasksKind ? ['tasks'] : [])],
     navFavorites: state.favorites[role] ?? [],
     navFavoriteItems: favoriteItemsOf(role),
     ...(state.noAutoTables === undefined ? {} : { noAutoTables: state.noAutoTables }),
-    ...(state.sync === undefined ? {} : { features: { sync: state.sync } }),
+    features: { sync: state.sync },
     onboarded: state.onboarded,
     displayName: LOGINS[role].name,
     email: LOGINS[role].email,
@@ -592,6 +591,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     draftRev: 0,
     mayEdit: true,
     mayManage: role === 'admin',
+    mayMove: role === 'admin',
   });
 
   /** A tree answer in the brain's shape, every item at the top level. */
@@ -605,16 +605,22 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     nextCursor: null,
   });
   /** The caller's caps on a page (W6b fix round, ItemCaps): an admin may
-   *  do everything (the system pool); a member edits and manages in the
-   *  workspaces it moderates and only reads the rest. A snapshot copy is
+   *  do everything (the system pool); a member edits, manages and moves in
+   *  the workspaces it moderates and only reads the rest. A snapshot copy is
    *  read only for everyone; its author may delete it. */
   const capsOf = (role: Role, p: MockPage) => {
-    if (role === 'admin') return { mayEdit: true, mayManage: true };
+    if (role === 'admin') return { mayEdit: true, mayManage: true, mayMove: true };
     const mod = MEMBERSHIP[role].some((m) => m.ws === p.ws && m.moderator);
     if (p.snapshotOf) {
-      return { mayEdit: false, mayManage: mod, readOnly: true, snapshotOf: p.snapshotOf };
+      return {
+        mayEdit: false,
+        mayManage: mod,
+        mayMove: false,
+        readOnly: true,
+        snapshotOf: p.snapshotOf,
+      };
     }
-    return { mayEdit: mod, mayManage: mod };
+    return { mayEdit: mod, mayManage: mod, mayMove: mod };
   };
   const treeItem = (role: Role) => (p: MockPage) => ({
     id: p.id,
@@ -1372,14 +1378,12 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     if (method === 'GET' && path === '/api/messenger/stream') {
       return send(res, 200, 'text/event-stream', ':\n\n');
     }
-    // Shared secrets (mock-secrets.ts). A brain before them refuses a member.
-    if (role === 'member' && !state.secretsKind && /^\/api\/secrets(\/|$)/.test(path)) {
-      return json(res, 403, { error: 'forbidden', reason: 'member-login' });
+    // Calls are off on this box, as a brain answers with the service off.
+    if (method === 'GET' && path === '/api/messenger/capabilities') {
+      return json(res, 200, { calls: false, callsAgent: false, video: false });
     }
-    if (
-      (role === 'admin' || state.secretsKind) &&
-      (await state.secrets.handle(req, res, url, path, role, json, readBody))
-    ) {
+    // Shared secrets (mock-secrets.ts), open to every login.
+    if (await state.secrets.handle(req, res, url, path, role, json, readBody)) {
       return;
     }
     // The brain's gates (W6b): a member keeps its own /api/member/* routes; a

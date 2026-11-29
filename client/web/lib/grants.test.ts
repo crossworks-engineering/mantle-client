@@ -27,7 +27,6 @@ import {
   removeRequest,
   folderConfirm,
   isItemGone,
-  isNoGrants,
   uploadVisibleTo,
   appMoveLines,
   needsConfirm,
@@ -194,7 +193,7 @@ describe('the panel columns', () => {
 });
 
 describe('chips', () => {
-  it('reads workspaces from any row, and none from an older brain', () => {
+  it('reads workspaces from any row, and none from a row without them', () => {
     expect(workspacesOf({ workspaces: [{ id: 'a', name: 'A' }, { bad: 1 }] })).toEqual([
       { id: 'a', name: 'A' },
     ]);
@@ -386,13 +385,10 @@ describe('what a write sends', () => {
     );
   });
 
-  it('an old brain (no code) is told apart from a hidden item (a code)', () => {
-    const old = new ApiError('Not found', 404);
+  it('a 404 is a hidden or removed item', () => {
     const gone = new ApiError('not found', 404, { error: 'not found', code: 'not_found' });
-    expect(isNoGrants(old)).toBe(true);
-    expect(isItemGone(old)).toBe(false);
-    expect(isNoGrants(gone)).toBe(false);
     expect(isItemGone(gone)).toBe(true);
+    expect(isItemGone(new ApiError('Forbidden', 403))).toBe(false);
   });
 });
 

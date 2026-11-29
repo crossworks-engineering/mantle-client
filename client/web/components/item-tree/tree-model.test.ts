@@ -612,7 +612,9 @@ describe('itemMovable and folderManaged (W6b fix round: the item caps)', () => {
   });
 
   it('never an item the login does not manage, or a private one', () => {
-    expect(itemMovable({ ...item('g'), mayEdit: true, mayManage: false } as TreeItem)).toBe(false);
+    expect(
+      itemMovable({ ...item('g'), mayEdit: true, mayManage: false, mayMove: false } as TreeItem),
+    ).toBe(false);
     expect(itemMovable({ ...item('p'), state: 'private' })).toBe(false);
   });
 

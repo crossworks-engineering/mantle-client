@@ -46,7 +46,7 @@ describe('itemAccess (W6b fix round: the item caps)', () => {
   });
 
   it('a Moderator of the home: everything', () => {
-    expect(itemAccess({ mayEdit: true, mayManage: true })).toEqual({
+    expect(itemAccess({ mayEdit: true, mayManage: true, mayMove: true })).toEqual({
       copy: false,
       edit: true,
       manage: true,
@@ -56,7 +56,7 @@ describe('itemAccess (W6b fix round: the item caps)', () => {
   });
 
   it('a Write grant: edit, but no Delete, Move or Grant Access', () => {
-    expect(itemAccess({ mayEdit: true, mayManage: false })).toEqual({
+    expect(itemAccess({ mayEdit: true, mayManage: false, mayMove: false })).toEqual({
       copy: false,
       edit: true,
       manage: false,
@@ -66,7 +66,7 @@ describe('itemAccess (W6b fix round: the item caps)', () => {
   });
 
   it('a read grant: no editor and no Delete, Move or Grant Access', () => {
-    expect(itemAccess({ mayEdit: false, mayManage: false })).toEqual({
+    expect(itemAccess({ mayEdit: false, mayManage: false, mayMove: false })).toEqual({
       copy: false,
       edit: false,
       manage: false,
@@ -98,8 +98,6 @@ describe('itemAccess (W6b fix round: the item caps)', () => {
     });
     // A Write grant's user: no Move, whatever mayManage says.
     expect(itemAccess({ mayEdit: true, mayManage: false, mayMove: false }).move).toBe(false);
-    // A brain before mayMove: Move follows mayManage.
-    expect(itemAccess({ mayEdit: true, mayManage: true }).move).toBe(true);
     // Never a snapshot copy.
     expect(itemAccess({ mayMove: true, readOnly: true, snapshotOf: 'n1' }).move).toBe(false);
   });

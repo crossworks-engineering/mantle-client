@@ -19,7 +19,7 @@ const LINK_TITLE = 'It has an open link: anyone with the link can open it';
  * detail title and tree row (plan 7.1; replaces AudienceBadge). Each
  * workspace in its own colour and icon (task 5edc9149, lib/workspace-look.ts).
  * At most three pills (four icons), then "+N"; the title names them all.
- * Nothing for a row that carries no workspaces (a brain before W5b). `hub`
+ * Nothing for a row that carries no workspaces. `hub`
  * (apps only) adds the home app tag, as before, and `hasLink` the public
  * mark (plan 8.1).
  */

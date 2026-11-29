@@ -1,6 +1,6 @@
 /**
  * The workspace chips (W5b2; replace AudienceBadge): names, at most three
- * then +N, nothing from a brain before W5b, and the hub tag kept.
+ * then +N, nothing for a row with none, and the hub tag kept.
  */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -30,7 +30,7 @@ describe('WorkspaceChips', () => {
     expect(html).not.toContain('>D<');
   });
 
-  it('nothing for a row with no workspaces (a brain before W5b)', () => {
+  it('nothing for a row with no workspaces', () => {
     expect(chips({ audience: 'team' })).toBe('');
   });
 

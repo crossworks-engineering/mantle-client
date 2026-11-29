@@ -278,7 +278,7 @@ export function embedsLine(n: number): string {
 
 // ── Chips ───────────────────────────────────────────────────────────────
 
-/** The workspaces a list row carries (absent from a brain before W5b). */
+/** The workspaces a list row carries (none when it carries none). */
 export function workspacesOf(row: unknown): WorkspaceRef[] {
   const raw = (row as { workspaces?: unknown } | null)?.workspaces;
   if (!Array.isArray(raw)) return [];
@@ -292,13 +292,6 @@ export function workspacesOf(row: unknown): WorkspaceRef[] {
  *  (the "public" mark). */
 export function hasShareMarks(row: unknown): boolean {
   return workspacesOf(row).length > 0 || (row as { hasLink?: unknown } | null)?.hasLink === true;
-}
-
-/** Whether a row's workspaces carry their look (a brain from task 5edc9149
- *  on sends each chip's `kind`). An older brain's chips do not: an icon
- *  alone would be the same grey tile for every workspace. */
-export function marksHaveLook(row: unknown): boolean {
-  return workspacesOf(row).every((w) => w.kind !== undefined);
 }
 
 /** At most `max` chips, then "+N". The title names them all. */
@@ -444,14 +437,8 @@ export function grantErrorCode(err: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
-/** A brain before W5b has no /api/grants: its 404 carries no grants code. */
-export const isNoGrants = (err: unknown) =>
-  err instanceof ApiError && err.status === 404 && grantErrorCode(err) === null;
-
-/** The item is hidden from this user or removed (a 404 with the brain's
- *  code), not an old brain. */
-export const isItemGone = (err: unknown) =>
-  err instanceof ApiError && err.status === 404 && grantErrorCode(err) !== null;
+/** The item is hidden from this user or removed (a 404). */
+export const isItemGone = (err: unknown) => err instanceof ApiError && err.status === 404;
 
 export const ITEM_GONE_TEXT = 'This item is no longer visible to you.';
 
