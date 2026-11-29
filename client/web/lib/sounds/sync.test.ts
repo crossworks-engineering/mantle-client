@@ -1,9 +1,8 @@
 /**
  * pushSoundPrefs names the login the choice was made as (`loginId`), as the
  * Desk's and the description's saves do: the brain refuses a save for any
- * other login (403 `login-mismatch`), and after that 403, or a 404 from a
- * brain before the route, nothing more is sent this visit. With no login
- * known yet, nothing is sent.
+ * other login (403 `login-mismatch`), and after that 403 nothing more is
+ * sent this visit. With no login known yet, nothing is sent.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -53,15 +52,6 @@ describe('pushSoundPrefs', () => {
     apiSend.mockRejectedValueOnce(
       new ApiError('loginId is not the login of this session', 403, { code: 'login-mismatch' }),
     );
-    pushSoundPrefs(LOGIN);
-    await settle();
-    pushSoundPrefs(LOGIN);
-    expect(apiSend).toHaveBeenCalledTimes(1);
-  });
-
-  it('stops for the visit after a 404 (a brain before the route)', async () => {
-    const { pushSoundPrefs } = await load();
-    apiSend.mockRejectedValueOnce(new ApiError('Not found', 404));
     pushSoundPrefs(LOGIN);
     await settle();
     pushSoundPrefs(LOGIN);

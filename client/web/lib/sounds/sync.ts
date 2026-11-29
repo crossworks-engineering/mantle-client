@@ -12,9 +12,6 @@
  *   (403 `login-mismatch`), so a tab left on one login never writes another's
  *   sounds after the browser switched logins. On that 403 nothing more is
  *   sent this visit. With no login known yet, nothing is sent.
- * - A brain before the route answers 404: the preference stays in this
- *   browser, and nothing more is sent this visit. A brain before the login
- *   check ignores the extra field.
  *
  * Best effort: a failed read or save leaves this browser's copy as it is.
  */
@@ -25,8 +22,8 @@ export const SOUNDS_PATH = '/api/profile/sounds';
 
 type SoundsBody = { sounds: SoundPrefs | null };
 
-/** False once the brain said it has no such route (404), or that this tab's
- *  login is not the session's any more (403). */
+/** False once the brain said this tab's login is not the session's any
+ *  more (403). */
 let roams = true;
 
 const statusOf = (err: unknown): number | undefined =>
@@ -37,8 +34,8 @@ export async function pullSoundPrefs(): Promise<void> {
   try {
     const body = await apiFetch<SoundsBody>(SOUNDS_PATH);
     if (body?.sounds && soundPrefEdits() === before) adoptSoundPrefs(body.sounds);
-  } catch (err) {
-    if (statusOf(err) === 404) roams = false;
+  } catch {
+    // Best effort: this browser's copy stays.
   }
 }
 
@@ -47,8 +44,7 @@ export function pushSoundPrefs(loginId: string | null | undefined): void {
   const { enabled, volume } = getSoundPrefs();
   void apiSend<SoundsBody>(SOUNDS_PATH, 'PUT', { sounds: { enabled, volume }, loginId }).catch(
     (err) => {
-      const status = statusOf(err);
-      if (status === 404 || status === 403) roams = false;
+      if (statusOf(err) === 403) roams = false;
     },
   );
 }
