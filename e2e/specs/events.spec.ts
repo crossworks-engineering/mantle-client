@@ -64,9 +64,8 @@ test.describe('events', () => {
       'equal gaps mean it is still centred, not left-aligned in a full-width pane',
     ).toBeLessThan(8);
 
-    // The tree lists every event by start, so the Upcoming / Past / All window
-    // filter is hidden while it shows (a84d10ab). It lives on only in the
-    // paged list a brain before the tree gets.
+    // The tree lists every event by start, so the screen has no Upcoming /
+    // Past / All window filter (a84d10ab).
     await expect(list.getByRole('combobox', { name: 'Filter events' })).toHaveCount(0);
     await ownerPage.screenshot({ path: `${ARTIFACTS_DIR}events-master-detail.png` });
   });
