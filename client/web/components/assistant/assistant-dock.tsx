@@ -88,8 +88,7 @@ export type TurnResponse = {
  *  turn id (202) — the reply then arrives over the live stream, and the caller
  *  reconciles to the durable row. The dock drives its own mini-chat off the
  *  stream in that case; the /assistant page reconciles its transcript. */
-/** `stream`: the brain streams this turn live (a member's turn too, on a
- *  brain that streams them); absent from an older brain. */
+/** `stream`: the brain streams this turn live (a member's turn too). */
 export type TurnAck = { turnId: string; warnings?: string[]; stream?: boolean };
 export type TurnPostResult = TurnResponse | TurnAck;
 

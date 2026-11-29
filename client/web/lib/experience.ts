@@ -5,18 +5,17 @@ import type { AgentExperienceDTO } from '@mantle/client-types';
  * (the pin carries `AgentExperienceDTO` since 0.232.105 — this replaces the
  * temporary contract-next.ts shim).
  *
- * `experienceOf` still validates at runtime: the TYPE guarantees the shape
- * when the payload is current, but an older BRAIN on the wire simply omits
- * or truncates the field, and the level readout must fail closed to null —
- * never throw in render.
+ * `experienceOf` still validates at runtime: the brain fills the field on
+ * the list reads only (a single-row echo omits it), and the level readout
+ * must fail closed to null, never throw in render.
  */
 export function experienceOf(agent: unknown): AgentExperienceDTO | null {
   const e = (agent as { experience?: unknown } | null)?.experience;
   if (!e || typeof e !== 'object') return null;
   const x = e as Record<string, unknown>;
   if (typeof x.level !== 'number' || typeof x.xp !== 'number') return null;
-  // experienceTitle dereferences components — a payload without it (some
-  // intermediate server build) must fail closed here, not throw in render.
+  // experienceTitle dereferences components: a payload without it must
+  // fail closed here, not throw in render.
   const c = x.components as Record<string, unknown> | null | undefined;
   if (!c || typeof c !== 'object' || typeof c.turns !== 'number') return null;
   return e as AgentExperienceDTO;

@@ -1,8 +1,8 @@
 /**
- * The decision trace v1 a context step records (mantle `ContextTrace`,
- * @crossworks/client-types once the contract carries it): per stage, what was
- * considered, kept and dropped, and why. Typed here structurally so the view
- * works against any brain; an older brain's step simply has no trace.
+ * The decision trace v1 a context step records (mantle `ContextTrace`, in
+ * @crossworks/client-types `dto/rows`): per stage, what was considered, kept
+ * and dropped, and why. Typed here structurally; a step recorded before the
+ * trace existed simply has none.
  */
 export type TraceRow = {
   b: string;

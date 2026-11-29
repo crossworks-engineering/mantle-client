@@ -159,14 +159,11 @@ describe('mayApprove: Approve is hidden only where the brain refuses it', () => 
     expect(mayApprove({ elevated, loginId: ASKER }, { loginId: ASKER, isOwner: true })).toBe(true);
   });
 
-  it('a call that is not elevated, an older brain, or no viewer yet: shown (the brain decides)', () => {
+  it('a call that is not elevated, or no viewer yet: shown (the brain decides)', () => {
     expect(mayApprove({ elevated: null, loginId: ASKER }, { loginId: ASKER, isOwner: false })).toBe(
       true,
     );
-    expect(mayApprove({}, { loginId: ASKER, isOwner: false })).toBe(true);
     expect(mayApprove({ elevated, loginId: ASKER }, undefined)).toBe(true);
-    // A brain that predates the summary's asker (no loginId at all).
-    expect(mayApprove({ elevated }, { loginId: ASKER, isOwner: false })).toBe(true);
   });
 
   /**
