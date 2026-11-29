@@ -136,7 +136,7 @@ export function previewLine(
 }
 
 /** The credential's label, or null for a browser session's line (null,
- *  absent on a brain before it, or blank). */
+ *  absent, or blank). */
 export function viaLabel(via: string | null | undefined): string | null {
   const label = via?.trim();
   return label ? label : null;

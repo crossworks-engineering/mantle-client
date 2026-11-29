@@ -5,12 +5,10 @@ import { describe, expect, it } from 'vitest';
 import {
   INFO_MAX,
   canEditInfo,
-  droppedOnCreate,
   infoChanged,
   infoCounter,
   infoShown,
   infoToSend,
-  keepsGroupInfo,
 } from './group-info';
 
 const me = { admin: true, lastReadSeq: 0, clearedBeforeSeq: 0, muted: false, leftSeq: null };
@@ -34,21 +32,6 @@ describe('infoCounter', () => {
   });
 });
 
-describe('droppedOnCreate', () => {
-  it('says what a brain before it dropped, nothing when it kept all', () => {
-    expect(droppedOnCreate({ look: false, info: false })).toBeNull();
-    expect(droppedOnCreate({ look: true, info: false })).toBe(
-      'Group created. This brain does not keep a group’s icon and colour yet.',
-    );
-    expect(droppedOnCreate({ look: false, info: true })).toBe(
-      'Group created. This brain does not keep a group’s info yet.',
-    );
-    expect(droppedOnCreate({ look: true, info: true })).toBe(
-      'Group created. This brain does not keep a group’s icon and colour or info yet.',
-    );
-  });
-});
-
 describe('canEditInfo', () => {
   it('only an admin of a group who is still in it', () => {
     expect(canEditInfo({ kind: 'group', me })).toBe(true);
@@ -63,18 +46,7 @@ describe('infoShown', () => {
     expect(infoShown({ kind: 'group', info: 'Line one\n\nLine two' })).toBe('Line one\n\nLine two');
     expect(infoShown({ kind: 'group', info: null })).toBeNull();
     expect(infoShown({ kind: 'group', info: '  ' })).toBeNull();
-    expect(infoShown({ kind: 'group' })).toBeNull();
     expect(infoShown({ kind: 'direct', info: 'x' })).toBeNull();
-  });
-});
-
-describe('keepsGroupInfo', () => {
-  it('reads the key on the chat the brain answers', () => {
-    expect(keepsGroupInfo({ info: null })).toBe(true);
-    expect(keepsGroupInfo({ info: 'Rules' })).toBe(true);
-    expect(keepsGroupInfo({ title: 'x' })).toBe(false);
-    expect(keepsGroupInfo(null)).toBe(false);
-    expect(keepsGroupInfo(undefined)).toBe(false);
   });
 });
 

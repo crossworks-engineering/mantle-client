@@ -1,50 +1,19 @@
 /**
- * The messenger's DTOs: @mantle/client-types (`dto/messenger`, Phase 1,
- * released in 0.400.14), plus the fields agreed with the brain that its next
- * release adds (the avatar and photo of a person, a group's icon and
- * colour, the patch body, the people gate's card).
+ * The messenger's DTOs: @mantle/client-types (`dto/messenger`), plus local
+ * copies of what client-types did not ship when they were written: a
+ * person's avatar, photo and description, a group's look, info, handle and
+ * intake form, the patch body, the people gate's card, the fleet chat and
+ * CC broadcast fields, and the call types at the end.
  *
- * LOCAL COPY: everything below the re-exports goes once the brain release
- * after 0.400.14 (mantle branches messenger-avatars and people-gate) ships
- * it in client-types. All of it is optional, so a brain without it works.
- * The preview's `via` (plan section 24) is asked of the brain, not built
- * yet: the row shows "via" only once it is sent.
+ * LOCAL COPY: client-types 0.712.38, the version this client depends on,
+ * ships all of them (`dto/messenger`, `dto/people`, `dto/calls`). The
+ * copies go once this file takes them from there. The preview's `via`
+ * (plan section 24) is asked of the brain, not built yet: the row shows
+ * "via" only once it is sent.
  *
- * LOCAL COPY (group info): `info` on a conversation, the create body and
- * the patch body (plan section 24, mantle migration 0343, task f6f2e5f4)
- * goes once client-types ships it. A brain before 0343 drops it.
- *
- * LOCAL COPY (calls): the call types at the end (`MessengerEvent`,
- * `MessengerCapabilities`, `MessengerCallIce`, `MessengerCallJoinResponse`,
- * the call rows) and the `event` field on a message are copied from the
- * mantle branch feat/calls-p1-server (`dto/calls.ts`, `dto/messenger.ts`).
- * They go once that brain release ships them in client-types; `event` is
- * optional here so a brain before it still fits.
- *
- * LOCAL COPY (description): a login's `description` on a participant, a
- * directory entry and a person card are copied
- * from the mantle branch feat/user-description (`dto/people.ts`,
- * `dto/messenger.ts`, `person-description.ts`). They go once that brain
- * release ships them in client-types; optional here, so a brain before it
- * shows no description.
- *
- * LOCAL COPY (fleet chat): handles, intake forms, IT desks and files on
- * lines (mantle branch claude/fleet-chat-3-579456, M1 to M3): the
- * `handle` and `desk` mentions, the fleet events, `files` on a message,
- * `handle` and `intake` on a group, the send's `answers` and `leftOut`,
- * the directory's handle and desk rows, `MessengerAttachment` and
- * `MessengerOpenToResponse`. Copied from that branch's `dto/messenger.ts`;
- * they go once a client-types release after 0.709.0 ships them. Every
- * field is optional, so a brain before it fits.
- *
- * LOCAL COPY (CC broadcast): `announcements` on a conversation and a list
- * row, and the `announcement` event (mantle branch claude/cc-broadcast-29b7cb,
- * migration 0395). They go once a client-types release ships them. Optional:
- * a brain before it sends neither, and no chat is read-only there.
- *
- * client-types 0.400.34 ships these, with `event` on a message and `info` on
- * a conversation REQUIRED. Both are omitted from the base below so they stay
- * optional here: a brain before calls or 0343 still sends neither.
+ * client-types has `event` on a message and `info` on a conversation
+ * REQUIRED. Both are omitted from the base below and stay optional here
+ * until the copies go.
  */
 import type { MessengerIntakeKind } from './intake';
 import type {
@@ -87,7 +56,7 @@ type Face = {
 
 /** Who a login is to the team ("Developer", "Jason's wife"), as they or an
  *  admin wrote it: their card's description, open to every login and agent
- *  that may see the card. null or absent: none set (or a brain before it).
+ *  that may see the card. null or absent: none set.
  *  A participant carries it on one conversation's view only. */
 type DescriptionField = { description?: string | null };
 
@@ -122,8 +91,8 @@ export type MessengerListRow = Omit<BaseListRow, 'participants' | 'preview'> &
 export type MessengerListResponse = { rows: MessengerListRow[] };
 
 /** A group's info: what it is for and its rules, free text up to 2000
- *  characters (migration 0343); null when none, absent on a brain before
- *  it. Groups only. Agents read it too. */
+ *  characters (migration 0343); null when none. Groups only. Agents read
+ *  it too. */
 type GroupInfoField = { info?: string | null };
 
 export type MessengerConversation = Omit<BaseConversation, 'participants' | 'info'> &
@@ -132,8 +101,8 @@ export type MessengerConversation = Omit<BaseConversation, 'participants' | 'inf
   GroupHandleFields & { participants: MessengerParticipant[] };
 
 /** A group's handle (its address on the box, shown as @qa; every login may
- *  post to it) and its intake form (fleet chat, migration 0394). null: none;
- *  absent: a brain before it. Groups only; its admins set them. */
+ *  post to it) and its intake form (fleet chat, migration 0394). null: none.
+ *  Groups only; its admins set them. */
 type GroupHandleFields = {
   handle?: string | null;
   intake?: MessengerIntakeKind | null;
@@ -142,8 +111,8 @@ type GroupHandleFields = {
   announcements?: boolean;
 };
 
-/** POST /api/messenger/conversations; a brain before the look drops the
- *  look, one before 0343 drops the info. */
+/** POST /api/messenger/conversations: a group may carry its look and
+ *  info. */
 export type MessengerCreateRequest = BaseCreateRequest & {
   icon?: string;
   color?: string;
@@ -190,8 +159,7 @@ export type PersonCard = {
   /** The login id. */
   id: string;
   name: string;
-  /** Who the person is to the team; null: none set; absent on a brain
-   *  before it. */
+  /** Who the person is to the team; null: none set. */
   description?: string | null;
   /** null: the client draws initials. */
   avatar: MessengerAvatar | null;
@@ -284,8 +252,7 @@ export type MessengerSendRequest = Omit<BaseSendRequest, 'mentions'> & {
 };
 
 /** A message, with the event a system line carries (null on every other
- *  row; absent on a brain before calls), and its files (absent on a brain
- *  before fleet chat). */
+ *  row), and its files. */
 export type MessengerMessage = Omit<BaseMessage, 'event' | 'mentions'> & {
   event?: MessengerEvent | null;
   mentions: MessengerMention[];
@@ -296,7 +263,7 @@ export type MessengerMessagesResponse = Omit<BaseMessagesResponse, 'messages'> &
   messages: MessengerMessage[];
 };
 
-/** GET /api/messenger/capabilities (404 on a brain before calls). */
+/** GET /api/messenger/capabilities. */
 export type MessengerCapabilities = {
   /** The Calls service is on for this brain: show the Call button. */
   calls: boolean;

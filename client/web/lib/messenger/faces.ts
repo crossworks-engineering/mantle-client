@@ -12,8 +12,7 @@
  * - an agent: the agents list (`/api/agents`, the assistants area), the
  *   participant or the directory entry;
  * - another person: `avatar` and `photoVersion` on the participant or the
- *   directory entry, the photo from GET /api/messenger/photo/:loginId. A
- *   brain before those fields sends neither: initials.
+ *   directory entry, the photo from GET /api/messenger/photo/:loginId.
  */
 import { APP_TINTS, type AppTint } from '@mantle/client-types/app-nav';
 import type { MessengerAvatar } from './dto';
@@ -109,10 +108,4 @@ export function groupLook(g: { icon?: unknown; color?: unknown } | null | undefi
       ? (g.color as AppTint)
       : null;
   return { icon, color };
-}
-
-/** Whether the brain keeps a group's look: it sends the fields (null when
- *  unset) once it does. */
-export function keepsGroupLook(c: object | null | undefined): boolean {
-  return !!c && ('icon' in c || 'color' in c);
 }

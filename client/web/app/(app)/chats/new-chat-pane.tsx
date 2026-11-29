@@ -35,15 +35,10 @@ import { ChatAvatar } from '@/components/messenger/chat-avatar';
 import { GroupInfoField } from '@/components/messenger/group-info-field';
 import { messengerApi, messengerKeys } from '@/lib/messenger/api';
 import type { MessengerDirectoryEntry, MessengerMention } from '@/lib/messenger/dto';
-import { keepsGroupLook, type ChatFace, type FaceOf, type GroupLook } from '@/lib/messenger/faces';
+import type { ChatFace, FaceOf, GroupLook } from '@/lib/messenger/faces';
 import { addressPicks, type AddressPick } from '@/lib/messenger/fleet';
 import { rowAddress } from '@/lib/messenger/format';
-import {
-  droppedOnCreate,
-  infoCounter,
-  infoToSend,
-  keepsGroupInfo,
-} from '@/lib/messenger/group-info';
+import { infoCounter, infoToSend } from '@/lib/messenger/group-info';
 import { newClientMsgId } from '@/lib/messenger/transcript';
 import { draftStorageKey } from '@/app/(app)/assistant/assistant-thread-state';
 import { ChatComposer } from './chat-composer';
@@ -205,15 +200,6 @@ export function NewChatPane({
       const out = await messengerApi.create(request);
       void queryClient.invalidateQueries({ queryKey: messengerKeys.list });
       if (!alive.current) return false;
-      // A brain before the group look, or before its info, drops it: say
-      // so rather than lose it without a word.
-      if (grouping) {
-        const dropped = droppedOnCreate({
-          look: !!(look.icon || look.color) && !keepsGroupLook(out.conversation),
-          info: 'info' in request && !keepsGroupInfo(out.conversation),
-        });
-        if (dropped) toast.push({ kind: 'info', message: dropped });
-      }
       onCreated(out.conversation.id, line ? { ...line, clientMsgId: newClientMsgId() } : null);
       // Still busy: the form is leaving for the chat, and a second send
       // while the address moves must not start another create.

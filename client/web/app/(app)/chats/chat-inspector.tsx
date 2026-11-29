@@ -13,7 +13,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Pencil, UserPlus, X } from 'lucide-react';
-import { ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Checkbox } from '@mantle/web-ui/ui/checkbox';
 import {
@@ -50,7 +49,6 @@ import {
   infoCounter,
   infoShown,
   infoToSend,
-  keepsGroupInfo,
 } from '@/lib/messenger/group-info';
 import { play } from '@/lib/sounds/play';
 
@@ -165,13 +163,7 @@ export function ChatInspector({
         // After a refusal the rest of the run would be refused as well.
         if (!lookError.current) await messengerApi.update(id, patch);
       } catch (err) {
-        // A brain before the group look refuses a look-only patch.
-        lookError.current =
-          err instanceof ApiError && err.status === 400 && /nothing to change/i.test(err.message)
-            ? 'This brain does not keep a group’s icon and colour yet.'
-            : err instanceof Error
-              ? err.message
-              : 'That did not work';
+        lookError.current = err instanceof Error ? err.message : 'That did not work';
       } finally {
         lookInFlight.current -= 1;
         if (lookInFlight.current === 0) {
@@ -210,8 +202,8 @@ export function ChatInspector({
 
   /**
    * Save the info. The brain's answer is the truth: the chat it sends back
-   * replaces the one held, so the details show what it kept (a brain before
-   * 0343 keeps nothing and says so once). The form stays until then.
+   * replaces the one held, so the details show what it kept. The form
+   * stays until then.
    */
   const saveInfo = async () => {
     if (infoCounter(infoText).over) return;
@@ -237,24 +229,8 @@ export function ChatInspector({
     const sent = infoToSend(infoText);
     setSavingInfo(true);
     const ok = await act('info', async () => {
-      let fresh: MessengerConversation;
-      try {
-        fresh = await messengerApi.update(id, { info: sent });
-      } catch (err) {
-        // A brain before 0343 drops the key and finds nothing to change.
-        if (
-          err instanceof ApiError &&
-          err.status === 400 &&
-          /nothing to change/i.test(err.message)
-        ) {
-          throw new Error('This brain does not keep a group’s info yet.', { cause: err });
-        }
-        throw err;
-      }
+      const fresh = await messengerApi.update(id, { info: sent });
       queryClient.setQueryData(messengerKeys.conversation(id), fresh);
-      if (sent && !keepsGroupInfo(fresh)) {
-        toast.push({ kind: 'info', message: 'This brain does not keep a group’s info yet.' });
-      }
     });
     setSavingInfo(false);
     play(ok ? 'success' : 'danger');
