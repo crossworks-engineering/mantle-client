@@ -57,9 +57,7 @@ export function DecisionTestButton({ workerId }: { workerId: string }) {
     return `score ${a.score.toFixed(2)} (confidence ${a.confidence.toFixed(2)})`;
   };
 
-  // A result from an older brain (before decider Part 3) has no `ok` field
-  // and no privacy: it answered, so it is shown as ok.
-  const ok = result ? result.ok !== false : false;
+  const ok = result?.ok === true;
   const answers = (result && 'answers' in result ? result.answers : {}) as Record<
     string,
     Answer | undefined

@@ -7,8 +7,8 @@
  * "still failing" or "works again since". Red only while an admin sees it
  * as an alert and it is about the decider that runs now; an open blip and
  * a failure no decision can close read as a quiet note. Renders nothing
- * when the decider never failed, for a failure on another model than this
- * worker's, and on a brain before decider Part 3.
+ * when the decider never failed, and for a failure on another model than
+ * this worker's.
  *
  * It reads the same GET /api/ai-workers/config answer the screen already
  * loads (one query, shared by key).

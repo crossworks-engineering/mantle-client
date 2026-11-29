@@ -48,9 +48,8 @@ describe('the last failure', () => {
     ...over,
   });
 
-  it('reads it off the config answer, null on an older brain', () => {
+  it('reads it off the config answer, null when none', () => {
     expect(deciderLastFailureOf({ deciderLastFailure: f() })).toMatchObject({ code: 'timeout' });
-    expect(deciderLastFailureOf({ nativeDocProviders: [] })).toBeNull();
     expect(deciderLastFailureOf({ deciderLastFailure: null })).toBeNull();
     expect(deciderLastFailureOf(undefined)).toBeNull();
   });
@@ -77,8 +76,6 @@ describe('the last failure', () => {
     expect(lastFailureState(f({ shown: false }))).toBe('blip');
     expect(lastFailureState(f({ current: false }))).toBe('idle');
     expect(lastFailureState(f({ resolvedAt: '2026-11-03T09:30:00' }))).toBe('fixed');
-    // A brain without `current` counts it as current.
-    expect(lastFailureState(f({ current: undefined as unknown as boolean }))).toBe('failing');
   });
 
   it('says what runs without it only in the red state', () => {

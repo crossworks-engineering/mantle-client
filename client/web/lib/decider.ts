@@ -86,7 +86,7 @@ export function deciderPrivacyParams(zdrTicked: boolean): {
 }
 
 /** The last failure in a GET /api/ai-workers/config answer, or null (none,
- *  or a brain before decider Part 3). */
+ *  or no answer yet). */
 export function deciderLastFailureOf(config: unknown): DeciderLastFailure | null {
   const f = (config as { deciderLastFailure?: unknown } | null | undefined)?.deciderLastFailure;
   return f && typeof f === 'object' ? (f as DeciderLastFailure) : null;
@@ -96,13 +96,13 @@ export function deciderLastFailureOf(config: unknown): DeciderLastFailure | null
  * How the screen shows it: `failing` (red: open, an admin sees it as an
  * alert, and it is about the decider that runs now), `blip` (open, not an
  * alert yet), `idle` (open, but no decision runs that could close it) or
- * `fixed` (closed). A brain without `current` counts as current.
+ * `fixed` (closed).
  */
 export type LastFailureState = 'failing' | 'blip' | 'idle' | 'fixed';
 
 export function lastFailureState(f: DeciderLastFailure): LastFailureState {
   if (f.resolvedAt) return 'fixed';
-  if (f.current === false) return 'idle';
+  if (!f.current) return 'idle';
   return f.shown || f.permanent ? 'failing' : 'blip';
 }
 
