@@ -541,7 +541,7 @@ export function WorkerForm({
           {/* Curated quick pick for this worker kind — strict: only entries
               reachable through the CURRENTLY selected provider, so a pick can
               never leave the route half-switched. Renders nothing when the
-              pool is empty or the brain predates /api/model-pools. */}
+              pool is empty or its read fails. */}
           <CuratedPoolSelect
             pool={kind}
             preferProviders={[provider]}

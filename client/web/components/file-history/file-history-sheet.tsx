@@ -70,8 +70,7 @@ export function HistoryMenuItem({ onSelect }: { onSelect: () => void }) {
 
 /**
  * A list's History sheet: `open` (a tree row) and `of` (a list row: its
- * opener, none when it has no earlier versions or the brain predates file
- * history), and the sheet to render.
+ * opener, none when it has no earlier versions), and the sheet to render.
  * The sheet reads the listed row, so a restore's refresh shows in it.
  */
 export function useHistorySheet(rows: readonly (HistoryFile & { versions?: number })[]) {
