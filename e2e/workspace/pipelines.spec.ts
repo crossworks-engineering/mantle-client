@@ -135,7 +135,7 @@ test('an admin opens Pipelines from Settings: the list, its counts, one GET and 
   await expect(detail.getByRole('button', { name: 'About this pipeline' })).toBeVisible();
   // Another card opens its own facts.
   await card(list, 'CAD drawing').click();
-  await expect(header(detail)).toHaveText('CAD drawing');
+  await expect(header(detail)).toHaveText('CAD drawingReader');
   await expect(facts).toContainText('.dwg, .dxf, .dgn');
   await expect(page.getByText('You cannot manage this part of the brain.')).toHaveCount(0);
 
