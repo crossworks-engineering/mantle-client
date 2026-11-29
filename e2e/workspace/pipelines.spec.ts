@@ -10,8 +10,7 @@ import { scopedNav } from './shell-nav';
  * Phase 2: each card wears its role, a card opens its detail, Save sends a
  * PATCH with the changed values only, and a test runs on one file. The pipelines routes,
  * /api/workspaces and the file search are fixed answers given in the
- * browser; the rest is the in-memory brain, which answers the list 404 like
- * a brain before pipelines.
+ * browser; the rest is the in-memory brain.
  */
 
 /** A phase 1 brain's answer, as one was given (made-up counts). */
@@ -145,15 +144,6 @@ test('null counts are a dash, and partial counts say so', async ({ page }) => {
   const { list } = await panes(page);
   await expect(list.getByText(/· -$/)).toHaveCount(5);
   await expect(list.getByText(/The counts are partial/)).toBeVisible();
-});
-
-test('a box before pipelines (404) gets one calm line, not an error', async ({ page }) => {
-  // No route: the in-memory brain answers 404, as an older brain does.
-  await signIn(page, 'admin');
-  await page.goto('/settings/pipelines');
-  await expect(page.getByText('This box does not list its pipelines yet.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
-  await expect(page.getByTestId('list')).toHaveCount(0);
 });
 
 /** A phase 2 brain's answer: the same rows with their state (made-up
@@ -796,13 +786,8 @@ function ownRow(own: OwnState) {
 }
 
 /** A P3-1 brain with state. `own` holds the installed packages by id. A
- *  manifest whose id is a built-in's is refused with the brain's sentence;
- *  `noInstall` answers the install 405, as a brain before own pipelines. */
-async function routeOwn(
-  page: Page,
-  own: Map<string, OwnState>,
-  opts: { noInstall?: boolean } = {},
-): Promise<Sent[]> {
+ *  manifest whose id is a built-in's is refused with the brain's sentence. */
+async function routeOwn(page: Page, own: Map<string, OwnState>): Promise<Sent[]> {
   const sent: Sent[] = [];
   const builtins = LIST2.pipelines.map((p) => ({ ...p, problem: null, problemCode: null }));
   await page.route(
@@ -818,8 +803,6 @@ async function routeOwn(
         return route.fulfill({ json: { ...LIST2, pipelines: [...builtins, ...rows] } });
       }
       if (path === '/api/pipelines' && method === 'POST') {
-        if (opts.noInstall)
-          return route.fulfill({ status: 405, json: { error: 'method not allowed' } });
         const files = (body!.files ?? {}) as Record<string, unknown>;
         const m = JSON.parse(files['pipeline.json'] as string) as { id: string };
         if (builtins.some((b) => b.id === m.id)) {
@@ -1027,22 +1010,6 @@ test("own: a refusal shows the brain's sentence, and the dialog stays open", asy
   );
   await expect(dialog).toBeVisible();
   expect(sent.filter((s) => s.method === 'POST')).toHaveLength(1);
-});
-
-test('own: a brain before own pipelines answers the install 405, and the dialog says so', async ({
-  page,
-}, info) => {
-  await routeOwn(page, new Map(), { noInstall: true });
-  await signIn(page, 'admin');
-  await page.goto('/settings/pipelines');
-  const { list } = await panes(page);
-  await list.getByRole('button', { name: 'Add', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add a pipeline' });
-  await dialog
-    .getByTestId('pipeline-folder-input')
-    .setInputFiles(packageFolder(info.outputPath('old'), TEMPLATE_MANIFEST));
-  await dialog.getByRole('button', { name: 'Install' }).click();
-  await expect(dialog.getByRole('alert')).toHaveText('This box cannot add pipelines yet.');
 });
 
 test('own: a row whose files are not on disk shows its line; Write the files again sends the install', async ({

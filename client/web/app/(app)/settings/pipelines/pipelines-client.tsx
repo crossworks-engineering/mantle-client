@@ -13,7 +13,7 @@ import {
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
-import { ApiError, apiFetch } from '@mantle/web-ui/api-fetch';
+import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import {
   ListCard,
@@ -30,7 +30,6 @@ import {
   COUNTS_PARTIAL,
   PIPELINE_STATE,
   PIPELINES_PATH,
-  PIPELINES_TOO_OLD,
   canChange,
   countText,
   filterPipelines,
@@ -50,14 +49,11 @@ import {
 import { AddPipelineDialog } from './add-pipeline-dialog';
 import { OwnHeaderButtons, PipelineDetail, ProblemLine } from './pipeline-detail';
 
-const tooOld = (err: unknown) => err instanceof ApiError && err.status === 404;
-
 /** What a pipeline does, said once: the quiet first line of the plain detail. */
 const PIPELINE_LINE = 'A pipeline reads a file into its database when the file is uploaded.';
 
 /**
- * Settings > Pipelines: one GET for the list. A brain before pipelines
- * answers 404 and gets one calm line, not an error. The list is a card per
+ * Settings > Pipelines: one GET for the list. The list is a card per
  * pipeline; the open card's detail sits on the right, where an Admin sets a
  * reader's or a Transformer's options, switches it off in a workspace, and
  * tests it on one file. A router, and a phase 1 brain's row (no `kind`),
@@ -67,7 +63,6 @@ export function PipelinesClient() {
   const query = useQuery({
     queryKey: [PIPELINES_PATH],
     queryFn: () => apiFetch<PipelineList>(PIPELINES_PATH),
-    retry: (count, err) => !tooOld(err) && count < 2,
   });
   if (query.isPending) {
     return (
@@ -77,15 +72,12 @@ export function PipelinesClient() {
     );
   }
   if (query.isError) {
-    const old = tooOld(query.error);
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted-foreground">
-        <p>{old ? PIPELINES_TOO_OLD : 'Could not load the pipelines.'}</p>
-        {!old && (
-          <Button variant="outline" size="sm" onClick={() => query.refetch()}>
-            Retry
-          </Button>
-        )}
+        <p>Could not load the pipelines.</p>
+        <Button variant="outline" size="sm" onClick={() => query.refetch()}>
+          Retry
+        </Button>
       </div>
     );
   }
@@ -174,9 +166,7 @@ export function PipelinesScreen({ list }: { list: PipelineList }) {
       list={
         <>
           {/* Add sits in its own row above the search, as Tool groups has
-              New: the search row keeps its count. Shown on every brain; one
-              before own pipelines answers the install 404 or 405, and the
-              dialog says "This box cannot add pipelines yet." */}
+              New: the search row keeps its count. */}
           <div className="flex items-center justify-between gap-2 border-b border-border p-3">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Pipelines

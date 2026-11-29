@@ -23,7 +23,6 @@ import {
   usedInText,
   versionLines,
   wordOf,
-  CANNOT_ADD,
   NOT_ON_DISK,
   PACKAGE_FILES_MAX,
   PACKAGE_MAX_BYTES,
@@ -446,7 +445,7 @@ describe('own pipelines: replaces, download name, problem, refusal', () => {
     expect(packageFileName('lx9-logger', null)).toBe('lx9-logger.json');
   });
 
-  it('the problem of a row; an older server sends none; only "not on disk" has its act', () => {
+  it('the problem of a row, null when it runs; an own row is own', () => {
     expect(problemOf(ROW)).toBeNull();
     expect(problemOf({ ...own, problem: null })).toBeNull();
     expect(problemOf({ ...own, problem: NOT_ON_DISK })).toBe(NOT_ON_DISK);
@@ -454,13 +453,11 @@ describe('own pipelines: replaces, download name, problem, refusal', () => {
     expect(isOwn(ROW)).toBe(false);
   });
 
-  it('"Write the files again" by the code; a brain before the code, by the sentence', () => {
+  it('"Write the files again" by the code', () => {
     expect(canWriteAgain({ ...own, problem: 'Not there.', problemCode: 'not-on-disk' })).toBe(true);
-    expect(canWriteAgain({ ...own, problem: NOT_ON_DISK })).toBe(true);
     expect(
       canWriteAgain({ ...own, problem: 'A built-in reads .lx9.', problemCode: 'ext-taken' }),
     ).toBe(false);
-    // A code wins over the sentence: another code with the old sentence has no act.
     expect(canWriteAgain({ ...own, problem: NOT_ON_DISK, problemCode: 'ext-taken' })).toBe(false);
     expect(canWriteAgain(own)).toBe(false);
   });
@@ -498,12 +495,10 @@ describe('the problem line: a short line by the code, the sentence as its detail
     expect(problemText({ ...own, problem: '  ' })).toBeNull();
   });
 
-  it("a refused install shows the brain's sentence; no install route says so plainly", () => {
+  it("a refused install shows the brain's sentence", () => {
     const err = (message: string, status: number) => Object.assign(new Error(message), { status });
     expect(addRefusedText(err('Version 1.2.0 is installed. Send a higher version.', 400))).toBe(
       'Version 1.2.0 is installed. Send a higher version.',
     );
-    expect(addRefusedText(err('not found', 404))).toBe(CANNOT_ADD);
-    expect(addRefusedText(err('method not allowed', 405))).toBe(CANNOT_ADD);
   });
 });

@@ -3,7 +3,7 @@
  * Transformers (`after` in the data) that add tabs to it (mantle
  * docs/pipelines.md). The brain
  * answers GET /api/pipelines for an Admin with the settings area; another
- * login gets 403, and a brain before pipelines gives 404. A phase 1 brain
+ * login gets 403. A phase 1 brain
  * gives rows with no `kind`: the screen shows them read only. A phase 2
  * brain takes PATCH /api/pipelines/:id (options, the off list) and
  * POST /api/pipelines/:id/test. A router row (`kind: 'router'`) names the
@@ -61,9 +61,6 @@ export const PIPELINES_PATH = '/api/pipelines';
 
 /** One pipeline's route: PATCH sets it, `/test` tests it. */
 export const pipelinePath = (id: string) => `${PIPELINES_PATH}/${encodeURIComponent(id)}`;
-
-/** What a brain before pipelines (404) gets instead of the list. */
-export const PIPELINES_TOO_OLD = 'This box does not list its pipelines yet.';
 
 /** What the screen says when the counts stopped at the brain's cap. */
 export const COUNTS_PARTIAL = 'The counts are partial: the box stopped counting at its limit.';
@@ -354,12 +351,8 @@ export const PACKAGE_MAX_BYTES = 5 * 1024 * 1024;
 export const INSTALL_LINE =
   'This runs code on files of this box. You install it as you would a library.';
 
-/** What an install says on a brain before own pipelines (404 or 405). */
-export const CANNOT_ADD = 'This box cannot add pipelines yet.';
-
 /** The brain's problem of an own row whose files are not on disk (mantle
- *  NOT_ON_DISK): the one problem the screen offers a button for. A brain
- *  before `problemCode` is known by this sentence. */
+ *  NOT_ON_DISK): the one problem the screen offers a button for. */
 export const NOT_ON_DISK =
   'The files of this package are not on disk. Install it again with the same files.';
 
@@ -520,7 +513,7 @@ export function packageFileName(id: string, version: string | null): string {
 /** Is it an own pipeline (Download, Remove, the Own pill)? */
 export const isOwn = (row: PipelineRowV1) => row.source === 'own';
 
-/** A row's problem fields; an older server sends none. */
+/** A row's problem fields, when it carries them. */
 type WithProblem = PipelineRowV1 & Partial<Pick<PipelineRow, 'problem' | 'problemCode'>>;
 
 /** The problem of a row, or null: it runs. */
@@ -529,8 +522,8 @@ export function problemOf(row: WithProblem): string | null {
   return typeof p === 'string' && p.trim() ? p : null;
 }
 
-/** The problem's code, or null: none, or a brain before `problemCode`. A
- *  later brain may send a code this client does not know. */
+/** The problem's code, or null: none. A later brain may send a code this
+ *  client does not know. */
 export function problemCodeOf(row: WithProblem): string | null {
   const c = row.problemCode;
   return typeof c === 'string' && c ? c : null;
@@ -548,7 +541,7 @@ export const PROBLEM_LINES: Readonly<Record<PipelineProblemCode, string>> = {
 
 /** The problem as the screen shows it, or null: it runs. A known code gives
  *  its short line, with the brain's sentence as the detail. An unknown code,
- *  or none (an older brain), gives the sentence alone. */
+ *  or none, gives the sentence alone. */
 export function problemText(row: WithProblem): { line: string; detail: string | null } | null {
   const problem = problemOf(row);
   const code = problemCodeOf(row);
@@ -558,17 +551,10 @@ export function problemText(row: WithProblem): { line: string; detail: string | 
   return problem ? { line: problem, detail: null } : null;
 }
 
-/** Does the problem have its one act, "Write the files again"? By the code;
- *  on a brain before `problemCode`, by the sentence. */
-export const canWriteAgain = (row: WithProblem) => {
-  const code = problemCodeOf(row);
-  return code ? code === 'not-on-disk' : problemOf(row) === NOT_ON_DISK;
-};
+/** Does the problem have its one act, "Write the files again"? By the code. */
+export const canWriteAgain = (row: WithProblem) => problemCodeOf(row) === 'not-on-disk';
 
-/** The sentence of a refused install: the brain's own, or, on a brain
- *  before own pipelines (no POST: 404 or 405), CANNOT_ADD. */
+/** The sentence of a refused install: the brain's own. */
 export function addRefusedText(err: unknown): string {
-  const status = (err as { status?: unknown } | null)?.status;
-  if (status === 404 || status === 405) return CANNOT_ADD;
   return err instanceof Error ? err.message : String(err);
 }
