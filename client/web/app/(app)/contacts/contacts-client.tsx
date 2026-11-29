@@ -1,20 +1,22 @@
 'use client';
 
 /**
- * /contacts master-detail. The item tree on the left, form on the right;
- * selection via the address. Saving the form PATCHes /api/contacts/[id]; the
- * "New" button POSTs an empty contact and navigates to it so the form is the
- * same surface for create+edit.
+ * /contacts master-detail. List on the left (340px accent cards), form on the
+ * right. URL-driven search + pagination via useListNav; selection via ?id=.
+ * Saving the form PATCHes /api/contacts/[id]; the "New" button POSTs an empty
+ * contact and navigates to it so the form is the same surface for create+edit.
  */
 
 import { useItemAddress } from '@/components/layout/use-item-address';
 import { ItemHeader } from '@/components/layout/item-header';
 import { useZenMode } from '@/components/layout/zen-mode';
 import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Mail, Phone, Plus, UserRound, X } from 'lucide-react';
+import { Mail, Phone, Plus, Search, UserRound, X } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
+import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { Input } from '@mantle/web-ui/ui/input';
 import {
   Field,
@@ -37,6 +39,8 @@ import {
 } from '@mantle/web-ui/ui/alert-dialog';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { TagInput } from '@/components/tag-input';
+import { ListPager } from '@mantle/web-ui/layout/list-pager';
+import { useListNav } from '@/lib/use-list-nav';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 // IMPORTANT: import from the *leaf* `contacts-format` subpath, NOT the
 // `@/lib/contacts` re-export — that one barrels through `@mantle/content` →
@@ -49,40 +53,84 @@ import {
   normalizeCountryCode,
   type ContactRow,
 } from '@mantle/content-core/contacts-format';
+import { ListCard, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { useSurfaceAssist } from '@/components/assistant/use-surface-assist';
 import { ItemTree } from '@/components/item-tree/item-tree';
 import { useTreeSearch } from '@/components/item-tree/use-tree-search';
 import { contactsAdapter } from '@/components/item-tree/kinds/simple';
 import { treeKey } from '@/components/item-tree/tree-api';
+import { useTreeOrList } from '@/components/item-list/tree-or-list';
 import { useFileNewItem } from '@/components/item-tree/use-file-new-item';
 import type { TreeFolder } from '@mantle/web-ui/types/tree';
 import { play } from '@/lib/sounds/play';
 
+type ContactsListResponse = {
+  contacts: ContactRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
 export function ContactsClient() {
   // Maximise from the item header collapses the list.
   const { zen } = useZenMode();
+  const searchParams = useSearchParams();
+  const { go, pending } = useListNav();
   const newContact = useCreateContact();
+  // The item tree of contacts and folders (docs/folder-tree.md), or the
+  // paged card list with its search (`?list=1`).
+  const { asList, toggle: viewToggle } = useTreeOrList();
+  const showTree = !asList;
+  // The view switch and New, on both the tree and the list.
   const newButton = (
-    <NewContactButton onClick={() => newContact.create()} pending={newContact.pending} />
+    <>
+      {viewToggle}
+      <NewContactButton onClick={() => newContact.create()} pending={newContact.pending} />
+    </>
   );
 
+  // URL is the source of truth (matches the old SSR page).
+  const page = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1);
+  const query = searchParams.get('q')?.trim() ?? '';
   // The contact in the address (`/contacts/<id>`; its form is always open,
   // so there is no `?edit=1`). An old `?id=` link moves there.
   const address = useItemAddress('contacts', 'id');
-  const selectedId = address.id;
+  const requestedId = address.id;
 
-  // The item tree of contacts and folders (docs/folder-tree.md).
   const [treeQuery, setTreeQuery] = useTreeSearch();
 
-  // The open contact, fetched by its id (the tree's rows are not contacts).
+  const listQuery = useQuery({
+    queryKey: ['contacts', { q: query, page }],
+    queryFn: () => {
+      const qs = new URLSearchParams();
+      if (query) qs.set('q', query);
+      if (page > 1) qs.set('page', String(page));
+      const s = qs.toString();
+      return apiFetch<ContactsListResponse>(`/api/contacts${s ? `?${s}` : ''}`);
+    },
+    placeholderData: (prev) => prev,
+    enabled: !showTree,
+  });
+
+  const contacts = (showTree ? undefined : listQuery.data?.contacts) ?? [];
+  const total = listQuery.data?.total ?? 0;
+  const pageSize = listQuery.data?.pageSize ?? 50;
+
+  // Selection defaults to the first row (master-detail convention); ?id wins. A
+  // deep-linked id outside the current slice is fetched directly, as is every
+  // contact opened from the tree (it has no rows, so no first-row default).
+  const selectedId = requestedId ?? contacts[0]?.id ?? null;
   const selectedContactQuery = useQuery({
     queryKey: ['contacts', selectedId],
     queryFn: () =>
       apiFetch<{ contact: ContactRow }>(`/api/contacts/${selectedId}`).then((r) => r.contact),
-    enabled: !!selectedId,
+    enabled: !!selectedId && !contacts.some((c) => c.id === selectedId),
   });
-  const selected = selectedContactQuery.data?.id === selectedId ? selectedContactQuery.data : null;
+  const selected =
+    (selectedId ? contacts.find((c) => c.id === selectedId) : null) ??
+    (selectedContactQuery.data?.id === selectedId ? selectedContactQuery.data : null) ??
+    null;
 
   // Pin the contact on screen, so "draft an email to them" has a referent.
   useSurfaceAssist({
@@ -90,6 +138,28 @@ export function ContactsClient() {
       ? { id: selected.id, kind: 'contact', label: selected.title || 'Unnamed contact' }
       : null,
   });
+
+  const [q, setQ] = useState(query);
+
+  if (!showTree && listQuery.isPending) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Spinner />
+      </div>
+    );
+  }
+  if (!showTree && listQuery.isError && !listQuery.data) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm">
+        <p className="text-muted-foreground">
+          {listQuery.error instanceof Error ? listQuery.error.message : 'Failed to load contacts.'}
+        </p>
+        <Button variant="outline" size="sm" onClick={() => listQuery.refetch()}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
 
   // The form state (ContactForm) mirrors `selected` and resets when the
   // selection changes (it's keyed on selected.id). Local edits stay client-only
@@ -99,27 +169,103 @@ export function ContactsClient() {
       id="contacts"
       listCollapsed={zen}
       list={
-        <aside className="flex h-full flex-col bg-muted/20">
-          {newContact.confirm}
-          <ItemTree
-            kind="contacts"
-            adapter={contactsAdapter}
-            selectedItemId={selectedId}
-            query={treeQuery}
-            onQueryChange={setTreeQuery}
-            searchPlaceholder="Search contacts and folders…"
-            actions={newButton}
-            newItemInFolder={{ label: 'contact', onCreate: (f) => newContact.create(f) }}
-            onOpenItem={(item) => address.open(item.id)}
-          />
-        </aside>
+        showTree ? (
+          <aside className="flex h-full flex-col bg-muted/20">
+            {newContact.confirm}
+            <ItemTree
+              kind="contacts"
+              adapter={contactsAdapter}
+              selectedItemId={selectedId}
+              query={treeQuery}
+              onQueryChange={setTreeQuery}
+              searchPlaceholder="Search contacts and folders…"
+              actions={newButton}
+              newItemInFolder={{ label: 'contact', onCreate: (f) => newContact.create(f) }}
+              onOpenItem={(item) => address.open(item.id)}
+            />
+          </aside>
+        ) : (
+          <>
+            {/* ─── LIST ─────────────────────────────────────────────────── */}
+            <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+              <div className="relative flex-1">
+                <Search
+                  className="pointer-events-none absolute left-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden
+                />
+                <Input
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') go({ q: q || null, page: null });
+                  }}
+                  onBlur={() => {
+                    if (q !== query) go({ q: q || null, page: null });
+                  }}
+                  placeholder="Search contacts…"
+                  className="pl-8"
+                />
+              </div>
+              {newButton}
+            </div>
+            <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto scrollbar-thin p-3">
+              {contacts.length === 0 ? (
+                <li className="px-2 py-8 text-center text-sm text-muted-foreground">
+                  {query ? `No contacts match "${query}".` : 'No contacts yet. Click + to add one.'}
+                </li>
+              ) : (
+                contacts.map((c) => (
+                  <li key={c.id}>
+                    <ListCard
+                      onClick={() => address.open(c.id)}
+                      disabled={pending}
+                      selected={selected?.id === c.id}
+                      className="text-sm"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <ListCardTitle>{c.title}</ListCardTitle>
+                      </div>
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        {/* Surface company on the secondary line — but only when
+                          it's not already the title (i.e. a company-only contact
+                          whose title IS the company). For person@company contacts
+                          the title is the person and we show the company here. */}
+                        {c.company && c.company !== c.title ? (
+                          <span className="truncate">{c.company}</span>
+                        ) : c.email ? (
+                          <span className="truncate">{c.email}</span>
+                        ) : null}
+                        {c.contactCounts.email && c.contactCounts.email > 0 ? (
+                          <span className="ml-auto whitespace-nowrap">
+                            ✉ {c.contactCounts.email}
+                          </span>
+                        ) : null}
+                      </div>
+                    </ListCard>
+                  </li>
+                ))
+              )}
+            </ul>
+            <div className="border-t border-border px-3 py-2">
+              <ListPager
+                total={total}
+                page={page}
+                pageSize={pageSize}
+                pending={pending}
+                onGo={(p) => go({ page: p === 1 ? null : p })}
+              />
+            </div>
+          </>
+        )
       }
       detail={
         selected ? (
           <ContactForm key={selected.id} contact={selected} />
         ) : (
           <div className="flex h-full items-center justify-center px-8 text-center text-sm text-muted-foreground">
-            Pick a contact on the left.
+            {!showTree && contacts.length === 0
+              ? 'Add your first contact. Their addresses join the email allowlist.'
+              : 'Pick a contact on the left.'}
           </div>
         )
       }
