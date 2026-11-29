@@ -101,11 +101,11 @@ describe('provider alerts on GET /api/embedding/recover', () => {
     const d = outage({ subject: 'decision', code: 'auth' });
     expect(providerAlertsOf({ alerts: [a], otherAlerts: [d] })).toEqual([a, d]);
     expect(providerAlertsOf({ alerts: [], otherAlerts: [d] })).toEqual([d]);
-    // An older brain sends no otherAlerts.
+    // A list that is not an array reads as none.
     expect(providerAlertsOf({ alerts: [a], otherAlerts: 'x' })).toEqual([a]);
   });
 
-  it('a brain before 0230, or no answer, sends none', () => {
+  it('no answer, or one with no list, reads as none', () => {
     expect(providerAlertsOf({})).toEqual([]);
     expect(providerAlertsOf({ alerts: 'x' })).toEqual([]);
     expect(providerAlertsOf(null)).toEqual([]);

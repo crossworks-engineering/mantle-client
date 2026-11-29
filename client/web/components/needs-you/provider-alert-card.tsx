@@ -4,8 +4,7 @@
  * The full outage notice, for admins: what fails since when, the plain
  * reason, what it does to the brain, how many items wait, the fix, and a
  * "Try again" button. Used on Settings, Embedding, Settings, AI workers and
- * the dashboard. Renders NOTHING while all works, for a member, and on a
- * brain before the alerts existed.
+ * the dashboard. Renders NOTHING while all works, and for a member.
  *
  * "Try again" (embeddings and extraction only: the brain probes no other
  * subject) asks the brain to probe now (POST /api/embedding/recover).

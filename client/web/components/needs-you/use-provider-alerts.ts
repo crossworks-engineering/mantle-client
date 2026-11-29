@@ -16,8 +16,8 @@ const RECHECK_MS = 5 * 60_000;
 
 /**
  * The open provider outages (GET /api/embedding/recover, admins only).
- * Every caller shares one React Query entry. Empty while loading, for a
- * member or a client (the brain refuses them), and on a brain before 0230.
+ * Every caller shares one React Query entry. Empty while loading, and for a
+ * member or a client (the brain refuses them).
  */
 export function useProviderAlerts(): ProviderAlert[] {
   return useProviderAlertsState().alerts;
@@ -36,7 +36,7 @@ export function useProviderAlertsState(): { alerts: ProviderAlert[]; loaded: boo
       try {
         return providerAlertsOf(await apiFetch<unknown>(RECOVER_PATH));
       } catch (err) {
-        if (err instanceof ApiError && [401, 403, 404, 405].includes(err.status)) return [];
+        if (err instanceof ApiError && [401, 403].includes(err.status)) return [];
         throw err;
       }
     },

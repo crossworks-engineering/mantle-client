@@ -43,8 +43,8 @@ export const PROVIDER_ALERTS_REALTIME_TYPE = 'needs_you';
 
 /** The outages in a GET /api/embedding/recover answer: `alerts`
  *  (embedding, extraction) plus `otherAlerts` (the subjects an older client
- *  does not know, so the brain keeps them out of `alerts`). An older brain
- *  sends no `otherAlerts`, and one before 0230 sends none at all. */
+ *  does not know, so the brain keeps them out of `alerts`). A list that is
+ *  missing or not an array reads as none. */
 export function providerAlertsOf(body: unknown): ProviderAlert[] {
   const b = body as { alerts?: unknown; otherAlerts?: unknown } | null | undefined;
   const listOf = (v: unknown) => (Array.isArray(v) ? (v as ProviderAlert[]) : []);
