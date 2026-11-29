@@ -7,7 +7,7 @@ import {
   fetchMovePreview,
   type MoveTarget as GrantMoveTarget,
 } from '@/components/share/grant-dialogs';
-import { grantErrorText, isNoGrants, moveChangesAccess, type MovePreview } from '@/lib/grants';
+import { grantErrorText, moveChangesAccess, type MovePreview } from '@/lib/grants';
 import { useListWorkspace } from '@/components/workspaces/use-list-workspace';
 import { useWorkspaceJump } from '@/components/workspaces/workspace-hit-tag';
 import { guardedNavigate } from '@/lib/nav-guard';
@@ -142,7 +142,6 @@ import {
   refreshFor,
   type TreeRow,
 } from './tree-model';
-import { useTreeCustomOrder } from './use-tree-kinds';
 import {
   FolderHitRow,
   FolderTile,
@@ -358,14 +357,10 @@ export function ItemTree({
   // the tree mounted, so they keep the view.
   const [chosenView, setView] = useState<View>('tree');
   const view: View = views.some((v) => v.id === chosenView) ? chosenView : 'tree';
-  // The custom order first, from a brain that serves it (one order for
-  // everyone, set by dragging; an unordered folder lists as before). The
-  // choice is this browser's; v2 of the key so every tree opens on the
-  // custom order once.
-  const customOrder = useTreeCustomOrder();
-  const sorts: readonly TreeSort[] = customOrder
-    ? spec.sorts
-    : spec.sorts.filter((s) => s !== 'custom');
+  // The custom order first (one order for everyone, set by dragging; an
+  // unordered folder lists as before). The choice is this browser's; v2 of
+  // the key so every tree opens on the custom order once.
+  const sorts: readonly TreeSort[] = spec.sorts;
   const [chosenSort, setSort] = usePersistedState<TreeSort>(
     `mantle_tree_sort_v2:${scope}`,
     'custom',
@@ -666,8 +661,8 @@ export function ItemTree({
     };
     // W5b: a move that changes who sees the items says so first ("This will
     // also be visible to: ...", 21.8 row 1) and goes through /api/grants.
-    // A move that changes nothing, a brain before W5b, or more than the
-    // preview takes, moves by the tree (which asks on a change, in runs).
+    // A move that changes nothing, or more than the preview takes, moves by
+    // the tree (which asks on a change, in runs).
     if (writer === 'owner' && items.length <= MOVE_BATCH) {
       const ids = items.map((i) => i.id);
       const to = { toFolderId: dest?.id ?? null };
@@ -687,10 +682,8 @@ export function ItemTree({
           return;
         }
       } catch (err) {
-        if (!isNoGrants(err)) {
-          toast.error(grantErrorText(err, 'Could not check who would see it'));
-          return;
-        }
+        toast.error(grantErrorText(err, 'Could not check who would see it'));
+        return;
       }
     }
     return moveItemsByTree(items, dest, action);
@@ -813,10 +806,8 @@ export function ItemTree({
         const down = afterForStep(siblings, folder.id, 1);
         // A folder's place among its siblings, one order for everyone: Write
         // on the folder that holds it (an Admin at the top level), as the
-        // brain asks of a patch of `after` alone. A brain before the custom
-        // order: the owner, on a folder it manages.
-        const orderable =
-          !folder.system && (customOrder ? mayOrder === true : owner && itemAccess(folder).manage);
+        // brain asks of a patch of `after` alone.
+        const orderable = !folder.system && mayOrder === true;
         const newInside = newInsideEntry(folder, { manage, newItemInFolder });
         return (
           <DropdownMenuContent
@@ -1007,7 +998,7 @@ export function ItemTree({
     if (!movesFolder && (pos === 'inside' || o.parent?.id !== a.parent?.id)) return null;
     // A place beside a sibling needs the order right of the folder it lands
     // in (the brain asks it before any move).
-    if (pos !== 'inside' && customOrder && !o.mayOrder) return null;
+    if (pos !== 'inside' && !o.mayOrder) return null;
     if (pos === 'inside') return canNestFolder(a.folder, o.folder) ? { over: overId, pos } : null;
     return canNestFolder(a.folder, o.parent) ? { over: overId, pos } : null;
   };

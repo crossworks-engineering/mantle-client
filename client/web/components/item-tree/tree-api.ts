@@ -5,7 +5,7 @@
  * flat views and the pins together.
  */
 import { noteListAnswer } from '@/lib/workspace-filter';
-import { ApiError, apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import type { AppTint } from '@mantle/client-types/app-nav';
 import type {
   TreeFilter,
@@ -87,7 +87,7 @@ export function folderUrl(
  *  filter narrows the items and drops the folders. A search with a term
  *  asks `across` (brain task f26a516e): every workspace the login reads,
  *  the switcher's workspace (`ws`) first, each item naming the workspace it
- *  opens in. A brain before it ignores `across` and narrows by `ws`. */
+ *  opens in. */
 export function searchUrl(
   kind: TreeKind,
   q: string,
@@ -162,13 +162,6 @@ export type TreeFolderPatch = {
   seen?: number;
 };
 
-/** A brain before `seen` checks the folder PATCH strictly and refuses the
- *  field by name (400); the write is then repeated without it, as that brain
- *  would have taken it. */
-function refusedSeen(err: unknown): boolean {
-  return err instanceof ApiError && err.status === 400 && /\bseen\b/.test(err.message);
-}
-
 /** Who writes: /api/tree, for every login (W6b). */
 export type TreeWriter = TreeSource;
 
@@ -190,21 +183,15 @@ export const createTreeFolder = (
     ...(look.color ? { color: look.color } : {}),
   }).then((r) => r.folder);
 
-export const patchTreeFolder = async (
+export const patchTreeFolder = (
   kind: TreeKind,
   id: string,
   patch: TreeFolderPatch,
   source: TreeWriter = 'owner',
-): Promise<TreeFolder> => {
-  const url = `${BASE[source]}/${kind}/folders/${id}`;
-  try {
-    return (await apiSend<{ folder: TreeFolder }>(url, 'PATCH', patch)).folder;
-  } catch (err) {
-    if (patch.seen === undefined || !refusedSeen(err)) throw err;
-    const { seen: _seen, ...older } = patch;
-    return (await apiSend<{ folder: TreeFolder }>(url, 'PATCH', older)).folder;
-  }
-};
+): Promise<TreeFolder> =>
+  apiSend<{ folder: TreeFolder }>(`${BASE[source]}/${kind}/folders/${id}`, 'PATCH', patch).then(
+    (r) => r.folder,
+  );
 
 /** What the folder holds moves up to its parent first; a name clash there is
  *  a 409 and nothing moves, and so is a lift that changes who can see

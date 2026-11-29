@@ -1,7 +1,7 @@
 'use client';
 
 import { WorkspaceChips } from '@/components/share/workspace-chips';
-import { hasShareMarks, marksHaveLook } from '@/lib/grants';
+import { hasShareMarks } from '@/lib/grants';
 import { useListWorkspace } from '@/components/workspaces/use-list-workspace';
 import { useWorkspaceJump, WorkspaceHitTag } from '@/components/workspaces/workspace-hit-tag';
 import { elsewhereText, hitLabel } from '@/lib/workspace-hits';
@@ -128,8 +128,8 @@ function FolderLoader({
     queryFn: ({ pageParam }) => fetchFolderPage(kind, folderId, sort, pageParam, source, ws),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
-    // A 404 is a brain without the tree (the root) or a folder deleted
-    // elsewhere: neither gets better by asking again.
+    // A 404 is a folder deleted elsewhere (or no longer shared with a
+    // reader): it does not get better by asking again.
     retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,
     // A reader's tree hears of no change (the realtime stream is the
     // owner's): coming back to the window is when it asks again.
@@ -473,8 +473,6 @@ export function TreeRowShell({
  * hidden: each workspace's icon in its colour beside the name, which keeps
  * the name its width. Shown: the workspaces as small pills in their colours
  * under the name. The status slot and a folder's count stay the row's own.
- * From an older brain (chips with no look) the pills show either way: icons
- * alone would be the same grey tile for every workspace.
  */
 export function TreeName({ name, marks }: { name: string; marks: unknown }) {
   const { showShares } = useTreeCtx();
@@ -497,7 +495,7 @@ export function TreeName({ name, marks }: { name: string; marks: unknown }) {
 
 /** Whether a row draws its share pills under its name (TreeName's rule). */
 export function pillsUnderName(showShares: boolean | undefined, marks: unknown): boolean {
-  return hasShareMarks(marks) && (!!showShares || !marksHaveLook(marks));
+  return hasShareMarks(marks) && !!showShares;
 }
 
 /** A row two lines high when its share pills show under the name. */

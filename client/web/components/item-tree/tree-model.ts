@@ -38,11 +38,11 @@ export type FolderChildren = {
   /** More items wait behind the next cursor. */
   hasMore: boolean;
   /** The login may set this folder's order (its items and subfolders): Write
-   *  on the folder, or Admin at the top level. Absent from a brain before it. */
+   *  on the folder, or Admin at the top level. */
   mayOrder?: boolean;
   /** Asked with the switcher's workspace and none of its items here: the
    *  login's other workspaces that read items in this folder (brain task
-   *  f26a516e). Absent otherwise, and from a brain before it. */
+   *  f26a516e). Absent otherwise. */
   elsewhere?: ElsewhereCount[];
 };
 

@@ -23,8 +23,9 @@ export const filesAdapter: TreeKindAdapter = {
       >
         <Icon className={cn('size-4', KIND_TINT[d.kind])} />
         {/* P4: TreeItem.status on file items; not in the published
-            TreeItem type yet, and absent from an older brain. Hidden from
-            the row's name like the icon; its title still shows on hover. */}
+            TreeItem type yet, and absent when the brain has none for the
+            file. Hidden from the row's name like the icon; its title still
+            shows on hover. */}
         <FileStatusBadge
           status={(item as { status?: FileProcessingStatus }).status}
           className="-right-0.5 -top-0.5"

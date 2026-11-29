@@ -634,8 +634,6 @@ describe('itemMovable and folderManaged (W6b fix round: the item caps)', () => {
     expect(folderMovable({ ...folder('s', '1'), ...shared, system: true } as TreeFolder)).toBe(
       false,
     );
-    // A brain before mayMove: mayManage decides.
-    expect(folderMovable({ ...folder('f', '1'), mayManage: false } as TreeFolder)).toBe(false);
   });
 });
 

@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sent = vi.hoisted(() => [] as Array<{ url: string; method: string; body: unknown }>);
-/** A brain before `seen`: its strict folder PATCH refuses the field. */
-const strictPatch = vi.hoisted(() => ({ on: false }));
 const fetched = vi.hoisted(() => ({ answer: null as unknown }));
 /** What each move call answers, in turn (an Error is thrown); empty = moved 1. */
 const moveAnswers = vi.hoisted(() => [] as unknown[]);
@@ -27,15 +25,6 @@ vi.mock('@mantle/web-ui/api-fetch', () => {
         if (next instanceof Error) throw next;
         return next;
       }
-      if (
-        strictPatch.on &&
-        method === 'PATCH' &&
-        body &&
-        typeof body === 'object' &&
-        'seen' in body
-      ) {
-        throw new ApiError("Unrecognized key(s) in object: 'seen'", 400);
-      }
       return { folder: { id: 'f1' }, ok: true, moved: 1, failed: [] };
     }),
   };
@@ -57,7 +46,6 @@ import {
 beforeEach(() => {
   sent.length = 0;
   moveAnswers.length = 0;
-  strictPatch.on = false;
 });
 
 describe('tree writes', () => {
@@ -122,15 +110,6 @@ describe('a confirmed write says what it was shown (seen)', () => {
     await deleteTreeFolder('notes', 'f1', false, 'owner', 4);
     expect(sent[0]!.body).toEqual({ ids: ['i1'], folderId: null });
     expect(sent[1]!.url).toBe('/api/tree/notes/folders/f1');
-  });
-
-  it('repeats a folder change without seen for a brain that refuses the field', async () => {
-    strictPatch.on = true;
-    await patchTreeFolder('notes', 'f1', { parentId: null, confirm: true, seen: 1 });
-    expect(sent.map((x) => x.body)).toEqual([
-      { parentId: null, confirm: true, seen: 1 },
-      { parentId: null, confirm: true },
-    ]);
   });
 });
 

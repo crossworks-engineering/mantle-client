@@ -20,7 +20,6 @@ const tree = read('./item-tree.tsx');
 const rows = read('./tree-rows.tsx');
 
 const withLook = { workspaces: [{ id: 'w', name: 'Team', kind: 'team' }], hasLink: false };
-const olderBrain = { workspaces: [{ id: 'w', name: 'Team' }], hasLink: false };
 const none = { workspaces: [], hasLink: false };
 
 describe('the share marks toggle', () => {
@@ -60,10 +59,6 @@ describe('one share marks component', () => {
     expect(pillsUnderName(true, withLook)).toBe(true);
     expect(pillsUnderName(false, withLook)).toBe(false);
     expect(pillsUnderName(true, none)).toBe(false);
-  });
-
-  it('an older brain (chips with no look) shows named pills, never grey tiles (L4)', () => {
-    expect(pillsUnderName(false, olderBrain)).toBe(true);
   });
 
   it('a row with pills is first taken to be two lines high (L6)', () => {

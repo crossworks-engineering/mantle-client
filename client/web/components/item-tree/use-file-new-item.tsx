@@ -73,8 +73,8 @@ export function useFileNewItem(
           resolve();
         };
         // W5b, S6: the item takes the folder's workspaces. Say which first
-        // ("This will also be visible to: ..."); a brain before W5b, or a
-        // folder that adds none, files it as before.
+        // ("This will also be visible to: ..."); a folder that adds none, or
+        // a preview that fails, files it as before.
         fetchMovePreview([id], { toFolderId: folder.id }).then(
           (preview) => {
             if (!moveChangesAccess(preview)) return void attempt(false);
