@@ -31,8 +31,7 @@ type Route = { provider: string; model: string };
 /** A model pool entry on the boxes picked: added at the end of the pool, or
  *  its routes (and vendor) updated, by pool and name. */
 function Pools({ data, refresh }: { data: FleetOverview; refresh: () => void }) {
-  // The pools this brain knows: the boxes ship the same list (a box a
-  // release behind may lack a new one, and answers so).
+  // The pools this brain knows: the boxes ship the same list.
   const pools = useQuery({
     queryKey: ['model-pools'],
     queryFn: () => apiFetch<{ pools: PoolDef[] }>('/api/model-pools'),

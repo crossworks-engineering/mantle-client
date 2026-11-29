@@ -106,15 +106,10 @@ export function markLine(
     return {
       tone: 'bad',
       text: 'Not delivered yet: it tries again at each run',
-      reason: reasonText(m.reason === 'bad-call' ? null : m.reason) ?? oldBoxText(m.reason),
+      reason: reasonText(m.reason),
     };
   }
   return { tone: 'wait', text: 'Waiting for the next run', reason: null };
-}
-
-/** A box a release behind refuses the call (`bad-call`). */
-function oldBoxText(code: string): string | null {
-  return code === 'bad-call' ? 'The box is a release behind: it takes no broadcast yet.' : null;
 }
 
 /** A box card's line on the Broadcast screen: its word on the newest

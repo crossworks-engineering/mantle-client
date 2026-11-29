@@ -64,8 +64,6 @@ describe('the marks', () => {
       reason: expect.stringMatching(/HTTPS/),
     });
     expect(markLine(b({}), 'b1')).toMatchObject({ tone: 'wait' });
-    const old = b({ b1: { reason: 'bad-call', tried: 'x' } });
-    expect(markLine(old, 'b1').reason).toMatch(/release behind/);
   });
 
   it('a box card shows its word on the newest broadcast it was sent', () => {

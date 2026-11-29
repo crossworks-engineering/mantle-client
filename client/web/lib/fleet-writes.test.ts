@@ -122,7 +122,6 @@ describe('fleet writes (phase 4)', () => {
     );
     expect(why('expired').text).toContain('dropped');
     expect(why('unreachable').text).toContain('Not confirmed');
-    expect(why('bad-call').text).toContain('a release behind');
     expect(why('http-429').text).toBe('Too many changes at once. Nothing was set. Send it again.');
     expect(why('refused').text).toBe('The box refused it. Nothing was set.');
     expect(why('error').text).toBe('The call failed. Nothing was set.');

@@ -108,8 +108,6 @@ export function answerText(a: FleetWriteAnswer): { tone: 'ok' | 'bad'; text: str
       return bad(`Not sent within an hour, so it was dropped.${NOTHING}`);
     case 'unreachable':
       return bad('The box did not answer. Not confirmed: the box may still have made the change.');
-    case 'bad-call':
-      return bad(`The box is a release behind and does not know this change.${NOTHING}`);
     case 'http-429':
       return bad(`Too many changes at once.${NOTHING} Send it again.`);
     case 'refused':
