@@ -56,19 +56,14 @@ export function AddPersonDialog({
   onOpenChange,
   email: fixedEmail,
   peopleBoxes,
-  older,
   onInvited,
-  onOlder,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The person's email, or null to type one. */
   email: string | null;
   peopleBoxes: readonly FleetPeopleBox[];
-  /** Boxes that answered bad-call to an invite: a release behind. */
-  older: ReadonlySet<string>;
   onInvited: (mark: InviteMark) => void;
-  onOlder: (boxId: string) => void;
 }) {
   const [typed, setTyped] = useState('');
   const [boxId, setBoxId] = useState('');
@@ -78,10 +73,7 @@ export function AddPersonDialog({
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
   const email = (fixedEmail ?? typed).trim().toLowerCase();
-  const targets = useMemo(
-    () => inviteTargets(email, peopleBoxes, older),
-    [email, peopleBoxes, older],
-  );
+  const targets = useMemo(() => inviteTargets(email, peopleBoxes), [email, peopleBoxes]);
   const available = targets.filter((t) => t.available);
   const chosen = available.find((t) => t.boxId === boxId) ?? null;
 
@@ -119,7 +111,6 @@ export function AddPersonDialog({
         setDone({ kind: 'made', invite: got, box: chosen.label });
       } else {
         const code = got ? (got.reason ?? null) : r.pending.length > 0 ? 'pending' : 'gone';
-        if (code === 'bad-call') onOlder(chosen.boxId);
         setDone({ kind: 'refused', text: inviteReasonText(code) });
       }
     } catch (err) {

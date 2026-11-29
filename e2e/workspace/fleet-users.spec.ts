@@ -565,12 +565,9 @@ test('add a person on 8 boxes to the ninth: the link once, then Invited, not joi
   );
 });
 
-test('add a person: a typed email; a refused box says why; an older box is then not offered', async ({
-  page,
-}) => {
+test('add a person: a typed email; a refused box says why', async ({ page }) => {
   const s = inviteState(api.fleet!);
   s.refusals[FLEET_BOX_B.id] = 'scope';
-  s.refusals[FLEET_BOX.id] = 'bad-call';
   await signIn(page, 'admin');
   await page.goto(USERS);
   await expect(people(page).getByRole('listitem').first()).toBeVisible();
@@ -588,19 +585,7 @@ test('add a person: a typed email; a refused box says why; an older box is then 
   await expect(dialog.getByText(/MANTLE_CONTROL_CENTER_SCOPE=none/)).toBeVisible();
   await shot(page, 'fleet-users-add-refused');
   await dialog.getByRole('button', { name: 'Done' }).click();
-  // Box A runs an older release: it answers bad-call, and is then not offered.
   await page.getByRole('main').getByRole('button', { name: 'Add a person' }).click();
-  await dialog.getByLabel('Email').fill('new.person@example.com');
-  await pick(page, dialog.getByRole('combobox', { name: 'Box' }), 'Box A');
-  await dialog.getByLabel('Your password').fill(SSO_PASSWORD);
-  await dialog.getByRole('button', { name: 'Send invite' }).click();
-  await expect(dialog.getByText(/older release\. Update the box/)).toBeVisible();
-  await dialog.getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('main').getByRole('button', { name: 'Add a person' }).click();
-  await dialog.getByLabel('Email').fill('new.person@example.com');
-  await expect(
-    dialog.getByRole('list', { name: 'Not available' }).getByText(/Box A:.*older release/),
-  ).toBeVisible();
   // A wrong password, and a banned email: said in the dialog.
   s.banned.push('banned.person@example.com');
   await dialog.getByLabel('Email').fill('banned.person@example.com');

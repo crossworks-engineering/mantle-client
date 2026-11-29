@@ -125,7 +125,7 @@ const boxOld: FleetPeopleBox = {
   lastOkAt: recent,
   lastReason: null,
   people: null,
-  peopleReason: 'bad-call',
+  peopleReason: 'unreachable',
   logins: [
     {
       id: 'c1',
@@ -329,7 +329,7 @@ describe('fleet people', () => {
       'MANTLE_CONTROL_CENTER_SCOPE',
     );
     expect(memberAnswerText(a('user', 'not-run', null, 'tool')).text).toBe(
-      'This box does not offer workspace_user_set to the Control Center yet (a box release, and the admin scope must include it). Nothing was set.',
+      'This box does not offer workspace_user_set to the Control Center (its admin scope must include it). Nothing was set.',
     );
     expect(boxLevel(a('user', 'not-run', null, 'scope'))).toBe(true);
     // Unknown is never "Nothing was set".
@@ -358,7 +358,7 @@ describe('fleet people', () => {
     ).toBe(
       '1 change made. 1 change refused by the box. 1 change not run: kept, to send again. 1 change not confirmed: the box may still make them.',
     );
-    expect(peopleReasonText(boxOld)).toContain('release before Fleet users');
+    expect(peopleReasonText(boxOld)).toContain('HTTPS');
     expect(peopleReasonText(boxA)).toBeNull();
   });
 

@@ -59,9 +59,6 @@ describe('the words', () => {
     expect(inviteReasonText('email-has-login')).toBe('This email already has a login on that box.');
     expect(inviteReasonText('email-was-client')).toMatch(/client login/);
     expect(inviteReasonText('scope')).toMatch(/MANTLE_CONTROL_CENTER_SCOPE=none/);
-    expect(inviteReasonText('bad-call')).toBe(
-      'This box runs an older release. Update the box, then try again.',
-    );
     expect(inviteReasonText('gone')).toMatch(/replaces/);
     expect(inviteReasonText('pending')).toMatch(/did not answer in time/);
     // A transport code reads as the admin channel's words.
@@ -94,16 +91,15 @@ describe('the words', () => {
 });
 
 describe('which boxes can take this person', () => {
-  it('a box with a login for the email, an old list or an older release is not available, with why', () => {
-    const t = inviteTargets('SAM.LEE@example.com', [A, B, C, D], new Set(['d']), NOW);
+  it('a box with a login for the email or an old list is not available, with why', () => {
+    const t = inviteTargets('SAM.LEE@example.com', [A, B, C, D], NOW);
     expect(t.map((x) => [x.label, x.available])).toEqual([
       ['Bravo', true],
+      ['Delta', true],
       ['Charlie', false],
-      ['Delta', false],
       ['Alpha', false],
     ]);
     expect(t.find((x) => x.label === 'Alpha')!.why).toBe('Has a login here.');
-    expect(t.find((x) => x.label === 'Delta')!.why).toMatch(/older release/);
     expect(t.find((x) => x.label === 'Charlie')!.why).toBeTruthy();
   });
 
@@ -117,7 +113,7 @@ describe('which boxes can take this person', () => {
     expect(canAddSomewhere({ email: 'sam.lee@example.com' }, boxes.slice(0, 8))).toBe(false);
   });
 
-  it('a box a release behind (ban list only) still counts its logins', () => {
+  it('a box with no people list (ban list only) still counts its logins', () => {
     const old = box('o', 'Old', [], {
       people: null,
       peopleReason: 'tool',

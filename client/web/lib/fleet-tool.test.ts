@@ -106,7 +106,7 @@ describe('fleet tool (the admin channel)', () => {
       'This box has not opened its admin tools to the Control Center (MANTLE_CONTROL_CENTER_SCOPE).',
     );
     expect(toolReasonText('tool', USERS_LIST_TOOL)).toBe(
-      'This box does not offer users_list to the Control Center yet (a box release, and the admin scope must include it).',
+      'This box does not offer users_list to the Control Center (its admin scope must include it).',
     );
     expect(toolReasonText('truncated')).toBe(
       "The box's list was too large or too slow to read in full; it shows no new list.",

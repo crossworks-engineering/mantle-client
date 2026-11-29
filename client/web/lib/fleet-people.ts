@@ -48,7 +48,8 @@ export type FleetPeople = {
   logins: FleetPeopleLogin[];
 };
 
-/** A box's login from the ban list: what a box a release behind still gives. */
+/** A box's login from the ban list: what a box with no people list still
+ *  gives. */
 export type FleetBanLogin = {
   id: string;
   email: string;
@@ -64,7 +65,7 @@ export type FleetPeopleBox = {
   label: string | null;
   lastOkAt: string | null;
   lastReason: string | null;
-  /** Null: no people list yet, or the box is a release behind. */
+  /** Null: no people list yet. */
   people: FleetPeople | null;
   peopleReason: string | null;
   /** The ban path's login list, only while `people` is null. */
@@ -222,7 +223,7 @@ export const PEOPLE_FILTERS = [
 export type PeopleFilter = (typeof PEOPLE_FILTERS)[number]['id'];
 
 /** Whether a person has not signed in for STALE_DAYS (never counts too).
- *  Only a person every box sent full facts for: a box a release behind
+ *  Only a person every box sent full facts for: a box with no people list
  *  sends no sign-in time. */
 export function isStale(p: Person, now: number = Date.now()): boolean {
   if (!p.full) return false;
@@ -708,7 +709,7 @@ export type BulkSkip = {
 
 /** Many people into (or out of) one workspace of one box, with one role:
  *  each login the person has on that box. Skipped: a person with no login
- *  there, the owner, a box a release behind, one already so, and a
+ *  there, the owner, a box with no people list, one already so, and a
  *  disabled or archived login given a role (taking it out is fine). */
 export function bulkPlan(
   people: readonly Person[],
@@ -760,7 +761,7 @@ export function bulkSkipText(s: BulkSkip): string {
     case 'same':
       return `${s.email}: already so.`;
     case 'old':
-      return `${s.email}: that box runs a release before Fleet users.`;
+      return `${s.email}: that box sent no people list.`;
     case 'disabled':
       return `${s.email}: disabled on that box, so it gets no workspace. Lift the ban or enable it first.`;
   }

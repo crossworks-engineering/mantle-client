@@ -146,9 +146,7 @@ export function toolReasonText(code: string | null, tool?: string): string {
     case 'scope':
       return 'This box has not opened its admin tools to the Control Center (MANTLE_CONTROL_CENTER_SCOPE).';
     case 'tool':
-      return `This box does not offer ${tool ?? 'this tool'} to the Control Center yet (a box release, and the admin scope must include it).`;
-    case 'bad-call':
-      return 'This box runs a release before Fleet users.';
+      return `This box does not offer ${tool ?? 'this tool'} to the Control Center (its admin scope must include it).`;
     case 'size':
       return 'The change was too large for one call.';
     case 'busy':

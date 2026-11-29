@@ -97,7 +97,7 @@ function PersonCard({
               ? `${person.memberships === 1 ? '1 workspace' : `${person.memberships} workspaces`} · ${
                   person.lastSignInAt ? `seen ${timeAgo(person.lastSignInAt)}` : 'never signed in'
                 }`
-              : 'A box runs a release before Fleet users'}
+              : 'A box sent no people list'}
           </ListCardMeta>
           <ListCardTags>
             {person.logins.slice(0, CARD_BOXES).map((l) => (
@@ -276,9 +276,8 @@ function People({ data, refresh }: { data: FleetOverview; refresh: () => void })
   const banWrite = useBanWrite(refresh);
   /** Add a person: the dialog's email (null: typed), or closed. */
   const [adding, setAdding] = useState<{ email: string | null } | null>(null);
-  /** This screen's invites (never a link), and the boxes a release behind. */
+  /** This screen's invites (never a link). */
   const [marks, setMarks] = useState<InviteMark[]>([]);
-  const [older, setOlder] = useState<Set<string>>(() => new Set());
   const filter: PeopleFilter = isFilter(filterParam) ? filterParam : 'all';
 
   const peopleBoxes = read.boxes;
@@ -462,7 +461,7 @@ function People({ data, refresh }: { data: FleetOverview; refresh: () => void })
               onBan={() => setBanning(selected)}
               onLift={(ban) => setLifting({ ban, emails: [selected.email] })}
               invites={openInvites.filter((m) => m.email === selected.email)}
-              canAdd={canAddSomewhere(selected, peopleBoxes, older)}
+              canAdd={canAddSomewhere(selected, peopleBoxes)}
               onAdd={() => setAdding({ email: selected.email })}
             />
           ) : (
@@ -476,9 +475,7 @@ function People({ data, refresh }: { data: FleetOverview; refresh: () => void })
         onOpenChange={(o) => !o && setAdding(null)}
         email={adding?.email ?? null}
         peopleBoxes={peopleBoxes}
-        older={older}
         onInvited={(m) => setMarks((now) => withMark(now, m))}
-        onOlder={(id) => setOlder((s) => new Set(s).add(id.toLowerCase()))}
       />
       {liftDialog}
     </>

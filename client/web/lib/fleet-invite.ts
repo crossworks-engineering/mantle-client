@@ -110,8 +110,6 @@ export function inviteReasonText(code: string | null | undefined): string {
       return 'The box did not take this email address.';
     case 'scope':
       return 'This box does not take user calls from the Control Center (MANTLE_CONTROL_CENTER_SCOPE=none).';
-    case 'bad-call':
-      return 'This box runs an older release. Update the box, then try again.';
     case 'key':
     case 'bad-reply':
       return 'The box answered, but the link could not be read. Make a new invite: it replaces this one.';
@@ -161,14 +159,12 @@ export type InviteTarget = {
 
 /**
  * Every linked box, for an invite of `email`: available when the box sent
- * a current people list, it holds no login with that email, and it did not
- * answer `bad-call` to an invite before (`older`). The others say why. A
- * box where the email is a login comes last.
+ * a current people list and it holds no login with that email. The others
+ * say why. A box where the email is a login comes last.
  */
 export function inviteTargets(
   email: string,
   boxes: readonly FleetPeopleBox[],
-  older: ReadonlySet<string> = new Set(),
   now: number = Date.now(),
 ): InviteTarget[] {
   const want = email.trim().toLowerCase();
@@ -178,9 +174,6 @@ export function inviteTargets(
       (b.people?.logins ?? b.logins ?? []).some((l) => l.email.trim().toLowerCase() === want) &&
       want !== '';
     if (has) return { boxId: b.id, label, available: false, why: 'Has a login here.' };
-    if (older.has(b.id.toLowerCase())) {
-      return { boxId: b.id, label, available: false, why: inviteReasonText('bad-call') };
-    }
     const why = peopleReasonText(b, now);
     if (why !== null) return { boxId: b.id, label, available: false, why };
     return { boxId: b.id, label, available: true, why: null };
@@ -193,9 +186,8 @@ export function inviteTargets(
 export function canAddSomewhere(
   person: Pick<Person, 'email'>,
   boxes: readonly FleetPeopleBox[],
-  older?: ReadonlySet<string>,
 ): boolean {
-  return inviteTargets(person.email, boxes, older).some((t) => t.available);
+  return inviteTargets(person.email, boxes).some((t) => t.available);
 }
 
 // --- the marks left after an invite -------------------------------------------------
