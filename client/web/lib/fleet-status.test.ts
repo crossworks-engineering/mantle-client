@@ -16,7 +16,7 @@ function healthyStatus(over: Record<string, unknown> = {}) {
   return {
     schema: 1,
     ts: '2026-11-13T09:00:00.000Z',
-    build: { version: '0.602.0', gitSha: 'abcdef1', buildTime: null },
+    build: { version: '0.712.38', gitSha: 'abcdef1', buildTime: null },
     process: { uptimeSec: 7200, heapUsedBytes: 100_000_000, rssBytes: 300_000_000 },
     host: {
       scope: 'host',
@@ -55,7 +55,7 @@ function healthyStatus(over: Record<string, unknown> = {}) {
 describe('parseBoxStatus', () => {
   it('keeps a healthy status as it is', () => {
     const b = parseBoxStatus(healthyStatus())!;
-    expect(b.build.version).toBe('0.602.0');
+    expect(b.build.version).toBe('0.712.38');
     expect(b.host.mem?.usedPct).toBe(25);
     expect(b.capacity?.zone).toBe('green');
     expect(b.logins?.member).toBe(4);
@@ -137,7 +137,7 @@ describe('remoteStatus', () => {
     expect(s.remote).toBe(true);
     expect(s.level('overview')).toBe('ok');
     expect(sectionStat('compute', s)).toBe('CPU 12% · memory 25% · disk 20%');
-    expect(sectionStat('version', s)).toBe('v0.602.0');
+    expect(sectionStat('version', s)).toBe('v0.712.38');
     expect(sectionStat('brain', s)).toBe('4% of split · 500 documents');
     expect(sectionStat('providers', s)).toBe('Outages not reported');
     expect(s.level('providers')).toBe('unknown');
@@ -195,7 +195,7 @@ describe('the health mark', () => {
   });
 
   it('shows the version only once known', () => {
-    expect(boxVersion(view())).toBe('v0.602.0');
+    expect(boxVersion(view())).toBe('v0.712.38');
     expect(boxVersion({ state: 'loading' })).toBeNull();
   });
 });
