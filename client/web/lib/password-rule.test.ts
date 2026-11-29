@@ -43,7 +43,7 @@ describe('the password rule, as a form shows it', () => {
     expect(passwordRuleError('Kettle-under-7', RULE)).toBeNull();
   });
 
-  it('holds a brain from before the rule to its 8 characters, and no more', () => {
+  it('holds a form to 8 characters while the rule is not known, and no more', () => {
     expect(passwordChecks('abcdefgh', OLD_RULE).map((c) => c.id)).toEqual(['length']);
     expect(passwordRuleError('abcdefgh', OLD_RULE)).toBeNull();
     expect(passwordRuleError('abcdefg', OLD_RULE)).toMatch(/at least 8/);

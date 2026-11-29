@@ -3,7 +3,7 @@
  * The brain's POST /api/auth/change-password serves every login, admin or
  * member, and changes the LOGIN's own credential. This browser stays signed
  * in; every OTHER session of the login (other browsers, the phone app, any
- * connected client) is signed out (brains after v0.232.305).
+ * connected client) is signed out.
  *
  * Its answers do not fit `apiFetch`: a wrong current password is a 401, and
  * `apiFetch` reads every 401 as a dead session and sends the browser to
@@ -14,15 +14,14 @@
 
 import { OLD_RULE, passwordRuleError, type PasswordRule } from './password-rule';
 
-/** A brain from before the 2026-11 rule: 8 characters. A form takes the
- *  brain's own rule (usePasswordRule) when it has one. */
-export const MIN_PASSWORD = OLD_RULE.min;
 export const MAX_PASSWORD = 1024;
 
 export type PasswordForm = { current: string; next: string; confirm: string };
 export type PasswordErrors = Partial<Record<keyof PasswordForm, string>>;
 
-/** The same rules the brain applies, checked before anything is sent. */
+/** The same rules the brain applies, checked before anything is sent. A form
+ *  passes the brain's own rule (usePasswordRule); OLD_RULE while it is not
+ *  known. */
 export function validatePasswordForm(
   f: PasswordForm,
   rule: PasswordRule = OLD_RULE,

@@ -17,7 +17,7 @@ describe('inviteLink', () => {
     expect(inviteLink('https://app.example.com', '/invite?code=AbC23xyz')).toBe(
       'https://app.example.com/invite?code=AbC23xyz',
     );
-    // Brains with the client logins audit fixes: the code in the fragment.
+    // The brain's own link: the code in the fragment.
     expect(inviteLink('https://app.example.com', '/invite#code=AbC23xyz')).toBe(
       'https://app.example.com/invite#code=AbC23xyz',
     );
@@ -110,7 +110,7 @@ describe('validateInviteForm', () => {
     expect(validateInviteForm({ ...ok, code: '   ' }).code).toBeDefined();
   });
 
-  it('needs at least 8 characters on a brain from before the rule', () => {
+  it('needs at least 8 characters while the rule is not known', () => {
     expect(validateInviteForm({ ...ok, password: 'short77', confirm: 'short77' }).password).toMatch(
       /at least 8/,
     );

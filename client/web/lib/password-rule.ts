@@ -1,10 +1,8 @@
 /**
  * The rule a new password must meet, as the brain says it (GET
- * /api/auth/bootstrap-state `passwordRule`, brains from 2026-11), and what a
- * form shows as the person types. The brain stays the judge: a form only says
- * early what the brain would refuse, and the common-password list is the
- * brain's alone. A brain from before the field sends no rule; its rule was
- * 8 characters, so that is what a form holds then.
+ * /api/auth/bootstrap-state `passwordRule`), and what a form shows as the
+ * person types. The brain stays the judge: a form only says early what the
+ * brain would refuse, and the common-password list is the brain's alone.
  */
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
@@ -15,14 +13,15 @@ import { apiFetch } from '@mantle/web-ui/api-fetch';
 export type PasswordRule = {
   min: number;
   commonList: boolean;
-  /** Most UTF-8 bytes. Absent from a brain before 2026-11. */
+  /** Most UTF-8 bytes. */
   maxBytes?: number;
   /** Kinds of character needed below `passphrase` characters. */
   kinds?: number;
   passphrase?: number;
 };
 
-/** A brain from before the rule field: 8 characters, no list. */
+/** What a form holds while the brain's rule is not known (it loads, or the
+ *  read failed): 8 characters, no list. */
 export const OLD_RULE: PasswordRule = { min: 8, commonList: false };
 
 /** Which of the four kinds `password` uses: small letters (and letters of a
@@ -93,16 +92,16 @@ export function passwordStrength(password: string): PasswordStrength {
   return { score, label: LABELS[score] };
 }
 
-/** The rule in force on this brain, or null while it loads. */
+/** The rule in force on this brain, or null while it loads or when the read
+ *  failed. */
 export function usePasswordRule(): PasswordRule | null {
   const q = useQuery({
     queryKey: ['auth-bootstrap-state'],
     queryFn: () =>
-      apiFetch<{ firstRun: boolean; setupCodeRequired?: boolean; passwordRule?: PasswordRule }>(
+      apiFetch<{ firstRun: boolean; setupCodeRequired: boolean; passwordRule: PasswordRule }>(
         '/api/auth/bootstrap-state',
       ),
     staleTime: 5 * 60_000,
   });
-  if (q.isPending) return null;
-  return q.data?.passwordRule ?? OLD_RULE;
+  return q.data?.passwordRule ?? null;
 }

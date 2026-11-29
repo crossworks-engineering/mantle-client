@@ -13,10 +13,10 @@
 import type { MemberInviteRow } from '@mantle/client-types';
 import { formerClientText } from './login-refusals';
 import { readLinkCode } from './link-code';
-import { MAX_PASSWORD, MIN_PASSWORD } from './member-password';
+import { MAX_PASSWORD } from './member-password';
 import { OLD_RULE, passwordRuleError, type PasswordRule } from './password-rule';
 
-export { MAX_PASSWORD, MIN_PASSWORD };
+export { MAX_PASSWORD };
 
 /** The invites route (GET, POST; DELETE /:id). Kept under Team admin's
  *  old name by the W5c brain contract: one constant, so a move is one line. */
@@ -29,8 +29,7 @@ export const invitePath = (id: string) => `${INVITES_PATH}/${encodeURIComponent(
 export const INVITE_LIFETIME_HOURS = 72;
 
 /** The link an admin shares: the client's own origin plus the brain's
- *  `linkPath` (`/invite#code=…`; `/invite?code=…` from brains before the
- *  client logins audit fixes). */
+ *  `linkPath` (`/invite#code=…`). */
 export function inviteLink(origin: string, linkPath: string): string {
   const path = linkPath.startsWith('/') ? linkPath : `/${linkPath}`;
   return `${origin.replace(/\/+$/, '')}${path}`;
