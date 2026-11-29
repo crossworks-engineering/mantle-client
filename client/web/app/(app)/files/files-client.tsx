@@ -52,8 +52,7 @@ import { useFileSearch } from './use-file-search';
 import { useWorkspaceJump, WorkspaceHitTag } from '@/components/workspaces/workspace-hit-tag';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { CreateFileDialog, CreateFolderDialog, RenameDialog } from './files-dialogs';
-import { RunPipelineDialog, useRunRouteGone } from './run-pipeline-dialog';
-import { showRunEntry } from '@/lib/pipeline-run';
+import { RunPipelineDialog } from './run-pipeline-dialog';
 import {
   droppedTree,
   folderUploadNotice,
@@ -300,8 +299,6 @@ function FilesView({
   // ride along with the kind that needs them.
   const [dialog, setDialog] = useState<FilesDialog>(null);
   const closeDialog = (kind: FilesDialogKind) => setDialog((d) => dismissDialog(d, kind));
-  // The Run entry of the tree's menus hides for the session after a 404.
-  const runGone = useRunRouteGone();
   // Narrowed once here rather than at each of its six reads below.
   const cascade = dialog?.kind === 'cascade' ? dialog : null;
   // P4: the Details sheet of one file (list, grid or tree), and the legend
@@ -824,7 +821,7 @@ function FilesView({
                         onSelect={() => fileHistory.open({ id: item.id, filename: item.title })}
                       />
                     ) : null}
-                    {showRunEntry(itemAccess(item).edit, runGone) ? (
+                    {itemAccess(item).edit ? (
                       <DropdownMenuItem
                         onSelect={() =>
                           setDialog({
@@ -867,7 +864,7 @@ function FilesView({
                   </>
                 )}
                 folderActions={(f) =>
-                  showRunEntry(itemAccess(f).edit, runGone) ? (
+                  itemAccess(f).edit ? (
                     <DropdownMenuItem
                       onSelect={() =>
                         setDialog({

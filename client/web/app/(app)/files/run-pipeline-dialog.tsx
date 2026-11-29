@@ -6,7 +6,7 @@
  * opens with the dry run, shows the choices of the answer with their counts,
  * and runs the one the person picks. The receipt says queued, not done.
  */
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { ApiError, apiSend } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Label } from '@mantle/web-ui/ui/label';
@@ -35,27 +35,12 @@ import {
   postRun,
   refusedText,
   resultLine,
-  rereadRouteGone,
-  runRouteGone,
   skipLines,
-  subscribeRereadRouteGone,
-  subscribeRunRouteGone,
   type PipelineRunAnswer,
   type PipelineRunBody,
   type RunStep,
   type RunTarget,
 } from '@/lib/pipeline-run';
-
-/** Whether the run route is gone for this session (a 404). */
-export function useRunRouteGone(): boolean {
-  return useSyncExternalStore(subscribeRunRouteGone, runRouteGone, () => false);
-}
-
-/** Whether the re-read route is gone for this session (a 404). The flag is
- *  the module's on both sides, so a render test can read it too. */
-export function useRereadRouteGone(): boolean {
-  return useSyncExternalStore(subscribeRereadRouteGone, rereadRouteGone, rereadRouteGone);
-}
 
 /** Run a pipeline on a file or a folder of Files. */
 export function RunPipelineDialog({
@@ -86,8 +71,7 @@ export function RunPipelineDialog({
  * The one Run dialog, fed by one route (`post`): the run of Files, or the
  * re-read of Settings > Pipelines. Each open (a new `openKey`) asks first
  * with the dry run; Run and "Run the next" send only the bodies of
- * applyBody and nextBody. A 404 closes it (the caller's `post` marks the
- * route gone). `onRan` is told after each run.
+ * applyBody and nextBody. `onRan` is told after each run.
  */
 export function RunDialog({
   openKey,
@@ -125,7 +109,6 @@ export function RunDialog({
       })
       .catch((err: unknown) => {
         if (cancelled) return;
-        if (err instanceof ApiError && err.status === 404) return onOpenChange(false);
         setStep({ step: 'error', message: err instanceof ApiError ? err.message : String(err) });
       });
     return () => {

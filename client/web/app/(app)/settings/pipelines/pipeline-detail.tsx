@@ -39,7 +39,7 @@ import { ToggleList } from '@/components/toggle-list';
 import { useWorkspaces } from '@/components/workspaces/workspace-queries';
 import { fileHitsOnly, searchUrl } from '@/app/(app)/files/use-file-search';
 import type { FileSearchHit } from '@/app/(app)/files/files-shared';
-import { RunDialog, useRereadRouteGone } from '@/app/(app)/files/run-pipeline-dialog';
+import { RunDialog } from '@/app/(app)/files/run-pipeline-dialog';
 import { RUN_LIMIT, postReread, rereadRefusedText } from '@/lib/pipeline-run';
 import {
   NOTHING_WRITTEN,
@@ -178,11 +178,10 @@ function Overview({ row }: { row: PipelineRow }) {
  *  "current" is the row's own version; "older" is the server's number. */
 function RunsAndVersions({ row, stats }: { row: PipelineRow; stats: PipelineStats }) {
   const queryClient = useQueryClient();
-  const gone = useRereadRouteGone();
   const [reread, setReread] = useState(false);
   const lines = versionLines(row.version, stats.versions);
   const older = olderText(row.older);
-  const label = gone || !canChange(row) ? null : rereadLabel(row.older);
+  const label = canChange(row) ? rereadLabel(row.older) : null;
   return (
     <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
       <p>

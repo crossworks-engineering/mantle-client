@@ -2,7 +2,7 @@
  * The Run button of Files: run a built-in pipeline on one file or a folder
  * (mantle docs/pipelines.md, "Run on demand"). The brain answers
  * POST /api/files/files/:id/run and POST /api/files/folders/:id/run with a
- * `PipelineRunAnswer`; an older brain has no such route (404). The re-read
+ * `PipelineRunAnswer`. The re-read
  * of a pipeline's older files (Settings > Pipelines,
  * POST /api/pipelines/:id/reread) gives the same answer, with one choice,
  * and runs in the same dialog.
@@ -134,64 +134,15 @@ export function skipLines(result: PipelineRunAnswer): string[] {
     .map(([w, n]) => skipText(w, n));
 }
 
-/**
- * An older brain has no run route (nor re-read route): after its first 404
- * the entry hides for the rest of the session. One flag per route, and who
- * listens to it.
- */
-function sessionFlag() {
-  let on = false;
-  const listeners = new Set<() => void>();
-  return {
-    get: (): boolean => on,
-    mark: (): void => {
-      if (on) return;
-      on = true;
-      for (const l of listeners) l();
-    },
-    subscribe: (l: () => void): (() => void) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    /** Tests only: a fresh session. */
-    reset: (): void => {
-      on = false;
-    },
-  };
-}
-
-const runGone = sessionFlag();
-export const runRouteGone = runGone.get;
-export const markRunRouteGone = runGone.mark;
-export const subscribeRunRouteGone = runGone.subscribe;
-export const resetRunRouteGone = runGone.reset;
-
-const rereadGone = sessionFlag();
-export const rereadRouteGone = rereadGone.get;
-export const markRereadRouteGone = rereadGone.mark;
-export const subscribeRereadRouteGone = rereadGone.subscribe;
-export const resetRereadRouteGone = rereadGone.reset;
-
-/** Whether the Run entry shows: the item's own edit right, and a brain that
- *  has the route (`gone`: runRouteGone). No other rule. */
-export function showRunEntry(mayEdit: boolean, gone: boolean): boolean {
-  return mayEdit && !gone;
-}
-
 type Send = (path: string, method: 'POST', body: object) => Promise<unknown>;
 
-/** One call of the run route. A 404 marks the route gone, then throws on. */
+/** One call of the run route. */
 export async function postRun(
   target: Pick<RunTarget, 'kind' | 'id'>,
   body: PipelineRunBody,
   send: Send,
 ): Promise<PipelineRunAnswer> {
-  try {
-    return (await send(runPath(target), 'POST', body)) as PipelineRunAnswer;
-  } catch (err) {
-    if ((err as { status?: unknown } | null)?.status === 404) markRunRouteGone();
-    throw err;
-  }
+  return (await send(runPath(target), 'POST', body)) as PipelineRunAnswer;
 }
 
 export function rereadPath(pipelineId: string): string {
@@ -209,18 +160,13 @@ export function rereadBody(body: PipelineRunBody): PipelineRereadBody {
   return out;
 }
 
-/** One call of the re-read route. A 404 marks the route gone, then throws on. */
+/** One call of the re-read route. */
 export async function postReread(
   pipelineId: string,
   body: PipelineRunBody,
   send: Send,
 ): Promise<PipelineRunAnswer> {
-  try {
-    return (await send(rereadPath(pipelineId), 'POST', rereadBody(body))) as PipelineRunAnswer;
-  } catch (err) {
-    if ((err as { status?: unknown } | null)?.status === 404) markRereadRouteGone();
-    throw err;
-  }
+  return (await send(rereadPath(pipelineId), 'POST', rereadBody(body))) as PipelineRunAnswer;
 }
 
 /** Why the re-read refuses a choice, in plain words. */

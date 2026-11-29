@@ -1,13 +1,12 @@
 /**
  * The Run dialog of Files (lib/pipeline-run.ts): it renders a fixed dry run
  * with its choices and counts; Run sends `apply` with the picked pipeline
- * and only after a dry run on screen; a busy answer shows no Run button; a
- * 404 hides the entry for the session; `next` shows "Run the next" and sends
- * `after`.
+ * and only after a dry run on screen; a busy answer shows no Run button;
+ * `next` shows "Run the next" and sends `after`.
  */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   DRY_RUN_BODY,
   RUN_BUSY,
@@ -20,13 +19,8 @@ import {
   postRun,
   rereadBody,
   rereadRefusedText,
-  rereadRouteGone,
-  resetRereadRouteGone,
-  resetRunRouteGone,
   resultLine,
   runPath,
-  runRouteGone,
-  showRunEntry,
   skipLines,
   skipText,
   type PipelineRunAnswer,
@@ -77,11 +71,6 @@ const view = (step: RunStep, pick: string | null = null, refused?: (word: string
       refused,
     }),
   );
-
-afterEach(() => {
-  resetRunRouteGone();
-  resetRereadRouteGone();
-});
 
 describe('the Run dialog', () => {
   it('renders a fixed dry run: each choice of the answer with its count', () => {
@@ -176,25 +165,6 @@ describe('the Run dialog', () => {
     expect(nextBody(done)).toEqual({ apply: true, pipeline: 'site-tags', after: 'n-100' });
     expect(nextBody({ step: 'shown', dry: { ...DRY, next: 'n-100' } })).toBeNull();
   });
-
-  it('a 404 hides the entry for the session', async () => {
-    expect(showRunEntry(true, runRouteGone())).toBe(true);
-    const gone = async () => {
-      throw Object.assign(new Error('Not found'), { status: 404 });
-    };
-    await expect(postRun({ kind: 'file', id: 'a-1' }, DRY_RUN_BODY, gone)).rejects.toThrow();
-    expect(runRouteGone()).toBe(true);
-    expect(showRunEntry(true, runRouteGone())).toBe(false);
-    // Another refusal leaves the entry.
-    resetRunRouteGone();
-    const refused = async () => {
-      throw Object.assign(new Error('No'), { status: 400 });
-    };
-    await expect(postRun({ kind: 'file', id: 'a-1' }, DRY_RUN_BODY, refused)).rejects.toThrow();
-    expect(runRouteGone()).toBe(false);
-    // The entry follows the item's own edit right and nothing else.
-    expect(showRunEntry(false, false)).toBe(false);
-  });
 });
 
 /** A fixed dry run of POST /api/pipelines/:id/reread: one choice, the older
@@ -264,14 +234,5 @@ describe('the re-read of the older files, in the same dialog', () => {
     const t = text(view({ step: 'shown', dry: { ...REREAD, busy: true } }, 'drawing-cad'));
     expect(t).toContain(RUN_BUSY);
     expect(t).not.toContain('Run pipeline');
-  });
-
-  it('a 404 marks the re-read route gone for the session, and not the run route', async () => {
-    const gone = async () => {
-      throw Object.assign(new Error('Not found'), { status: 404 });
-    };
-    await expect(postReread('drawing-cad', DRY_RUN_BODY, gone)).rejects.toThrow();
-    expect(rereadRouteGone()).toBe(true);
-    expect(runRouteGone()).toBe(false);
   });
 });

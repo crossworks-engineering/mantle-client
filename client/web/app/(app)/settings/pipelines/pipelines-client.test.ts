@@ -13,7 +13,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastProvider } from '@mantle/web-ui/ui/toast';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { markRereadRouteGone, resetRereadRouteGone } from '@/lib/pipeline-run';
 import {
   COUNTS_PARTIAL,
   NOTHING_WRITTEN,
@@ -429,8 +428,6 @@ const STATS: PipelineStats = {
 const M8: PipelineRow = { ...READER, version: '1.1.0', files: 163, older: 43, ...STATS };
 
 describe('Settings > Pipelines, an M8 server: description, runs, versions', () => {
-  afterEach(() => resetRereadRouteGone());
-
   it('the description shows on the card, cut to two lines', () => {
     const list: PipelineList = { ...LIST, pipelines: [M8, AFTER] };
     const card = cards(panes(screen(list)).list)[0]!;
@@ -471,14 +468,6 @@ describe('Settings > Pipelines, an M8 server: description, runs, versions', () =
     expect(uncounted).not.toContain('older files again');
     const one = text(render(createElement(PipelineDetail, { row: { ...M8, older: 1 } })));
     expect(one).toContain('Read the 1 older file again');
-  });
-
-  it('a 404 of the re-read route hides the button for the session', () => {
-    markRereadRouteGone();
-    const t = text(render(createElement(PipelineDetail, { row: M8 })));
-    expect(t).not.toContain('older files again');
-    // The numbers stay: only the button goes.
-    expect(t).toContain('40 files read with 1.0.0 (older)');
   });
 
   it('a row with no versions (a server before M8) shows none of the new parts', () => {
@@ -654,7 +643,7 @@ describe('Settings > Pipelines, own pipelines (P3-3)', () => {
   });
 
   it('a row with files not on disk: a quiet mark on its card, its line, and Write the files again', () => {
-    const gone = { ...OWN, problem: NOT_ON_DISK };
+    const gone = { ...OWN, problem: NOT_ON_DISK, problemCode: 'not-on-disk' as const };
     const { list, detail } = panes(
       screen({ ...LIST, pipelines: [READER, gone] }, 'selected=lx9-logger'),
     );

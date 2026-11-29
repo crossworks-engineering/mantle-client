@@ -37,8 +37,8 @@ import { FileDataView } from './file-data';
 import { ExtractionNote } from './extraction-badge';
 import type { FileExtraction } from './files-shared';
 import { readDbView, withDbView } from './file-data-model';
-import { RunPipelineDialog, useRunRouteGone } from './run-pipeline-dialog';
-import { showRunEntry, type RunTarget } from '@/lib/pipeline-run';
+import { RunPipelineDialog } from './run-pipeline-dialog';
+import type { RunTarget } from '@/lib/pipeline-run';
 import { detailsFallback, FileDetailsSheet } from './file-details';
 import { useReindex } from './file-reindex-ui';
 import { FileStatusBadge } from './file-status-badge';
@@ -110,10 +110,8 @@ export function FileEditor({
   const [mode, setMode] = useState<Mode>('split');
   const [renaming, setRenaming] = useState(false);
   const [renameDraft, setRenameDraft] = useState('');
-  // Run a pipeline on this file (run-pipeline-dialog.tsx); hidden for the
-  // session once the brain answers its route 404.
+  // Run a pipeline on this file (run-pipeline-dialog.tsx).
   const [runTarget, setRunTarget] = useState<RunTarget | null>(null);
-  const runGone = useRunRouteGone();
   // The Details sheet (file-details.tsx), from the header's Info slot.
   const [detailsOpen, setDetailsOpen] = useState(false);
   // Read it again (P5): the whole pipeline.
@@ -392,7 +390,7 @@ export function FileEditor({
                 },
               ]
             : []),
-          ...(showRunEntry(canEdit, runGone)
+          ...(canEdit
             ? [
                 {
                   key: 'run',
