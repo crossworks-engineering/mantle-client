@@ -1,7 +1,6 @@
 /**
  * What the messenger says outside the Chats screen (Messenger V1 Phase 2,
- * M3): the rail's one count, whether the brain has a messenger at all, and
- * when a new message pops (a toast in the app, an OS notice from the desktop
+ * M3): the rail's one count, and when a new message pops (a toast in the app, an OS notice from the desktop
  * shell while the window is hidden). The pure half; pinned by
  * notify.test.ts.
  */
@@ -16,21 +15,6 @@ import { authorVia } from './format';
  */
 export function liveStreamWanted(s: { visible: boolean; desktop: boolean }): boolean {
   return s.visible || s.desktop;
-}
-
-/**
- * Whether this brain has the messenger: GET /api/messenger/unread answers
- * 404 on a brain before it (the Chats entry hides, nothing live runs);
- * anything else that fails says nothing yet (the entry stays, the live
- * parts keep running).
- */
-export function messengerAvailability(q: {
-  data?: unknown;
-  error?: unknown;
-}): 'yes' | 'no' | 'unknown' {
-  if (q.data !== undefined) return 'yes';
-  const status = (q.error as { status?: unknown } | null | undefined)?.status;
-  return status === 404 ? 'no' : 'unknown';
 }
 
 /** The rail's one count: people chats, groups and the assistant replies (the

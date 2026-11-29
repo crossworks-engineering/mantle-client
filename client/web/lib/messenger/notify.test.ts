@@ -1,27 +1,16 @@
 /**
- * The messenger outside the Chats screen: the rail count, the 404 that hides
- * the entry, and when a message pops.
+ * The messenger outside the Chats screen: the rail count, and when a message
+ * pops.
  */
 import { describe, expect, it } from 'vitest';
 import {
   liveStreamWanted,
-  messengerAvailability,
   noticeRoute,
   noticeText,
   openChatId,
   railCount,
   shouldPop,
 } from './notify';
-
-describe('messengerAvailability', () => {
-  it('a 404 from /unread means no messenger on this brain', () => {
-    expect(messengerAvailability({ data: { total: 0 } })).toBe('yes');
-    expect(messengerAvailability({ error: { status: 404 } })).toBe('no');
-    expect(messengerAvailability({ error: { status: 500 } })).toBe('unknown');
-    expect(messengerAvailability({ error: new Error('offline') })).toBe('unknown');
-    expect(messengerAvailability({})).toBe('unknown');
-  });
-});
 
 describe('railCount', () => {
   it('is the brain total: people, groups and assistant replies', () => {

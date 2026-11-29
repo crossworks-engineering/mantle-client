@@ -5,9 +5,7 @@
  * once by the shell for every login with a chat:
  *
  * - `useMessengerUnread()` reads GET /api/messenger/unread, the rail's one
- *   count (people, groups and assistant replies). A 404 means the brain has
- *   no messenger: the Chats entry hides (sidebar-nav.tsx) and nothing else
- *   here runs.
+ *   count (people, groups and assistant replies).
  * - `MessengerShell` keeps the live connection (`MessengerLiveSync`) while
  *   the tab is visible (a background browser tab gives the brain's
  *   per-login stream slot back; the desktop window keeps it), pops a toast
@@ -58,30 +56,26 @@ const NOTICE_LIST_FRESH_MS = 30_000;
 const SHOWN_KEEP = 200;
 
 export function MessengerShell() {
-  const { available, total } = useMessengerUnread();
-  // Only a 404 says there is no messenger; a failed count (a blip, a 500)
-  // keeps the live parts running.
-  const on = available !== 'no';
+  const { total } = useMessengerUnread();
   const visible = useDocumentVisible();
   const [desktop, setDesktop] = useState(false);
   useEffect(() => setDesktop(!!desktopShell()), []);
-  const live = on && liveStreamWanted({ visible, desktop });
+  const live = liveStreamWanted({ visible, desktop });
   const bubbleMode = useBubbleMode();
   // Switched off: no cards wait for the day it is switched on again.
   useEffect(() => {
     if (bubbleMode === 'off') clearBubbles();
   }, [bubbleMode]);
 
-  // The desktop shell's badge follows the count, and clears when this
-  // window stops counting (signed out, no messenger).
+  // The desktop shell's badge follows the count (0 until it is read), and
+  // clears when this window stops counting (signed out).
   useEffect(() => {
     const shell = desktopShell();
     if (!shell) return;
-    shell.setBadge(available === 'yes' ? total : 0);
-  }, [available, total]);
+    shell.setBadge(total);
+  }, [total]);
   useEffect(() => () => desktopShell()?.setBadge(0), []);
 
-  if (!on) return null;
   return (
     <>
       <MessengerLiveSync enabled={live} />

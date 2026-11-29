@@ -35,7 +35,6 @@ import {
 import { holdsAdminSeat, navWithAreas } from '@/lib/workspaces';
 import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces';
 import { useMessengerUnread } from '@/components/messenger/use-messenger-unread';
-import { withChats } from '@/lib/messenger/nav';
 import { useSsoSetupShown } from '@/lib/use-sso-setup-shown';
 import { withCompanySignIn } from '@/lib/sso-setup';
 import { useFleetShown } from '@/lib/use-fleet-shown';
@@ -99,9 +98,8 @@ export function SidebarNav({
   // area: holdsAdminSeat; nav-scope.ts, railGroups): a member sees what it
   // may open, flat, under its Favorites.
   const scoped = holdsAdminSeat(areas);
-  // Chats (Messenger V1 Phase 2): hidden when the brain answers its unread
-  // count with 404, else with that count, the one sum of people, groups and
-  // assistant replies.
+  // Chats (Messenger V1 Phase 2): its badge is the unread count, the one sum
+  // of people, groups and assistant replies.
   const messenger = useMessengerUnread();
   // Company sign-in: only while the brain says the mode is on.
   const ssoSetupShown = useSsoSetupShown(areas);
@@ -118,12 +116,7 @@ export function SidebarNav({
   const scopes = navScopes(fleetShown);
   const groups: NavGroup[] = withFleet(
     withCompanySignIn(
-      withChats(
-        withSecrets(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), secretsShown),
-        // Hidden only on a 404: a count still loading (or failing) leaves the
-        // entry where it is, so the rows below it do not jump.
-        messenger.available !== 'no',
-      ),
+      withSecrets(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), secretsShown),
       ssoSetupShown,
     ),
     fleetShown,
