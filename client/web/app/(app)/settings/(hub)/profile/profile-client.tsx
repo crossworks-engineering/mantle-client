@@ -224,9 +224,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
       return;
     }
     // Builder pins ride along ONLY when this session changed them ({} = clear;
-    // an omitted key leaves the server's copy alone). An old brain's schema
-    // isn't strict here, so when it strips the key the pins are lost — but
-    // only a save that deliberately edited them can lose them now.
+    // an omitted key leaves the server's copy alone).
     const seedNow = avatar?.seed ?? '';
     const seedChanged = seedNow !== savedAvatarSeed.current;
     const partsNow = JSON.stringify(avatar?.parts ?? {});
