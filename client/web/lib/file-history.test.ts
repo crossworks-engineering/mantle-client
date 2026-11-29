@@ -71,7 +71,7 @@ describe('historyRows', () => {
 });
 
 describe('history mark', () => {
-  it('shows for one or more versions only; none from an older brain', () => {
+  it('shows for one or more versions only; none with no count', () => {
     expect(hasHistory(2)).toBe(true);
     expect(hasHistory(0)).toBe(false);
     expect(hasHistory(undefined)).toBe(false);
@@ -87,7 +87,7 @@ describe('history mark', () => {
 });
 
 describe('history errors', () => {
-  it('a 404 on the list means a brain without history', () => {
+  it('a 404 on the list: the file is gone or not readable', () => {
     expect(historyLoadError(new ApiError('not found', 404))).toBe(HISTORY_GONE);
   });
   it('a 403 on restore says the login may look but not restore', () => {

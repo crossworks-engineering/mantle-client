@@ -5,8 +5,8 @@ import { hasHistory, historyMarkLabel } from '@/lib/file-history';
 /**
  * The small mark of a file that has earlier versions (file history): a muted
  * clock with the count, by the name or on the meta line. Nothing for none,
- * and nothing from a brain before file history (no count on its rows). It
- * stays off the file icon, where the status badge sits.
+ * or for a row with no count (an upload answer). It stays off the file icon,
+ * where the status badge sits.
  */
 export function HistoryMark({
   versions,

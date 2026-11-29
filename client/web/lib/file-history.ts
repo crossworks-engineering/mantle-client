@@ -8,9 +8,6 @@
  * for whoever reads the file; restore and delete only when the brain says
  * `rights.mayRestore` (an Admin, or a Moderator of the file's workspace or
  * of a workspace that holds it). The brain checks again.
- *
- * A brain from before file history sends no `versions` on its rows (no
- * mark, no History entry) and answers the history route 404.
  */
 import { ApiError } from '@mantle/web-ui/api-fetch';
 import type { TreeItem } from '@mantle/web-ui/types/tree';
@@ -61,7 +58,7 @@ export const versionDownloadPath = (fileId: string, versionId: string) =>
 export const historyKey = (fileId: string) => ['files', 'history', fileId] as const;
 
 /** A tree row's version count (the brain's TreeItem.versions, files only);
- *  undefined from a brain before file history. */
+ *  undefined for a row without one. */
 export function treeItemVersions(item: TreeItem): number | undefined {
   const v = (item as TreeItem & { versions?: unknown }).versions;
   return typeof v === 'number' ? v : undefined;
@@ -141,9 +138,10 @@ export function historyRows(file: HistoryFile, versions: readonly FileVersion[])
 
 export const HISTORY_EMPTY =
   'No earlier versions. When a new file with the same name is uploaded here and you choose Override, the old one is kept here.';
-export const HISTORY_GONE = 'History is not available on this brain';
+export const HISTORY_GONE = 'This file is gone, or you cannot read it.';
 
-/** Why the list could not be read: an older brain (404) or anything else. */
+/** Why the list could not be read: the file is not found for this login
+ *  (404), or anything else. */
 export function historyLoadError(err: unknown): string {
   if (err instanceof ApiError && err.status === 404) return HISTORY_GONE;
   return err instanceof Error && err.message ? err.message : 'Could not load the history.';
