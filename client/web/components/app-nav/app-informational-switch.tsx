@@ -22,8 +22,7 @@ import type { AppDetail } from '@mantle/client-types';
  * so it asks no confirm. One PATCH of the owner app route; the cached app
  * detail takes the answer in place (never a refetch, which would re-sync
  * the editor's source tree), and the app's Access panel loads again. Shown
- * only by a brain that knows the flag: a brain before C6 sends no
- * `dataReadOnly`.
+ * only when the app detail carries `dataReadOnly`.
  */
 export function AppInformationalSwitch({ app }: { app: AppDetail }) {
   const qc = useQueryClient();

@@ -27,8 +27,8 @@ export function AvatarWithLevel({
   containerStyle,
   badgeClassName,
 }: {
-  /** Experience level to badge. Absent/null (an older brain, or data not
-   *  loaded yet) renders the plain avatar — never a fake "1". */
+  /** Experience level to badge. Absent/null (data not loaded yet) renders
+   *  the plain avatar — never a fake "1". */
   level?: number | null;
   /** Tooltip explaining the level (turns, tool successes, …). */
   title?: string;

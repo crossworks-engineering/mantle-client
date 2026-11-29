@@ -6,7 +6,7 @@ const app = (extra: Record<string, unknown>) =>
   ({ audience: 'admin', ...extra }) as unknown as AppDetail;
 
 describe('hasAppSettings', () => {
-  it('is false for an older brain that sends none of the flags', () => {
+  it('is false for an app that carries none of the flags', () => {
     expect(hasAppSettings(app({}))).toBe(false);
   });
 
@@ -23,7 +23,7 @@ describe('hasAppSettings', () => {
   });
 
   it('is true when Trust its tools has something to say', () => {
-    expect(hasAppSettings(app({ authorLevel: 'team' }))).toBe(true);
+    expect(hasAppSettings(app({ authorLevel: 'team', authorCeilingSeen: true }))).toBe(true);
     expect(hasAppSettings(app({ authorLevel: 'admin', authorCeilingSeen: true }))).toBe(true);
   });
 });

@@ -3,8 +3,7 @@
  * what the VIEWER may do with the app's data. The brain works it out per
  * viewer with its db brokers' own rule and sends it as `dataAccess` on
  * every app list (the sidebar, the member and client launchers, a member's
- * own apps); this file only maps it to words. It never derives the rule. A
- * brain that sends no field gets no pill.
+ * own apps); this file only maps it to words. It never derives the rule.
  *
  * `AppDataAccess` mirrors the brain's `@mantle/client-types/app-nav` type;
  * it lives here until the contract pin carries it.
@@ -38,8 +37,8 @@ export const APP_MCP_PILL: AppPill = {
   tone: 'info',
 };
 
-/** The data pill for an app as the brain sent it, or null (an older brain,
- *  or a value this client does not know). */
+/** The data pill for an app as the brain sent it, or null (a value this
+ *  client does not know). */
 export function appDataPill(app: object): AppPill | null {
   const v = (app as { dataAccess?: unknown }).dataAccess;
   if (v === 'read') return APP_READ_PILL;
@@ -49,9 +48,7 @@ export function appDataPill(app: object): AppPill | null {
 
 /** The MCP pill, for an admin's sidebar: only while the app's MCP access
  *  reaches anyone (`mcpReach`: on, published, below admin; access matrix
- *  N9). A brain before that field: while the switch is on. */
+ *  N9). */
 export function appMcpPill(app: object): AppPill | null {
-  const a = app as { mcpAccess?: unknown; mcpReach?: unknown };
-  const reach = typeof a.mcpReach === 'boolean' ? a.mcpReach : a.mcpAccess === true;
-  return reach ? APP_MCP_PILL : null;
+  return (app as { mcpReach?: unknown }).mcpReach === true ? APP_MCP_PILL : null;
 }

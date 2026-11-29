@@ -12,7 +12,7 @@ import { useIsAdminUser } from '@/components/workspaces/use-shell-workspaces';
  * tree (brain team apps Phase 3). The tree's items carry no data access, so
  * this reads the sidebar's own answer (GET /api/app-nav, the same cached
  * query the sidebar holds), where the brain sends `dataAccess` and
- * `mcpAccess`. Nothing on a brain before them, or before app nav.
+ * `mcpReach`.
  */
 export function AppTreePills({ id }: { id: string }) {
   // The app nav is an Admin user's read (W6b): no pills for anyone else.

@@ -24,9 +24,6 @@ describe('the trust switch on an app in the brain', () => {
     expect(showsTrustSwitch({ authorLevel: 'admin', authorCeilingSeen: true })).toBe(true);
     expect(showsTrustSwitch({ authorLevel: 'team', authorCeilingSeen: true })).toBe(true);
     expect(showsTrustSwitch({ authorLevel: 'admin', authorCeilingSeen: false })).toBe(false);
-    // A brain before the flag: only while capped.
-    expect(showsTrustSwitch({ authorLevel: 'team' })).toBe(true);
-    expect(showsTrustSwitch({ authorLevel: 'admin' })).toBe(false);
   });
 
   it('speaks of code the admin did not write, with no dash', () => {

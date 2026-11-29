@@ -22,15 +22,13 @@ export const APP_TRUST_CONFIRM =
   'With this, when an admin opens the app, code you did not write calls these tools with your reach and can store what it reads where members see it. Read the source first.';
 
 /** Whether the app page shows the trust switch: while the brain says the
- *  app ever ran at the ceiling (on or off), or, on a brain before that
- *  flag, while it is capped. Null: an older brain with no ceiling at all. */
+ *  app ever ran at the ceiling (on or off). */
 export function showsTrustSwitch(app: object): boolean {
-  const seen = (app as { authorCeilingSeen?: unknown }).authorCeilingSeen;
-  if (typeof seen === 'boolean') return seen;
-  return appAuthorLevel(app) === 'team';
+  return (app as { authorCeilingSeen?: unknown }).authorCeilingSeen === true;
 }
 
-/** The author ceiling as the brain sent it, or null (an older brain). */
+/** The author ceiling as the brain sent it, or null (a value this client
+ *  does not know). */
 export function appAuthorLevel(app: object): 'admin' | 'team' | null {
   const v = (app as { authorLevel?: unknown }).authorLevel;
   return v === 'admin' || v === 'team' ? v : null;

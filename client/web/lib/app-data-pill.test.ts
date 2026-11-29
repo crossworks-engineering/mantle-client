@@ -18,16 +18,14 @@ describe('the R and R/W pill', () => {
     expect(APP_READ_WRITE_PILL.label).toBe('R/W');
   });
 
-  it('shows nothing for an older brain or an unknown value', () => {
+  it('shows nothing for an unknown value', () => {
     expect(appDataPill({})).toBeNull();
     expect(appDataPill({ dataAccess: 'write' })).toBeNull();
     // Informational alone is not the brain's answer: no pill from it.
     expect(appDataPill({ dataReadOnly: true })).toBeNull();
   });
 
-  it('shows MCP only while the app has MCP access on', () => {
-    expect(appMcpPill({ mcpAccess: true })).toBe(APP_MCP_PILL);
-    expect(appMcpPill({ mcpAccess: false })).toBeNull();
+  it('shows MCP only while the app has MCP access that reaches anyone', () => {
     expect(appMcpPill({})).toBeNull();
     // The brain says whether it reaches anyone: on, but admin-level or
     // unpublished, shows no pill (access matrix N9).

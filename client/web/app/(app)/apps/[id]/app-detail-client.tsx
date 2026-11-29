@@ -206,8 +206,7 @@ function AppDetailView({ app }: { app: AppDetail }) {
   // sends it back; the brain refuses (409) when the draft changed since, so
   // a save cannot drop work the assistant or another window did meanwhile.
   // It moves only when the editor takes the server's files, never when a
-  // refetch merely reports a newer draft. Undefined from an older brain:
-  // then a save sends no stamp and goes through, as before.
+  // refetch merely reports a newer draft.
   const baseRef = useRef(app.draftUpdatedAt);
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
