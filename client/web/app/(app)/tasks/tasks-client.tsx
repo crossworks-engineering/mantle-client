@@ -49,7 +49,6 @@ import { ItemTree } from '@/components/item-tree/item-tree';
 import { useTreeSearch } from '@/components/item-tree/use-tree-search';
 import { tasksAdapter } from '@/components/item-tree/kinds/dated';
 import { treeKey } from '@/components/item-tree/tree-api';
-import { useTreeServes } from '@/components/item-tree/use-tree-kinds';
 import { useFileNewItem } from '@/components/item-tree/use-file-new-item';
 import type { TreeFolder } from '@mantle/web-ui/types/tree';
 import {
@@ -100,13 +99,10 @@ export function TasksClient() {
   const view: 'list' | 'board' = searchParams.get('view') === 'board' ? 'board' : 'list';
   const isBoard = view === 'board';
 
-  // The item tree when this brain serves it for tasks (docs/folder-tree.md);
-  // the paged list for a brain before it, or if a tree call 404s. The tree
-  // stands in for the LIST view only: the board keeps its own query and
-  // columns, and the tree holds no archived tasks, so Archived keeps the list.
-  const treeServes = useTreeServes('tasks');
-  const [treeGone, setTreeGone] = useState(false);
-  const showTree = treeServes === true && !treeGone && !isBoard && !showingArchive;
+  // The item tree of tasks and folders (docs/folder-tree.md) is the LIST
+  // view: the board keeps its own query and columns, and the tree holds no
+  // archived tasks, so Archived keeps the paged list.
+  const showTree = !isBoard && !showingArchive;
   const [treeQuery, setTreeQuery] = useTreeSearch();
 
   const listQuery = useQuery({
@@ -318,30 +314,17 @@ export function TasksClient() {
   const patchTask = async (id: string, patch: TaskPatch & { rank?: string }): Promise<boolean> =>
     (await writeTask(id, patch)) !== null;
 
-  // The brain remembers what a task was before it was marked done
-  // (`statusBeforeDone`), so unticking or Reopen is an UNDO rather than a
-  // reset, after a reload, from the board, an agent or the phone alike.
-  //
-  // This ref only serves a brain older than that, which ignores `reopen`: it
-  // keeps the in-view undo there, as before. A ref, not state: nothing renders
-  // from it, and it must not trigger a repaint mid-toggle.
-  const statusBeforeDone = useRef(new Map<string, Status>());
-
-  /** Reopen through the brain, which restores the status the task had before
-   *  done. A brain that predates that answers with a row that has no
-   *  `statusBeforeDone` key and is still done: then write the status directly. */
+  /** Reopen through the brain, which remembers what a task was before it was
+   *  marked done (`statusBeforeDone`), so unticking or Reopen is an UNDO
+   *  rather than a reset, after a reload, from the board, an agent or the
+   *  phone alike. `known` (the row's `statusBeforeDone`) is what the row
+   *  shows while the write is in flight. */
   const reopenTask = async (id: string, known?: Status | null) => {
-    const guess = known ?? statusBeforeDone.current.get(id) ?? 'open';
-    statusBeforeDone.current.delete(id);
-    const task = await writeTask(id, { reopen: true }, { status: guess, statusBeforeDone: null });
-    if (task && task.status === 'done' && !('statusBeforeDone' in task)) {
-      await writeTask(id, { status: guess });
-    }
+    await writeTask(id, { reopen: true }, { status: known ?? 'open', statusBeforeDone: null });
   };
 
   const toggleStatus = (t: TaskRow) => {
     if (t.status === 'done') return void reopenTask(t.id, t.statusBeforeDone);
-    statusBeforeDone.current.set(t.id, t.status);
     void patchTask(t.id, { status: 'done' });
   };
 
@@ -651,7 +634,6 @@ export function TasksClient() {
                     {item.meta?.done ? reopenLabel(item.meta.reopensTo) : 'Mark done'}
                   </DropdownMenuItem>
                 )}
-                onUnsupported={() => setTreeGone(true)}
               />
             </div>
           </aside>
