@@ -46,7 +46,6 @@ import {
   type SsoSetupTestOutcome,
 } from '@/lib/sso-setup';
 import { ssoSetupQuery } from '@/lib/use-sso-setup-shown';
-import { fleetQuery } from '@/lib/use-fleet-shown';
 
 function Value({ label, value }: { label: string; value: string }) {
   return (
@@ -314,8 +313,7 @@ function SecretSection({ status }: { status: SsoSetupOn }) {
 }
 
 /** The sign-in button's label: in use, where it comes from, and a field to
- *  set or clear it with the password, in any mode but off (mantle 0399). A
- *  brain before the label sends no labelFrom: no section. */
+ *  set or clear it with the password, in any mode but off (mantle 0399). */
 function LabelSection({ status }: { status: SsoSetupOn }) {
   const toast = useToast();
   const queryClient = useQueryClient();
@@ -324,7 +322,6 @@ function LabelSection({ status }: { status: SsoSetupOn }) {
   // The value to save, fixed when the password dialog opens: a status read
   // while it is open cannot turn it into a clear. Null: closed.
   const [asked, setAsked] = useState<string | null>(null);
-  if (!status.labelFrom) return null;
   const locked = labelLockedText(status);
   const change = typed === null ? { send: null, warn: null } : labelChange(status, typed);
   const send = change.send;
@@ -332,7 +329,7 @@ function LabelSection({ status }: { status: SsoSetupOn }) {
   return (
     <Section title="Sign-in button">
       <p className="text-sm">{signInButtonText(status.label ?? '')}</p>
-      <p className="text-xs text-muted-foreground">{labelSourceText(status.labelFrom)}</p>
+      <p className="text-xs text-muted-foreground">{labelSourceText(status.labelFrom ?? 'none')}</p>
       {locked ? (
         <p className="text-xs text-muted-foreground">{locked}</p>
       ) : (
@@ -518,10 +515,7 @@ function EntraSteps({ scim }: { scim: boolean }) {
 export function CompanySignInClient() {
   const query = useQuery(ssoSetupQuery);
   // The SCIM-token step is the Control Center's only (owner, 2026-11-09): the
-  // status says `not-cc` off one; a box before that word is asked through GET
-  // /api/fleet (200 there, 404 elsewhere). Hidden while it loads or fails.
-  const fleet = useQuery(fleetQuery);
-  const ccOnly = fleet.data != null;
+  // status says `not-cc` off one.
   const [token, setToken] = useState<string | null>(null);
   const [madeHere, setMadeHere] = useState(false);
   const panel = token && <TokenPanel token={token} onDone={() => setToken(null)} />;
@@ -548,7 +542,7 @@ export function CompanySignInClient() {
     );
   }
   const open = status.mode === 'setup';
-  const scim = status.scim !== 'not-cc' && ccOnly;
+  const scim = status.scim !== 'not-cc';
 
   return (
     <div>

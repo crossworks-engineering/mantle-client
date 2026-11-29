@@ -306,10 +306,8 @@ test('a missing .env line is named', async ({ page }) => {
   ).toBeVisible();
 });
 
-test('a brain before the screen answers 405: no entry, and the address says off', async ({
-  page,
-}) => {
-  api.ssoSetup.statusAnswer = 405;
+test('a status read that answers 404: no entry, and the address says off', async ({ page }) => {
+  api.ssoSetup.statusAnswer = 404;
   const answered = page.waitForResponse((r) => r.url().endsWith('/api/users/sso-setup'));
   await signIn(page, 'admin');
   await answered;
@@ -368,15 +366,6 @@ test('a .env value set with the screen open: a Save says so, and the form goes',
   await expect(main.locator('#sso-setup-secret')).toHaveCount(0);
 });
 
-test('a brain before the screen may answer 404 too', async ({ page }) => {
-  api.ssoSetup.statusAnswer = 404;
-  await signIn(page, 'admin');
-  await page.goto(PATH);
-  await expect(
-    page.getByRole('main').getByText('Company sign-in is off on this box.'),
-  ).toBeVisible();
-});
-
 test('a status read that answers off does not take away a token shown once', async ({ page }) => {
   api.fleet = newMockFleet();
   api.ssoSetup.mode = 'setup';
@@ -386,7 +375,7 @@ test('a status read that answers off does not take away a token shown once', asy
   await main.getByRole('button', { name: 'Make SCIM token' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.locator('#sso-setup-password').fill(PASSWORD);
-  api.ssoSetup.statusAnswer = 405;
+  api.ssoSetup.statusAnswer = 404;
   await dialog.getByRole('button', { name: 'Make token' }).click();
   await expect(main.getByText('Company sign-in is off on this box.')).toBeVisible();
   await expect(main.getByText('made-scim-token-1')).toBeVisible();
@@ -428,20 +417,6 @@ test('off a Control Center: no SCIM step, and the Entra steps end at the sign-in
   await expect(main.getByText('Setup is open, and company sign-in is off')).toBeVisible();
   await expect(main.getByRole('heading', { name: 'SCIM token' })).toHaveCount(0);
   await expect(main.getByText('Assign the people to the sign-in app.')).toBeVisible();
-  await expect(main.getByText('Make the SCIM token.')).toHaveCount(0);
-});
-
-test('off a Control Center, a brain before the not-cc word: still no SCIM step', async ({
-  page,
-}) => {
-  api.ssoSetup.mode = 'setup';
-  api.ssoSetup.notCcWord = false;
-  await signIn(page, 'admin');
-  await page.goto(PATH);
-  const main = page.getByRole('main');
-  await expect(main.getByText('Setup is open, and company sign-in is off')).toBeVisible();
-  await expect(main.getByRole('heading', { name: 'SCIM token' })).toHaveCount(0);
-  await expect(main.getByText('https://brain.example.invalid/scim/v2')).toHaveCount(0);
   await expect(main.getByText('Make the SCIM token.')).toHaveCount(0);
 });
 
@@ -550,14 +525,4 @@ test('the label in the .env wins: it reads so, and a save that meets it says so'
   await dialog.getByRole('button', { name: 'Save label' }).click();
   await expect(dialog.getByText('The box .env holds the label.')).toBeVisible();
   expect(api.ssoSetup.saves).toEqual([]);
-});
-
-test('a brain before the label shows no label part', async ({ page }) => {
-  api.ssoSetup.mode = 'setup';
-  api.ssoSetup.labelOn = false;
-  await signIn(page, 'admin');
-  await page.goto(PATH);
-  const main = page.getByRole('main');
-  await expect(main.getByText('Setup is open', { exact: false })).toBeVisible();
-  await expect(main.getByRole('heading', { name: 'Sign-in button' })).toHaveCount(0);
 });

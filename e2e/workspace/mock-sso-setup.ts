@@ -21,22 +21,17 @@ export type MockSsoSetup = {
   testOutcome: string;
   tests: number;
   envMissing: string[];
-  /** The button label set on the screen (null: none), the .env's (wins),
-   *  and false for a brain before the label. */
+  /** The button label set on the screen (null: none), and the .env's (wins). */
   label: string | null;
   envLabel: string | null;
-  labelOn: boolean;
   /** Each save that went through: a secret sent, and the label sent. */
   saves: { secret?: true; label?: string }[];
-  /** What the status read answers instead (405: a brain before the screen). */
+  /** What the status read answers instead (404: off; 500: a failed read). */
   statusAnswer: number | null;
   /** A status read waits on this: a box that does not answer. */
   statusHold: Promise<void> | null;
   /** What a write answers instead: the hold's 403 or the one 429. */
   writeRefusal: { status: number; body: unknown } | null;
-  /** False for a brain before the `not-cc` word: off a Control Center it
-   *  answers its SCIM fields as on one. */
-  notCcWord: boolean;
 };
 
 export const newMockSsoSetup = (): MockSsoSetup => ({
@@ -51,12 +46,10 @@ export const newMockSsoSetup = (): MockSsoSetup => ({
   envMissing: [],
   label: null,
   envLabel: null,
-  labelOn: true,
   saves: [],
   statusAnswer: null,
   statusHold: null,
   writeRefusal: null,
-  notCcWord: true,
 });
 
 const ADMIN = 'admin@example.invalid';
@@ -66,7 +59,7 @@ const AT = '2026-11-06T08:00:00.000Z';
  *  brain answers `scim: 'not-cc'`, no SCIM URL and no SCIM setter. */
 function statusOf(s: MockSsoSetup, cc: boolean) {
   if (s.mode === 'off') return { mode: 'off' };
-  const notCc = !cc && s.notCcWord;
+  const notCc = !cc;
   return {
     mode: s.mode,
     issuer: 'https://login.microsoftonline.com/7d8b2c4e-1a2b-4c3d-8e9f-0a1b2c3d4e5f/v2.0',
@@ -74,12 +67,8 @@ function statusOf(s: MockSsoSetup, cc: boolean) {
     redirectUri: 'https://brain.example.invalid/api/auth/oidc/callback',
     scimUrl: notCc ? '' : 'https://brain.example.invalid/scim/v2',
     envMissing: s.envMissing,
-    ...(s.labelOn
-      ? {
-          label: s.envLabel ?? s.label ?? 'Single sign-on',
-          labelFrom: s.envLabel ? 'env' : s.label ? 'row' : 'none',
-        }
-      : {}),
+    label: s.envLabel ?? s.label ?? 'Single sign-on',
+    labelFrom: s.envLabel ? 'env' : s.label ? 'row' : 'none',
     secret: s.envSecret ? 'env' : s.secret ? 'row' : 'none',
     scim: notCc
       ? 'not-cc'
