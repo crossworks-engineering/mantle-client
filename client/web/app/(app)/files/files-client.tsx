@@ -20,6 +20,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleQuestionMark,
+  Clock,
   Columns2,
   Database,
   Eye,
@@ -27,6 +28,7 @@ import {
   FileJson,
   FileText,
   FileWarning,
+  FileX,
   FolderPlus,
   FolderUp,
   Info,
@@ -46,6 +48,8 @@ import { DataFilesView } from './file-data';
 import { detailsFallback, FileDetailsSheet } from './file-details';
 import { FileStatusLegend } from './file-status-badge';
 import { NeedsAttentionView } from './needs-attention';
+import { RecentFilesView } from './recent-files';
+import { UnreadFilesView } from './unread-files';
 import { useReindex } from './file-reindex-ui';
 import { oneOf, usePersistedState } from '@/lib/use-persisted-state';
 import { useFileSearch } from './use-file-search';
@@ -250,9 +254,11 @@ function FilesView({
     navigateFolder(normalized);
   };
 
-  // A view across every folder: Data files (file-data.tsx), or Not read: the
-  // files whose content was not read (a push lands here with ?unread=1).
-  const [crossView, setCrossView] = useState<null | 'data' | 'unread'>(() =>
+  // A view across every folder: Data files (file-data.tsx), Recent (the
+  // newest changes), Not read (the files whose content was not read), or
+  // Needs attention (the files to read again; a push lands here with
+  // ?unread=1).
+  const [crossView, setCrossView] = useState<null | 'data' | 'recent' | 'notRead' | 'unread'>(() =>
     searchParams.get('unread') === '1' ? 'unread' : null,
   );
   // A push tapped while Files is open lands here as a new ?unread=1.
@@ -260,7 +266,7 @@ function FilesView({
   useEffect(() => {
     if (unreadAsked) setCrossView('unread');
   }, [unreadAsked]);
-  // A file opened from Needs attention: in its own folder.
+  // A file opened from Recent, Not read or Needs attention: in its own folder.
   const openFromView = (f: FileRow) => {
     setCrossView(null);
     const sp = new URLSearchParams();
@@ -750,18 +756,44 @@ function FilesView({
                 onQueryChange={setQuery}
                 searchPlaceholder="Search files and folders…"
                 actions={
-                  <Button
-                    variant={crossView === 'unread' ? 'secondary' : 'outline'}
-                    size="icon-sm"
-                    aria-label="Needs attention"
-                    title="Needs attention: files to read again"
-                    onClick={() => {
-                      if (openFileId) openFile(null);
-                      setCrossView('unread');
-                    }}
-                  >
-                    <FileWarning />
-                  </Button>
+                  <>
+                    <Button
+                      variant={crossView === 'recent' ? 'secondary' : 'outline'}
+                      size="icon-sm"
+                      aria-label="Recent"
+                      title="Recent: the newest changes in every folder"
+                      onClick={() => {
+                        if (openFileId) openFile(null);
+                        setCrossView('recent');
+                      }}
+                    >
+                      <Clock />
+                    </Button>
+                    <Button
+                      variant={crossView === 'notRead' ? 'secondary' : 'outline'}
+                      size="icon-sm"
+                      aria-label="Not read"
+                      title="Not read: files whose content was not read"
+                      onClick={() => {
+                        if (openFileId) openFile(null);
+                        setCrossView('notRead');
+                      }}
+                    >
+                      <FileX />
+                    </Button>
+                    <Button
+                      variant={crossView === 'unread' ? 'secondary' : 'outline'}
+                      size="icon-sm"
+                      aria-label="Needs attention"
+                      title="Needs attention: files to read again"
+                      onClick={() => {
+                        if (openFileId) openFile(null);
+                        setCrossView('unread');
+                      }}
+                    >
+                      <FileWarning />
+                    </Button>
+                  </>
                 }
                 // Like New with that folder open: the dialog picks the type,
                 // and the file is made in the folder and opens there.
@@ -1017,6 +1049,10 @@ function FilesView({
                     }}
                   />
                 </>
+              ) : crossView === 'recent' ? (
+                <RecentFilesView onOpen={openFromView} />
+              ) : crossView === 'notRead' ? (
+                <UnreadFilesView onOpen={openFromView} />
               ) : crossView === 'unread' ? (
                 <NeedsAttentionView
                   key={unreadAsked ? 'failed' : 'stale'}
