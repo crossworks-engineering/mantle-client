@@ -78,9 +78,6 @@ describe('probeOf', () => {
   it('reads the brain answer', () => {
     expect(probeOf(200, { on: true, version: '1.0.0' })).toEqual(on);
   });
-  it('a brain without the route is an off', () => {
-    expect(probeOf(404, null)).toEqual({ kind: 'answer', view: { on: false, version: '' } });
-  });
   it.each([
     [502, null],
     [503, { on: false }],
@@ -88,6 +85,7 @@ describe('probeOf', () => {
     [200, null],
     [200, { ok: true }],
     [401, { error: 'unauthorized' }],
+    [404, null],
   ])('%i %j is unreachable', (status, body) => {
     expect(probeOf(status, body)).toEqual(down);
   });

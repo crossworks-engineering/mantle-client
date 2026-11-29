@@ -15,8 +15,7 @@
 export type UpdateNoticeView = { on: boolean; version: string };
 
 /** What one poll found. `unreachable`: no answer, a gateway error, or an
- *  answer that is not the brain's (a proxy's error page). A brain too old to
- *  have the route (404) is an answer: off. */
+ *  answer that is not the brain's (a proxy's error page, a 404). */
 export type NoticeProbe = { kind: 'answer'; view: UpdateNoticeView } | { kind: 'unreachable' };
 
 /** The last answer, kept across reloads (localStorage, per brain), so a
@@ -77,7 +76,6 @@ export function rememberAfter(
 /** Read a poll's response (pure): `status` and the parsed body, or null when
  *  the body was not JSON. */
 export function probeOf(status: number, body: unknown): NoticeProbe {
-  if (status === 404) return { kind: 'answer', view: { on: false, version: '' } };
   if (status < 200 || status >= 300 || !body || typeof body !== 'object') {
     return { kind: 'unreachable' };
   }
