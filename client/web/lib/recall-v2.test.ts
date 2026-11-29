@@ -16,14 +16,12 @@ import {
   dropCard,
   editsOf,
   fetchAllMaps,
-  isNativeMap,
   isStale,
   linkFromBody,
   moveCard,
   normalisedEdits,
   optionTargets,
   optionTargetValue,
-  recallV2Of,
   restoreBlockedReason,
   restoreCopy,
   sameEdits,
@@ -64,28 +62,6 @@ function summary(over: Partial<RecallMapSummaryDTO> = {}): RecallMapSummaryDTO {
     ...over,
   };
 }
-
-describe('recallV2Of', () => {
-  it('is undefined until the shell answers', () => {
-    expect(recallV2Of(undefined)).toBeUndefined();
-  });
-  it('reads an older brain (no features object) as false', () => {
-    expect(recallV2Of({ onboarded: true })).toBe(false);
-  });
-  it('is true only for a literal true', () => {
-    expect(recallV2Of({ features: { recallV2: true } })).toBe(true);
-    expect(recallV2Of({ features: { recallV2: 'yes' } })).toBe(false);
-  });
-});
-
-describe('isNativeMap', () => {
-  it('keeps a map with its tree item and drops a page-built row a brain before R5 could list', () => {
-    expect(isNativeMap({ nodeId: 'x' })).toBe(true);
-    expect(isNativeMap({ nodeId: null })).toBe(false);
-    expect(isNativeMap({})).toBe(false);
-    expect(isNativeMap({ nodeId: '' })).toBe(false);
-  });
-});
 
 describe('cardWriteBody', () => {
   it('leaves prompt out when the switch was not moved, so the brain keeps the state', () => {
@@ -440,13 +416,11 @@ describe('optionTargets', () => {
       { slug: 'fleet', title: 'Fleet' },
     ],
   };
-  it('offers every other card, and the entry of other published native maps', () => {
+  it('offers every other card, and the entry of other published maps', () => {
     const maps = [
       summary(),
       summary({ id: 'd', slug: 'dfm', title: 'DFM' }),
       summary({ id: 'u', slug: 'draft', title: 'Draft', published: false }),
-      // A page-built row, as a brain from before mantle R5 could still list.
-      summary({ id: 'v', slug: 'old', title: 'Old', nodeId: null as unknown as string }),
     ];
     const t = optionTargets(map, 'fleet', maps);
     expect(t.map((x) => x.value)).toEqual(['card:start', 'map:dfm']);

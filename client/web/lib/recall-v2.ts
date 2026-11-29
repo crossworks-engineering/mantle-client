@@ -39,38 +39,6 @@ export const recallKeys = {
   revisions: (mapId: string) => ['recall', 'maps', mapId, 'revisions'] as const,
 };
 
-/** `features.recallV2` from the shell: true or false once the shell has
- *  answered, undefined before. A brain older than Recall v2 sends no
- *  `features` object, which reads as false: it gets the "needs an update"
- *  state. */
-export function recallV2Of(shell: unknown): boolean | undefined {
-  if (shell === undefined || shell === null) return undefined;
-  const features = (shell as { features?: { recallV2?: unknown } }).features;
-  return features?.recallV2 === true;
-}
-
-/**
- * Which Recall screen the shell answer picks: true for v2, false for an older
- * brain, undefined while waiting. Only a shell that NEVER answered reads as an
- * older brain. A failed REFETCH keeps its data (TanStack Query 5 sets the
- * error and keeps the last answer), and reading that as "older brain" swapped
- * the screen under an open card and dropped its unsaved text, with no leave
- * guard: the brain restarting during a roll, or a laptop waking before the
- * network, was enough.
- */
-export function recallScreenOf(shell: { data?: boolean; isError: boolean }): boolean | undefined {
-  return shell.data ?? (shell.isError ? false : undefined);
-}
-
-/** A map this editor can open: one with its tree item. Page-built (v1)
- *  maps were retired in mantle R5, and a brain on R5 never lists one; a
- *  brain from just before it still could, with `nodeId` null, and every
- *  write to it would be refused. So they are left out, not shown as maps
- *  that refuse every save. Can go once no brain is older than R5. */
-export function isNativeMap(map: { nodeId?: string | null }): boolean {
-  return typeof map.nodeId === 'string' && map.nodeId !== '';
-}
-
 /** The fields the card editor owns. Everything else on the card is carried
  *  through from what the brain last sent. */
 export type CardEdits = {
@@ -394,9 +362,8 @@ export function mapToPin(
 }
 
 /**
- * The brain's size caps on everything but the body (mantle recall-native.ts,
- * brain v0.232.358 and later). Not in the published contract, so mirrored
- * here; an older brain has no caps and these only hold the editor back.
+ * The brain's size caps on everything but the body (mantle recall-native.ts).
+ * Not in the published contract, so mirrored here.
  */
 export const RECALL_TITLE_MAX = 200;
 export const RECALL_LINE_MAX = 500;
@@ -603,7 +570,7 @@ export async function fetchAllMaps(
 }
 
 /** Where an option can lead: every other card in this map, and the entry of
- *  every other PUBLISHED native map (the brain refuses an unpublished one). */
+ *  every other PUBLISHED map (the brain refuses an unpublished one). */
 export type OptionTarget = { value: string; label: string; targetSlug: string; targetMap?: string };
 
 export function optionTargets(
@@ -615,7 +582,7 @@ export function optionTargets(
     .filter((n) => n.slug !== selfSlug)
     .map((n) => ({ value: `card:${n.slug}`, label: n.title, targetSlug: n.slug }));
   const other = maps
-    .filter((m) => m.slug !== map.slug && m.published && isNativeMap(m))
+    .filter((m) => m.slug !== map.slug && m.published)
     .map((m) => ({
       value: `map:${m.slug}`,
       label: `${m.title} (another map)`,

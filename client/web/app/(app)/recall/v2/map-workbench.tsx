@@ -33,7 +33,6 @@ import { useListNav } from '@/lib/use-list-nav';
 import {
   RECALL_ENTRY_SLUG,
   detailPane,
-  isNativeMap,
   linkFromBody,
   openCardOf,
   recallKeys,
@@ -58,7 +57,7 @@ export type EditGuard = {
 };
 
 /**
- * One map. A native map gets its header (publish, settings, delete) and three
+ * One map. It gets its header (publish, settings, delete) and three
  * views of it: Cards is the editor; Graph draws the same rows; Revisions is
  * the log of every write, agents' included, with restore.
  */
@@ -94,19 +93,6 @@ export function MapWorkbench({
     return (
       <div className="flex h-full items-center justify-center">
         <Spinner className="size-6" />
-      </div>
-    );
-  }
-  if (!isNativeMap(q.data)) {
-    // A page-built (v1) map, from a brain just before mantle R5 retired
-    // them. Nothing here can write it.
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center text-sm text-muted-foreground">
-        <p className="font-medium text-foreground">This map is built from pages</p>
-        <p className="max-w-md">
-          Page-built maps are retired. Update the brain, and re-create this map in Recall if it is
-          still needed.
-        </p>
       </div>
     );
   }
