@@ -45,9 +45,8 @@ import { FileEditor } from './file-editor';
 import { DataFilesView } from './file-data';
 import { detailsFallback, FileDetailsSheet } from './file-details';
 import { FileStatusLegend } from './file-status-badge';
-import { UnreadFilesView } from './unread-files';
 import { NeedsAttentionView } from './needs-attention';
-import { useAttentionRoute, useReindex } from './file-reindex-ui';
+import { useReindex } from './file-reindex-ui';
 import { oneOf, usePersistedState } from '@/lib/use-persisted-state';
 import { useFileSearch } from './use-file-search';
 import { useWorkspaceJump, WorkspaceHitTag } from '@/components/workspaces/workspace-hit-tag';
@@ -262,7 +261,7 @@ function FilesView({
   useEffect(() => {
     if (unreadAsked) setCrossView('unread');
   }, [unreadAsked]);
-  // A file opened from Not read or Needs attention: in its own folder.
+  // A file opened from Needs attention: in its own folder.
   const openFromView = (f: FileRow) => {
     setCrossView(null);
     const sp = new URLSearchParams();
@@ -318,10 +317,8 @@ function FilesView({
     mayEdit?: boolean;
   } | null>(null);
   const [legendOpen, setLegendOpen] = useState(false);
-  // P5: read files again, and Needs attention (in place of Not read on a
-  // brain with the stale list).
+  // P5: read files again, and Needs attention.
   const reindex = useReindex();
-  const attention = useAttentionRoute();
 
   // Sync local file state when server re-fetches. The pick keeps the files
   // still listed (a live update elsewhere does not drop it); another folder
@@ -581,7 +578,7 @@ function FilesView({
       onRename={() => renameFile(f)}
       onMove={() => moveFiles(targetsOf(f))}
       onDelete={() => setDialog({ kind: 'bulkDelete', ids: targetsOf(f).map((t) => t.id) })}
-      onReindex={reindex.gone ? undefined : () => reindexFiles(targetsOf(f))}
+      onReindex={() => reindexFiles(targetsOf(f))}
       className={className}
     />
   );
@@ -665,7 +662,7 @@ function FilesView({
     }
     // Never "everything" when the brain kept derived items the login may
     // not delete, or refused a file (brain F4: keptTotal, refused).
-    const { success, kept } = cascadeOutcome(res, ids.length);
+    const { success, kept } = cascadeOutcome(res);
     if (success) toast.success(success);
     if (kept) toast.info(kept);
     for (const line of refusalMessages(res.refused ?? [], fileNameOf)) toast.error(line);
@@ -756,20 +753,18 @@ function FilesView({
                 onQueryChange={setQuery}
                 searchPlaceholder="Search files and folders…"
                 actions={
-                  attention ? (
-                    <Button
-                      variant={crossView === 'unread' ? 'secondary' : 'outline'}
-                      size="icon-sm"
-                      aria-label="Needs attention"
-                      title="Needs attention: files to read again"
-                      onClick={() => {
-                        if (openFileId) openFile(null);
-                        setCrossView('unread');
-                      }}
-                    >
-                      <FileWarning />
-                    </Button>
-                  ) : undefined
+                  <Button
+                    variant={crossView === 'unread' ? 'secondary' : 'outline'}
+                    size="icon-sm"
+                    aria-label="Needs attention"
+                    title="Needs attention: files to read again"
+                    onClick={() => {
+                      if (openFileId) openFile(null);
+                      setCrossView('unread');
+                    }}
+                  >
+                    <FileWarning />
+                  </Button>
                 }
                 // Like New with that folder open: the dialog picks the type,
                 // and the file is made in the folder and opens there.
@@ -816,7 +811,7 @@ function FilesView({
                       <Info />
                       Details
                     </DropdownMenuItem>
-                    {itemAccess(item).edit && !reindex.gone ? (
+                    {itemAccess(item).edit ? (
                       <DropdownMenuItem
                         onSelect={() => reindexFiles([{ ...item, filename: item.title }])}
                       >
@@ -1025,14 +1020,12 @@ function FilesView({
                     }}
                   />
                 </>
-              ) : crossView === 'unread' && attention ? (
+              ) : crossView === 'unread' ? (
                 <NeedsAttentionView
                   key={unreadAsked ? 'failed' : 'stale'}
                   initial={unreadAsked ? 'failed' : 'stale'}
                   onOpen={openFromView}
                 />
-              ) : crossView === 'unread' ? (
-                <UnreadFilesView onOpen={openFromView} />
               ) : (
                 <>
                   <SetPageTitle title={currentFolder?.slug ?? 'files'} />
@@ -1321,7 +1314,7 @@ function FilesView({
                       treeMove
                       onMove={() => moveFiles(pickedRows)}
                       onDelete={() => setDialog({ kind: 'bulkDelete' })}
-                      onReindex={reindex.gone ? undefined : () => reindexFiles(pickedRows)}
+                      onReindex={() => reindexFiles(pickedRows)}
                       onClear={clearPick}
                     />
                   )}

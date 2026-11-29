@@ -402,7 +402,7 @@ export function FileEditor({
                 },
               ]
             : []),
-          ...(canEdit && !reindex.gone
+          ...(canEdit
             ? [
                 {
                   key: 'reindex',

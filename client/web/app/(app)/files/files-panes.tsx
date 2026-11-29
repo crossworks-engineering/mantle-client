@@ -2,7 +2,6 @@
 
 /**
  * The Files screen's layout pieces: the child-folder strip, and the dual pane and its file pane.
- * The folder tree rail lives in folder-tree-rail.tsx.
  *
  * Moved out of files-client.tsx unchanged (structure pass, phase 1):
  * already standalone, just living in the wrong file. No signatures changed.

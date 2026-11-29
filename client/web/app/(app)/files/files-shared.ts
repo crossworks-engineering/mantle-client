@@ -324,13 +324,12 @@ export function refusalMessages(
 /** What a confirmed cascade says: the success line (null when nothing was
  *  deleted) and, when the brain kept derived items the login may not
  *  delete, how many (brain F4 `keptTotal`). Never "everything" when
- *  anything was kept. `asked`: the ids sent, for a brain that sends no
- *  `deleted`. */
-export function cascadeOutcome(
-  res: Pick<BulkDeleteCascadeResponse, 'deleted' | 'keptTotal'>,
-  asked: number,
-): { success: string | null; kept: string | null } {
-  const deleted = typeof res.deleted === 'number' ? res.deleted : asked;
+ *  anything was kept. */
+export function cascadeOutcome(res: Pick<BulkDeleteCascadeResponse, 'deleted' | 'keptTotal'>): {
+  success: string | null;
+  kept: string | null;
+} {
+  const deleted = res.deleted;
   const kept = res.keptTotal ?? 0;
   const files = count(deleted, 'file', 'files');
   return {

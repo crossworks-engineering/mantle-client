@@ -356,7 +356,7 @@ export function FileDetailsSheet({
             <SheetDescription className="text-xs">Details</SheetDescription>
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            {canReindex && !reindex.gone && fileId ? (
+            {canReindex && fileId ? (
               <Button
                 size="sm"
                 variant={urgent ? 'default' : 'outline'}

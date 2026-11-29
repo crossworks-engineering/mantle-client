@@ -265,24 +265,24 @@ describe('refusalMessages', () => {
 
 describe('cascadeOutcome', () => {
   it('everything derived, when nothing was kept', () => {
-    expect(cascadeOutcome({ deleted: 2, keptTotal: 0 }, 2)).toEqual({
+    expect(cascadeOutcome({ deleted: 2, keptTotal: 0 })).toEqual({
       success: 'Deleted 2 files and everything derived from them',
       kept: null,
     });
   });
 
   it('says what was kept, and does not claim everything', () => {
-    const out = cascadeOutcome({ deleted: 1, keptTotal: 3 }, 1);
+    const out = cascadeOutcome({ deleted: 1, keptTotal: 3 });
     expect(out.success).toBe('Deleted 1 file and what was derived from it that you can manage');
     expect(out.success).not.toContain('everything');
     expect(out.kept).toBe('3 derived items were kept because you cannot manage them.');
-    expect(cascadeOutcome({ deleted: 1, keptTotal: 1 }, 1).kept).toBe(
+    expect(cascadeOutcome({ deleted: 1, keptTotal: 1 }).kept).toBe(
       '1 derived item was kept because you cannot manage it.',
     );
   });
 
   it('no success line when nothing was deleted (all refused)', () => {
-    expect(cascadeOutcome({ deleted: 0, keptTotal: 0 }, 2).success).toBeNull();
+    expect(cascadeOutcome({ deleted: 0, keptTotal: 0 }).success).toBeNull();
   });
 });
 

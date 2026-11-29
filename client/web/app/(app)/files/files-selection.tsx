@@ -45,7 +45,7 @@ export function pickRights(rows: readonly FileRow[], treeMove: boolean) {
 }
 
 /** The bar over a pick: how many, Reindex, Move to…, Delete, and clear
- *  (Esc). No `onReindex` on a brain without the route. */
+ *  (Esc). */
 export function SelectionBar({
   rows,
   treeMove,
@@ -152,7 +152,7 @@ export function FileRowMenu({
   onDetails: () => void;
   /** The file's History (file history); none when it has no kept versions. */
   onHistory?: () => void;
-  /** Read it (or the pick) again; none on a brain without the route. */
+  /** Read it (or the pick) again. */
   onReindex?: () => void;
   className?: string;
 }) {
