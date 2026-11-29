@@ -27,7 +27,7 @@ export interface SlashCommandOptions {
   pageId: string | null;
   /** The folder the page sits in (null at the top level; folder phase 7):
    *  where `/page` files the page it makes, and what `folder:here` means.
-   *  Undefined when unknown (a brain before the pages tree). */
+   *  Undefined when unknown. */
   folderId: string | null | undefined;
   /** Whether the Folder index item is offered (the brain serves the pages
    *  tree). */

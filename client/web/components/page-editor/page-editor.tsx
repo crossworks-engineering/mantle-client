@@ -105,8 +105,8 @@ export function PageEditor({
   pageId?: string | null;
   /** The folder this page sits in (null at the top level; folder phase 7):
    *  where a page made from here is filed, and the Folder index block's
-   *  `here`. Leave it out when unknown (a brain before the pages tree): the
-   *  block then shows its label alone. */
+   *  `here`. Leave it out when unknown: the block then shows its label
+   *  alone. */
   folderId?: string | null;
   /** Whether this brain serves the pages tree: the Folder index slash item
    *  is offered only then. */

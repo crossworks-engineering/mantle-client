@@ -167,7 +167,7 @@ export function EditorDragHandle({ editor }: { editor: Editor }) {
         page: { id: string; title: string; icon: string | null };
       }>('/api/pages', 'POST', {
         title: section.title || 'Untitled page',
-        // Unknown (a brain before the pages tree): the brain's default place.
+        // Unknown: the brain's default place.
         ...(folderId !== undefined ? { folderId } : {}),
         doc: {
           type: 'doc',

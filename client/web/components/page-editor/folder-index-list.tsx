@@ -41,7 +41,7 @@ import { folderIndexFace } from './folder-index-face';
  *
  * `folderId` null is "the folder this page sits in", resolved by the caller
  * (`here`): undefined here means the caller does not know it (a private
- * item, a brain from before the tree), and the block shows the label alone.
+ * item), and the block shows the label alone.
  * Every page of the folder is read (50 at a time) up to a cap, then the
  * block says the list was cut.
  */

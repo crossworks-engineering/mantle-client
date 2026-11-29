@@ -17,8 +17,8 @@ export function FolderIndexView({ node, editor }: NodeViewProps) {
     string,
     { folderId?: string | null } | undefined
   >;
-  // Undefined when the page's folder is not known (a brain before the pages
-  // tree): the list then shows its label alone rather than the root.
+  // Undefined when the page's folder is not known: the list then shows its
+  // label alone rather than the root.
   const here = hereFolderOf(live, storage.slashCommand?.folderId);
   return (
     <NodeViewWrapper className="my-2" data-drag-handle>

@@ -85,7 +85,7 @@ async function insertNewPage(editor: Editor, range: Range) {
       page: { id: string; title: string; icon: string | null };
     }>('/api/pages', 'POST', {
       title: 'Untitled page',
-      // Unknown (a brain before the pages tree): the brain's default place.
+      // Unknown: the brain's default place.
       ...(folderId !== undefined ? { folderId } : {}),
     });
     storage.slashCommand?.onPageCreated?.();
@@ -394,7 +394,7 @@ const ITEMS: SlashItem[] = [
 
 /** The Folder index gate an editor hands the slash command (its option at
  *  creation, its storage after): on only when the editor's caller said so.
- *  Left out is off: a brain before the pages tree. */
+ *  Left out is off: the caller does not know yet that the tree serves. */
 export function folderIndexGate(prop: boolean | undefined): boolean {
   return prop === true;
 }
@@ -402,7 +402,7 @@ export function folderIndexGate(prop: boolean | undefined): boolean {
 /** Filter the command list by the text typed after the slash. Every login
  *  has every item since workspaces W6b (a create lands in the login's
  *  workspace); the Folder index needs the pages tree, so an editor that says
- *  no (a brain before it) gets no such item. */
+ *  no gets no such item. */
 export function getSlashItems(query: string, opts: { folderIndex?: boolean } = {}): SlashItem[] {
   const q = query.trim().toLowerCase();
   const items = opts.folderIndex !== false ? ITEMS : ITEMS.filter((i) => i.id !== 'folder-index');
