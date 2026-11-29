@@ -1375,6 +1375,13 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     if (method === 'GET' && path === '/api/messenger/stream') {
       return send(res, 200, 'text/event-stream', ':\n\n');
     }
+    // Company sign-in is off on this box, as a brain answers with it off.
+    if (
+      method === 'GET' &&
+      (path === '/api/auth/oidc/status' || path === '/api/auth/oidc/config')
+    ) {
+      return json(res, 200, { mode: 'off' });
+    }
     // Calls are off on this box, as a brain answers with the service off.
     if (method === 'GET' && path === '/api/messenger/capabilities') {
       return json(res, 200, { calls: false, callsAgent: false, video: false });
