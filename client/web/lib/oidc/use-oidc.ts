@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { OidcConfigDTO, OidcStatusDTO } from '@mantle/client-types';
-import { ApiError, apiFetch } from '@mantle/web-ui/api-fetch';
+import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { readOidcConfig } from './actions';
 import { rememberCompanySignIn } from './linked-browser';
 
@@ -35,14 +35,7 @@ export function companyLabel(config: OidcConfigDTO): string {
 export function useOidcStatusKnown(): OidcStatusDTO | undefined {
   const { data } = useQuery({
     queryKey: OIDC_STATUS_KEY,
-    queryFn: async (): Promise<OidcStatusDTO> => {
-      try {
-        return await apiFetch<OidcStatusDTO>('/api/auth/oidc/status');
-      } catch (err) {
-        if (err instanceof ApiError && err.status === 404) return { mode: 'off' };
-        throw err;
-      }
-    },
+    queryFn: () => apiFetch<OidcStatusDTO>('/api/auth/oidc/status'),
     staleTime: 60_000,
     retry: 2,
   });
@@ -54,8 +47,8 @@ export function useOidcStatusKnown(): OidcStatusDTO | undefined {
 }
 
 /**
- * The signed-in login's company sign-in. Off while it loads, and on a brain
- * from before it (a 404). Any screen may ask: one query for the whole shell.
+ * The signed-in login's company sign-in. Off while it loads, or when the
+ * read failed. Any screen may ask: one query for the whole shell.
  */
 export function useOidcStatus(): OidcStatusDTO {
   return useOidcStatusKnown() ?? { mode: 'off' };
