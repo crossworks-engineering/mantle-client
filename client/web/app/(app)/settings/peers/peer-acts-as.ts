@@ -8,8 +8,7 @@
  * A peer keeps only the login it acts as (workspaces W8: no role is kept on
  * the peer, it acts as that login is now, in its workspaces). The owner
  * binding is the owner's login: told by the list's `isOwner` row, else by
- * the viewer's own shell when the viewer is the owner. A brain before W8
- * still sends `actsAsRole`, and 'admin' there is the owner binding too.
+ * the viewer's own shell when the viewer is the owner.
  */
 
 export const ACTS_AS_NONE = 'none';
@@ -28,7 +27,8 @@ export type ActsAsLogin = {
 
 export type ActsAsBinding = {
   actsAsLoginId: string | null;
-  /** Sent by a brain before W8 only (PeerRow.actsAsRole went in W8). */
+  /** Not sent since W8 (PeerRow.actsAsRole went); peer-access.tsx still
+   *  carries it. */
   actsAsRole?: string | null;
 };
 
@@ -62,7 +62,6 @@ export function ownerLoginId(
 
 /** Whether the peer acts as the owner. */
 export function actsAsOwner(access: ActsAsBinding, ownerId: string | null): boolean {
-  if (access.actsAsRole === 'admin') return true;
   return !!access.actsAsLoginId && access.actsAsLoginId === ownerId;
 }
 

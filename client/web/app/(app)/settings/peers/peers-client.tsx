@@ -446,8 +446,6 @@ function PeerDetail({
   const state = peerState(peer);
   const access: PeerAccess = {
     actsAsLoginId: peer.actsAsLoginId ?? null,
-    // A brain before W8 only (peer-acts-as.ts).
-    actsAsRole: peer.actsAsRole ?? null,
     writeEnabled: peer.writeEnabled ?? false,
     allowedRiskyTools: peer.allowedRiskyTools ?? [],
   };

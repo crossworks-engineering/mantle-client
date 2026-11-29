@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   actsAsOptions,
-  actsAsOwner,
   actsAsValue,
   mayListUsers,
   ownerLoginId,
@@ -74,11 +73,5 @@ describe('the owner binding (no actsAsRole since W8)', () => {
     expect(actsAsValue({ actsAsLoginId: null }, 'a1')).toBe('none');
     // The owner not known (no Users area, viewer not the owner): the login.
     expect(actsAsValue({ actsAsLoginId: 'a1' }, null)).toBe('a1');
-  });
-
-  it('a brain before W8 still names the owner binding by its role', () => {
-    expect(actsAsOwner({ actsAsLoginId: 'a1', actsAsRole: 'admin' }, null)).toBe(true);
-    expect(actsAsValue({ actsAsLoginId: 'a1', actsAsRole: 'admin' }, null)).toBe('owner');
-    expect(actsAsOwner({ actsAsLoginId: 'm1', actsAsRole: 'member' }, null)).toBe(false);
   });
 });
