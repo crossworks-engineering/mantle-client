@@ -6,8 +6,8 @@ import { RecallScreen } from './recall-screen';
 /**
  * /recall and /recall/[id] — ONE screen (item header contract, phase 5,
  * 2026-10-21): the folders and the map's workbench stay mounted while a map
- * is open at its own address (`/recall/<id>`, with `view`, `card`, `q` and
- * `page` as query params). `RecallScreen` reads the route itself; the page
+ * is open at its own address (`/recall/<id>`, with `view` and `card` as
+ * query params). `RecallScreen` reads the route itself; the page
  * files render nothing. A map's workbench is always open for editing, so it
  * has no `?edit=1`.
  */

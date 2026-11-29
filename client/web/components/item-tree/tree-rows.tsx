@@ -112,14 +112,12 @@ function FolderLoader({
   sort,
   folderId,
   handles,
-  onUnsupported,
 }: {
   kind: TreeKind;
   source: TreeSource;
   sort: TreeSort;
   folderId: string | null;
   handles: Map<string, FolderHandle>;
-  onUnsupported?: () => void;
 }) {
   const qc = useQueryClient();
   const ws = useListWorkspace();
@@ -154,10 +152,6 @@ function FolderLoader({
     return () => void handles.delete(id);
   }, [handles, id, fetchNextPage, refetch]);
   const notFound = q.error instanceof ApiError && q.error.status === 404;
-  const unsupported = folderId === null && notFound;
-  useEffect(() => {
-    if (unsupported) onUnsupported?.();
-  }, [unsupported, onUnsupported]);
   // A folder that answers 404 left the tree (deleted, or no longer shared
   // with a reader): the folders above it are stale, so they ask again (not
   // this one, which would only answer 404 again). Once per time it fails.
@@ -224,7 +218,6 @@ export function useFolderRows({
   foldersOnly = false,
   emptyText,
   goneText,
-  onUnsupported,
 }: {
   kind: TreeKind;
   /** Who the tree is read as (tree-api's TreeSource). */
@@ -235,7 +228,6 @@ export function useFolderRows({
   emptyText: string;
   /** What a folder the brain no longer shows says (flattenTree's). */
   goneText?: string;
-  onUnsupported?: () => void;
 }): { rows: TreeRow[]; loaders: ReactNode; handles: Map<string, FolderHandle> } {
   const qc = useQueryClient();
   const ws = useListWorkspace();
@@ -254,7 +246,6 @@ export function useFolderRows({
       sort={sort}
       folderId={folderId}
       handles={handles}
-      onUnsupported={folderId === null ? onUnsupported : undefined}
     />
   ));
   return { rows, loaders, handles };

@@ -285,7 +285,6 @@ export function ItemTree({
   itemActions,
   folderActions,
   onChanged,
-  onUnsupported,
   newItemInFolder,
   capOnNarrow = true,
   fileDrop,
@@ -320,8 +319,6 @@ export function ItemTree({
   folderActions?: (folder: TreeFolder) => ReactNode;
   /** After any write the tree made. */
   onChanged?: () => void;
-  /** A tree call answered 404: the brain does not serve this kind. */
-  onUnsupported?: () => void;
   /** "New <label> inside" in a folder's menu: the section's own create flow,
    *  for an item in that folder. The tree unfolds the folder, so the new
    *  item shows in it. `icon` defaults to the kind's node type icon. */
@@ -1094,7 +1091,6 @@ export function ItemTree({
     isOpen: (id) => open.has(id),
     emptyText: `No ${adapter.noun.many} or folders yet.`,
     goneText: owner ? 'This folder is gone.' : 'No longer shared.',
-    onUnsupported,
   });
 
   const flatRow = (it: TreeItem & { crumbs: TreeCrumb[] }, prefix: string): TreeRow => ({
