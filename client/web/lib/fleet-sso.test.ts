@@ -32,8 +32,6 @@ import {
   refusedUnclear,
   secretUnclearWarning,
   SAVED_UNCLEAR,
-  SET_TOO_OLD,
-  SET_TOO_OLD_UNCLEAR,
   settleSso,
   SSO_STATUS_MAX_AGE_MS,
   ssoReasonText,
@@ -129,15 +127,13 @@ describe('fleet sign-in (POST /api/fleet/sso)', () => {
     });
   });
 
-  it('takes the label in any mode but off, never over the .env, not on a box a release behind', () => {
+  it('takes the label in any mode but off, never over the .env', () => {
     for (const mode of ['setup', 'optional', 'required'] as const) {
       expect(formRules(status({ mode, label: 'Single sign-on', labelFrom: 'none' })).label).toBe(
         true,
       );
       expect(formRules(status({ mode, label: 'Contoso', labelFrom: 'row' })).label).toBe(true);
       expect(formRules(status({ mode, label: 'Contoso', labelFrom: 'env' })).label).toBe(false);
-      // A box before the label sends no labelFrom.
-      expect(formRules(status({ mode })).label).toBe(false);
     }
     expect(formRules(status({ mode: 'off', labelFrom: 'none' })).label).toBe(false);
   });
@@ -162,16 +158,6 @@ describe('fleet sign-in (POST /api/fleet/sso)', () => {
     const env = formRules(status({ mode: 'optional', label: 'X', labelFrom: 'env' }));
     expect(setBody(A, { ...EMPTY, label: 'Y' }, env, 'pw')).not.toHaveProperty('label');
     expect(hasChange({ ...EMPTY, label: 'Y' }, env)).toBe(false);
-  });
-
-  it('says a save to a box a release behind was refused whole for the label', () => {
-    const old = answer({ name: 'sso_set', ok: false, reason: 'bad-call' });
-    expect(answerText(old)).toEqual({ tone: 'bad', text: SET_TOO_OLD });
-    expect(SET_TOO_OLD).toContain('Update the box to set the label');
-    expect(answerText(old, { acceptUnclear: true })).toEqual({
-      tone: 'bad',
-      text: SET_TOO_OLD_UNCLEAR,
-    });
   });
 
   it('a code from the box never finds an inherited key (constructor)', () => {
@@ -243,7 +229,6 @@ describe('fleet sign-in (POST /api/fleet/sso)', () => {
 
   it('puts every reason and Test code in plain words', () => {
     expect(ssoReasonText('scope')).toContain('MANTLE_CONTROL_CENTER_SCOPE');
-    expect(ssoReasonText('bad-call')).toContain('Update it');
     expect(ssoReasonText('unreachable')).toContain('HTTPS');
     expect(ssoReasonText('http-502')).toBe('The box answered HTTP 502.');
     expect(ssoReasonText('something-new')).toBe('The call failed.');
@@ -388,12 +373,11 @@ describe('fleet sign-in (POST /api/fleet/sso)', () => {
       blocked: 'top',
       warn: null,
     });
-    // A .env mode line wins; a box a release behind has no modeFrom.
+    // A .env mode line wins.
     expect(nextStep(row('setup', 'env'), 'ok').blocked).toBe('env');
     expect(nextStep(row('off', 'env'), null).blocked).toBe('env');
-    expect(nextStep(row('off'), null).blocked).toBe('old');
     expect(nextStep(null, null).blocked).toBe('none');
-    for (const b of ['env', 'old', 'test', 'none', 'top'] as const) {
+    for (const b of ['env', 'test', 'none', 'top'] as const) {
       expect(blockedText(b).length).toBeGreaterThan(10);
     }
     expect(blockedText('env')).toContain('--mode cc');
@@ -445,10 +429,6 @@ describe('fleet sign-in (POST /api/fleet/sso)', () => {
     expect(answerText(envWins).text).toContain('.env sets the mode');
     const mode = answer({ name: 'sso_mode', ok: false, output: { ok: false, reason: 'mode' } });
     expect(answerText(mode).text).toContain('one step up');
-    // A box a release behind: the call's own code.
-    expect(answerText(answer({ name: 'sso_mode', ok: false, reason: 'bad-call' })).text).toBe(
-      ssoReasonText('bad-call'),
-    );
   });
 
   it('warns before required: what it does, the numbers, the way back', () => {
@@ -523,11 +503,6 @@ describe('fleet sign-in (POST /api/fleet/sso)', () => {
     expect(modeControl(status({ mode: 'off', modeFrom: 'env' }), null, false, null)).toMatchObject({
       act: 'raise',
       text: blockedText('env'),
-      blocked: true,
-    });
-    expect(modeControl(status({ mode: 'off' }), null, false, null)).toMatchObject({
-      act: 'raise',
-      text: blockedText('old'),
       blocked: true,
     });
     expect(modeControl(status({ mode: 'required', modeFrom: 'row' }), 'ok', false, null)).toEqual({

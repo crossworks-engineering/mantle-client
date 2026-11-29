@@ -543,11 +543,10 @@ type Notice = { tone: 'ok' | 'warn' | 'bad'; text: string };
 
 type SetAsk = Extract<FleetSsoAsk, { do: 'set' }>;
 
-/** The answer of this box among `all`, in words. `sent`: the save it
- *  answers, if one. */
-function noticeOf(all: FleetSsoAnswers, boxId: string, sent?: SetAsk): Notice {
+/** The answer of this box among `all`, in words. */
+function noticeOf(all: FleetSsoAnswers, boxId: string): Notice {
   const mine = all.answers.filter((a) => a.boxId === boxId).at(-1);
-  if (mine) return answerText(mine, sent);
+  if (mine) return answerText(mine);
   if (all.pending.length > 0) return { tone: 'warn', text: ssoReasonText('pending') };
   return { tone: 'bad', text: ssoReasonText('gone') };
 }
@@ -645,7 +644,7 @@ function OneBox({ row }: { row: FleetSsoRow }) {
     setNotice(null);
     try {
       const all = await settle(first);
-      const said = noticeOf(all, row.id, sent);
+      const said = noticeOf(all, row.id);
       setNotice(said);
       if (said.tone === 'bad') toast.error('The box did not save it.');
       else toast.success('Saved on the box.');

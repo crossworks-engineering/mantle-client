@@ -53,8 +53,7 @@ export type SsoFrom = 'env' | 'row' | 'none';
 export type FleetSsoStatus = {
   mode: SsoMode;
   /** Where the mode comes from: the box .env (the Control Center cannot
-   *  raise it), the Control Center, or neither (off). Absent from a box a
-   *  release behind. */
+   *  raise it), the Control Center, or neither (off). */
   modeFrom?: SsoFrom;
   tenant: string | null;
   issuer: string;
@@ -243,7 +242,6 @@ const TURN_ON_TESTS: Record<string, 'go' | 'warn'> = { ok: 'go', unclear: 'warn'
  * The one raise the page offers a box now, or why none. The Control Center
  * raises one step at a time and never lowers (the box holds that rule too):
  *  - `env`: the box .env sets the mode, which always wins;
- *  - `old`: the box runs a release before the raise;
  *  - `top`: required already;
  *  - `test`: setup, and the last Test is none, or a code other than `ok` or
  *    `unclear` (the page asks a Test before turning sign-in on; the box
@@ -259,7 +257,7 @@ export function nextStep(
   | {
       mode: SsoStep;
       label: string;
-      blocked: null | 'env' | 'old' | 'test';
+      blocked: null | 'env' | 'test';
       warn: null | 'unclear' | 'required';
     }
   | { mode: null; label: null; blocked: 'none' | 'top'; warn: null } {
@@ -268,7 +266,6 @@ export function nextStep(
   if (!next) return { mode: null, label: null, blocked: 'top', warn: null };
   const warn = next.mode === 'required' ? 'required' : null;
   if (status.modeFrom === 'env') return { ...next, blocked: 'env', warn };
-  if (status.modeFrom === undefined) return { ...next, blocked: 'old', warn };
   if (next.mode === 'optional') {
     const test = lastTest ? own(TURN_ON_TESTS, lastTest) : undefined;
     if (!test) return { ...next, blocked: 'test', warn: null };
@@ -280,14 +277,12 @@ export function nextStep(
 /** Why the raise button is off, in a sentence. `lastTest`: the last Test's
  *  code, for `test`: its own words say what to check. */
 export function blockedText(
-  blocked: 'env' | 'old' | 'test' | 'none' | 'top',
+  blocked: 'env' | 'test' | 'none' | 'top',
   lastTest: string | null = null,
 ): string {
   switch (blocked) {
     case 'env':
       return 'Set in .env: the box .env holds MANTLE_OIDC_MODE, which always wins. Remove it with scripts/sso-env.sh <box> --mode cc to raise the mode from here.';
-    case 'old':
-      return 'The box runs an older release without the raise from the Control Center. Update it.';
     case 'test': {
       if (!lastTest)
         return 'Run a Test first. Turn on opens when the Test passes, or when it is unclear (then after a warning).';
@@ -516,8 +511,6 @@ export function ssoReasonText(code: string | null): string {
       return 'The box refused the call as a repeat. Try again.';
     case 'busy':
       return 'The box is busy with other calls. Try again in a minute.';
-    case 'bad-call':
-      return 'The box runs an older release without company sign-in from the Control Center. Update it.';
     case 'expired':
       return 'The call was not sent in time, so it was dropped.';
     case 'refused':
@@ -562,15 +555,6 @@ export function readAnswer(a: FleetSsoAnswer): {
   };
 }
 
-/** A save the box refused as `bad-call`: it runs a release before the label. */
-export const SET_TOO_OLD =
-  'The box runs an older release without the button label, so nothing of this save was applied. Update the box to set the label.';
-
-/** A save with acceptUnclear the box refused as `bad-call`: a release
- *  before it. */
-export const SET_TOO_OLD_UNCLEAR =
-  'The box runs an older release that cannot save a secret after an unclear Test, so nothing was saved. Update the box first.';
-
 /** A secret the box saved on an `unclear` Test, as the person confirmed. */
 export const SAVED_UNCLEAR =
   'The secret was saved after an unclear Test, as you confirmed. A real sign-in is the real test.';
@@ -582,21 +566,12 @@ export function modeRefusalText(reason: 'env-wins' | 'mode'): string {
     : 'Not one step up from the mode the box runs now, or required cannot work on the box yet (its sign-in settings must be on). Read the status and try again.';
 }
 
-/** What a person reads after one answer of a box. `sent`: what the save
- *  carried, which names what an older box lacked. */
-export function answerText(
-  a: FleetSsoAnswer,
-  sent?: { acceptUnclear?: true },
-): { tone: 'ok' | 'warn' | 'bad'; text: string } {
+/** What a person reads after one answer of a box. */
+export function answerText(a: FleetSsoAnswer): { tone: 'ok' | 'warn' | 'bad'; text: string } {
   const r = readAnswer(a);
   if (!r.ok) {
     if (a.name === 'sso_mode' && (r.reason === 'env-wins' || r.reason === 'mode')) {
       return { tone: 'bad', text: modeRefusalText(r.reason) };
-    }
-    // A save to a box a release behind: since the label is the one field
-    // such a box lacks, the whole save was refused for it.
-    if (a.name === 'sso_set' && r.reason === 'bad-call') {
-      return { tone: 'bad', text: sent?.acceptUnclear ? SET_TOO_OLD_UNCLEAR : SET_TOO_OLD };
     }
     const test = r.reason === 'test' && r.test ? ` ${testText(r.test).text}` : '';
     return { tone: 'bad', text: `${ssoReasonText(r.reason)}${test}` };
