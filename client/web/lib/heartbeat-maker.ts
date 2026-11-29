@@ -13,7 +13,7 @@ import { ApiError } from '@mantle/web-ui/api-fetch';
 /** Who is looking: the shell's login and owner flag. */
 export type HeartbeatViewer = { loginId: string; isOwner: boolean };
 
-type Made = { createdBy?: string | null };
+type Made = { createdBy: string | null };
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
@@ -21,7 +21,7 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
  *  brain owner when it has none. False until the viewer is known. */
 export function isHeartbeatMaker(hb: Made, viewer: HeartbeatViewer | null | undefined): boolean {
   if (!viewer) return false;
-  const maker = hb.createdBy ?? null;
+  const maker = hb.createdBy;
   return maker === null ? viewer.isOwner : same(maker, viewer.loginId);
 }
 
@@ -33,7 +33,7 @@ export function heartbeatMakerText(
   names?: ReadonlyMap<string, string>,
 ): string {
   if (isHeartbeatMaker(hb, viewer)) return 'You';
-  const maker = hb.createdBy ?? null;
+  const maker = hb.createdBy;
   if (maker === null) return 'The brain owner';
   return names?.get(maker.toLowerCase()) ?? 'Another user';
 }
