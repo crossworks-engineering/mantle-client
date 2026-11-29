@@ -7,8 +7,8 @@
  *
  * A box's answer is data: `parseBoxStatus` keeps only the known fields of
  * schema 1, each as a number, a flag or a short fixed-pattern word, and a
- * field a box does not send (an older release) reads null or 0, so a card
- * shows a dash, never a crash. Pure, so it is unit-tested.
+ * field missing from the answer reads null or 0, so a card shows a dash,
+ * never a crash. Pure, so it is unit-tested.
  */
 import type { SystemHealth } from '@mantle/client-types';
 import type { StatusData, StatusParts } from '@/components/status/use-status';
@@ -283,7 +283,7 @@ export function boxReasonShort(reason: string): string {
     case 'scope':
       return 'Refuses calls';
     case 'tool':
-      return 'Release behind';
+      return 'Tool not offered';
     case 'pending':
     case 'timeout':
       return 'Late';

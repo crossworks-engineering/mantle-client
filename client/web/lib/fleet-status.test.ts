@@ -67,8 +67,8 @@ describe('parseBoxStatus', () => {
     expect(parseBoxStatus({ ...healthyStatus(), schema: 2 })).toBeNull();
   });
 
-  it('reads an older box with fewer fields as nulls, never a crash', () => {
-    const b = parseBoxStatus({ schema: 1, build: { version: '0.500.1' } })!;
+  it('reads an answer with fewer fields as nulls, never a crash', () => {
+    const b = parseBoxStatus({ schema: 1, build: { version: '0.712.38' } })!;
     expect(b.host.cpuLoadPct).toBeNull();
     expect(b.host.mem).toBeNull();
     expect(b.spend).toBeNull();
@@ -204,7 +204,7 @@ describe('the reason words', () => {
   it('names each failed read', () => {
     expect(boxReasonShort('pending')).toBe('Late');
     expect(boxReasonShort('timeout')).toBe('Late');
-    expect(boxReasonShort('tool')).toBe('Release behind');
+    expect(boxReasonShort('tool')).toBe('Tool not offered');
     expect(boxReasonShort('unreachable')).toBe('No answer');
     expect(boxReasonText('scope')).toContain('MANTLE_CONTROL_CENTER_SCOPE=none');
     expect(boxReasonText('pending')).toBe('The box did not answer in time.');

@@ -144,12 +144,12 @@ test('a box that refuses says so; a late box says it; Refresh reads again', asyn
   expect(reads().slice(before)).toEqual([{ boxIds: [BOX_C.id], name: 'box_status', args: {} }]);
 });
 
-test('an older box with fewer fields shows dashes, never a crash', async ({ page }) => {
-  api.fleet!.boxStatus[FLEET_BOX.id] = { schema: 1, build: { version: '0.500.1' } };
+test('a status with fewer fields shows dashes, never a crash', async ({ page }) => {
+  api.fleet!.boxStatus[FLEET_BOX.id] = { schema: 1, build: { version: '0.712.38' } };
   await signIn(page, 'admin');
   await page.goto(`${STATUS}?box=${FLEET_BOX.id}&section=compute`);
   const main = page.getByRole('main');
-  await expect(box(page, 'Box A')).toContainText('v0.500.1');
+  await expect(box(page, 'Box A')).toContainText('v0.712.38');
   await expect(main.getByText('Cache hit')).toBeVisible();
   await expect(main.getByText('n/a').first()).toBeVisible();
 });
