@@ -546,6 +546,7 @@ export type IssueInputs = {
   updateAvailable: boolean;
   backup: { ok: boolean; lastRunAt: string; lastSuccessAt?: string } | null;
   backupsEnabled: boolean | null;
+  /** The contract disagrees, or the brain is below the floor (brain-floor.ts). */
   contractMismatch: boolean;
   now?: Date;
 };
@@ -631,7 +632,7 @@ export function statusIssues(inp: IssueInputs): Issue[] {
     out.push({
       level: 'warn',
       section: 'version',
-      text: 'The interface and the brain speak different contracts',
+      text: 'The interface and the brain need an update to work together',
     });
   }
   if (inp.updateAvailable) {

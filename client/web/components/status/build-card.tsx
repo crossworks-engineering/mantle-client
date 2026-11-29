@@ -5,6 +5,7 @@ import { APP_VERSION, CONTRACT_VERSION, GIT_SHA } from '@mantle/web-ui/version';
 import { Brain, Monitor } from 'lucide-react';
 import { MantleBadge } from '@/components/layout/rail/mantle-mark';
 import { useServerVersion } from '@/lib/server-version';
+import { BRAIN_FLOOR, updateNeeded } from '@/lib/brain-floor';
 
 /**
  * What this install is actually running, both halves of it.
@@ -17,10 +18,9 @@ import { useServerVersion } from '@/lib/server-version';
  * mismatched pair is visible today, which is why the pairing lives on the
  * dashboard rather than buried in /debug.
  *
- * The wire contract is the compatibility number that actually matters (see
- * `CONTRACT_VERSION`): the versions above it can drift freely as long as this
- * agrees. Split-plan P3 turns a disagreement here into a banner; until then
- * this card is the manual check.
+ * Two checks say whether the pair works: the wire contract must agree (see
+ * `CONTRACT_VERSION`), and the brain must be at or above `BRAIN_FLOOR`. The
+ * rail's banner says the same.
  */
 
 export function BuildCard() {
@@ -28,10 +28,8 @@ export function BuildCard() {
   // rail's version footer reads the same query.
   const { data: server, label: serverVersion } = useServerVersion();
 
-  // Only flag a real disagreement: absent while loading, or on an older brain
-  // that predates the field, is not a mismatch.
-  const contractMismatch =
-    typeof server?.contractVersion === 'number' && server.contractVersion !== CONTRACT_VERSION;
+  // Only flag a real disagreement: absent while loading is not one.
+  const side = updateNeeded(server, CONTRACT_VERSION);
 
   return (
     <Card className="@container h-full">
@@ -57,10 +55,10 @@ export function BuildCard() {
           />
         </div>
         <div className="border-t pt-3 text-xs text-muted-foreground">
-          {contractMismatch ? (
+          {side ? (
             <span className="font-medium text-warning-ink">
-              Wire contract mismatch: this interface speaks v{CONTRACT_VERSION}, the brain speaks v
-              {server?.contractVersion}. Update whichever is older.
+              This interface needs brain v{BRAIN_FLOOR} or newer on wire contract v
+              {CONTRACT_VERSION}. Update the {side}.
             </span>
           ) : (
             <>

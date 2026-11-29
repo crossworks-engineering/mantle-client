@@ -31,9 +31,25 @@ describe('ContractBanner', () => {
     expect(html).not.toContain('<a');
   });
 
+  it('a brain below the floor on the same contract shows the banner', () => {
+    const client = new QueryClient();
+    client.setQueryData(['server-version'], {
+      version: '0.712.37',
+      contractVersion: CONTRACT_VERSION,
+    });
+    client.setQueryData(['shell'], { areas: ['settings'] });
+    const html = renderToStaticMarkup(
+      createElement(QueryClientProvider, { client, children: createElement(ContractBanner) }),
+    );
+    expect(html).toContain('Brain too old for this interface');
+  });
+
   it('shows nothing when the contracts agree', () => {
     const client = new QueryClient();
-    client.setQueryData(['server-version'], { contractVersion: CONTRACT_VERSION });
+    client.setQueryData(['server-version'], {
+      version: '0.712.38',
+      contractVersion: CONTRACT_VERSION,
+    });
     client.setQueryData(['shell'], { areas: [] });
     const html = renderToStaticMarkup(
       createElement(QueryClientProvider, { client, children: createElement(ContractBanner) }),

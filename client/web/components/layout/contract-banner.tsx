@@ -1,16 +1,17 @@
 'use client';
 
 /**
- * Wire-contract handshake (split plan P3). The interface and the brain ship
- * from separate repos on separate version streams; CONTRACT_VERSION is the
- * one number that must AGREE — it only moves on breaking wire changes. When
- * the brain answers /api/version with a different value, every screen is
- * about to fail in some confusing local way (missing fields, dead buttons),
- * so say the real reason once, at the top of the rail, and point at the fix.
+ * Wire-contract handshake (split plan P3) and the brain floor (T13). The
+ * interface and the brain ship from separate repos on separate version
+ * streams. Two checks against /api/version: CONTRACT_VERSION must agree (it
+ * only moves on breaking wire changes), and the brain must be at or above
+ * BRAIN_FLOOR, the oldest brain this client keeps code for. When either
+ * fails, every screen is about to fail in some confusing local way (missing
+ * fields, dead buttons), so say the real reason once, at the top of the rail,
+ * and point at the fix.
  *
- * Renders nothing while loading, on old servers that predate the field, and
- * on fetch failure — unreachable is not incompatible, and the rest of the
- * app already surfaces unreachable loudly.
+ * Renders nothing while loading and on fetch failure: unreachable is not
+ * incompatible, and the rest of the app already surfaces unreachable loudly.
  */
 
 import { useQuery } from '@tanstack/react-query';
@@ -18,6 +19,7 @@ import Link from 'next/link';
 import { AlertTriangle } from 'lucide-react';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { CONTRACT_VERSION } from '@mantle/web-ui/version';
+import { BRAIN_FLOOR, updateNeeded } from '@/lib/brain-floor';
 import { hasArea } from '@/lib/workspaces';
 import { useViewerAreas } from '@/components/workspaces/use-shell-workspaces';
 
@@ -36,10 +38,10 @@ export function ContractBanner({ onNavigate }: { onNavigate?: () => void }) {
   });
 
   const server = versionQuery.data;
-  if (typeof server?.contractVersion !== 'number') return null;
-  if (server.contractVersion === CONTRACT_VERSION) return null;
+  const side = updateNeeded(server, CONTRACT_VERSION);
+  if (!server || !side) return null;
 
-  const older = server.contractVersion < CONTRACT_VERSION;
+  const older = side === 'brain';
   const tone =
     'flex items-center gap-2 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-destructive-foreground group-data-[nav-collapsed=true]/shell:justify-center group-data-[nav-collapsed=true]/shell:px-0 group-data-[nav-collapsed=true]/shell:py-2';
   if (!manages) {
@@ -66,7 +68,7 @@ export function ContractBanner({ onNavigate }: { onNavigate?: () => void }) {
         href="/settings/updates"
         onClick={onNavigate}
         className="flex items-center gap-2 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 group-data-[nav-collapsed=true]/shell:justify-center group-data-[nav-collapsed=true]/shell:px-0 group-data-[nav-collapsed=true]/shell:py-2"
-        title={`This interface speaks wire contract v${CONTRACT_VERSION}; the brain (${server.version ? `v${server.version}` : 'unknown version'}) speaks v${server.contractVersion}. Update the ${older ? 'brain' : 'interface'}.`}
+        title={`This interface needs brain v${BRAIN_FLOOR} or newer and speaks wire contract v${CONTRACT_VERSION}; the brain is ${server.version ? `v${server.version}` : 'of unknown version'} and speaks v${server.contractVersion ?? '?'}. Update the ${older ? 'brain' : 'interface'}.`}
       >
         <AlertTriangle className="size-4 shrink-0" />
         <span className="truncate group-data-[nav-collapsed=true]/shell:hidden">

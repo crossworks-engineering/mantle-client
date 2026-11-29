@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ApiError, apiFetch } from '@mantle/web-ui/api-fetch';
 import { CONTRACT_VERSION } from '@mantle/web-ui/version';
+import { updateNeeded } from '@/lib/brain-floor';
 import type {
   BackupConfig,
   BackupStatus,
@@ -196,9 +197,7 @@ export function deriveStatus(p: StatusParts) {
     containers,
   });
   const processes = processStates(containers);
-  const contractMismatch =
-    typeof version.data?.contractVersion === 'number' &&
-    version.data.contractVersion !== CONTRACT_VERSION;
+  const contractMismatch = updateNeeded(version.data, CONTRACT_VERSION) !== null;
   const issues = statusIssues({
     health: health.data ?? null,
     box: box.data?.box ?? null,
