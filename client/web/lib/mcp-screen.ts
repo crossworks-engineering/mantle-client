@@ -39,8 +39,8 @@ export type McpScreenView = {
   /** The brain's: every connected client. The login's own: the clients it
    *  connected, never another login's. */
   clients: MemberMcpClient[];
-  /** The data sources the login's workspaces hold (own only; absent from a
-   *  brain before them). */
+  /** The data sources the login's workspaces hold (own only; absent on the
+   *  brain's side). */
   connectors?: MemberMcpConnector[];
 };
 

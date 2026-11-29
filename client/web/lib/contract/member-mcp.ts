@@ -31,7 +31,7 @@ export type MemberMcpView = {
    *  (team apps Phase 2; W5b2): their MCP and their apps may use these
    *  tools. Read
    *  tools carry the admin's read-only mark; write tools need Write on
-   *  over MCP. Absent from a brain before Phase 2. */
+   *  over MCP. */
   connectors?: MemberMcpConnector[];
 };
 

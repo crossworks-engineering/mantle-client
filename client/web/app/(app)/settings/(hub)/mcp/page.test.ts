@@ -58,7 +58,7 @@ describe('/settings/mcp: one screen, on the side the login reads', () => {
     expect(html).not.toContain('MCP-SCREEN:brain');
   });
 
-  it('a role this build does not know (a brain before W8 naming a client) is a member', async () => {
+  it('a role this build does not know is a member', async () => {
     const html = await renderFor({ role: 'client', areas: [] });
     expect(html).toContain('MCP-SCREEN:own');
     expect(html).not.toContain('MCP-SCREEN:brain');
