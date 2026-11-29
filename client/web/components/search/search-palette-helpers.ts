@@ -8,7 +8,8 @@ import type { SearchChunkHit, SearchNodeHit } from '@mantle/client-types';
  */
 
 /** One row of `GET /api/search` (nodes mode). `workspace`: where it opens
- *  (brain task f26a516e; absent from a brain before it). */
+ *  (brain task f26a516e); absent when the login is in no workspace that
+ *  reads it. */
 export type SearchNodeResult = SearchNodeHit;
 
 /** One row of `GET /api/search?mode=chunks` (passages). */

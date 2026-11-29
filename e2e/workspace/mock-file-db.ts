@@ -64,7 +64,7 @@ export type FileDbMock = { sql: string[] };
 
 /** What a spec may change in the mock: the row's own fields (its
  *  `dataView`, its extension) and the stamp of its database (`readBy`).
- *  Left out, the brain is one before pipelines: no `dataView`, no `readBy`. */
+ *  Left out, the row has a Data view and the describe answer no `readBy`. */
 export type FileDbOptions = {
   row?: Record<string, unknown>;
   readBy?: { pipeline: string; version: string } | null;
@@ -89,6 +89,7 @@ export async function routeFileDb(page: Page, opts: FileDbOptions = {}): Promise
     updatedAt: now,
     mayEdit: false,
     mayManage: false,
+    dataView: true,
     ...opts.row,
   };
   await page.route(

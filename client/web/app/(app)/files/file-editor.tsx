@@ -36,7 +36,7 @@ import { play } from '@/lib/sounds/play';
 import { FileDataView } from './file-data';
 import { ExtractionNote } from './extraction-badge';
 import type { FileExtraction } from './files-shared';
-import { hasDataView, readDbView, withDbView } from './file-data-model';
+import { readDbView, withDbView } from './file-data-model';
 import { RunPipelineDialog, useRunRouteGone } from './run-pipeline-dialog';
 import { showRunEntry, type RunTarget } from '@/lib/pipeline-run';
 import { detailsFallback, FileDetailsSheet } from './file-details';
@@ -62,16 +62,16 @@ type FileRow = {
   summary: string | null;
   indexing: 'full' | 'metadata' | null;
   indexingApplied: 'full' | 'metadata' | null;
-  /** Whether the content was read (task 8d40932a); none from an older brain. */
+  /** Whether the content was read (task 8d40932a). */
   extraction?: FileExtraction;
   createdAt: string;
   updatedAt: string;
-  /** Whether Files shows its Data view (hasDataView). Only the GET answers
-   *  carry it, not the PATCH ones; a brain before pipelines sends none. */
+  /** Whether Files shows its Data view: the brain decides, by the same rule
+   *  as `file_sql`. Only the GET answers carry it, not the PATCH ones. */
   dataView?: boolean;
-  /** What the brain did with it (P4); none from an older brain. */
+  /** What the brain did with it (P4); only the GET answers carry it. */
   status?: FileStatus;
-  /** Kept earlier versions (file history); none from a brain before it. */
+  /** Kept earlier versions (file history); only the GET answers carry it. */
   versions?: number;
   replacedAt?: string;
 };
@@ -116,7 +116,7 @@ export function FileEditor({
   const runGone = useRunRouteGone();
   // The Details sheet (file-details.tsx), from the header's Info slot.
   const [detailsOpen, setDetailsOpen] = useState(false);
-  // Read it again (P5): the whole pipeline; hidden on an older brain.
+  // Read it again (P5): the whole pipeline.
   const reindex = useReindex();
   // The file's History sheet, and a reload after a restore or an upload's
   // Override put other bytes in it (from this sheet, the list's, the dock).
@@ -273,7 +273,7 @@ export function FileEditor({
   // Without text editing the view is the preview only.
   const view: Mode = canEdit ? mode : 'preview';
   // The brain says whether the file has a database to look at.
-  const dataView = hasDataView(file);
+  const dataView = file.dataView === true;
   const saveButton =
     file.isText && canEdit && !(dataView && showData) ? (
       <Button size="sm" onClick={save} disabled={!dirty || saving}>

@@ -150,7 +150,7 @@ export function FileRowMenu({
   onDelete: () => void;
   /** The file's Details sheet (what the brain did with it). */
   onDetails: () => void;
-  /** The file's History (file history); none from a brain before it. */
+  /** The file's History (file history); none when it has no kept versions. */
   onHistory?: () => void;
   /** Read it (or the pick) again; none on a brain without the route. */
   onReindex?: () => void;

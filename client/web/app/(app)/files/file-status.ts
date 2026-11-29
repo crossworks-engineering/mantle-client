@@ -6,8 +6,8 @@
  * packages/client-types/src/dto/file-status.ts, which is not published yet.
  * TODO(p4): once a mantle release carries file-status.ts, bump the
  * @mantle/client-types pin, import FileStatus and FileProcessing from it and
- * delete the copies below. Every field is optional on the row: a brain
- * before P4 sends no `status`, and then no badge shows.
+ * delete the copies below. `status` is optional on the row: an upload or a
+ * PATCH answer carries none, and then no badge shows.
  */
 
 // The job and its wait come from the contract, so they cannot drift.
@@ -28,7 +28,7 @@ export type FileStatus = {
   job?: FileJob;
   db?: FileDbState;
   /** P5: sent only when an older reader (or an older Reader pipeline) read
-   *  it. Absent: current, or unknown (read before P5). */
+   *  it. Absent: current, or unknown (no stamp). */
   stale?: boolean;
   /** P5: the name of the Reader pipeline that built its database. */
   pipeline?: string;
@@ -88,7 +88,7 @@ export type FileProcessing = {
   readMode: 'full' | 'metadata' | 'local' | null;
   pages: number | null;
   /** A PDF book: how its pages were read (brain v0.708). Absent for any
-   *  other file and from a brain before it. */
+   *  other file. */
   bookPages?: FileBookPages;
   textChars: number;
   summarized: boolean;
@@ -108,9 +108,9 @@ export type FileProcessing = {
   wait?: FileJobWait;
   /** true stale, false current, null no stamp (unknown). */
   stale: boolean | null;
-  /** P5; absent from a brain before it. */
-  readBy?: FileReadBy | null;
-  pipelineRead?: FilePipelineRead | null;
+  /** P5: null with no stamp. */
+  readBy: FileReadBy | null;
+  pipelineRead: FilePipelineRead | null;
   error: null | { reason: string; hint: string | null };
   images: null | { kept: number; found: number };
   derived: { items: FileDerivedItem[]; truncated: boolean };
@@ -170,7 +170,7 @@ const TITLE: Record<StatusBadgeKind, string> = Object.fromEntries(
 ) as Record<StatusBadgeKind, string>;
 
 /** Which badge wins: failed > running/waiting > partial > stale > database
- *  ready > done; null for a file with nothing to say (or an older brain). */
+ *  ready > done; null for a file with nothing to say (or no status). */
 export function statusBadgeKind(s: FileStatus | undefined | null): StatusBadgeKind | null {
   if (!s) return null;
   if (s.ingest === 'failed' || s.db === 'unreadable') return 'failed';

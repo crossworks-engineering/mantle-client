@@ -22,7 +22,7 @@ export type FolderRow = {
   /** The folder's own indexing flag; null = inherit from ancestors. */
   indexing: 'full' | 'metadata' | null;
   /** The folder's face: an emoji or `lucide:<name>`, and a tint key (the
-   *  app-nav vocabulary). Absent from brains that predate folder looks. */
+   *  app-nav vocabulary). Null: the default folder glyph. */
   icon?: string | null;
   color?: string | null;
   childFolderCount: number;
@@ -45,18 +45,18 @@ export type FileRow = {
   indexing: 'full' | 'metadata' | null;
   indexingApplied: 'full' | 'metadata' | null;
   /** Whether the content was read (the brain's FileRow.extraction, task
-   *  8d40932a). A brain before it sends none. */
+   *  8d40932a). */
   extraction?: FileExtraction;
   /** What the brain did with it (P4, file-status.ts): the icon's corner
-   *  badge. A brain before P4 sends none. */
+   *  badge. Absent from upload and PATCH answers. */
   status?: FileStatus;
-  /** P5: the raw read stamps; absent before P5, or never read. */
+  /** P5: the raw read stamps; absent when never read, or read before them. */
   readBy?: { reader: string; v: number };
   pipelineRead?: { id: string; name: string; version: string };
   createdAt: string;
   updatedAt: string;
-  /** Kept earlier versions (file history; 0 for none). Absent from a brain
-   *  before it, and from upload and PATCH answers (unknown, not 0). */
+  /** Kept earlier versions (file history; 0 for none). Absent from upload
+   *  and PATCH answers (unknown, not 0). */
   versions?: number;
   /** When new bytes last replaced the file (ISO); absent if never. */
   replacedAt?: string;
@@ -88,7 +88,7 @@ export function extractionBadge(x: FileExtraction | undefined): {
 
 /** One `/api/search?branch=files` hit — the server's node shape, trimmed to
  *  what the results list renders. `workspace`: where it opens (brain task
- *  f26a516e; absent from a brain before it). */
+ *  f26a516e); absent when the login is in no workspace that reads it. */
 export type FileSearchHit = HitWorkspaceField & {
   id: string;
   type: string;
@@ -119,8 +119,7 @@ export type DerivedCounts = {
  * bump the @mantle/client-types pin and import these from it
  * (FileDeleteRefusalReason, BulkDeleteRefusal, BulkDeleteFilesResponse,
  * BulkDeleteCascadeResponse, FileCascadeDeleteResponse), then delete the
- * copies below. Fields new in F4 are optional here: a brain before it does
- * not send them.
+ * copies below.
  */
 
 /** Why one id of a bulk delete was not deleted. `not_found`: no such file,

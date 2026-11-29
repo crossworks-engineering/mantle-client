@@ -38,13 +38,14 @@ import {
   type FileProcessing,
 } from './file-status';
 
-/** A row the caller already knows (Access, or the basic info an older brain
- *  without the processing route still shows). */
+/** A row the caller already knows (Access, or the basic info the sheet
+ *  shows when the processing read is a 404). */
 export type DetailsExtraRow = { label: string; value: ReactNode };
 
-/** The rows the sheet shows on a brain without the processing route:
- *  where the file is and its type, from what the caller has of it. No
- *  Location row when the caller does not know the folder. */
+/** The rows the sheet shows when the processing read is a 404 (a file this
+ *  login cannot read, or one deleted since): where the file is and its type,
+ *  from what the caller has of it. No Location row when the caller does not
+ *  know the folder. */
 export function detailsFallback(file: {
   filename: string;
   parentPath?: string | null;
@@ -66,7 +67,7 @@ function FolderLocation({ path }: { path: string }) {
 
 /**
  * GET /api/files/files/:id/processing. `gone`: the brain answered 404 (a
- * brain before P4, or a file this login cannot read): the panel falls back
+ * file this login cannot read, or one deleted since): the panel falls back
  * to what the caller knows. While a job is queued or running it asks again
  * every few seconds, and every 30 s while it waits on the AI provider (a
  * plain read, no model run).
@@ -295,11 +296,11 @@ export function FileDetailsSheet({
   fileId: string | null;
   /** Its name while the answer loads. */
   filename?: string;
-  /** What to show when the brain has no processing route (404). */
+  /** What to show when the processing read is a 404. */
   fallback?: DetailsExtraRow[];
   /** Rows only the caller knows (Access). */
   extra?: DetailsExtraRow[];
-  /** Opens the file's History sheet; none from a brain before file history. */
+  /** Opens the file's History sheet; none when it has no kept versions. */
   onHistory?: () => void;
   /** The login may change the file (its edit right): Reindex and Extract
    *  contents show. */
@@ -321,7 +322,7 @@ export function FileDetailsSheet({
     body = (
       <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          This brain does not report how the file was processed yet.
+          The brain has no processing details for this file.
         </p>
         {fallback.length + extra.length > 0 ? <Rows rows={[...fallback, ...extra]} /> : null}
       </div>

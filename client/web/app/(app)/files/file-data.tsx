@@ -106,8 +106,8 @@ type Answer =
       description?: string;
       tabs: Tab[];
       hint: string;
-      /** Absent from a brain before pipelines phase 1. */
-      readBy?: FileDatabaseReadBy | null;
+      /** Null for a database made before stamps. */
+      readBy: FileDatabaseReadBy | null;
     }
   | {
       kind: 'rows';

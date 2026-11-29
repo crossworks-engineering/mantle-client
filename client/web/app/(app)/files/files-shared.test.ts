@@ -284,13 +284,6 @@ describe('cascadeOutcome', () => {
   it('no success line when nothing was deleted (all refused)', () => {
     expect(cascadeOutcome({ deleted: 0, keptTotal: 0 }, 2).success).toBeNull();
   });
-
-  it('a brain before F4 (no keptTotal) reads as nothing kept', () => {
-    expect(cascadeOutcome({ deleted: 1 }, 1)).toEqual({
-      success: 'Deleted 1 file and everything derived from it',
-      kept: null,
-    });
-  });
 });
 
 describe('folder indexing texts (F4 audit L7)', () => {
@@ -343,7 +336,7 @@ describe('extractionBadge: a file not read whole says so (task 8d40932a)', () =>
     );
   });
 
-  it('a whole read, name only, not read yet, or an older brain show no badge', () => {
+  it('a whole read, name only, not read yet, or no read state show no badge', () => {
     for (const state of ['indexed', 'name_only', 'pending'] as const) {
       expect(extractionBadge({ state })).toBeNull();
     }

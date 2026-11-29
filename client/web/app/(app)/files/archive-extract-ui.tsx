@@ -2,10 +2,10 @@
 
 /**
  * "Extract contents" in a file's Details (archive-extract.ts has the words).
- * The state is asked only for a name that may be an archive; a 404 is an
- * older brain (or a file this login cannot read) and nothing shows. While an
- * extraction is queued or running it asks again every few seconds (a plain
- * read). Person-started only: the button is the one way in.
+ * The state is asked only for a name that may be an archive; a 404 (a file
+ * this login cannot read) shows nothing. While an extraction is queued or
+ * running it asks again every few seconds (a plain read). Person-started
+ * only: the button is the one way in.
  */
 import Link from 'next/link';
 import { useState } from 'react';

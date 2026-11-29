@@ -19,7 +19,7 @@ import {
 
 describe('statusBadgeKind: which corner badge a file shows', () => {
   const cases: [FileStatus | undefined, ReturnType<typeof statusBadgeKind>][] = [
-    // An older brain sends no status: no badge.
+    // A row with no status (an upload answer): no badge.
     [undefined, null],
     // Kept to its name, or nothing to read: no badge.
     [{ ingest: 'none' }, null],
@@ -135,6 +135,8 @@ function processing(over: Partial<FileProcessing> = {}): FileProcessing {
     database: null,
     job: null,
     stale: null,
+    readBy: null,
+    pipelineRead: null,
     error: null,
     images: null,
     derived: { items: [], truncated: false },
@@ -199,7 +201,7 @@ describe('detailsView: the Details panel in plain words', () => {
     expect(v.badge?.lines).toContain('Waiting for the AI provider, will try again');
     expect(value(v.brain, 'Read')).toBe('Waiting to try again');
     expect(value(v.brain, 'Waiting')).toMatch(/^The AI provider asked for a pause\. Tries again /);
-    // No wait in the answer (an older brain): no Waiting row.
+    // No wait in the answer (the queue could not be read): no Waiting row.
     const bare = detailsView(
       processing({ status: { ingest: 'waiting', job: 'waiting' }, readAt: null, job: 'waiting' }),
     );
@@ -451,7 +453,7 @@ describe('P5: the stale mark and the pipeline name', () => {
     expect(statusBadgeKind(status)).toBe(kind);
   });
 
-  it('an older brain (no stale, no pipeline) looks as before', () => {
+  it('no stale and no pipeline (a database built before the stamps): the plain lines', () => {
     expect(statusBadge({ ingest: 'done', db: 'ready' })?.lines).toEqual([
       'Read into the brain',
       'Database ready, built by a pipeline',
@@ -528,7 +530,7 @@ describe('P5: Read by and Pipeline in Details', () => {
     );
   });
 
-  it('a brain before P5 shows no Read by row', () => {
+  it('no read stamp shows no Read by row', () => {
     const v = detailsView(processing());
     expect(v.brain.some((r) => r.label === 'Read by')).toBe(false);
   });
