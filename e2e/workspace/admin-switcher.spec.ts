@@ -167,7 +167,7 @@ const SCREENS = [
   },
   {
     path: '/apps',
-    list: '/api/apps',
+    list: '/api/tree/apps',
     admin: KIND_ITEMS.apps[0].title,
     team: KIND_ITEMS.apps[1].title,
   },
