@@ -6,7 +6,6 @@ import {
   boxName,
   FLEET_HREF,
   fleetKeyProviders,
-  fleetKeysOffered,
   fleetOffered,
   ipLine,
   keyBoxText,
@@ -36,7 +35,7 @@ describe('ipLine', () => {
       title: '192.0.2.10, 192.0.2.11, 2001:db8::10',
     });
   });
-  it('shows nothing with no IP, or from a brain before the field', () => {
+  it('shows nothing with no IP', () => {
     expect(ipLine([])).toBeNull();
     expect(ipLine(undefined)).toBeNull();
   });
@@ -168,12 +167,6 @@ describe('the fleet key update (phase 2)', () => {
     expect(keyBoxText(result(false, 'unreachable'))?.text).toBe(
       'This box cannot reach the box over HTTPS. The box keeps the key it had.',
     );
-  });
-  it('is offered by a brain whose box rows carry the phase 2 fields', () => {
-    const box = { url: 'https://b', label: null } as never as import('./fleet').FleetBox;
-    expect(fleetKeysOffered([box])).toBe(false);
-    expect(fleetKeysOffered([{ ...box, keyPending: null }])).toBe(true);
-    expect(fleetKeysOffered([])).toBe(false);
   });
   it('reads again while a box waits', () => {
     const box = { url: 'https://b', label: null } as never as import('./fleet').FleetBox;

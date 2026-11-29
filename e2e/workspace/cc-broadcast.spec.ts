@@ -34,7 +34,6 @@ test('an Admin writes a broadcast, picks the boxes, confirms, and sees each box'
   page,
 }) => {
   api.fleet = newMockFleet();
-  api.fleet.broadcastOn = true;
   // Box B does not answer: its broadcast waits there with the reason.
   api.fleet.broadcastAnswers[FLEET_BOX_B.id] = 'unreachable';
   await signIn(page, 'admin');
@@ -92,15 +91,6 @@ test('an Admin writes a broadcast, picks the boxes, confirms, and sees each box'
   delete api.fleet.broadcastAnswers[FLEET_BOX_B.id];
   await page.reload();
   await expect(main.getByTestId('broadcast-sent')).toContainText('2 of 2 delivered');
-});
-
-test('a brain before the broadcast says so in the Sent list', async ({ page }) => {
-  api.fleet = newMockFleet();
-  await signIn(page, 'admin');
-  await page.goto('/admin/fleet/broadcast');
-  await expect(
-    page.getByRole('main').getByText(/A brain a release behind has none yet/),
-  ).toBeVisible();
 });
 
 test('the Announcements chat is read-only: no composer, no Reply, no Leave', async ({ page }) => {

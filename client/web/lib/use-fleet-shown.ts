@@ -6,12 +6,12 @@ import { hasArea } from '@/lib/workspaces';
 import { FLEET_KEY, FLEET_PATH, type FleetOverview } from '@/lib/fleet';
 
 /** The one read of the Fleet, for the sidebar and the screen. Null: this box
- *  is not a Control Center (404), or is a brain before the Fleet (404 or 405). */
+ *  is not a Control Center (404). */
 export async function readFleet(): Promise<FleetOverview | null> {
   try {
     return await apiFetch<FleetOverview>(FLEET_PATH);
   } catch (err) {
-    if (err instanceof ApiError && (err.status === 404 || err.status === 405)) return null;
+    if (err instanceof ApiError && err.status === 404) return null;
     throw err;
   }
 }

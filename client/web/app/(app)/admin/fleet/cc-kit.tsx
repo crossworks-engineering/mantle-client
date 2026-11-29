@@ -14,19 +14,13 @@ import { cn } from '@mantle/web-ui/lib/utils';
 import {
   boxName,
   FLEET_KEY,
-  fleetKeysOffered,
   ipLine,
   keyUpdatePending,
   type FleetBox,
   type FleetOverview,
 } from '@/lib/fleet';
-import {
-  fleetMatrixOffered,
-  FLEET_MATRIX_KEY,
-  FLEET_MATRIX_PATH,
-  type FleetMatrixRow,
-} from '@/lib/fleet-matrix';
-import { fleetWritesOffered, writeUpdatePending } from '@/lib/fleet-writes';
+import { FLEET_MATRIX_KEY, FLEET_MATRIX_PATH, type FleetMatrixRow } from '@/lib/fleet-matrix';
+import { writeUpdatePending } from '@/lib/fleet-writes';
 import { boxesText, type Tone } from '@/lib/fleet-view';
 import type { Level } from '@/lib/status';
 import { fleetQuery } from '@/lib/use-fleet-shown';
@@ -79,17 +73,11 @@ export const matrixQuery = {
   staleTime: 30_000,
 };
 
-/** The matrix rows, or none on a brain before the matrix. */
+/** The matrix rows; not read while no box is linked. */
 export function useMatrixRows(boxes: readonly FleetBox[]) {
-  const query = useQuery({ ...matrixQuery, enabled: fleetMatrixOffered(boxes) });
+  const query = useQuery({ ...matrixQuery, enabled: boxes.length > 0 });
   return { query, rows: query.data?.boxes ?? [] };
 }
-
-const NEEDS = {
-  keys: { offered: fleetKeysOffered, name: 'the provider key update' },
-  matrix: { offered: fleetMatrixOffered, name: 'the fleet matrix' },
-  writes: { offered: fleetWritesOffered, name: 'the fleet changes' },
-} as const;
 
 function Plain({ tone = 'muted', children }: { tone?: 'muted' | 'bad'; children: ReactNode }) {
   return (
@@ -107,14 +95,13 @@ function Plain({ tone = 'muted', children }: { tone?: 'muted' | 'bad'; children:
 /**
  * The frame of one Control Center screen: it reads the Fleet and says so
  * plainly when it cannot show the screen (loading, a failed read, a box that
- * is not a Control Center, a brain a release behind). `needs` names the part
- * of the brain the screen is for.
+ * is not a Control Center). `needs` names the part of the brain the screen
+ * is for; it no longer changes what the frame shows.
  */
 export function FleetScreen({
-  needs,
   children,
 }: {
-  needs?: keyof typeof NEEDS;
+  needs?: 'keys' | 'matrix' | 'writes';
   children: (data: FleetOverview, refresh: () => void) => ReactNode;
 }) {
   const { query, refresh } = useFleet();
@@ -128,9 +115,6 @@ export function FleetScreen({
   if (query.data === undefined) return <Plain tone="bad">Could not load the Fleet.</Plain>;
   if (query.data === null) return <Plain>This box is not a Control Center.</Plain>;
   const data = query.data;
-  if (needs && data.boxes.length > 0 && !NEEDS[needs].offered(data.boxes)) {
-    return <Plain>This brain is a release behind: it does not have {NEEDS[needs].name} yet.</Plain>;
-  }
   return (
     <div className="flex h-full min-h-0 flex-col">
       {query.isError && (

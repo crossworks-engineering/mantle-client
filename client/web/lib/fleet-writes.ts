@@ -55,8 +55,7 @@ export type FleetWriteAnswer = FleetWriteChange &
 
 export type FleetWriteResult = { results: FleetWriteAnswer[] };
 
-/** Whether a brain offers the fleet writes: its box rows carry the write
- *  job field. A brain before them does not. */
+/** Whether the box rows carry the write job field: any linked box does. */
 export function fleetWritesOffered(boxes: readonly FleetBox[]): boolean {
   return boxes.some((b) => b.writeJob !== undefined);
 }

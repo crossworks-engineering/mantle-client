@@ -23,7 +23,7 @@ export type FleetBox = {
   label: string | null;
   /** The IPs the Control Center resolves for the host of `url`, IPv4 first
    *  (docs/control-center.md in the mantle repo). Empty: the host is an IP,
-   *  or no DNS answer. Absent: a brain before this field. */
+   *  or no DNS answer. */
   ips?: string[];
   addedBy: string | null;
   createdAt: string;
@@ -34,15 +34,15 @@ export type FleetBox = {
   /** Logins in the box's last login list; null: no list yet. */
   loginCount: number | null;
   /** Phase 2: a provider key waiting for the control service (never the
-   *  key). Absent: a brain before phase 2. */
+   *  key). */
   keyPending?: { service: string; by: string; at: string } | null;
   /** Phase 2: the box's answer to the last key sent. */
   keyResult?: FleetKeyResult | null;
   /** Phase 3: the box's time of its last good facts (the matrix holds
-   *  them). Absent: a brain before phase 3. */
+   *  them). */
   factsAt?: string | null;
   /** Phase 4: the fleet writes waiting for the control service, in the
-   *  order asked (no secret). Null: none. Absent: a brain before them. */
+   *  order asked (no secret). Null: none. */
   writeJob?: FleetWriteJob | null;
   /** Phase 4: the box's last 40 answers to fleet writes, newest last. */
   writeResult?: FleetWriteResult | null;
@@ -139,12 +139,6 @@ export function keyBoxText(
         text: `${reasonText(r.reason) ?? 'The call failed.'} The box keeps the key it had.`,
       };
   }
-}
-
-/** Whether a brain offers the key update: its box rows carry the phase 2
- *  fields. A brain before phase 2 does not. */
-export function fleetKeysOffered(boxes: readonly FleetBox[]): boolean {
-  return boxes.some((b) => b.keyPending !== undefined);
 }
 
 /** Whether any box still waits on a key: the screen reads again soon. */

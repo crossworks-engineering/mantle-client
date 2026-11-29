@@ -5,7 +5,7 @@
  * as ISO strings. Numbers, settings and model ids only: never a name, a
  * prompt, a key or user data. Pure, so it is unit-tested.
  */
-import { FLEET_PATH, FLEET_KEY, reasonText, type FleetBox } from './fleet';
+import { FLEET_PATH, FLEET_KEY, reasonText } from './fleet';
 import { pctLevel, worst, type BoxStatus, type Level } from './status';
 
 export const FLEET_MATRIX_PATH = `${FLEET_PATH}/matrix`;
@@ -32,11 +32,11 @@ export type FleetFacts = {
     /** A person's own assistant. */
     assigned: boolean;
     /** Its endpoint print: 12 hex of its base URL's hash, '' for the
-     *  provider's own (a box before it sends none). */
+     *  provider's own. */
     endpoint?: string;
   }[];
   /** `default`: the worker that runs its kind (the runtime's own pick);
-   *  `endpoint`: its endpoint print. A box before them sends neither. */
+   *  `endpoint`: its endpoint print. */
   workers: {
     kind: string;
     provider: string;
@@ -60,12 +60,6 @@ export type FleetMatrixRow = {
   facts: FleetFacts | null;
   factsReason: string | null;
 };
-
-/** Whether a brain offers the matrix: its box rows carry `factsAt`. A
- *  brain before phase 3 does not. */
-export function fleetMatrixOffered(boxes: readonly FleetBox[]): boolean {
-  return boxes.some((b) => b.factsAt !== undefined);
-}
 
 /** How current a box's facts are: none yet, fresh, or stale (old, or the
  *  last read failed: the old facts stay). */

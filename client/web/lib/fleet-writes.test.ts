@@ -46,8 +46,7 @@ describe('fleet writes (phase 4)', () => {
     expect(FLEET_SETTINGS_PATH).toBe('/api/fleet/settings');
   });
 
-  it('is offered by a brain whose box rows carry writeJob', () => {
-    expect(fleetWritesOffered([box])).toBe(false);
+  it('is offered while a box is linked', () => {
     expect(fleetWritesOffered([{ ...box, writeJob: null }])).toBe(true);
     expect(fleetWritesOffered([])).toBe(false);
   });

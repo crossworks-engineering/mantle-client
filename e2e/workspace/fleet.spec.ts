@@ -318,15 +318,6 @@ test('Users: a disabled login can be disabled again', async ({ page }) => {
   expect(api.loginState[MEMBER]!.disabledAt).not.toBe('2026-11-09T08:00:00.000Z');
 });
 
-test('phase 2: a brain before the key update says so on Provider keys', async ({ page }) => {
-  api.fleet = newMockFleet();
-  await signIn(page, 'admin');
-  await page.goto(KEYS);
-  const main = page.getByRole('main');
-  await expect(main.getByText(/it does not have the provider key update yet/)).toBeVisible();
-  await expect(main.locator('#fleet-key-value')).toHaveCount(0);
-});
-
 test('phase 2: set a provider key on many boxes, see each answer, never the key', async ({
   page,
 }) => {
@@ -383,18 +374,6 @@ test('phase 2: one box picked sends that box only', async ({ page }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Set key' }).click();
   await expect.poll(() => api.fleet!.keySent.length).toBe(1);
   expect(api.fleet.keySent[0]!.boxIds).toEqual([FLEET_BOX.id]);
-});
-
-test('phase 3: a brain before the matrix says so, and is not asked', async ({ page }) => {
-  api.fleet = newMockFleet();
-  await signIn(page, 'admin');
-  await page.goto(BOXES);
-  const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'Box A' })).toBeVisible();
-  await page.goto(MATRIX);
-  await expect(main.getByText(/it does not have the fleet matrix yet/)).toBeVisible();
-  await page.waitForTimeout(1000);
-  expect(api.fleet.matrixReads).toEqual([]);
 });
 
 test('phase 3: the matrix sets every box side by side, and old facts say so', async ({ page }) => {
@@ -468,19 +447,6 @@ test('phase 3: a box opens in the pane, read alone, with each agent and worker',
   await expect(main.getByText('No good backup yet')).toBeVisible();
 });
 
-test('phase 4: a brain before the fleet writes says so on each of their screens', async ({
-  page,
-}) => {
-  api.fleet = withMatrix(newMockFleet());
-  await signIn(page, 'admin');
-  const main = page.getByRole('main');
-  for (const path of [MODELS, POOLS, GROUPS, NOTICE, CHANGES]) {
-    await page.goto(path);
-    await expect(main.getByText(/it does not have the fleet changes yet/)).toBeVisible();
-  }
-  await expect(main.locator('form')).toHaveCount(0);
-});
-
 test('phase 4: set a shipped agent model on every box, see each answer', async ({ page }) => {
   const fleet = withMatrix(newMockFleet());
   fleet.writesOn = true;
@@ -496,7 +462,7 @@ test('phase 4: set a shipped agent model on every box, see each answer', async (
   await expect(target(page, 'Box A').getByText('model-a', { exact: true })).toBeVisible();
 
   const field = main.locator('#fleet-model-value');
-  // A brain before the Default Model: the picker takes a typed id.
+  // No Default Model is set: the picker takes a typed id.
   await typeModel(page, 'fleet-model-value', 'has space');
   await expect(main.getByText(/A model id has letters, digits/)).toBeVisible();
   // A model the fleet runs fills the field in one click.
@@ -698,7 +664,6 @@ test('Default Model: pick a provider and key on the Overview; the model pickers 
 }) => {
   const fleet = withMatrix(newMockFleet());
   fleet.writesOn = true;
-  fleet.defaultModelOn = true;
   api.fleet = fleet;
   await signIn(page, 'admin');
 

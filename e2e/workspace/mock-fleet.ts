@@ -85,8 +85,8 @@ export type MockFleet = {
   /** Every ban body the brain was sent, previews included. */
   sent: { preview: boolean; body: Record<string, unknown> }[];
   lifted: string[];
-  /** Phase 2: false is a brain before the key update, whose box rows have
-   *  no keyPending or keyResult. */
+  /** Phase 2: false leaves keyPending and keyResult off the box rows and
+   *  answers a key set 404; a spec that sends keys turns it on. */
   keysOn: boolean;
   /** Each box's key job and last answer, by box id (never the key). */
   keyState: Record<
@@ -102,15 +102,15 @@ export type MockFleet = {
   keyAnswers: Record<string, { ok: boolean; reason: string | null }>;
   /** Every key call body the brain was sent. */
   keySent: Record<string, unknown>[];
-  /** Phase 3: false is a brain before the fleet matrix, whose box rows have
-   *  no factsAt and which has no matrix route. */
+  /** Phase 3: false leaves factsAt off the box rows and answers the matrix
+   *  404, so a screen shows no facts; withMatrix turns it on. */
   matrixOn: boolean;
   /** Each box's last good facts and the last read's reason, by box id. */
   facts: Record<string, { facts: Facts | null; factsReason: string | null }>;
   /** The `box` query of every matrix read ('' for the whole fleet). */
   matrixReads: string[];
-  /** Phase 4: false is a brain before the fleet writes, whose box rows
-   *  have no writeJob or writeResult, and which has no write routes. */
+  /** Phase 4: false leaves writeJob and writeResult off the box rows and
+   *  answers the write routes 404; a spec that sends changes turns it on. */
   writesOn: boolean;
   /** Each box's write job and last answers, by box id. */
   writeState: Record<
@@ -124,8 +124,6 @@ export type MockFleet = {
   writeSent: { path: string; body: Record<string, unknown> }[];
   /** The pools GET /api/model-pools lists. */
   pools: { id: string; label: string; description: string; group: string }[];
-  /** The Default Model: false is a brain before it (its route 404s). */
-  defaultModelOn: boolean;
   /** The stored provider and key id, or null. */
   defaultModel: { provider: string; keyId: string } | null;
   /** Every Default Model write body (null: a clear). */
@@ -175,8 +173,6 @@ export type MockFleet = {
   /** What a Test answers, by box id (`self` too), as the provider would;
    *  absent: `ok` once a secret is set, else `no-secret`. */
   ssoTest: Record<string, string>;
-  /** The CC broadcast: false is a brain before it (the route answers 404). */
-  broadcastOn: boolean;
   /** The broadcasts, newest first, as GET /api/fleet/broadcasts lists them. */
   broadcasts: MockBroadcast[];
   /** What each box answers a broadcast, by box id; absent: it takes it. A
@@ -470,7 +466,6 @@ export const newMockFleet = (): MockFleet => ({
     { id: 'agents', label: 'Agents', description: 'Every agent.', group: 'agents' },
     { id: 'vision', label: 'Read images', description: 'The vision worker.', group: 'workers' },
   ],
-  defaultModelOn: false,
   defaultModel: null,
   defaultModelSent: [],
   toolOn: false,
@@ -489,7 +484,6 @@ export const newMockFleet = (): MockFleet => ({
   ssoSent: [],
   ssoSelfSent: [],
   ssoTest: {},
-  broadcastOn: false,
   broadcasts: [],
   broadcastAnswers: {},
   broadcastSent: [],
@@ -502,7 +496,6 @@ function broadcastAnswer(
   method: string,
   body: Record<string, unknown>,
 ): { status: number; body: unknown } {
-  if (!f.broadcastOn) return { status: 404, body: { error: 'not found' } };
   const boxes = f.boxes.map((b) => ({ id: b.id, url: b.url, label: b.label }));
   if (method === 'GET') {
     for (const b of f.broadcasts) {
@@ -835,7 +828,7 @@ export function fleetAnswer(
     return { status: 200, body: { pools: f.pools, entries: [] } };
   }
   // The Default Model's catalog (the Models screen's route).
-  if (path === '/api/models' && method === 'GET' && f?.defaultModelOn) {
+  if (path === '/api/models' && method === 'GET' && f) {
     return { status: 200, body: { models: MOCK_DM_MODELS } };
   }
   if (!path.startsWith('/api/fleet')) return null;
@@ -928,7 +921,6 @@ export function fleetAnswer(
     return { status: 200, body: overview(f) };
   }
   if (path === '/api/fleet/default-model') {
-    if (!f.defaultModelOn) return { status: 404, body: { error: 'not found' } };
     if (method === 'PUT') {
       const next = { provider: String(body.provider), keyId: String(body.keyId) };
       f.defaultModelSent.push(next);

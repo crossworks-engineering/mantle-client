@@ -7,8 +7,7 @@
  *
  * LOCAL COPY: the shapes below are copied from the mantle branch
  * claude/cc-broadcast-29b7cb (migration 0395, `ControlBroadcastMark` and
- * `control_broadcasts`). They go once a client-types release ships them. A
- * brain before it answers the route 404: the screen says so.
+ * `control_broadcasts`). They go once a client-types release ships them.
  * Pure, so it is unit-tested.
  */
 import { boxName, FLEET_PATH, reasonText } from './fleet';

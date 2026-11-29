@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { FleetBox } from './fleet';
 import {
   agentName,
   backupTone,
@@ -7,7 +6,6 @@ import {
   factsAge,
   factsReasonText,
   FLEET_MATRIX_KEY,
-  fleetMatrixOffered,
   healthLabel,
   healthLevel,
   modelsInUse,
@@ -50,13 +48,6 @@ const status = (over: Partial<BoxStatus> = {}): BoxStatus => ({
 describe('the fleet matrix (phase 3)', () => {
   it('reads under the Fleet key, so a Fleet refresh reads it too', () => {
     expect(FLEET_MATRIX_KEY).toEqual(['fleet', 'matrix']);
-  });
-
-  it('is offered by a brain whose box rows carry factsAt', () => {
-    const box = { url: 'https://b', label: null } as never as FleetBox;
-    expect(fleetMatrixOffered([box])).toBe(false);
-    expect(fleetMatrixOffered([{ ...box, factsAt: null }])).toBe(true);
-    expect(fleetMatrixOffered([])).toBe(false);
   });
 
   it('says how current the facts are', () => {
