@@ -104,7 +104,7 @@ test('a deep link to a page loads its split-out reader', async ({ page }) => {
   await expect(main.locator('[data-layout]')).toHaveCount(0);
 });
 
-test('a narrow window floats Activity over the content, which keeps 640 px', async ({ page }) => {
+test('a narrow window floats Activity over the content, which keeps 680 px', async ({ page }) => {
   // Activity open, the nav dragged to its widest: on main this left the
   // content 360 px of a 1,100 px window.
   await page.addInitScript(() => {
@@ -117,8 +117,31 @@ test('a narrow window floats Activity over the content, which keeps 640 px', asy
   await expect(page.locator('.mantle-shell')).toHaveAttribute('data-activity-float', 'true');
   await expect(page.locator('[data-tour="activity"]')).toBeVisible();
   const main = (await page.getByRole('main').boundingBox())!;
-  expect(main.width).toBeGreaterThanOrEqual(640);
+  expect(main.width).toBeGreaterThanOrEqual(680);
   // Room enough again: Activity takes its place beside the content.
   await page.setViewportSize({ width: 1800, height: 800 });
   await expect(page.locator('.mantle-shell')).toHaveAttribute('data-activity-float', 'false');
+});
+
+test('a floating Activity never covers the docked assistant', async ({ page }) => {
+  // The audit's case: 1,440 px with the nav, Activity and the docked assistant
+  // open left the content 384 px on main.
+  api.chats.on = true;
+  await page.addInitScript(() => {
+    localStorage.setItem('mantle_pref:mantle_activity_collapsed', JSON.stringify({ v: '0' }));
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, 'admin');
+  await page.goto('/pages');
+  await page.getByRole('button', { name: 'Toggle chats (⌘I)' }).click();
+  const dock = page.locator('[data-assistant-panel]');
+  const activity = page.locator('[data-tour="activity"]');
+  await expect(dock).toBeVisible();
+  await expect(page.locator('.mantle-shell')).toHaveAttribute('data-dock-float', 'true');
+  await expect(page.locator('.mantle-shell')).toHaveAttribute('data-activity-float', 'true');
+  const d = (await dock.boundingBox())!;
+  const a = (await activity.boundingBox())!;
+  expect(d.x + d.width, 'the assistant ends where Activity starts').toBeLessThanOrEqual(a.x + 1);
+  const main = (await page.getByRole('main').boundingBox())!;
+  expect(main.width).toBeGreaterThanOrEqual(680);
 });

@@ -37,8 +37,24 @@ describe('shellRoom', () => {
     });
     expect(r.activityFloats).toBe(true);
     expect(r.activity).toBe(RAIL_W);
-    expect(r.dockFloats).toBe(false);
+    // The dock sits beside Activity's full width: it floats with it, or
+    // Activity would cover it.
+    expect(r.dockFloats).toBe(true);
     expect(content(1440, r)).toBeGreaterThanOrEqual(CONTENT_MIN);
+  });
+
+  it('floats the dock alone when Activity is a rail and the room is short', () => {
+    const r = shellRoom({
+      window: 1200,
+      wide: true,
+      nav: 256,
+      navCollapsed: false,
+      activity: RAIL_W,
+      dock: 480,
+    });
+    expect(r.activityFloats).toBe(false);
+    expect(r.dockFloats).toBe(true);
+    expect(content(1200, r)).toBeGreaterThanOrEqual(CONTENT_MIN);
   });
 
   it('floats the dock too when Activity floating is not enough', () => {

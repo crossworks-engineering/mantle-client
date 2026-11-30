@@ -7,14 +7,17 @@ import { NAV_W_MIN } from './nav-width';
  * assistant and the help column on the right) each have a width the user
  * chose. On a narrow window their sum left the content a strip: a 1,440 px
  * window with all of them open kept 384 px. The rule here keeps the content
- * at least CONTENT_MIN wide, in three steps, each only when the one before
- * was not enough:
+ * at least CONTENT_MIN wide (MasterDetail's default two panes, 260 + 420, so
+ * opening a column does not flip a list screen to one pane), in three steps,
+ * each only when the one before was not enough:
  *
  * 1. The open nav narrows, down to its own least width (it never floats: it
  *    is how a person gets anywhere).
  * 2. An open Activity column floats over the content, with a shadow; the
  *    content keeps only its collapsed rail's width beside it.
- * 3. The docked assistant and help columns float over the content too.
+ * 3. The docked assistant and help columns float over the content too. They
+ *    float whenever Activity does: they sit beside Activity's full width, so
+ *    a floating Activity would otherwise cover them.
  *
  * A floating column is still the column the person opened, at its width, and
  * closes the same way; only the content stops making room for it. Below the
@@ -24,7 +27,7 @@ import { NAV_W_MIN } from './nav-width';
  */
 
 /** The least width the content area keeps, in CSS px. */
-export const CONTENT_MIN = 640;
+export const CONTENT_MIN = 680;
 /** A collapsed rail (3.5rem at the default text size). */
 export const RAIL_W = 56;
 
@@ -70,12 +73,13 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
     room += i.activity - rail;
     activity = rail;
   }
-  const dockFloats = room < CONTENT_MIN && i.dock > 0;
+  const activityFloats = activity !== i.activity;
+  const dockFloats = i.dock > 0 && (activityFloats || room < CONTENT_MIN);
   return {
     nav,
     activity,
     dock: dockFloats ? 0 : i.dock,
-    activityFloats: activity !== i.activity,
+    activityFloats,
     dockFloats,
   };
 }

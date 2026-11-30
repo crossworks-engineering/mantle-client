@@ -200,7 +200,7 @@ export function AssistantPanel() {
       // (lib/agent-ui/look.ts).
       data-assistant-panel=""
       className={cn(
-        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 bg-background md:left-[var(--nav-w)] lg:right-[var(--activity-r)]',
+        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 bg-background md:left-[var(--nav-w)] lg:right-[var(--activity-w)]',
         // Column: a right column beside the visible editor (lg+ only — below lg
         // the overlay geometry above still applies).
         display === 'docked' &&

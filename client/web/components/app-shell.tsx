@@ -464,7 +464,7 @@ function ShellFrame({
   const zenCtx = useMemo(() => ({ zen, toggle: () => setZen((v) => !v) }), [zen]);
 
   // How the side columns fit this window (T7, lib/shell-room.ts): the content
-  // keeps at least 640 px. A narrow window narrows the nav, then floats an
+  // keeps at least 680 px. A narrow window narrows the nav, then floats an
   // open Activity column over the content, then the docked assistant and help.
   const fit = useShellRoom({
     navWidth,
@@ -827,7 +827,7 @@ function ShellFrame({
             inherits --activity-w (sits left of the activity rail) and persists
             across route changes. pointer-events-none lets clicks fall through the
             gaps; the dock re-enables its own. */}
-        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-r)+var(--assistant-w)+1rem)]">
+        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-w)+var(--assistant-w)+1rem)]">
           {/* New chat lines as a card, while no chat window is open. */}
           {role === 'admin' || role === 'member' ? <BubbleStack /> : null}
           {/* The call this tab is in, and an incoming call's ring (calls P1). */}
