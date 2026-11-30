@@ -193,7 +193,7 @@ checkboxes remain app-wide**, most of them in `agents` and `ai-workers`.
 ## 5. Environment and the suite
 
 Full detail in `handover-ui-consistency.md` §4. The two that bite are unchanged:
-**the brain does not survive the ssh that starts it**, and **check which
+**the memory core does not survive the ssh that starts it**, and **check which
 worktree serves `:3100`**.
 
 ```sh
@@ -227,9 +227,9 @@ E2E_SKIP_PDF=1 pnpm -C e2e e2e
   itself needs hardening: it should select the task by id rather than trusting
   search to have indexed it.
 
-### ⚠ The brain has almost no data
+### ⚠ The memory core has almost no data
 
-Every one of these answers empty on the scratch brain:
+Every one of these answers empty on the scratch memory core:
 
 ```
 worker-groups · tool-groups · skills · tools · email/accounts
@@ -322,6 +322,6 @@ The four screens are ported and the suite is **135 pass / 115 skip / 2 fail**
   `${pipestatus[1]}`, 1-indexed. The bash form prints nothing and reads as a
   pass.
 - §5's "seed it through the API in the spec" was needed once more: the
-  system-prompt rule is unreachable on the scratch brain without a saved API
+  system-prompt rule is unreachable on the scratch memory core without a saved API
   key, so `settings-agents-workers.spec.ts` mints one and deletes it in a
   `finally`.

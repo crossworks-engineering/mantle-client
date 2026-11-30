@@ -6,7 +6,7 @@ and does the few jobs a server used to do.
 
 Hosts:
 
-- the desktop shell, per brain window: the Tauri shell (`client/tauri`)
+- the desktop shell, per memory core window: the Tauri shell (`client/tauri`)
   serves the export on its own scheme, `mantle-ui://localhost`, with a Rust
   port of this contract (`client/tauri/src/host.rs`). That works because the
   UI keeps no cookies (ui-prefs, below). The Electron shell, which served it
@@ -68,12 +68,12 @@ window.__MANTLE_ENV__ = {
 ```
 
 - `Cache-Control: no-store`.
-- `appearance` is the brain's public `GET /api/appearance` body, unchanged.
+- `appearance` is the memory core's public `GET /api/appearance` body, unchanged.
   `boot.js` maps it onto `<html>` before the first paint. On a fetch failure
   send `null`: the page then wears the fresh-install look, and the providers
   still correct it after mount. Never block or fail the page on it.
 - Cache the appearance for a short time (30 s when it worked, 5 s when it
-  failed), per brain.
+  failed), per memory core.
 - Fetch it from the configured origin only: follow no redirect, send no
   cookie, and take only a JSON object of at most 64 KB (`appearanceCache` in
   `static-host.ts`, the one place both hosts fetch it). The host hands the
@@ -83,14 +83,14 @@ window.__MANTLE_ENV__ = {
 
 | Header                                               | Where                                                                                       | Value                                                                                                                                      |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Content-Security-Policy`                            | every HTML response                                                                         | `csp.txt`, with `{brain}` = the brain's origin and `{brain_ws}` = the same with `wss://` (or `ws://`). For same-origin, both become empty. |
+| `Content-Security-Policy`                            | every HTML response                                                                         | `csp.txt`, with `{brain}` = the memory core's origin and `{brain_ws}` = the same with `wss://` (or `ws://`). For same-origin, both become empty. |
 | `Referrer-Policy: no-referrer`                       | the prefixes in `routes.json` `noReferrer` (`/auth/oidc`, `/client-signin`, `/invite`) and anything below |                                                                                                                                            |
 | `Cache-Control: public, max-age=31536000, immutable` | `/_next/static/*`                                                                           | content-hashed                                                                                                                             |
 | `Cache-Control: no-cache`                            | HTML, `/_mantle/*`                                                                          | so a new build shows at once                                                                                                               |
 | `X-Content-Type-Options: nosniff`                    | every response                                                                              | a file is only the type the host names                                                                                                     |
 
 The CSP is a header, not a meta tag, so `frame-ancestors` works.
-The brain origin goes into the CSP as written, so the box host refuses to
+The memory core origin goes into the CSP as written, so the box host refuses to
 start when `MANTLE_SERVER_ORIGIN` or `MANTLE_APPEARANCE_ORIGIN` is anything
 but a bare http(s) origin: no path, no space, and a host of only letters,
 digits, dots and dashes (or bracketed IPv6), so no `*` or `;`
@@ -100,7 +100,7 @@ digits, dots and dashes (or bracketed IPv6), so no `*` or `;`
 
 - **First paint.** `/env.js` and `/_mantle/boot.js` are blocking scripts at
   the top of `<head>`. `boot.js` writes the theme, fonts, avatar style and
-  backgrounds onto `<html>`, and keeps the brain's name in the tab title.
+  backgrounds onto `<html>`, and keeps the memory core's name in the tab title.
 - **The login gate and retired pages.** `boot.js` runs `lib/route-guard.ts`
   before anything paints: no session goes to `/login?next=…`, an old path such
   as `/team` goes to its new home. This was the Next middleware.
@@ -112,6 +112,6 @@ digits, dots and dashes (or bracketed IPv6), so no `*` or `;`
   over on first read.
 - **The token vault of a desktop shell** answers synchronously, in the
   `tokenVault` shape of `DesktopShellApi` (`packages/web-ui/src/desktop-shell.ts`).
-- **Values only the host knows** (the brain's origin, its branding) are read
+- **Values only the host knows** (the memory core's origin, its branding) are read
   after hydration (`lib/use-hydrated.ts`). The login and invite cards stay
   invisible until then, so a wrong brand never shows.

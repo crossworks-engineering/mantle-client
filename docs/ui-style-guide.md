@@ -8,7 +8,7 @@ reference **master-detail** implementation (§8) and the reference for forms
 > **This file is the only copy.** The frontend left the mantle monorepo on
 > 2026-08-13, and `mantle/docs/ui-style-guide.md` lingered afterwards as a
 > fork — still teaching the hand-written grid, `space-y-1.5` field stacks and
-> `size="icon"`, all of which this guide has since retired. Because the brain
+> `size="icon"`, all of which this guide has since retired. Because the memory core
 > ingests the mantle image's `/app/docs`, that stale fork was what a search
 > returned. It was deleted on 2026-08-18 and nothing was carried over: every
 > line unique to it was a superseded idiom. If you find another copy, it is
@@ -154,7 +154,7 @@ Rules:
 
 ### 2a. Translucent surfaces — the workspace shows through
 
-The brain's saved Neat background paints behind every content area (owner
+The memory core's saved Neat background paints behind every content area (owner
 shell, team workspace, and — via a server-resolved copy — inside app frames).
 Surfaces between the reader and that backdrop are translucent by rule, so the
 background reads through the whole screen instead of dying at the first
@@ -179,7 +179,7 @@ rectangle. One alpha per role; do not invent new numbers per screen:
   would let it fight the bar's own text. `backdrop-blur` + `/60` keeps the
   hue of the backdrop without the legibility fight. (`/80` was tried first
   and reads as fully solid over a gradient — hence the one number, `/60`.)
-- **The plain brain costs nothing**: with no background saved, every one of
+- **The plain memory core costs nothing**: with no background saved, every one of
   these sits on the shell's solid `bg-background` ground and the alphas are
   invisible. Translucency is only ever VISIBLE when a backdrop exists.
 - **App frames**: apps consume `var(--card)`; the frame document overrides
@@ -1143,17 +1143,17 @@ list with a quiet State filter only when they want to.
 - **State pill: `<StatePill>`**, lower-case words, `rounded-full border px-2
 py-0.5 text-[11px]`: `private`, `draft` (shared with the team), `submitted`
   (info ink), `returned` (warning ink), `with admin`. The words are the
-  brain's (`MemberItemPill`); the brain's own items wear none. One pill per
+  brain's (`MemberItemPill`); the memory core's own items wear none. One pill per
   card.
 - **Scroll area and pager: `<ItemListScroll>`, `<ItemListEmpty>` and
   `<ListPager noun>`** ("26 pages · page 1 / 2"). The pager is always the
   shared one.
-- **The brain merges, never the client.** A list that mixes sources (a
+- **The memory core merges, never the client.** A list that mixes sources (a
   member's own items and the Library, an admin's private items and the
-  brain's) is ONE request the brain answers merged and paged
+  memory core's) is ONE request the memory core answers merged and paged
   (`GET /api/member/items`, `?state=` on the admin lists). Never merge two
   paged lists in the browser: page 2 of a client-side merge is wrong. The
-  State filter goes to the brain the same way.
+  State filter goes to the memory core the same way.
 - **URL-driven, as §8 says**: `q`, `state`, `page` (and `sort`, `tag`,
   `kind`) in the URL; the open item too (`?id=`, `?selected=`, and `?pid=` for
   an admin's private item). The first card opens on a wide screen; a phone

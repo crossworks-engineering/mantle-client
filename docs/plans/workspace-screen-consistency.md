@@ -70,9 +70,9 @@ Both were verified against the bug they exist for (revert the change, watch the
 test fail) before being committed. Do the same for the phase-4 guards.
 
 ⚠ **The member thread has not been exercised in a browser.** `team.spec.ts`
-cannot run on the scratch brain (no provisioning), so `TeamTaskComments` is
+cannot run on the scratch memory core (no provisioning), so `TeamTaskComments` is
 covered only by the typechecker and by sharing its component with the owner
-path. Check /team against a brain with real data.
+path. Check /team against a memory core with real data.
 
 ## Phase 2 — the master-detail screens (24 of them)
 
@@ -123,7 +123,7 @@ pattern travels. It did.
 - **Look for raw `fetch('/api/…')` while you are in the file.** Journal's editor
   had the last one in the client, and on the detached topology it was broken
   outright: the CLIENT origin has no `/api` routes, so every save redirected to
-  `/login`. `apiFetch`/`apiSend` are the only way to the brain.
+  `/login`. `apiFetch`/`apiSend` are the only way to the memory core.
 - **Watch for a domain type called `Field`.** Secrets has one (a label/value
   pair), so there the UI primitive is imported as `Field as FormField` — alias
   the primitive, not the wire type.
@@ -219,7 +219,7 @@ too. Keep the per-screen specs for ports that change behaviour: `formulas`
 also has `e2e/specs/formulas.spec.ts`, because it changed three.
 
 ⚠ **`/sandboxes` is not verified in a browser.** The `sandboxes` compose profile
-is off on the scratch brain, so the screen renders its "not enabled" explainer and
+is off on the scratch memory core, so the screen renders its "not enabled" explainer and
 the spec row skips itself (out loud — a silent skip reads like a pass). The port
 is typechecked and structurally identical to `runs`; confirm it on a box with the
 profile on.
@@ -229,8 +229,8 @@ profile on.
 
 Lower traffic, but the largest cluster and the most forms. These carry most of
 the app's `FieldHint` usage, so they benefit most from §6a/§6b. They are also
-the screens I could not verify on the scratch brain (no agents, no workers, no
-heartbeats provisioned) — check them against a brain with real data.
+the screens I could not verify on the scratch memory core (no agents, no workers, no
+heartbeats provisioned): check them against a memory core with real data.
 
 **2c. Remaining** — `team-admin`, `team-workspace/team-section`. (`docs/layout.tsx`
 is done, along with `files`, `tables`, `notes`, `draw` and `pages` — see

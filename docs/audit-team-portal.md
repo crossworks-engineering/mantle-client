@@ -12,7 +12,7 @@ after the settings endgame, the resizable-columns roll and the card work.
 
 **Method.** Static read of the source, plus the owner screens as the reference
 implementation, plus one direct DOM measurement (§2a) where reading the CSS was
-not enough to settle the question. No screen was loaded against a live brain —
+not enough to settle the question. No screen was loaded against a live memory core:
 the fixes below are typechecked and linted, not exercised.
 
 **The one-line summary.** `/team` was built as "a read-only mirror of the owner
@@ -35,7 +35,7 @@ any more — it is the last surface still on the pre-rework shape.
 
 Typecheck and lint pass on all of it. **None of it has been exercised in a
 running app** — the CSS was measured directly (§2a below) but no screen was
-loaded against a live brain. §9 and §11 remain open.
+loaded against a live memory core. §9 and §11 remain open.
 
 ---
 

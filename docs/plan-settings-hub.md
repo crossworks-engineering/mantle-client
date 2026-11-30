@@ -269,7 +269,7 @@ bounce off it.
 `mx-auto` — an error empty-state, which is centred on purpose.
 
 **Five stat lines**, exactly the five §5 named. Each reuses its screen's own
-queryKey and URL. On the scratch brain they read: `off` · `connected · 9
+queryKey and URL. On the scratch memory core they read: `off` · `connected · 9
 devices` · `nothing to review` · `off — no scheduled backups` ·
 `0.230.66 → 0.230.67 available`.
 

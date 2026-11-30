@@ -267,7 +267,7 @@ reintroduced.
   between is legitimately wider. Poll on the delta from the width it left at,
   never a bare threshold.
 - **Check which worktree the dev server on `:3100` is serving.** Every
-  worktree's server looks identical, and the brain's CORS allowlist is only
+  worktree's server looks identical, and the memory core's CORS allowlist is only
   3000/3001/3100 so you cannot sidestep it with another port:
 
   ```sh

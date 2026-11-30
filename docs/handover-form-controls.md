@@ -140,9 +140,9 @@ a site that sets a box matching a twin takes the twin; a site that sets no box
 takes `RowButton`. Giving a padding-less control a boxed twin moves everything
 around it.
 
-**A brain with tables is needed for the `table-detail-client` one**, and the
+**A memory core with tables is needed for the `table-detail-client` one**, and the
 rest want a signed-in pass. `e2e/README.md` has the throwaway-brain recipe —
-minutes, and it leaves the dev brain alone. `pnpm e2e` is green at **161/162**
+minutes, and it leaves the dev memory core alone. `pnpm e2e` is green at **161/162**
 as of v0.6.95; keep it that way, and re-run it after touching anything in
 `settings/` or `tables/`, which several specs drive.
 

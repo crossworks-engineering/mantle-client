@@ -245,7 +245,7 @@ cookie or a localStorage bearer, and a tag can only send the cookie — so a pla
 fetches through `teamFetch` and renders an object URL. Anything new that loads
 bytes goes through the same door.
 
-**And the thing that actually blocks pictures on the customer brain is still not code.**
+**And the thing that actually blocks pictures on the customer memory core is still not code.**
 `team-responder` holds two tool groups (`team-read`, `formulas-eval`);
 `show_image` lives in `files`, which is not granted. Until that grant lands
 nothing in this section changes what a member sees. Jason chose to grant the
@@ -287,7 +287,7 @@ Each step ships on its own. The numbering is dependency, not priority.
   under a full run. The handle exists only in the panel branch, so it is the
   settled signal. It has already cost more than one debugging cycle.
 - Nothing here can be exercised without a real member token. The audit's §11
-  note stands: `/team` wants a pass against a live brain.
+  note stands: `/team` wants a pass against a live memory core.
 
 ---
 

@@ -8,7 +8,7 @@
 
 > **STATUS — 2026-08-19, evening. DONE, VERIFIED LIVE.** §3 steps 1–3 shipped
 > in mantle v0.230.69 and jackdaw v0.4.1; step 4 completed the same day —
-> the customer brain rolled (server v0.230.70, client v0.4.2), the `files` group granted
+> the customer memory core rolled (server v0.230.70, client v0.4.2), the `files` group granted
 > to `team-responder`, and the LVC question re-asked in the original topic:
 > **the chart renders inline in the forum thread.** §7 records what was built
 > and the two things the plan did not anticipate.
@@ -19,7 +19,7 @@ some images. Can we make sure our capabilities match the owner chat agent."*
 It is not a rendering bug. The agent diagnosed itself correctly, in public, in
 the topic **"How to Read an LVC Curve"** on 2026-08-19 12:47 UTC:
 
-> the actual LVC chart images live in this brain's private file storage
+> the actual LVC chart images live in this memory core's private file storage
 > (extracted from the RBI status reports), and **I don't have a tool that mints
 > a public image URL for them**. Markdown `![]()` only renders if I can point it
 > at a raw, reachable image URL, and these don't have one
@@ -34,9 +34,9 @@ behaved well. It is missing three things.
 
 Fixing any one alone changes nothing a member can see.
 
-### 1a. The tool is not granted (data, per brain)
+### 1a. The tool is not granted (data, per memory core)
 
-Measured on the customer brain, `agents.tool_group_slugs`:
+Measured on the customer memory core, `agents.tool_group_slugs`:
 
 | agent | groups |
 |---|---|
@@ -98,7 +98,7 @@ opt-in**. It exists on exactly four tools:
 
 **No `files` tool carries it.** So the grant is literal: a member-facing
 responder gets `file_read` over the owner's entire file store, plus
-`file_create`, `file_rename` and `folder_rename` — writes. On the customer brain that store
+`file_create`, `file_rename` and `folder_rename`: writes. On the customer memory core that store
 holds the RBI status reports the LVC charts were extracted from, and whatever
 else the customer has ingested.
 
@@ -153,12 +153,12 @@ Two decisions, in order:
 
 ### Step 4 — release and roll
 
-mantle release, jackdaw release, then the customer brain: `MANTLE_IMAGE_TAG` +
+mantle release, jackdaw release, then the customer memory core: `MANTLE_IMAGE_TAG` +
 `MANTLE_CLIENT_IMAGE_TAG`, both stacks. See the roll journal
-(`bada3bce-ff39-4e97-a509-a96e3ab35ff0` on the dev brain) — the client stack is
+(`bada3bce-ff39-4e97-a509-a96e3ab35ff0` on the dev memory core): the client stack is
 rolled SEPARATELY and a plain `compose up` silently skips it.
 
-Then grant the group on the customer brain (owner UI → Settings → Agents → Team Responder,
+Then grant the group on the customer memory core (owner UI → Settings → Agents → Team Responder,
 or `tool_group_slugs`), and re-ask the LVC question in the same topic.
 
 ---
@@ -254,7 +254,7 @@ or `tool_group_slugs`), and re-ask the LVC question in the same topic.
 
 ### Still not done
 
-- **The tool grant.** Nothing changes on the customer brain until `team-responder` gets a
+- **The tool grant.** Nothing changes on the customer memory core until `team-responder` gets a
   group containing `show_image`. Jason chose `files`; §2 is what that costs and
   the narrowing is still one line.
 - **e2e.** Never run against any of this — it needs the hermetic local stack.

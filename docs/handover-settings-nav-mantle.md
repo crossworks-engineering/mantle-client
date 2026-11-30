@@ -244,7 +244,7 @@ The hub's own specs already pass and must keep passing
   Local network's hub card.
 
 Environment and suite commands are in
-[`handover-settings-endgame.md`](./handover-settings-endgame.md) §5. ⚠ The brain
+[`handover-settings-endgame.md`](./handover-settings-endgame.md) §5. ⚠ The memory core
 does not survive the ssh that starts it, and check which worktree is serving
 `:3100`.
 

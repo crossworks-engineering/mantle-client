@@ -291,7 +291,7 @@ plan extracts.
 - Every extracted pure core gets tests in the same commit. A hook extracted
   without tests has moved the problem, not solved it.
 - The e2e suite covers `/files`, `/tasks`, `/pages` and the settings screens.
-  Once a brain is available, `E2E_SERVER_URL=… pnpm e2e` is the real regression
+  Once a memory core is available, `E2E_SERVER_URL=… pnpm e2e` is the real regression
   net for this work — see `e2e/README.md`.
 
 ## 6. Landmines

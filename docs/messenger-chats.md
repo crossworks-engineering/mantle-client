@@ -1,9 +1,9 @@
 # Chats: the messenger window
 
-The Chats screen (`/chats`) is the web and desktop window of the brain's
-messenger: direct chats and groups between the logins of one brain, with the
+The Chats screen (`/chats`) is the web and desktop window of the memory core's
+messenger: direct chats and groups between the logins of one memory core, with the
 login's assistant threads in the same list. It is Messenger V1 Phase 2. The
-brain side (the store, the API, the stream, the MCP tools) is Phase 1 and is
+memory core side (the store, the API, the stream, the MCP tools) is Phase 1 and is
 documented in the mantle repo's `docs/messenger.md`; this page covers the
 client.
 
@@ -29,7 +29,7 @@ still mounted. An assistant thread opens at `/chats/agent:<agent id>`.
   says it instead while there is unread) and a mention (while a mention of
   me is unread); the pill is green, grey when muted,
   99+ at most (`rowBadge`), and an assistant row shows its unread replies
-  the same way. The brain orders the list: pinned first, then the newest.
+  the same way. The memory core orders the list: pinned first, then the newest.
 - **No chat open**: a centred empty state with Start new chat.
 - **New message** (`new-chat-pane.tsx`): New (+) and Start new chat open it
   in the chat pane, where the transcript goes. There is no dialog. At the
@@ -97,16 +97,16 @@ still mounted. An assistant thread opens at `/chats/agent:<agent id>`.
 - **Assistant rows** open the login's own thread with that assistant: the
   dock's `AssistantThreadClient` in its `embedded` shape (no window
   controls, read while it shows), behind a dynamic import so the editor
-  bundle does not ride onto every route. The brain lists an assistant once
+  bundle does not ride onto every route. The memory core lists an assistant once
   its thread has a message or it is pinned; New message offers all of them.
 
 ## Lines from an agent
 
 Every message carries `via` (Messenger V1 Phase 1, `MessengerMessage.via`):
-the name of the credential it was sent through, set by the brain from the
+the name of the credential it was sent through, set by the memory core from the
 call itself and never by the client. An OAuth client such as a coding agent
 ("Claude Code"), an API key or a peer gives its name; a browser session
-gives null. The brain also keeps `via_ref` for `messenger_wait`; the client
+gives null. The memory core also keeps `via_ref` for `messenger_wait`; the client
 never sees it.
 
 - **The transcript** (`chat-message.tsx`, `viaChip` in
@@ -121,7 +121,7 @@ never sees it.
 - **The list row** (`previewLine`): "Ann via Claude Code: <first line>",
   "You via <label>: ..." for mine; in a direct chat too, where the preview
   otherwise names nobody. This needs `via` on the row's preview
-  (`MessengerPreview`), a client-side addition to the DTO copy the brain
+  (`MessengerPreview`), a client-side addition to the DTO copy the memory core
   does not send yet: until it does, the row reads as it did.
 - **The notices** (`noticeText` in `lib/messenger/notify.ts`): the toast
   and the desktop's OS notice read "Ann via Claude Code: <first line>"
@@ -133,7 +133,7 @@ never sees it.
 
 A group carries `info` (mantle migration 0343, `MessengerConversation.info`,
 plan section 24): free text, at most 2000 characters, that says what the
-group is for and its rules. The brain stores and shows it and never runs
+group is for and its rules. The memory core stores and shows it and never runs
 it; an agent in the group reads it from `messenger_open` as the group's
 rules. Only a group has it; a direct chat never does.
 
@@ -152,14 +152,14 @@ rules. Only a group has it; a direct chat never does.
   Details, under the title and the head count, as plain text with its line
   breaks kept. Nothing in it is rendered as markdown and no link is made
   clickable.
-- **The brain's answer is the truth.** The form shows what was typed until
-  the brain answers; the chat it sends back replaces the one held, so the
-  panel shows what the brain kept. A brain before 0343 drops the field: the
+- **The memory core's answer is the truth.** The form shows what was typed until
+  the memory core answers; the chat it sends back replaces the one held, so the
+  panel shows what the memory core kept. A memory core before 0343 drops the field: the
   New message form says so once the group is created (as it does for the
   look), and Details turns the "nothing to change" refusal of an info-only
   patch into the same message. Nothing is kept on the client.
 - The pure rules (`lib/messenger/group-info.ts`): the limit, the trim, the
-  counter, who edits, what shows, whether the brain keeps it.
+  counter, who edits, what shows, whether the memory core keeps it.
 
 ## Avatars
 
@@ -192,9 +192,9 @@ dock, the call lines in the transcript) is its own page: `docs/messenger-calls.m
 
 `components/messenger/messenger-shell.tsx`, mounted once by the shell:
 
-- **The rail count**: `GET /api/messenger/unread`, the brain's one sum of
+- **The rail count**: `GET /api/messenger/unread`, the memory core's one sum of
   people chats, groups and assistant replies, on the Chats nav entry.
-- **No messenger, no entry**: a brain before Phase 1 answers that route 404;
+- **No messenger, no entry**: a memory core before Phase 1 answers that route 404;
   the Chats entry hides (`lib/messenger/nav.ts`) and nothing else runs. Any
   other failure leaves the entry and the live parts as they are.
 - **Toasts**: a new message in a chat that is not on screen pops a toast
@@ -231,13 +231,13 @@ dock, the call lines in the transcript) is its own page: `docs/messenger-calls.m
   moves no read cursor: it may be a line read long ago, and the lines around it
   were not on screen.
 - **Bubbles as a quick working surface** (phase 3). An assistant's card shows
-  the reply's lead paragraph (the brain's `writing_style` skill asks a long
+  the reply's lead paragraph (the memory core's `writing_style` skill asks a long
   reply to open with one sentence that says what was done and names the
   thing), the turn's tool tally from the reply row (`toolStats`: "Used 6
   tools, 1 failed"), and up to two buttons for the items the reply links (a
   `/n/<id>` link or a `page:<id>` card; nothing outside the app). Reply opens a
   one line field: a person's chat takes it by `POST /api/messenger/c/:id/messages`
-  (the brain moves the sender's read cursor, so the chat's cards go), an
+  (the memory core moves the sender's read cursor, so the chat's cards go), an
   assistant by the dock's own `runTurn`, the window's turn. A person's line has
   a thumbs up: the reactions route, then the card closes. An assistant card has
   no one-click answer, so no click costs a turn by accident. A turn this tab
@@ -248,7 +248,7 @@ dock, the call lines in the transcript) is its own page: `docs/messenger-calls.m
   it opens no stream. At the end it shows the finished reply until the reply's
   own card comes (at most 6 seconds); a failed turn stays until it is closed.
   A turn from another tab or channel shows when it is done, as before. The
-  face talks for 3 seconds on a new card: the mouth only, from the brain's
+  face talks for 3 seconds on a new card: the mouth only, from the memory core's
   style (`lib/bubbles/mouths.ts`), and not at all under reduced motion or in a
   hidden tab.
 - **Desktop**: inside the desktop shell, while the window is hidden, the
@@ -256,7 +256,7 @@ dock, the call lines in the transcript) is its own page: `docs/messenger-calls.m
   chat), and the app badge follows the count (`mantleDesktop.setBadge`: the
   dock on macOS, the launcher on Linux); it clears when the window stops
   counting.
-- **One stream slot per visible tab**: the brain allows a login five
+- **One stream slot per visible tab**: the memory core allows a login five
   messenger streams. A browser tab in the background gives its stream back
   and fetches the gap when it is shown again; the desktop window keeps its
   stream for the OS notices.
@@ -270,7 +270,7 @@ dock, the call lines in the transcript) is its own page: `docs/messenger-calls.m
 
 The dock's panel (⌘I, the Chats button in the rail) holds the messenger
 beside any screen, like a phone (Project Bubble Chat phase 5, plan page
-`e3d1b641` on the dev brain). `components/assistant/window-chats.tsx`.
+`e3d1b641` on the dev memory core). `components/assistant/window-chats.tsx`.
 
 - **Two views.** The list (`chat-list.tsx`, the screen's own: people,
   groups and agents, search and New on top), then one chat with a back
@@ -304,12 +304,12 @@ beside any screen, like a phone (Project Bubble Chat phase 5, plan page
   hidden while another view shows, and is not marked read while hidden.
 - **Notices.** The chat the open window shows counts as on screen, as
   `/chats/<id>` does: no toast, no card, no line sound for it.
-- **An agent with no messages** has no list row (the brain lists an agent
+- **An agent with no messages** has no list row (the memory core lists an agent
   thread once it has a line or is a favourite). While the list holds no
   agent row, an "Ask the assistant" button above it opens the dock's agent
-  (or the brain's default). New chat reaches any agent, and so do
+  (or the memory core's default). New chat reaches any agent, and so do
   `/assistant` and every "open the assistant" action (`openAssistant`).
-- **A brain without the messenger** (its list answers 404): the window is
+- **A memory core without the messenger** (its list answers 404): the window is
   the assistant's thread, with no back button, and the list stops polling.
 
 ## Live delivery
@@ -341,7 +341,7 @@ catch-up, an older page or a refetch that a page load overtook is dropped.
 **The gap.** On every connect of the stream, on tab focus and when the tab
 becomes visible, the list refreshes and the open chat catches up.
 
-**The polling fallback.** The brain writes a keep-alive comment every 25
+**The polling fallback.** The memory core writes a keep-alive comment every 25
 seconds. A corporate proxy that buffers server-sent events swallows those and
 every event with them, and the stream looks open but says nothing. The
 reader reports every frame, keep-alives included (`eventStreamCore`'s
@@ -356,7 +356,7 @@ already), never before the first page or behind a failed first load.
 
 **Typing** is sent at most once every 3 seconds while the composer has text.
 
-**Receipts.** The brain keeps no column of other logins' read cursors for me
+**Receipts.** The memory core keeps no column of other logins' read cursors for me
 to read (a receipt is a stream event by design). Two ticks come from the
 `read` events heard while the tab is open, and from the transcript itself:
 a send moves its author's cursor, so a person has read up to their own
@@ -365,21 +365,21 @@ of those says otherwise.
 
 ## Limits of this version
 
-- There is no "last seen": the directory says online or not (the brain's
+- There is no "last seen": the directory says online or not (the memory core's
   two-minute window).
 - A group's `icon` and `color` (on a list row, the chat, the create and the
-  patch) are client-side additions too, agreed with the brain and not kept
-  yet. The brain sends both on every group, null when unset: the form tells
-  a brain that keeps them from one that does not by the keys on the created
-  chat. A brain before them drops them on create (the form then says so)
+  patch) are client-side additions too, agreed with the memory core and not kept
+  yet. The memory core sends both on every group, null when unset: the form tells
+  a memory core that keeps them from one that does not by the keys on the created
+  chat. A memory core before them drops them on create (the form then says so)
   and refuses a look-only patch with a 400, which Details turns into the same
   message. Details sends picks one after another, in order.
 - `avatar` and `photoVersion` on a participant and a directory entry, and
   the messenger photo route, are client-side additions to the DTO copy,
-  agreed with the brain and not served yet: until the brain ships them,
-  other people show initials. Both fields are optional, so a brain without
+  agreed with the memory core and not served yet: until the memory core ships them,
+  other people show initials. Both fields are optional, so a memory core without
   them still works. A login without the assistants area sees an agent's
-  slug avatar until the brain sends the agent's `avatar` there too.
+  slug avatar until the memory core sends the agent's `avatar` there too.
 - The DTOs come from `@mantle/client-types` (`dto/messenger`, 0.400.14).
   `lib/messenger/dto.ts` re-exports them and keeps a local copy of only the
   fields the next brain releases add (a person's avatar and photo, a group's
@@ -413,7 +413,7 @@ Unit tests, `pnpm test` (pure functions, no DOM):
   every reconnect is a connect, and the shared stream hands both to each
   subscriber.
 
-By hand, two logins chatting live: run a throwaway brain on the messenger
+By hand, two logins chatting live: run a throwaway memory core on the messenger
 branch (never a real one for test data), point `pnpm dev:fe --port <port>`
 at it (`docs/db-less-dev.md`), and sign in a second login on a second origin
 (a second port: a production `next start` of the same tree works, since the

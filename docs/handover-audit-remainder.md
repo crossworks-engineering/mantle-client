@@ -27,7 +27,7 @@ box, which now runs client **v0.6.90** against server **v0.232.183**. Five went
 out clean; **v0.6.88 was a same-day fix for a regression v0.6.87 shipped**, and
 how that got through is the most useful thing in this document (§3).
 
-**What is left needs something a session cannot bring**: a throwaway brain, or a
+**What is left needs something a session cannot bring**: a throwaway memory core, or a
 per-form decision. §11 is the map.
 
 :::warning
@@ -108,7 +108,7 @@ giving a 16px padding-less icon a 24px twin moves everything around it.
 
 |                       | n      | needs                                                                                                                                                                                                                                                                    |
 | --------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ~~`table-grid`~~      | ~~12~~ | **Done 2026-09-14** — the dev brain has tables now (7 workbooks), which is what unblocked it. Eight buttons took `RowButton`/`Button`, the expanded-cell editor took `Textarea`, and three chrome-less fields kept a raw element behind a sanctioned disable. See below. |
+| ~~`table-grid`~~      | ~~12~~ | **Done 2026-09-14**: the dev memory core has tables now (7 workbooks), which is what unblocked it. Eight buttons took `RowButton`/`Button`, the expanded-cell editor took `Textarea`, and three chrome-less fields kept a raw element behind a sanctioned disable. See below. |
 | ~~native `<select>`~~ | ~~6~~  | **Done 2026-09-15** — all six took `Select`. The `name=` row was wrong twice over: it is TWO, not three, and Radix _does_ forward a `name`. Both still submit through a hidden input, for a better reason — see §15.                                                     |
 | ~~radio / checkbox~~  | ~~4~~  | **Done 2026-09-15** — three heartbeats radios became one `RadioGroup` each; the folder checkbox took `Checkbox`, and its `name`/`value` turned out to be dead.                                                                                                           |
 | ~~inline fields~~     | ~~3~~  | **Done 2026-09-15** — the tab rename took the new `Input size="xs"`; the two whose box belongs to their wrapper kept a raw element behind a sanctioned disable.                                                                                                          |
@@ -134,7 +134,7 @@ that made this look like an app failure: the hermetic stack the old docs pointed
 at exists in NEITHER repo, and Playwright's browsers were simply not installed,
 which failed 151 tests in 2ms each and read exactly like a broken app.
 
-⚠ **The suite creates and deletes content.** A throwaway brain, never one
+⚠ **The suite creates and deletes content.** A throwaway memory core, never one
 anybody relies on.
 
 Once green, CI picks it up on its own: the Playwright job in `verify.yml` runs
@@ -465,7 +465,7 @@ only.
   link") is fixed, and `house/require-noopener` now holds the line, straight to
   `error`. The remaining one cannot be fixed here: `<base target="_blank">` in
   the email reading pane takes no `rel`, and the anchors belong to the email,
-  whose sanitiser runs on the brain. What it actually costs is written beside
+  whose sanitiser runs on the memory core. What it actually costs is written beside
   it in `reading-pane.tsx`, and it is small.
 - ~~**`desktop.yml` and `release.yml` pin the deprecated action line**~~
   **Done.** Both are on verify.yml's majors now. `download-artifact` went to
@@ -493,7 +493,7 @@ count how many drafts carry the tag while you are there. See §0.
 
 **Verify from the console, not from a screenshot.** An accessibility tree cannot
 tell "not mounted" from `display:none`, and **a blocked iframe still fires its
-`load` event** — framing the brain and framing `example.com` both "loaded", and
+`load` event**: framing the memory core and framing `example.com` both "loaded", and
 only the `securitypolicyviolation` record told them apart.
 
 **Prove the instrument before trusting a quiet result.** Two false negatives
@@ -552,12 +552,12 @@ editor went from 1 ProseMirror node to 0 while the nav and all six header
 controls stayed; `componentDidCatch` logged `[this page]` with the component
 stack; "Try again" remounted it (back to 1 node, fallback gone).
 **`resetKeys` was NOT exercised** — it needs one boundary outliving a change of
-id, and this brain has one page, one app and no tables. Verified by reading
+id, and this memory core has one page, one app and no tables. Verified by reading
 only.
 
 **The theme shuffle.** See §10.
 
-**`/tables` half-collapse: could not reproduce.** This brain has no tables at
+**`/tables` half-collapse: could not reproduce.** This memory core has no tables at
 all. The hypothesis in §6 is still the thing to test.
 
 ### The second pass, at v0.6.81 · the form-control sweep
@@ -599,7 +599,7 @@ network log confirming the write was gone — which was the thing being fixed.
 `app-shell.tsx` adopts the server's colour theme once `/api/shell` lands, a
 moment after the provider's first shuffle tick. That was harmless only because
 the shuffle wrote its pick to the server first, so the value coming back WAS the
-shuffled one. Take the write away and the value coming back is the brain's own
+shuffled one. Take the write away and the value coming back is the memory core's own
 theme, which painted over every tick. The pick was chosen, stored, and invisible.
 
 **The generalisation:** removing a write can break a reader that was quietly
@@ -643,7 +643,7 @@ structurally, not by a live drag) and **a page outline following a heading edit*
 (§14 — the deployed check was blocked by the automated tab). Both are seconds of
 clicking and neither can be automated from here.
 
-**1 · ~~The last 15 e2e failures~~ · DONE, and the gate is ARMED** (§2, §18). **163 passed / 1 skipped** at v0.6.99. The CI job no longer waits on an `E2E_SERVER_URL` variable — it **builds its own brain per run** from the published server image, so it cannot be left un-armed and cannot wipe anything real. §18 is what that took.
+**1 · ~~The last 15 e2e failures~~ · DONE, and the gate is ARMED** (§2, §18). **163 passed / 1 skipped** at v0.6.99. The CI job no longer waits on an `E2E_SERVER_URL` variable: it **builds its own memory core per run** from the published server image, so it cannot be left un-armed and cannot wipe anything real. §18 is what that took.
 
 **2 · ~~The last 13 raw controls~~ · DONE 2026-09-15** (§15). 188 → 0, the cap is 0 and the rule is `error`. `Input` gained a size scale on the way, which is what unblocked them, and the browser pass caught a 4px height regression the conversion introduced. The two follow-ups it raised are **also done**: `SelectTrigger` got the same rungs in v0.6.98, and the radio groups that moved focus but not the selection are fixed kit-wide in §16.
 
@@ -657,12 +657,12 @@ clicking and neither can be automated from here.
 
 - **Worktrees are the default**: `scripts/new-worktree.sh <name>`. The original clone stays on main and is only used for merges and releases. Land with `scripts/merge-branch.sh <branch>`, which bumps the version on main as part of the merge.
 - **`pnpm verify` before handing anything over**, and the lint cap only ever falls.
-- **Browser-check UI changes against a deployed brain** — and read `docs/handover-verification.md` §2 first, because getting a signed-in session needs a person and is worth batching.
+- **Browser-check UI changes against a deployed memory core**, and read `docs/handover-verification.md` §2 first, because getting a signed-in session needs a person and is worth batching.
 - Both repos are public: no client names, hostnames or IPs in commits, code or docs.
 
 ## 12. The table-grid twelve · done 2026-09-14
 
-**What unblocked it:** the dev brain has tables now — 7 workbooks — where §1's
+**What unblocked it:** the dev memory core has tables now (7 workbooks), where §1's
 table said it had none. That was the only thing holding this group.
 
 **Eight buttons.** The delete-row icon, three cell popover triggers and three
@@ -696,7 +696,7 @@ probe read `box-shadow: none` and proved nothing. With a real keypress it render
 
 ⚠ **Three of the twelve are converted but NOT browser-exercised**: the
 `ReferenceCell` menu items (Clear / value / free-text). They need a column of
-type `reference` with a `ref` target, and no table on the dev brain has one.
+type `reference` with a `ref` target, and no table on the dev memory core has one.
 They are the same `RowButton` pattern as the verified six and they keep their
 full className box, so the risk is low — but it is not zero and it is not
 measured. Exercising them needs a scratch table with a reference column.
@@ -862,7 +862,7 @@ rung does not help — the problem is the box, not the height.
 
 ### Measured in a signed-in browser, not looked at
 
-Against a throwaway brain (`e2e/README.md` recipe; the harness's own bearer puts
+Against a throwaway memory core (`e2e/README.md` recipe; the harness's own bearer puts
 a signed-in page up with no sign-in). **Zero of zero width** across every
 converted control.
 
@@ -1031,13 +1031,13 @@ pure component state, no remount, nothing persisted.
 
 Suite after: **163 passed, 1 skipped, 0 failed** (161 before, plus these two).
 
-⚠ **`team.spec.ts` will fail with `ERR_CONNECTION_REFUSED` if the brain's
+⚠ **`team.spec.ts` will fail with `ERR_CONNECTION_REFUSED` if the memory core's
 `MANTLE_CLIENT_ORIGIN` names a client that is not the one you are testing.** It
 is the only spec that navigates a BROWSER to the server origin, and the server's
 `/team` stub 307s to whatever that variable says — so a client moved to another
 port (because a second worktree held `:3901`) fails this one spec and nothing
 else. The error names the server URL, not the redirect target, which is what
-makes it read as a dead brain. `curl -i $BRAIN/team | grep -i location` settles
+makes it read as a dead memory core. `curl -i $BRAIN/team | grep -i location` settles
 it in one command.
 
 ## 17. The assistant's two re-render items · done 2026-09-15
@@ -1146,14 +1146,14 @@ Route 2 would have shipped exactly the same difference without naming it.
 (`pages-reading-width.spec.ts` locates `.ProseMirror`), the assistant transcript
 is not.
 
-## 18. Arming the CI e2e gate · the job builds its own brain
+## 18. Arming the CI e2e gate · the job builds its own memory core
 
 `verify.yml` had an `e2e` job gated `if: vars.E2E_SERVER_URL != ''`. That
 variable was never set, so **the job had never once run** — a suite that is
 green only because someone remembers to run it by hand.
 
 **It could not safely be set, either.** The suite creates and deletes content,
-and there is no throwaway brain: every box in the fleet is real, and the one
+and there is no throwaway memory core: every box in the fleet is real, and the one
 called `mantle-test` has served Astron since 2026-07-29. jackdaw is the client —
 no server workspace, no database — so it cannot boot one from its own source.
 
@@ -1161,7 +1161,7 @@ So the job **boots the published server image**, the same one the fleet runs:
 pgvector + the image's own `migrate && pgboss:init && provision`, then the
 server on `:3900`. Fresh per run, dies with the runner, costs nothing, cannot
 wipe anything that matters. `E2E_SERVER_URL` still wins when set, so aiming a
-run at a real brain stays one variable away — but nothing has to be set.
+run at a real memory core stays one variable away, but nothing has to be set.
 
 ### The five things it took, and what each would look like to the next person
 
@@ -1185,11 +1185,11 @@ local rehearsal because this workstation already had what a runner does not.
    email and got the signup route's own message back: "Enter a valid email and a
    password of at least 8 characters" — which reads as "the default account is
    wrong" rather than "there is no value here". Every `E2E_*` variable now takes
-   `||`. Reproduced against a real brain: empty creds 400, real creds 200.
-5. **Service containers are a BRIDGE network; the brain runs on HOST.** Anything
-   that must reach BACK to the brain has to be on host too. The browser sidecar
-   was a service, so `MANTLE_PRINT_ORIGIN=http://localhost:3900` — correct from
-   the brain's side — was its own container from the sidecar's, and the PDF and
+   `||`. Reproduced against a real memory core: empty creds 400, real creds 200.
+5. **Service containers are a BRIDGE network; the memory core runs on HOST.** Anything
+   that must reach BACK to the memory core has to be on host too. The browser sidecar
+   was a service, so `MANTLE_PRINT_ORIGIN=http://localhost:3900` (correct from
+   the memory core's side) was its own container from the sidecar's, and the PDF and
    draw-snapshot specs died with ERR_CONNECTION_REFUSED naming a URL that looks
    right. **Treat that as one rule, not two incidents** (it is also why MinIO's
    bucket step addresses localhost rather than a container name).
@@ -1201,5 +1201,5 @@ extension, missed `ltree`, and renamed `password_hash`.
 
 `MANTLE_MASTER_KEY` and `SESSION_SECRET` are generated per run and **masked**
 before export: anything written to `$GITHUB_ENV` is an ordinary variable and is
-echoed in every later step's env group, so without `::add-mask::` the brain's
+echoed in every later step's env group, so without `::add-mask::` the memory core's
 keys sit in the log in plain text.

@@ -2,10 +2,10 @@
 
 **Verdict: feasible, and it belongs in the frontend.** Sound is played by the
 device in front of the person, so the engine, the palette and the event wiring
-all live in mantle-client (`client/web`). The brain needs one small piece: a
+all live in mantle-client (`client/web`). The memory core needs one small piece: a
 per-login preference so the on/off choice follows the person between browsers
-and devices. That piece is now in the brain (`GET/PUT /api/profile/sounds`), and
-the client falls back to the browser's copy on a brain without it.
+and devices. That piece is now in the memory core (`GET/PUT /api/profile/sounds`), and
+the client falls back to the browser's copy on a memory core without it.
 
 ## Where it belongs
 
@@ -16,7 +16,7 @@ the client falls back to the browser's copy on a brain without it.
   client: the messenger stream, the call ringer, the assistant turn stream, the
   realtime stream (`pending_tool_call`, `run`, `task`, provider alerts). The
   brain does not need to emit anything new.
-- **The preference: the brain.** `PUT /api/profile` validates with
+- **The preference: the memory core.** `PUT /api/profile` validates with
   `z.object`, which strips unknown keys, so the sound choice has its own route,
   like `navFavorites`:
 
@@ -25,7 +25,7 @@ the client falls back to the browser's copy on a brain without it.
     `sounds` field on `ProfilePreferences` (`SoundPreference` in
     `@mantle/client-types`), and `projectSounds` (volume clamped to 0..1). Open
     to every login, the same policy as the Desk.
-  - mantle-client: `lib/sounds/sync.ts`. The app shell pulls the brain's copy
+  - mantle-client: `lib/sounds/sync.ts`. The app shell pulls the memory core's copy
     once per page load. The Sounds settings push after each change. The browser
     keeps the last copy seen (`localStorage` `mantle_sounds_v1`), so a sound can
     play before the brain answers. On a brain without the route (404) it stays
@@ -157,7 +157,7 @@ things:
   calls `play` beside its success toast. Autosave, debounced saves, saves on
   blur and instant toggles stay silent; a shared action helper that also runs
   non-saves takes a flag (`saves` in network, `form` in connectors).
-- **Every notification:** the client has no bell or inbox; the brain's
+- **Every notification:** the client has no bell or inbox; the memory core's
   notices in the app are the chat lines (`message` / `mention`), the waiting
   approvals (`attention`) and provider outages. A line the assistant writes to
   me outside a turn has no sound yet: an earlier branch for it could never run
@@ -197,16 +197,16 @@ Left out on purpose:
 
 - **In the app:** Settings → Profile, the new *Sounds* section at the bottom
   (switch, volume, a play button per sound, *Play all*).
-- **Without a brain:** the published page "MantleOS Sound Palette"
+- **Without a memory core:** the published page "MantleOS Sound Palette"
   (https://claude.ai/artifact/P98gVm2zSrQr8Muovq7XWe), built from the same
   `lib/sounds` code with esbuild. Each row shows its notes to scale.
 
 ## Next steps
 
-1. Done on the brain: the route shipped, and the shared `SoundPreference` type
+1. Done on the memory core: the route shipped, and the shared `SoundPreference` type
    is in `@crossworks/client-types` (0.400.56, the version pinned here). The
    client still keeps its own copy (`SoundPrefs` in `lib/sounds/prefs.ts`);
    switch to the shared type when that file is next touched.
-2. Task done, once the brain says who finished a task (see above).
+2. Task done, once the memory core says who finished a task (see above).
 3. Electron `autoplayPolicy` for the desktop window.
 4. Render the recipes to `.wav` for mantle-mobile.

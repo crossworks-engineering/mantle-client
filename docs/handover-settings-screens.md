@@ -128,7 +128,7 @@ The last fifteen ports were "swap the grid, keep the contents". These are not.
   delete last). Phase 1 deliberately left the labels and only fixed the colour.
 - **Switches live in the header, not the form body** — Enabled,
   Default-for-kind and friends. §8's master-detail rules say so explicitly.
-- ⚠ **This cluster needs a brain with real data.** The scratch brain has **no
+- ⚠ **This cluster needs a memory core with real data.** The scratch memory core has **no
   agents, workers or heartbeats provisioned**, so most of these forms never
   render on it. That is the single biggest practical obstacle here and it is
   why the plan kept deferring them. Sort the data before the code, or you will
@@ -169,7 +169,7 @@ Two traps this rollout has already paid for:
 Full detail in [`handover-ui-consistency.md`](./handover-ui-consistency.md) §4.
 The two that bite:
 
-- ⚠ **The scratch brain does not survive the ssh that starts it.** logind
+- ⚠ **The scratch memory core does not survive the ssh that starts it.** logind
   reports `KillUserProcesses=true` at runtime while `logind.conf` shows it
   commented out, and `Linger=no` for `jasons`, so systemd tears down the user
   slice when the session closes — `setsid`/`nohup`/`disown` cannot help. Start
@@ -251,7 +251,7 @@ Three things worth carrying forward:
   This cost a full debugging cycle; `debug-nav.spec.ts` records it.
 
 ### Suite
-**91 pass / 71 skip / 2 fail** against the scratch brain, both projects, one
+**91 pass / 71 skip / 2 fail** against the scratch memory core, both projects, one
 run. The two failures are `team.spec.ts` — the same pre-existing provisioning
 gap §5 already names, unchanged. `field-primitives.spec.ts` flaked once in three
 runs, as documented.
@@ -281,12 +281,12 @@ drags RIGHT by 100px and finds a list already sitting at its ceiling. So:
 If the 400px ceiling was a deliberate design limit rather than a grid mechanic,
 this is the line to revisit — it is the one judgement call in the port.
 
-⚠ **`/runners` was verified structurally only.** The scratch brain has
+⚠ **`/runners` was verified structurally only.** The scratch memory core has
 `MANTLE_RUNS` off, so the screen renders "No runs match these filters" and its
 list is EMPTY. Panes, persisted width and server render are all genuinely
 checked; the one-scrollbar assertion is **vacuous there** — it only counts
 elements that actually overflow. `/traces` has 871 traces behind it and does
-exercise it. Re-check `/runners` against a brain with runs before trusting that
+exercise it. Re-check `/runners` against a memory core with runs before trusting that
 half.
 
 Suite after this port: **93 pass / 73 skip / 2 fail** — the two are still

@@ -2,7 +2,7 @@
 
 Calls P1 (the plan is dev-brain page 886126b4, sections 5, 8, 9, 10, 11, 18
 and 20): a voice call between the people of a direct chat or a group, over
-the brain's self-hosted LiveKit server. The brain side (the call store, the
+the memory core's self-hosted LiveKit server. The memory core side (the call store, the
 routes, the webhook, the reconciler, the LiveKit service and its ports) is
 the mantle branch `feat/calls-p1-server` and is documented in that repo's
 `docs/messenger.md` ("Calls"); this page covers the client, web and desktop.
@@ -12,19 +12,19 @@ The phone app is a later phase.
 
 - **Capabilities.** `GET /api/messenger/capabilities` says whether the Calls
   service is on (`{calls, callsAgent, video: false}`). The answer is cached a
-  minute; a brain before calls answers 404 and is asked once per load. When
+  minute; a memory core before calls answers 404 and is asked once per load. When
   calls are off there is no Call button anywhere.
 - **Call.** The chat header (`chat-room.tsx`) has Call in its icon group
   when calls are on, the reader is still in the chat, and the chat has a
   person to call (a direct chat with an agent has none in P1). Call POSTs
-  `/api/messenger/c/:id/call` with `{device: "web" | "desktop"}`: the brain
+  `/api/messenger/c/:id/call` with `{device: "web" | "desktop"}`: the memory core
   starts the chat's call, or joins the open one, and answers
   `{callId, room, url, token, expiresAt, ice}`. The client connects to the
   LiveKit room with that token (the ICE rule below), publishes the
   microphone, and the dock shows the call. While this tab is in the chat's
   call the same slot reads Leave the call (Cancel the call while joining);
   while it is in another chat's call the slot is greyed ("leave it first").
-- **The ring.** The brain writes a system line "Name started a call." with
+- **The ring.** The memory core writes a system line "Name started a call." with
   `event: {type: 'call_started', callId}`; it travels on the normal message
   stream like any line. Every other person's client fetches it and rings
   (`shouldRing`, `lib/calls/ring.ts`): a card in the dock stack with the
@@ -35,10 +35,10 @@ The phone app is a later phase.
   flashes) and, while the window is hidden, the OS notice "Name is calling"
   whose click opens the chat with the card still there. The removed Electron
   shell did; the Tauri shell does not yet. A muted chat never rings. Decline sends nothing (the
-  brain has no decline in P1): the ring stops, in every tab of the login.
-  Answer first asks the brain whether the call is still open
+  memory core has no decline in P1): the ring stops, in every tab of the login.
+  Answer first asks the memory core whether the call is still open
   (`GET .../calls?limit=1`), then joins what is open; a ring that outlived
-  its call says "The call ended." instead of starting a new one, and a brain
+  its call says "The call ended." instead of starting a new one, and a memory core
   that could not be asked keeps the ring and says so.
 - **The dock** (`components/calls/call-dock.tsx`): one card in the dock
   stack beside the uploads, mounted once by the app shell, so a call
@@ -53,17 +53,17 @@ The phone app is a later phase.
   in this call here.", "The call was cut off."). The card collapses to one
   row.
 - **The transcript.** A call's lines show with a phone mark: the start as
-  the brain wrote it, the end with the duration and the head count ("Call
+  the memory core wrote it, the end with the duration and the head count ("Call
   ended (13 min, 3 people)."; at the cap "Call ended at the time limit
   (4 h, 1 person)."). The start line of a call still open in the loaded
-  window offers Join, which checks with the brain first like Answer.
+  window offers Join, which checks with the memory core first like Answer.
 - **Leaving.** Leave disconnects the room and POSTs `.../call/leave`, a
-  courtesy so the brain closes the stay fast; the brain's webhook and its
+  courtesy so the memory core closes the stay fast; the memory core's webhook and its
   reconciler are the truth. A tab that closes or reloads sends the same leave
   with a keepalive request on `pagehide` (best effort; cross-origin it needs
   a preflight some browsers drop, and the reconciler closes the stay then).
   A room dropped by the network sends the leave too; a room closed by the
-  brain (an admin's remove, the call ending, a join from another device)
+  memory core (an admin's remove, the call ending, a join from another device)
   does not, because a leave from the old device would close the stay the new
   one just opened.
 - **One call at a time.** A login is in one call across its tabs and
@@ -75,18 +75,18 @@ The phone app is a later phase.
 - **The token.** A token is an hour's; the client asks for a fresh one five
   minutes before (`POST .../call/token`), which re-checks that the login is
   still in the chat (403: it leaves; 404: the call ended). LiveKit refreshes
-  the token of a live connection itself; the brain's is the participation
+  the token of a live connection itself; the memory core's is the participation
   check.
 - **Desktop.** The Electron shell, which granted the microphone to the
   app's own main frame only, was removed on 2026-11-25. The Tauri shell has
   no permission prompts yet (`client/tauri/README.md`), so calls work in the
-  browser. The CSP names the brain's `wss://` twin in
+  browser. The CSP names the memory core's `wss://` twin in
   `connect-src` for the signalling socket.
 
 ## The ICE rule (plan section 20, decision D2 amended)
 
 LiveKit advertises its TURN/TLS server to browsers as `turns:<domain>:443`,
-a fixed string in the binary, and Caddy holds 443. So the brain hands the
+a fixed string in the binary, and Caddy holds 443. So the memory core hands the
 client the room's own TURN credential with the ports LiveKit really listens
 on: `ice` is `{urls: ['turns:<host>:5349?transport=tcp',
 'turn:<host>:3478?transport=udp'], username, credential}` or null.
@@ -105,9 +105,9 @@ RTC configuration from the same connect options).
 
 ## The pieces
 
-- `lib/messenger/dto.ts`: the call DTOs (a local copy of the brain branch's
+- `lib/messenger/dto.ts`: the call DTOs (a local copy of the memory core branch's
   `dto/calls.ts` and the `event` field of `dto/messenger.ts`; they go once
-  that brain release ships them in `@crossworks/client-types`).
+  that memory core release ships them in `@crossworks/client-types`).
 - `lib/calls/api.ts`: the routes; `leaveOnUnload` (the keepalive leave).
 - `lib/calls/ice.ts`: the ICE rule.
 - `lib/calls/room.ts`: the LiveKit room behind a small port (`RoomPort`);
@@ -116,7 +116,7 @@ RTC configuration from the same connect options).
   remote audio track attached to a hidden element.
 - `lib/calls/session.ts`: the machine (idle, ringing, joining, live,
   ending: `reduce`) and `CallSession`, which drives it against the routes
-  and the port. Everything a user or the brain can cause is an arrow;
+  and the port. Everything a user or the memory core can cause is an arrow;
   anything that does not fit the phase changes nothing. Pinned by
   `session.test.ts` with a fake room and a fake clock.
 - `lib/calls/ring.ts`: `shouldRing`, the caller's name from the line, the
@@ -136,12 +136,12 @@ RTC configuration from the same connect options).
 ## Not in P1
 
 - Agents in a call (the assistant's Call button, Ask the agent, captions)
-  and the agent routes: P2. The brain answers those routes 501 until then.
+  and the agent routes: P2. The memory core answers those routes 501 until then.
 - Video: `video` is always false.
 - A device menu (the browser's default microphone is used), speaking
   visualisers beyond the green name, the Calls history filter (the route
   exists; the lines already show the calls).
-- A decline the caller sees: a decline is local, the brain records nothing.
+- A decline the caller sees: a decline is local, the memory core records nothing.
 - The phone app: it shows a call as a line and joins from a foreground app
   in P5; ringing proper (CallKit, ConnectionService) with it.
 - Presence "in a call": rides the presence step of the messenger plan.
@@ -155,8 +155,8 @@ RTC configuration from the same connect options).
 
 ## How to run it
 
-Point the frontend at a brain on the calls branch with calls on (never a
-real brain for test data): `client/web/.env.detached.local` with
+Point the frontend at a memory core on the calls branch with calls on (never a
+real memory core for test data): `client/web/.env.detached.local` with
 `MANTLE_REMOTE=<brain origin>`, `pnpm dev:fe --port 3002`
 (`docs/db-less-dev.md`), open `/chats`. Two tabs of one login prove the
 tabs channel (the second tab never rings for the first's call, and swaps

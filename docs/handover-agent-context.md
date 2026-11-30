@@ -17,7 +17,7 @@ Jason, 2026-08-20:
 
 ## The tasks this implements
 
-All on the dev brain, tagged `mantle-roadmap`. Read them — they hold the decision
+All on the dev memory core, tagged `mantle-roadmap`. Read them: they hold the decision
 history and the rationale this doc only summarises.
 
 | id | title | role |
@@ -110,7 +110,7 @@ Decided by Jason 2026-08-19 and 2026-08-20. Full rationale lives in the tasks.
 
 1. **Registry ownership: SPLIT.** Jackdaw owns route → descriptor; mantle keeps topic
    slug → markdown. ⚠ The cross-repo "every topic has a content file" CI guarantee
-   cannot survive this — **the brain must degrade on an unknown slug, never error.**
+   cannot survive this: **the memory core must degrade on an unknown slug, never error.**
 2. **Delivery: HYBRID.** A small block rides every turn; heavy content is pulled only
    when the question warrants it.
 3. **Uncovered screens: SEND ANYWAY** — route + params beats silence.
@@ -178,8 +178,8 @@ back to the single message, silently.
 Populating `email_thread` at ingest is a much larger change — ingest, embeddings,
 search filters, shares — and is **not** required here. Do not make this depend on it.
 
-> Worth confirming against a brain with live IMAP before building: the "nothing
-> creates `email_thread`" finding is from an exhaustive repo grep, but the dev brain
+> Worth confirming against a memory core with live IMAP before building: the "nothing
+> creates `email_thread`" finding is from an exhaustive repo grep, but the dev memory core
 > has no `email` nodes at all, so it could not corroborate.
 
 ### Phase 1 — roll `useSurfaceAssist` out (the bulk; labour, not design)

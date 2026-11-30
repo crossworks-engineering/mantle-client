@@ -43,7 +43,7 @@ fixing. **Check the interface version before trusting any signed-in test.**
 
 ## 2. The test rig
 
-This repo is the client. It cannot start a brain, so it points at one.
+This repo is the client. It cannot start a memory core, so it points at one.
 
 ```sh
 # client/web/.env.detached.local — one line, gitignored
@@ -52,8 +52,8 @@ MANTLE_REMOTE=<brain origin>
 pnpm dev:fe            # owner UI on :3000 against that brain
 ```
 
-Then sign in at `http://localhost:3000/login` with that brain's credentials.
-The local client is a **separate origin** from the brain, so it authenticates
+Then sign in at `http://localhost:3000/login` with that memory core's credentials.
+The local client is a **separate origin** from the memory core, so it authenticates
 by bearer rather than cookie — the split topology, not the same-origin one the
 default deployment uses. That is extra coverage, but it means a same-origin-only
 bug will not show here.
@@ -103,8 +103,8 @@ whole session: no errors, no warnings, no hydration complaints.
   the mini-app sandbox, the drawing canvas, the formula screen, the email
   reading pane. A CSP fails closed and silently, so the console is the test.
 - **The e2e suite going green.** The runner works (`E2E_SERVER_URL=… pnpm e2e`)
-  and was verified as far as a stub brain allows. It has never been run against
-  a real one. It **creates and deletes content** — throwaway brains only.
+  and was verified as far as a stub memory core allows. It has never been run against
+  a real one. It **creates and deletes content**: throwaway memory cores only.
 - **Anything same-origin-only.** The rig is split topology; the default
   deployment is one origin path-routed.
 - **`assistant-client` phase 2.** Deliberately not started. The click-through
@@ -119,7 +119,7 @@ whole session: no errors, no warnings, no hydration complaints.
    has the order and the traps. It is the last of the four screens, and the
    riskiest: the live turn stream, the reconciliation, and an open
    double-reconciliation bug in the audit's §1.
-4. **One green `pnpm e2e`** against a throwaway brain.
+4. **One green `pnpm e2e`** against a throwaway memory core.
 5. **The 188 `no-raw-form-control` warnings** — the last lint backlog, and the
    one that rewrites rendered markup rather than swapping a class, so it wants
    eyes on a running app.

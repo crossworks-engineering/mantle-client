@@ -24,7 +24,7 @@ wrong three times.
   sat unreleased for 21 drafts (now closed).
 - **What is left**: `docs/handover-audit-remainder.md` — the remaining items in
   the order worth doing them, each with what is already known about it.
-- **Dev brain page**: `Jackdaw frontend audit 2026-09-07`, tags `audit` / `jackdaw`
+- **Dev memory core page**: `Jackdaw frontend audit 2026-09-07`, tags `audit` / `jackdaw`
 - **Roadmap task**: "Act on the jackdaw frontend audit (2026-09-07)", tag `mantle-roadmap`
 
 ---
@@ -62,7 +62,7 @@ Eleven commits landed, in this order:
 | v0.6.53 | `?next=` hardened; the auth/transport core gets tests; a 404 ends the stream          |
 | v0.6.55 | Palette literals and scrollbars cleared; both rules promoted to `error`               |
 | v0.6.56 | The accessibility pass: live region, reduced motion, focus rings, dialog popout       |
-| v0.6.58 | The e2e runner points at a brain; Playwright gated into CI                            |
+| v0.6.58 | The e2e runner points at a memory core; Playwright gated into CI                            |
 
 (`91ee13b`, the settings-hub e2e rewrite, landed alongside from a separate
 session.)
@@ -113,7 +113,7 @@ and struck through; what is left is 2 and 6, and neither can be finished from a
 headless session.
 
 1. ~~**The click-through debt.**~~ **Done 2026-09-08**, against v0.6.66 running
-   locally (`pnpm dev:fe`) in front of the dev brain, in a real browser. Every
+   locally (`pnpm dev:fe`) in front of the dev memory core, in a real browser. Every
    claim held, and three were measured rather than eyeballed:
 
    - **v0.6.48** — before opening: 0 ProseMirror nodes, 0 textareas in the DOM,
@@ -158,13 +158,13 @@ headless session.
    both team consumers reconcile from `onUnauthorized`, which fires first.
    The same version carries a security fix; see §6.
 4. ~~**Repair the e2e runner.**~~ **Done** in v0.6.58. The runner no longer
-   tries to boot a stack that left in the split; it points at a brain
+   tries to boot a stack that left in the split; it points at a memory core
    (`E2E_SERVER_URL=… pnpm e2e`), puts this checkout's owner UI on `:3901` in
    front of it and runs the `split` project. `e2e/stack/docker-compose.yml` is
    gone with the rest. Playwright is a second CI job, conditional on a
-   repository variable naming a brain, so it is inert rather than red where
+   repository variable naming a memory core, so it is inert rather than red where
    there is nowhere to point. **What still needs you:** one green run against a
-   real brain — the audit's own "done when", and the one thing that cannot be
+   real memory core: the audit's own "done when", and the one thing that cannot be
    checked from here.
 5. ~~**The accessibility pass.**~~ **Done** in v0.6.56: the `TurnAnnouncer` live
    region (owner assistant, team chat and the forum), a global
@@ -198,11 +198,11 @@ pnpm dev:fe                 # detached frontend against MANTLE_REMOTE
 E2E_SERVER_URL=… pnpm e2e   # owner UI on :3901 in front of that brain, then Playwright
 ```
 
-`pnpm e2e` creates and deletes content on the brain you name, so name a
+`pnpm e2e` creates and deletes content on the memory core you name, so name a
 throwaway one.
 
 `pnpm dev:fe` reads `client/web/.env.detached.local` and runs the owner UI
-against a remote brain with no local database. It reaches the brain fine and
+against a remote memory core with no local database. It reaches the memory core fine and
 stops at its sign-in screen, which is the whole reason for the click-through
 debt in §3.
 
@@ -225,7 +225,7 @@ Fixed in v0.6.43. When you touch dependency pins, edit the workspace file.
 
 **`process.env` is resolved at BUILD time in `next.config.ts` and in
 middleware, both runtimes.** This matters because one prebuilt image serves
-any brain, so `MANTLE_SERVER_ORIGIN` only exists in the running box's
+any memory core, so `MANTLE_SERVER_ORIGIN` only exists in the running box's
 environment. Measured three ways: a header declared in `headers()` came out
 empty while `/env.js` served the same variable correctly; edge middleware was
 worse, with the built `.next/server/middleware.js` containing zero references

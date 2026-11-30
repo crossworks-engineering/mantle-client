@@ -106,7 +106,7 @@ Per-screen detail is in the commits. The transferable lessons are in the plan's
 **Read the plan's §2a table first.** Then, in preference order:
 
 1. **Phase 2b, the 12 settings screens** — the largest cluster and the most
-   forms, so the most §6a/§6b value. Also the ones that need a brain with real
+   forms, so the most §6a/§6b value. Also the ones that need a memory core with real
    data (§4). Expect the `formulas` lesson to repeat: a screen with its own
    form helper has usually skipped `htmlFor` altogether.
 2. **Phase 2c**, then phase 3. `pages` and `draw` are done — both moved to
@@ -125,11 +125,11 @@ screens is a rule someone disables.
 ### Two loose threads worth closing
 
 - **`/sandboxes` has never been rendered in a browser.** The `sandboxes` compose
-  profile is off on the scratch brain, so it shows its "not enabled" explainer
+  profile is off on the scratch memory core, so it shows its "not enabled" explainer
   and the spec row skips itself. Typechecked and structurally identical to
   `runs`, but unverified.
 - **The member comment thread has never been rendered in a browser** either.
-  `team.spec.ts` cannot run on the scratch brain, so `TeamTaskComments` is
+  `team.spec.ts` cannot run on the scratch memory core, so `TeamTaskComments` is
   covered only by the typechecker and by sharing its component with the owner
   path, which IS covered.
 
@@ -137,10 +137,10 @@ screens is a rule someone disables.
 
 ## 4. The environment
 
-The dev client runs on the Mac; the brain runs on the Linux workstation as a
+The dev client runs on the Mac; the memory core runs on the Linux workstation as a
 **separate checkout**. Editing server code on the Mac does not reach it.
 
-**The brain's CORS allowlist is only `localhost:3000`, `:3001`, `:3100`**
+**The memory core's CORS allowlist is only `localhost:3000`, `:3001`, `:3100`**
 (`MANTLE_API_CORS_ORIGINS` in its `.env.local`). Serve the client on one of
 those three or every fetch fails with `Failed to fetch` and the screen renders a
 shell with no data. `:3000` is often already taken and `:3001` is a mantle API
@@ -167,11 +167,11 @@ E2E_EMAIL=audit@example.com E2E_PASSWORD=e2e-owner-password-1 \
 E2E_SKIP_PDF=1 pnpm -C e2e e2e
 ```
 
-⚠ **The brain does NOT outlive the ssh command that starts it**, `setsid nohup
+⚠ **The memory core does NOT outlive the ssh command that starts it**, `setsid nohup
 … & disown` notwithstanding. Verified twice: kill the local `ssh` client and the
 next `curl` to `:3999` gets connection-refused, with `[ELIFECYCLE] Command
 failed.` at the end of `/tmp/kanban-brain.log`. So an agent whose harness reaps
-background processes at session end leaves the box with no brain — which is why
+background processes at session end leaves the box with no memory core, which is why
 you may find it stopped even though the last session said it was running.
 
 Two consequences:
@@ -183,8 +183,8 @@ Two consequences:
   `loginctl enable-linger`, which is a system-settings change — ask Jason, do
   not do it in passing.
 
-The `pkill` is still worth running first regardless: when the brain dies THIS
-way it takes its supervisor with it, but a brain that dies other ways leaves a
+The `pkill` is still worth running first regardless: when the memory core dies THIS
+way it takes its supervisor with it, but a memory core that dies other ways leaves a
 `tsx watch` behind that respawns the old code.
 
 ⚠ **Check WHICH worktree the running client is serving, not just that a client
@@ -210,18 +210,18 @@ them out of your `git add`.
 takes a few seconds off the store, but nothing — not `tsc`, not the dev server —
 works before it.
 
-The scratch brain's owner is `audit@example.com`. **Its password was reset to
+The scratch memory core's owner is `audit@example.com`. **Its password was reset to
 the suite's own** (`e2e-owner-password-1`, bcrypt cost 12) because the original
 was lost with the session that created it and signup is refused once an anchor
 owner exists. The previous hash is at `/tmp/scratch-owner-hash.bak` on the
 workstation. Disposable DB; a real box would want its own credentials.
 
-⚠ The scratch brain has **no agents, workers or heartbeats provisioned**, and
+⚠ The scratch memory core has **no agents, workers or heartbeats provisioned**, and
 `sandboxes` + `MANTLE_RUNS` are off. So: most settings forms never render, and
 `/sandboxes` shows an explainer. Phase 2b is exactly that cluster — check it
-against a brain with real data, not this one.
+against a memory core with real data, not this one.
 
-**Suite status on this brain:** 71 pass, 51 skip, 2 fail — both projects, one
+**Suite status on this memory core:** 71 pass, 51 skip, 2 fail: both projects, one
 `pnpm -C e2e e2e` run.
 
 - Skipped: most of the suite under `same-origin` (every spec added by this
@@ -236,7 +236,7 @@ against a brain with real data, not this one.
 ⚠ **`field-primitives.spec.ts` is intermittent — roughly one full run in two.**
 It creates a task through the API and then searches for it by title, and the
 comment composer it measures only renders once that row is found and selected.
-Under a full run the brain does not always have the row indexed inside the 5s
+Under a full run the memory core does not always have the row indexed inside the 5s
 locator timeout, so the Textarea never appears and the spec fails claiming the
 iOS zoom guard is gone. It is not: the same spec passes in isolation
 (`-g "field primitives"`) and passed on the next full run unchanged. **Do not
@@ -295,7 +295,7 @@ spec added this session is `split`-only — the owner UI lives on the client app
 | `tasks.spec.ts` | the reference screen's behaviour + the shared `CommentThread` |
 | `events.spec.ts` | §6b validation moving between four controls; the §8 header |
 | `contacts.spec.ts` | a form-only screen; email validation announced, not just outlined |
-| `journal.spec.ts` | **the save round-trip through the brain** (bug 2 above) |
+| `journal.spec.ts` | **the save round-trip through the memory core** (bug 2 above) |
 | `secrets.spec.ts` | both former raw `<select>`s; edit reusing the create surface |
 | `shell-layout.spec.ts` | rail + panel width persistence; the CSS-var transition guard |
 | `field-primitives.spec.ts` | `Input`/`Textarea` font size at 375px and 1280px |

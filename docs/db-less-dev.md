@@ -19,14 +19,14 @@ This is the topology delivered by the frontend/backend split, described in
 └──────────────────────────────────────┘      └─────────────────────────────────┘
 ```
 
-## 1. Set up the brain (once per box)
+## 1. Set up the memory core (once per box)
 
 Any deployed Mantle stack works, prod-style install or dev box. For a fresh
 box, the public installer one-liner provisions everything; the installer is
 [`scripts/install.sh` in the mantle repo](https://github.com/crossworks-engineering/mantle/blob/main/scripts/install.sh),
 and the test box is the reference install.
 
-The one addition a brain needs to serve a detached frontend:
+The one addition a memory core needs to serve a detached frontend:
 
 1. **Allowlist the frontend's origin for CORS**: in the stack's `.env`:
 
@@ -46,7 +46,7 @@ The one addition a brain needs to serve a detached frontend:
    bare `'*'` is not enough for detached dev: your dev origin
    (`http://localhost:3000`) has to be listed explicitly.
 
-2. **Have a login on that brain** (the normal signup/onboarding). You sign in
+2. **Have a login on that memory core** (the normal signup/onboarding). You sign in
    on the client's login page as that user; there is no separate "dev user"
    concept.
 
@@ -78,7 +78,7 @@ pnpm dev:fe --port 3001     # extra args pass through to `next dev`
 
 `scripts/dev-frontend.sh` sources `MANTLE_REMOTE`, exports it as
 `MANTLE_SERVER_ORIGIN`, and execs `pnpm -C client/web dev`. Open the app, **sign
-in on the login page** with the remote brain's credentials, the client mints
+in on the login page** with the remote memory core's credentials, the client mints
 and stores its own bearer (localStorage) and every data fetch goes browser →
 remote from there. For a second instance beside another dev server, pass
 `--port 3001` and list that origin in `MANTLE_API_CORS_ORIGINS` too.
@@ -87,14 +87,14 @@ remote from there. For a second instance beside another dev server, pass
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Shell renders but every data fetch fails `net::ERR_FAILED`; preflight `OPTIONS` returns 204 but the `GET` dies | The brain isn't emitting `Access-Control-Allow-Origin`, `MANTLE_API_CORS_ORIGINS` unset on the box, or set but not passed through compose | Step 1 above (env + anchor passthrough + recreate `web`) |
+| Shell renders but every data fetch fails `net::ERR_FAILED`; preflight `OPTIONS` returns 204 but the `GET` dies | The memory core isn't emitting `Access-Control-Allow-Origin`, `MANTLE_API_CORS_ORIGINS` unset on the box, or set but not passed through compose | Step 1 above (env + anchor passthrough + recreate `web`) |
 | Login POST is blocked by CORS even though data reads work / `'*'` is set | The wildcard is never honoured on `/api/auth/**` (credential-minting paths); your dev origin must be listed explicitly | Add `http://localhost:3000` (your exact dev origin, matching the port) to `MANTLE_API_CORS_ORIGINS` |
 | Can't sign in / auth bounces | Wrong credentials, or the box is down | `curl -sf $MANTLE_REMOTE/api/health`; check the creds against the box's login screen |
 | Boot fails, `MANTLE_REMOTE missing` | `client/web/.env.detached.local` absent or empty | Create it with the single `MANTLE_REMOTE=…` line (§2) |
 
 ## Known limitations
 
-- **Mutations hit the remote's data.** You're driving a real deployed brain,
+- **Mutations hit the remote's data.** You're driving a real deployed memory core,
   edits, deletes, and sends are live. Point at a throwaway/staging box (the
   test box), not prod, unless you mean it.
 - **Asset paths carry a minted `?at=` token.** Browser-native asset `src`s

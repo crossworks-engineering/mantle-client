@@ -26,7 +26,7 @@ below is landed.
 | v0.6.98       | `SelectTrigger` got the same rungs; its default moved `h-9` → `h-10` to match `Input`.                                 |
 | v0.6.99       | Arrow keys select in `RadioGroup` **and** `ToggleGroup`.                                                               |
 | **v0.6.100**  | **Released and Latest** — the first cut since v0.6.93, carrying six untagged versions. Dev box rolled onto it.         |
-| v0.6.101–.105 | The CI e2e gate: it now builds its own brain per run.                                                                  |
+| v0.6.101–.105 | The CI e2e gate: it now builds its own memory core per run.                                                                  |
 | **v0.6.110**  | **Released and Latest** on 2026-09-15. mantle's `client-pair.tag` names it.                                            |
 | _(pending)_   | The dock context split + turn-row memo — see "What is NOT landed".                                                     |
 

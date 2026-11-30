@@ -81,4 +81,4 @@ reading, not studying.
   highlighted control stays clickable. Keyboard: → / Enter, ←, Esc.
 
 The tour never writes to the API. It is safe behind a read-only edge and on
-a brain anyone relies on.
+a memory core anyone relies on.

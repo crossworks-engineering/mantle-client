@@ -88,12 +88,12 @@ Two consequences, and they pull in opposite directions:
 
 - **The good one:** drill-down, child counts and per-level pagination can all be
   done **client-side today, with no API change**. The data is already here.
-- **The bad one:** that does NOT fix what pagination is *for*. A brain with 2000
+- **The bad one:** that does NOT fix what pagination is *for*. A memory core with 2000
   pages still ships 2000 rows on every visit to `/pages`.
 
 ### 3c. `/api/pages` is a MANTLE endpoint
 
-There is no `app/api` in `client/web` — `apiFetch` targets the brain. So the
+There is no `app/api` in `client/web`: `apiFetch` targets the memory core. So the
 proper fix (`?parent=<id>`, a `childCount` per row, real server-side paging of a
 level) is **a mantle change and a package release**, exactly like the nav
 collapse in [`handover-settings-nav-mantle.md`](./handover-settings-nav-mantle.md).
