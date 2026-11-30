@@ -137,7 +137,7 @@ test('an admin opens Pipelines from Settings: the list, its counts, one GET and 
   await card(list, 'CAD drawing').click();
   await expect(header(detail)).toHaveText('CAD drawingReader');
   await expect(facts).toContainText('.dwg, .dxf, .dgn');
-  await expect(page.getByText('You cannot manage this part of the brain.')).toHaveCount(0);
+  await expect(page.getByText('You cannot manage this part of the memory core.')).toHaveCount(0);
 
   expect(seen.length).toBeGreaterThan(0);
   expect(seen.every((m) => m === 'GET')).toBe(true);

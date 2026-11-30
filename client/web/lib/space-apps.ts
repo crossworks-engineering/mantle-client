@@ -67,7 +67,7 @@ export const DELETED_APP_HELD_TEXT = 'Kept with no end date. Restore it at any t
 
 /** The note under the Recently deleted apps heading. */
 export const DELETED_APPS_NOTE =
-  'Restore a deleted app with its data, for admins only. An app the brain owner deleted stays 30 days. An app another user deleted stays with no end date.';
+  'Restore a deleted app with its data, for admins only. An app the memory core owner deleted stays 30 days. An app another user deleted stays with no end date.';
 
 /** One trash row's second line. `day` formats the last day. */
 export function deletedAppLine(

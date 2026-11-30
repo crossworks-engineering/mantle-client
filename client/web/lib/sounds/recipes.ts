@@ -149,15 +149,15 @@ export const SOUND_CATALOG: { kind: SoundKind; label: string; use: string }[] = 
   {
     kind: 'warning',
     label: 'Warning',
-    use: 'Microphone or speaker blocked, an upload refused, a commit that changed elsewhere',
+    use: 'Microphone or speaker blocked, an upload refused, a publish that changed elsewhere',
   },
   {
     kind: 'danger',
     label: 'Error',
-    use: 'An assistant turn or a run failed, a call or a commit refused',
+    use: 'An assistant turn or a run failed, a call or a publish refused',
   },
   { kind: 'notification', label: 'Notification', use: 'A model provider starts failing' },
-  { kind: 'commit', label: 'Commit', use: 'A page, table or drawing committed' },
+  { kind: 'commit', label: 'Publish', use: 'A page, table or drawing published' },
   { kind: 'action', label: 'Action', use: 'A small confirm: a question answered, a call approved' },
   { kind: 'attention', label: 'Attention', use: 'A question or a tool call waits for you' },
   { kind: 'message', label: 'Message', use: 'A new line in one of your chats' },

@@ -34,7 +34,7 @@ import { WorkspaceTile } from '@/components/workspaces/workspace-tile';
 import { WorkspaceScreen } from './workspace-screen';
 
 /** What the list says when this brain has no workspaces routes (before W5a). */
-export const NO_WORKSPACES_ROUTE_TEXT = 'This brain does not have workspaces yet.';
+export const NO_WORKSPACES_ROUTE_TEXT = 'This memory core does not have workspaces yet.';
 
 /**
  * Workspaces: the list on the left, the ONE workspace screen on the right

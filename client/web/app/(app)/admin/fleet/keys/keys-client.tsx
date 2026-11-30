@@ -92,7 +92,7 @@ function Keys({ data, refresh }: { data: FleetOverview; refresh: () => void }) {
           <DetailPane
             icon={<KeyRound />}
             title="Set a provider key"
-            actions={<ScreenLink href={ccHref('key-status')}>Key status</ScreenLink>}
+            actions={<ScreenLink href={ccHref('key-status')}>Provider key status</ScreenLink>}
           >
             <Callout>
               Each box seals the key in its own vault and tests it. A box whose test fails keeps the

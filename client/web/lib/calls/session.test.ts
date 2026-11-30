@@ -788,7 +788,7 @@ describe('CallSession: the ring', () => {
 
 describe('the words', () => {
   it('joinFailureNotice maps the brain status', () => {
-    expect(joinFailureNotice({ status: 404 })).toBe('Calls are off on this brain.');
+    expect(joinFailureNotice({ status: 404 })).toBe('Calls are off on this memory core.');
     expect(joinFailureNotice({ status: 409 })).toBe('The call is full.');
     expect(joinFailureNotice({ status: 503 })).toBe('The call service is not reachable.');
     expect(joinFailureNotice(new Error('x'))).toBe('The call could not be started.');

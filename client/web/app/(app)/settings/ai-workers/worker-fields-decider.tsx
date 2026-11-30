@@ -31,18 +31,18 @@ export function DeciderFields({ params }: { params: Record<string, unknown> }) {
       <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
         The decider is a <strong>typed-decision model</strong>: it writes no text. Code sends it
         state and typed questions and gets back a choice, a score or a yes/no with probabilities in
-        about 300 ms. A fresh brain ships every built use <strong>live</strong>, except PDF kind
-        (shadow). Switch a use to <strong>shadow</strong> to watch it without acting: the answers
-        land in /traces (steps named <code>decide_*</code>) and nothing else changes. Untick a use
-        to turn it off.
+        about 300 ms. A fresh memory core ships every built use <strong>live</strong>, except PDF
+        kind (shadow). Switch a use to <strong>shadow</strong> to watch it without acting: the
+        answers land in /traces (steps named <code>decide_*</code>) and nothing else changes. Untick
+        a use to turn it off.
       </p>
       <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs">
         <strong>Privacy:</strong> the state sent to the decider leaves this box (OpenRouter → the
         model&apos;s provider). Every call asks that the data is not used for training. With the box
         below ticked (the default) it also asks for zero data retention; unticked, the provider may
         keep the data for a time. A model with no zero-retention route fails under the default, and
-        the brain never lowers the level by itself: you decide. Keep the worker off on a brain whose
-        owner has not opted in.
+        the memory core never lowers the level by itself: you decide. Keep the worker off on a
+        memory core whose owner has not opted in.
       </p>
 
       <div className="space-y-3">

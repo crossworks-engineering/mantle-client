@@ -286,8 +286,8 @@ export function DrawsClient() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this drawing?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{deleteTarget?.title ?? ''}” and its brain index will be removed. Images embedded
-              from the files area are kept there.
+              “{deleteTarget?.title ?? ''}” and its memory core index will be removed. Images
+              embedded from the files area are kept there.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -399,8 +399,8 @@ function DrawPreview({
         title={draw.title}
         badges={
           draw.hasDraft ? (
-            <HeaderPill title="Showing the last commit: your newer edits are saved in the drawing">
-              uncommitted
+            <HeaderPill title="Showing the live version: your newer edits are saved in the drawing">
+              unpublished
             </HeaderPill>
           ) : null
         }
@@ -424,7 +424,7 @@ function DrawPreview({
               ? [
                   {
                     label: 'Shown',
-                    value: 'The last commit. Newer edits are saved in the drawing.',
+                    value: 'The live version. Newer edits are saved in the drawing.',
                   },
                 ]
               : []),
@@ -481,8 +481,8 @@ function DrawPreview({
           <PreviewEmpty
             label={
               draw.hasDraft
-                ? 'Your uncommitted edits are saved — open the drawing to carry on. The preview appears once you commit.'
-                : 'Nothing to preview yet. Open the drawing and commit to create one.'
+                ? 'Your unpublished edits are saved: open the drawing to carry on. The preview appears once you publish.'
+                : 'Nothing to preview yet. Open the drawing and publish to create one.'
             }
             onOpen={onOpen}
           />

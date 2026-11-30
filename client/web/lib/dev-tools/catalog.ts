@@ -133,14 +133,14 @@ export const API_CATALOG: CatalogGroup[] = [
       n: 'Delete agent',
       m: 'DELETE',
       p: '/api/agents/{id}',
-      d: 'conversation=keep (default) leaves its chat in the brain with no agent; conversation=delete removes its messages and conversation digests too.',
+      d: 'conversation=keep (default) leaves its chat in the memory core with no agent; conversation=delete removes its messages and conversation digests too.',
       q: [{ key: 'conversation', description: 'keep | delete' }],
     },
     {
       n: 'Manage persona notes (legacy)',
       m: 'POST',
       p: '/api/agents/{id}/persona',
-      d: 'Legacy: only agents with memory_config.notes_target = persona read these. Learned rules live in the Journal (GET /api/journal?learned_by={slug}). Add/edit/retire/restore; soft-retire only. The brain owner only (403 for any other login); an agent read by another login carries no persona notes.',
+      d: 'Legacy: only agents with memory_config.notes_target = persona read these. Learned rules live in the Journal (GET /api/journal?learned_by={slug}). Add/edit/retire/restore; soft-retire only. The memory core owner only (403 for any other login); an agent read by another login carries no persona notes.',
       b: '{\n  "action": "add",\n  "kind": "style",\n  "content": "Prefers concise replies"\n}',
     },
     {
@@ -277,7 +277,7 @@ export const API_CATALOG: CatalogGroup[] = [
     { n: 'Delete note', m: 'DELETE', p: '/api/notes/{id}' },
   ]),
 
-  group('pages', 'Pages', 'Rich documents with draft/commit lifecycle.', [
+  group('pages', 'Pages', 'Rich documents with draft/publish lifecycle.', [
     { n: 'List pages', m: 'GET', p: '/api/pages', q: [{ key: 'q' }, { key: 'tag' }] },
     {
       n: 'Create page',
@@ -298,14 +298,14 @@ export const API_CATALOG: CatalogGroup[] = [
       n: 'Save draft',
       m: 'PUT',
       p: '/api/pages/{id}/draft',
-      d: 'Autosave to draft_doc only — nothing is indexed until commit.',
+      d: 'Autosave to draft_doc only: nothing is indexed until publish.',
       b: '{\n  "doc": { "type": "doc", "content": [] }\n}',
     },
     {
-      n: 'Commit draft',
+      n: 'Publish draft',
       m: 'POST',
       p: '/api/pages/{id}/commit',
-      d: 'Publish + index — the only moment page content reaches the brain.',
+      d: 'Publish + index: the only moment page content reaches the memory core.',
       b: '{\n  "doc": { "type": "doc", "content": [] }\n}',
     },
     { n: 'Discard draft', m: 'POST', p: '/api/pages/{id}/discard-draft', d: 'Idempotent.' },
@@ -318,7 +318,7 @@ export const API_CATALOG: CatalogGroup[] = [
     },
   ]),
 
-  group('tables', 'Tables', 'Structured grids with draft/commit lifecycle.', [
+  group('tables', 'Tables', 'Structured grids with draft/publish lifecycle.', [
     { n: 'List tables', m: 'GET', p: '/api/tables', q: [{ key: 'q' }, { key: 'tag' }] },
     {
       n: 'Create table',
@@ -336,7 +336,7 @@ export const API_CATALOG: CatalogGroup[] = [
       b: '{\n  "data": { "columns": [], "rows": [] }\n}',
     },
     {
-      n: 'Commit table',
+      n: 'Publish table',
       m: 'POST',
       p: '/api/tables/{id}/commit',
       b: '{\n  "data": { "columns": [], "rows": [] }\n}',
@@ -554,7 +554,7 @@ export const API_CATALOG: CatalogGroup[] = [
 
   group(
     'keys',
-    'API keys',
+    'Provider keys',
     'Encrypted vault for external service keys — referenced by tools as {{secret:service/label}}.',
     [
       { n: 'List keys', m: 'GET', p: '/api/keys', d: 'Masked previews only (first-4…last-4).' },
@@ -604,32 +604,37 @@ export const API_CATALOG: CatalogGroup[] = [
     },
   ]),
 
-  group('peers', 'Peers & federation', 'MantleOS-to-MantleOS sharing.', [
-    { n: 'List peers', m: 'GET', p: '/api/peers' },
+  group('peers', 'Linked memory cores', 'MantleOS-to-MantleOS sharing.', [
+    { n: 'List linked memory cores', m: 'GET', p: '/api/peers' },
     {
-      n: 'Create peer',
+      n: 'Link a memory core',
       m: 'POST',
       p: '/api/peers',
       d: 'Returns the inbound token plaintext exactly once.',
       b: '{\n  "displayName": "Other MantleOS",\n  "baseUrl": "https://peer.example.com",\n  "outboundToken": "their-inbound-token"\n}',
     },
-    { n: 'Update peer', m: 'PATCH', p: '/api/peers/{id}', b: '{\n  "enabled": true\n}' },
-    { n: 'Delete peer', m: 'DELETE', p: '/api/peers/{id}' },
+    {
+      n: 'Update a linked memory core',
+      m: 'PATCH',
+      p: '/api/peers/{id}',
+      b: '{\n  "enabled": true\n}',
+    },
+    { n: 'Remove a linked memory core', m: 'DELETE', p: '/api/peers/{id}' },
     {
       n: 'Rotate inbound token',
       m: 'POST',
       p: '/api/peers/{id}/rotate',
       d: 'Old token stops working immediately.',
     },
-    { n: 'List shares to peer', m: 'GET', p: '/api/peers/{id}/shares' },
+    { n: 'List shares to a linked memory core', m: 'GET', p: '/api/peers/{id}/shares' },
     {
-      n: 'Grant node to peer',
+      n: 'Grant node to a linked memory core',
       m: 'POST',
       p: '/api/peers/{id}/shares',
       b: '{\n  "nodeId": "550e8400-e29b-41d4-a716-446655440000"\n}',
     },
     {
-      n: 'Revoke node from peer',
+      n: 'Revoke node from a linked memory core',
       m: 'DELETE',
       p: '/api/peers/{id}/shares',
       q: [{ key: 'nodeId', required: true }],
@@ -644,7 +649,7 @@ export const API_CATALOG: CatalogGroup[] = [
       n: 'Federation query (inbound)',
       m: 'POST',
       p: '/api/federation/query',
-      d: 'What a peer calls — token-authed, returns only actively granted nodes.',
+      d: 'What a linked memory core calls: token-authed, returns only actively granted nodes.',
       b: '{\n  "query": "notes",\n  "limit": 20\n}',
     },
     {
@@ -710,7 +715,7 @@ export const API_CATALOG: CatalogGroup[] = [
         n: 'Delete landed node',
         m: 'POST',
         p: '/api/debug/integrity/landed/delete',
-        d: 'Deletes one node + its brain footprint via the canonical cascade.',
+        d: 'Deletes one node + its memory core footprint via the canonical cascade.',
         b: '{\n  "nodeId": "550e8400-e29b-41d4-a716-446655440000"\n}',
       },
     ],

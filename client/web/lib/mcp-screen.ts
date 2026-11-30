@@ -82,7 +82,7 @@ export function mcpClientPath(source: McpSource, id: string): string {
 export function mcpOffText(source: McpSource): string {
   return source === 'brain'
     ? 'Off by default. The connector puts the tool surface on the public internet (behind OAuth sign-in and consent). Turn it on to get a URL to add to claude.ai.'
-    : 'MCP is off on this brain. An admin turns it on in Settings > MCP.';
+    : 'MCP is off on this memory core. An admin turns it on in Settings > MCP.';
 }
 
 /** The connected clients card: whose clients it lists. */

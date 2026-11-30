@@ -92,7 +92,7 @@ const SKIP_WORDS: Record<PipelineRunSkip, { one: string; many: string }> = {
     many: 'are in a workspace where the pipeline is off',
   },
   'no-sha': { one: 'has no checksum', many: 'have no checksum' },
-  private: { one: 'stays out of the brain', many: 'stay out of the brain' },
+  private: { one: 'stays out of the memory core', many: 'stay out of the memory core' },
   pdf: {
     one: 'is a PDF drawing, whose reader is refused for now',
     many: 'are PDF drawings, whose reader is refused for now',

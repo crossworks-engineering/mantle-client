@@ -813,9 +813,9 @@ export function AgentsClient() {
                             />
                             <FieldHint>
                               Shown beside this agent&apos;s replies and in the list, drawn in the
-                              brain&apos;s avatar style (change that in Appearance). Every agent has
-                              one already, seeded from its slug — Randomize picks a different one,
-                              Customize pins individual parts.
+                              memory core&apos;s avatar style (change that in Appearance). Every
+                              agent has one already, seeded from its slug. Randomize picks a
+                              different one, Customize pins individual parts.
                             </FieldHint>
                           </Field>
 
@@ -1539,7 +1539,8 @@ export function AgentsClient() {
               <Label htmlFor="agent_delete_keep" className="grid gap-0.5 font-normal">
                 <span className="text-sm font-medium">Keep conversation</span>
                 <span className="text-xs text-muted-foreground">
-                  The chat stays in the brain. Replay can still find it, but no screen can open it.
+                  The chat stays in the memory core. Replay can still find it, but no screen can
+                  open it.
                 </span>
               </Label>
             </div>

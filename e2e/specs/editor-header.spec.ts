@@ -126,7 +126,7 @@ test.describe('editor header layout', () => {
     }
   });
 
-  test('an uncommitted draft is announced, not silently invisible', async ({
+  test('an unpublished draft is announced, not silently invisible', async ({
     ownerApi,
     ownerPage,
   }) => {
@@ -160,9 +160,9 @@ test.describe('editor header layout', () => {
       await openFromTree(
         ownerPage,
         title,
-        detail.getByTestId('item-header').getByText('uncommitted', { exact: true }),
+        detail.getByTestId('item-header').getByText('unpublished', { exact: true }),
       );
-      await expect(detail.getByText(/uncommitted edits are saved/i)).toBeVisible();
+      await expect(detail.getByText(/unpublished edits are saved/i)).toBeVisible();
 
       // Committing clears it — the badge tracks state, it isn't sticky.
       const committed = await ownerApi.post(`/api/draws/${draw.id}/commit`, {

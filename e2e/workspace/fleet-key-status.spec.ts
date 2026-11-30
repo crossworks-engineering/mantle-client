@@ -108,7 +108,7 @@ test('the own box first, the five states side by side, the print fixed-width and
   await expect(cards(main).nth(2)).toContainText('box-b.example.invalid');
   await expect(cards(main).nth(2)).toContainText('Update this box to see its keys.');
 
-  const table = main.getByRole('table', { name: 'Key status' });
+  const table = main.getByRole('table', { name: 'Provider key status' });
   // Each box opens with a row of its own, this box first.
   const heads = table.locator('tr[data-box-head]');
   await expect(heads).toHaveCount(3);
@@ -261,7 +261,7 @@ test('Test all: each box answers in plain words; pending reads again later', asy
   const reads = s.reads;
   // The read again, a little later: Box A's fresh line.
   await page.clock.runFor(8_500);
-  const table = main.getByRole('table', { name: 'Key status' });
+  const table = main.getByRole('table', { name: 'Provider key status' });
   await expect(row(table, FLEET_BOX.id, 'openrouter')).toContainText('passed just now');
   await expect.poll(() => s.reads).toBe(reads + 1);
   await expect(card(main, FLEET_BOX.id)).toContainText('1 key, all fine');
@@ -342,7 +342,7 @@ test('a box with no lines says why; Test now only where it can help', async ({ p
     }),
   ];
   const main = await open(page);
-  const table = main.getByRole('table', { name: 'Key status' });
+  const table = main.getByRole('table', { name: 'Provider key status' });
   await expect(table.locator('tr[data-box="self"]')).toContainText(
     "You need the Keys area to see this box's keys.",
   );
@@ -383,7 +383,7 @@ test('off a Control Center', async ({ page }) => {
   await expect(main.getByRole('table')).toHaveCount(0);
 });
 
-test('after a key set from Provider keys, the key status reads again once the box answers', async ({
+test('after a key set from Send provider keys, the key status reads again once the box answers', async ({
   page,
 }) => {
   api.fleet = withKeyStatus(newMockFleet());
@@ -403,9 +403,9 @@ test('after a key set from Provider keys, the key status reads again once the bo
   const boxA = api.fleet.keyState[FLEET_BOX.id]!;
   boxA.reads = -1_000;
   // While Box A still waits on the key, open the key status.
-  await main.getByRole('link', { name: 'Key status' }).click();
+  await main.getByRole('link', { name: 'Provider key status' }).click();
   await expect(main.getByRole('list', { name: 'Boxes' })).toBeVisible();
-  const table = main.getByRole('table', { name: 'Key status' });
+  const table = main.getByRole('table', { name: 'Provider key status' });
   await expect(row(table, FLEET_BOX.id, 'elevenlabs')).toContainText('Never tested');
   const reads = s.reads;
   // The box's run: its new lines are what the next read gives.
@@ -424,7 +424,7 @@ test('after a key set from Provider keys, the key status reads again once the bo
   expect(s.reads).toBeGreaterThan(reads);
 });
 
-test('Provider keys links to the key status, and back', async ({ page }) => {
+test('Send provider keys links to the provider key status, and back', async ({ page }) => {
   api.fleet = withKeyStatus(newMockFleet());
   api.fleet.keysOn = true;
   await signIn(page, 'admin');
@@ -434,10 +434,10 @@ test('Provider keys links to the key status, and back', async ({ page }) => {
   // names the area by its id; the form's controls keep their names.
   const { entries } = await agentRead(page);
   expect(entries.find((e) => e.id === 'main')?.name).toBe('main');
-  expect(entries.some((e) => e.role === 'link' && e.name === 'Key status')).toBe(true);
+  expect(entries.some((e) => e.role === 'link' && e.name === 'Provider key status')).toBe(true);
   expect(entries.some((e) => e.role === 'combobox' && e.name === 'Provider')).toBe(true);
   expect(entries.find((e) => e.role === 'textbox' && e.name === '(hidden)')).toBeDefined();
-  await main.getByRole('link', { name: 'Key status' }).click();
+  await main.getByRole('link', { name: 'Provider key status' }).click();
   await expect(page).toHaveURL(/\/admin\/fleet\/key-status$/);
   await main.getByRole('link', { name: 'Set a key' }).click();
   await expect(page).toHaveURL(/\/admin\/fleet\/keys$/);
@@ -448,7 +448,7 @@ test('dark: all boxes and one box', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   api.fleet = withKeyStatus(newMockFleet());
   const main = await open(page);
-  await expect(main.getByRole('table', { name: 'Key status' })).toBeVisible();
+  await expect(main.getByRole('table', { name: 'Provider key status' })).toBeVisible();
   await shot(page, 'key-status-all-dark');
   await card(main, FLEET_BOX.id).click();
   await expect(main.getByRole('table', { name: 'Keys on Box A' })).toBeVisible();

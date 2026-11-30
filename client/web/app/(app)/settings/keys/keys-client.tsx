@@ -323,7 +323,7 @@ export function KeysClient() {
           <>
             <div className="flex items-center justify-between gap-2 border-b border-border p-3">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                API keys
+                Provider keys
               </h2>
               <Button type="button" size="sm" onClick={() => setSel({ mode: 'create' })}>
                 <Plus /> New

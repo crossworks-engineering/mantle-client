@@ -162,12 +162,12 @@ export function SearchPalette({
       onOpenChange={onOpenChange}
       shouldFilter={false}
       title="Search"
-      description="Search everything in your brain"
+      description="Search everything in your memory core"
     >
       <CommandInput
         value={query}
         onValueChange={setQuery}
-        placeholder="Search your brain…"
+        placeholder="Search your memory core…"
         onKeyDown={(e) => {
           // Tab flips result ↔ passage mode instead of moving focus.
           if (e.key === 'Tab') {

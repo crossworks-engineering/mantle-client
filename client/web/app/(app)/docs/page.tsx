@@ -17,7 +17,7 @@ export default async function DocsLanding() {
         <h1 className="text-xl font-semibold">Documentation</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Browse and read the docs from the list on the left. Below, manage which collections are
-          indexed into the brain so the assistant can search them.
+          indexed into the memory core so the assistant can search them.
         </p>
       </div>
       <DocumentationClient />

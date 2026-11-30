@@ -149,7 +149,7 @@ export function fleetIssues(
         title: `${name} did not take the last key`,
         text: key.text,
         href: ccHref('keys'),
-        action: 'Open Provider keys',
+        action: 'Open Send provider keys',
       });
     }
     const refused = (box.writeResult?.results ?? []).filter((r) => !r.ok).length;

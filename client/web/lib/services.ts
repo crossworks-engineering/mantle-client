@@ -43,9 +43,9 @@ export type {
 export const SERVICE_ENABLES: Partial<Record<ServiceName, string>> = {
   sandboxes: 'Lets the coder and app agents build, run and test code in isolated workspaces.',
   'local-embedder':
-    'Lets the brain index and search your text on this box, with no online embedder.',
-  helpers: 'Lets the brain make PDF exports of pages.',
-  calls: 'Lets the people of this brain call each other from a chat in Messages.',
+    'Lets the memory core index and search your text on this box, with no online embedder.',
+  helpers: 'Lets the memory core make PDF exports of pages.',
+  calls: 'Lets the people of this memory core call each other from a chat in Messages.',
   documents:
     'Lets agents, apps and exports turn Office files into PDF and merge, split and stamp PDFs.',
 };
@@ -138,7 +138,7 @@ export function memoryWarning(view: ServicesView, svc: ServiceInfo): string | nu
   // The brain's memory line can carry a bracketed aside; the warning drops it.
   const memory = svc.description.memory.replace(/\s*\([^)]*\)\s*$/, '');
   return (
-    `${size}${core}. ${svc.description.title} can use ${memory}, so the brain can slow down. ` +
+    `${size}${core}. ${svc.description.title} can use ${memory}, so the memory core can slow down. ` +
     'Switch it off again if it does.'
   );
 }

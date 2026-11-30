@@ -49,17 +49,17 @@ export function peerStateTone(s: PeerState): string {
  */
 export function peerStateText(s: PeerState, name: string, lastSeenAt?: string | null): string {
   const theirs = lastSeenAt
-    ? `${name} has called this brain`
-    : `${name} can call this brain once their owner pastes your token`;
+    ? `${name} has called this memory core`
+    : `${name} can call this memory core once their owner pastes your token`;
   switch (s) {
     case 'linked':
       return lastSeenAt
-        ? `Both ways work: this brain can call ${name}, and ${name} has called this brain.`
-        : `This brain can call ${name}. ${theirs}; no call from them yet.`;
+        ? `Both ways work: this memory core can call ${name}, and ${name} has called this memory core.`
+        : `This memory core can call ${name}. ${theirs}; no call from them yet.`;
     case 'waiting':
-      return `This brain cannot call ${name} until you paste their token. ${theirs}.`;
+      return `This memory core cannot call ${name} until you paste their token. ${theirs}.`;
     case 'off':
-      return 'Turned off: neither brain can use this link until you turn it on again.';
+      return 'Turned off: neither memory core can use this link until you turn it on again.';
   }
 }
 

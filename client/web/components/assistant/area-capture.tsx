@@ -299,7 +299,7 @@ function CapturePreview({
           <DialogDescription>
             It shows whatever was in the area, so check it first. Nothing is saved or sent until you
             choose below. It is saved to Files in the workspace you are in, where its people can see
-            it, and the brain&apos;s image model reads it to make it searchable.
+            it, and the memory core&apos;s image model reads it to make it searchable.
             {chat ? ' Send to chat puts it in the open chat’s draft instead, not in Files.' : ''}
           </DialogDescription>
         </DialogHeader>

@@ -333,7 +333,7 @@ export function SaveToolDialog({
                   {bakedCredentials.join(', ')} carr{bakedCredentials.length === 1 ? 'ies' : 'y'} a
                   literal credential that will be stored in the tool. Use{' '}
                   <code className="font-mono">{'{{secret:service/label}}'}</code> instead so the
-                  plaintext stays in the vault (Settings → API keys).
+                  plaintext stays in the vault (Settings → Provider keys).
                 </p>
               )}
             </div>

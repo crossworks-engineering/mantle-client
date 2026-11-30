@@ -140,9 +140,9 @@ test('a home app that does not load falls back to the built-in Desk', async ({ p
 test('a member is refused Status, and the old Dashboard address', async ({ page }) => {
   await signIn(page, 'member');
   await page.goto('/status');
-  await expect(page.getByText('You cannot manage this part of the brain.')).toBeVisible();
+  await expect(page.getByText('You cannot manage this part of the memory core.')).toBeVisible();
   await page.goto('/dashboard');
-  await expect(page.getByText('You cannot manage this part of the brain.')).toBeVisible();
+  await expect(page.getByText('You cannot manage this part of the memory core.')).toBeVisible();
   expect(api.asked('member')).not.toContain('GET /api/dashboard');
   expect(api.asked('member')).not.toContain('GET /api/box-status');
 });

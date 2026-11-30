@@ -37,7 +37,7 @@ export function BuildCard() {
         <CardTitle className="flex items-center gap-1.5 text-base">
           <MantleBadge className="size-4" /> Build
         </CardTitle>
-        <CardDescription>The interface and the brain it is talking to</CardDescription>
+        <CardDescription>The interface and the memory core it is talking to</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
@@ -57,7 +57,7 @@ export function BuildCard() {
         <div className="border-t pt-3 text-xs text-muted-foreground">
           {side ? (
             <span className="font-medium text-warning-ink">
-              This interface needs brain v{BRAIN_FLOOR} or newer on wire contract v
+              This interface needs memory core v{BRAIN_FLOOR} or newer on wire contract v
               {CONTRACT_VERSION}. Update the {side}.
             </span>
           ) : (

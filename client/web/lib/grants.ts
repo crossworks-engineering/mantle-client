@@ -69,7 +69,7 @@ export function skippedText(skipped: readonly SkippedEmbed[]): string | null {
   if (counts.size === 0) return null;
   return [...counts]
     .map(([code, n]) => {
-      const reason = SKIP_REASON[code] ?? `the brain said ${code}`;
+      const reason = SKIP_REASON[code] ?? `the memory core said ${code}`;
       return `${n === 1 ? 'One embed was' : `${n} embeds were`} not shared: ${reason}.`;
     })
     .join(' ');

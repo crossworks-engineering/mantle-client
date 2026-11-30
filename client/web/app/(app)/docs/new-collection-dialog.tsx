@@ -97,8 +97,8 @@ export function NewCollectionDialog() {
         <DialogHeader>
           <DialogTitle>New documentation collection</DialogTitle>
           <DialogDescription>
-            Index a folder of markdown files into the brain. It&apos;s created enabled and synced
-            right away, then appears at <span className="font-medium">/docs</span>.
+            Index a folder of markdown files into the memory core. It&apos;s created enabled and
+            synced right away, then appears at <span className="font-medium">/docs</span>.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -147,7 +147,7 @@ export function NewCollectionDialog() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="nc-depth">Brain depth</Label>
+            <Label htmlFor="nc-depth">Memory core depth</Label>
             <Select
               value={brainDepth}
               onValueChange={(v) => setBrainDepth(v as 'retrieval' | 'full')}

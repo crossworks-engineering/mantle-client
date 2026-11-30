@@ -104,7 +104,7 @@ export function PeersClient() {
   if (peersQuery.isError && !peersQuery.data) {
     return (
       <div className="flex flex-col items-center gap-3 py-12 text-sm text-muted-foreground">
-        <p>Couldn&apos;t load peers.</p>
+        <p>Couldn&apos;t load the linked memory cores.</p>
         <Button variant="outline" size="sm" onClick={() => peersQuery.refetch()}>
           Retry
         </Button>
@@ -155,22 +155,22 @@ function PeersView({ initialPeers }: { initialPeers: Peer[] }) {
         <>
           <div className="flex items-center justify-between gap-2 border-b border-border p-3">
             <div className="min-w-0">
-              <h2 className="text-sm font-semibold">Linked brains</h2>
+              <h2 className="text-sm font-semibold">Linked memory cores</h2>
               <p className="text-xs text-muted-foreground">
                 {peers.length === 0
                   ? 'None yet'
-                  : `${peers.length} ${peers.length === 1 ? 'brain' : 'brains'}`}
+                  : `${peers.length} ${peers.length === 1 ? 'memory core' : 'memory cores'}`}
               </p>
             </div>
             <Button type="button" size="sm" onClick={() => setSel({ mode: 'create' })}>
-              <Plus /> Link a brain
+              <Plus /> Link a memory core
             </Button>
           </div>
           <div className="space-y-2 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
             {peers.length === 0 ? (
               <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
-                No linked brains yet. Link another MantleOS brain to share content with it, or to
-                let it call this brain&apos;s tools.
+                No linked memory cores yet. Link another MantleOS memory core to share content with
+                it, or to let it call this memory core&apos;s tools.
               </p>
             ) : (
               peers.map((p) => {
@@ -246,7 +246,7 @@ function PeersView({ initialPeers }: { initialPeers: Peer[] }) {
           />
         ) : (
           <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
-            Select a brain, or link a new one.
+            Select a memory core, or link a new one.
           </div>
         )
       }
@@ -257,16 +257,16 @@ function PeersView({ initialPeers }: { initialPeers: Peer[] }) {
 /** The three steps of a link, in order, for the create screen. */
 const LINK_STEPS = [
   {
-    title: 'Add their brain here',
-    body: 'Give it a name and its address. This brain makes a token for them and shows it once.',
+    title: 'Add their memory core here',
+    body: 'Give it a name and its address. This memory core makes a token for them and shows it once.',
   },
   {
     title: 'Swap tokens',
-    body: 'Send them that token. Their owner links this brain on their side (with the address below) and pastes it there; their brain then shows a token for you.',
+    body: 'Send them that token. Their owner links this memory core on their side (with the address below) and pastes it there; their memory core then shows a token for you.',
   },
   {
     title: 'Paste their token',
-    body: 'Paste it here now or later, on this brain’s page. Then both brains can call each other. Neither side has to go first.',
+    body: 'Paste it here now or later, on this memory core’s page. Then both memory cores can call each other. Neither side has to go first.',
   },
 ] as const;
 
@@ -310,7 +310,7 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
       onCreated(peer, inboundToken);
     } catch (err) {
       play('danger');
-      toast.error(err instanceof ApiError ? err.message : 'Could not add the brain');
+      toast.error(err instanceof ApiError ? err.message : 'Could not add the memory core');
     }
     setPending(false);
   };
@@ -320,7 +320,7 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
       <ItemHeader
         sticky
         visual={<Network className="size-4 text-muted-foreground" aria-hidden />}
-        title="Link another brain"
+        title="Link another memory core"
         // Nothing to act on yet: no Focus or More slots.
         iconActions={null}
       />
@@ -329,7 +329,7 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
           id="peer-how"
           icon={Link2}
           title="How linking works"
-          description="Two brains link with two tokens, one for each direction."
+          description="Two memory cores link with two tokens, one for each direction."
         >
           <ol className="grid gap-3 @xl:grid-cols-3">
             {LINK_STEPS.map((s, i) => (
@@ -349,7 +349,7 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
           </div>
         </PeerSection>
 
-        <PeerSection id="peer-new" icon={Network} title="Their brain">
+        <PeerSection id="peer-new" icon={Network} title="Their memory core">
           <form onSubmit={submit} noValidate>
             <FieldGroup>
               <Field data-invalid={!!errors.name || undefined}>
@@ -361,7 +361,7 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
                     setName(e.target.value);
                     if (errors.name) setErrors((c) => ({ ...c, name: undefined }));
                   }}
-                  placeholder="e.g. Lab brain"
+                  placeholder="e.g. Lab memory core"
                   autoFocus
                   aria-invalid={!!errors.name || undefined}
                   aria-describedby={
@@ -388,8 +388,8 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
                   aria-describedby={errors.url ? 'peer-url-error peer-url-hint' : 'peer-url-hint'}
                 />
                 <FieldDescription id="peer-url-hint">
-                  The address their brain answers on (https://…), as their owner sees it on their
-                  own Peers screen. It must be reachable from this brain.
+                  The address their memory core answers on (https://…), as their owner sees it on
+                  their own Linked memory cores screen. It must be reachable from this memory core.
                 </FieldDescription>
                 <FieldError id="peer-url-error">{errors.url}</FieldError>
               </Field>
@@ -405,12 +405,13 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
                   aria-describedby="peer-token-hint"
                 />
                 <FieldDescription id="peer-token-hint">
-                  The token their brain showed when they linked this one. Leave it empty if they
-                  have not yet: they can already call this brain, and you paste theirs later.
+                  The token their memory core showed when they linked this one. Leave it empty if
+                  they have not yet: they can already call this memory core, and you paste theirs
+                  later.
                 </FieldDescription>
               </Field>
               <div className="flex justify-end border-t border-border pt-3">
-                <SubmitButton pending={pending}>Add brain</SubmitButton>
+                <SubmitButton pending={pending}>Link memory core</SubmitButton>
               </div>
             </FieldGroup>
           </form>
@@ -623,7 +624,7 @@ function PeerDetail({
           <div className="grid gap-3 @xl:grid-cols-2">
             <DirectionTile
               icon={ArrowUpRight}
-              title={`This brain → ${peer.displayName}`}
+              title={`This memory core → ${peer.displayName}`}
               rows={[
                 {
                   label: 'Their token',
@@ -638,7 +639,7 @@ function PeerDetail({
             />
             <DirectionTile
               icon={ArrowDownLeft}
-              title={`${peer.displayName} → this brain`}
+              title={`${peer.displayName} → this memory core`}
               rows={[
                 { label: 'Acts as here', value: login.label },
                 { label: 'Last call from them', value: <When iso={peer.lastSeenAt} /> },

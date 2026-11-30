@@ -87,7 +87,9 @@ export function SessionsClient() {
     } else if (outcome === 'unreachable') {
       toast.error(`${nameOf(s)} did not answer. Nothing was changed.`);
     } else if (outcome === 'other-brain') {
-      toast.error('That login is held for a different brain than the one this app is open on.');
+      toast.error(
+        'That login is held for a different memory core than the one this app is open on.',
+      );
     } else {
       toast.error('This app cannot switch logins here.');
     }
@@ -130,7 +132,7 @@ export function SessionsClient() {
             <div className="space-y-2 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
               {!canHoldSeveral && (
                 <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                  This desktop shell holds one login per brain.
+                  This desktop shell holds one login per memory core.
                 </p>
               )}
               {sessions.length === 0 ? (
@@ -215,7 +217,7 @@ export function SessionsClient() {
                 <Link href="/settings/users" className="underline underline-offset-2">
                   Logins
                 </Link>{' '}
-                on its brain.
+                on its memory core.
               </p>
 
               <div className="flex flex-wrap gap-2 border-t border-border pt-4">
@@ -256,10 +258,10 @@ export function SessionsClient() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirm?.kind === 'forget'
-                ? 'It is removed from this device without telling its brain, which is for a brain that is gone. If the brain is still there, the login stays signed in on its side until it expires or is removed from its device list. Use Sign out instead when you can.'
+                ? 'It is removed from this device without telling its memory core, which is for a memory core that is gone. If the memory core is still there, the login stays signed in on its side until it expires or is removed from its device list. Use Sign out instead when you can.'
                 : confirm?.session.active
                   ? 'You are using this login now. Signing out moves you to the next login held on this device, or to the sign-in screen. Other logins here are not affected.'
-                  : 'Its brain is told to end it, and it is removed from this device. Other logins here are not affected.'}
+                  : 'Its memory core is told to end it, and it is removed from this device. Other logins here are not affected.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

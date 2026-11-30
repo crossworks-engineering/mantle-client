@@ -321,10 +321,10 @@ function EmbeddingForm({
     <div className="w-full space-y-6 p-6">
       <header className="space-y-1">
         <p className="text-sm text-muted-foreground">
-          The <strong>one</strong> place the brain&apos;s embedder is configured. Every embed —
-          ingest, retrieval, recall, MCP search — resolves from here; agents and workers can&apos;t
-          override it. The brain is <strong>vector-space-locked</strong>: there is a single model at{' '}
-          <code className="font-mono">{columnDims}</code> dims, and the backup is the{' '}
+          The <strong>one</strong> place the memory core&apos;s embedder is configured. Every embed
+          (ingest, retrieval, recall, MCP search) resolves from here; agents and workers can&apos;t
+          override it. The memory core is <strong>vector-space-locked</strong>: there is a single
+          model at <code className="font-mono">{columnDims}</code> dims, and the backup is the{' '}
           <strong>same model on a different route</strong> (for availability), never a different
           model.
         </p>

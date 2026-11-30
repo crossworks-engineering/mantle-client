@@ -75,7 +75,7 @@ export function ServicesClient() {
       <div className="flex flex-col items-center gap-3 py-16 text-center text-sm text-muted-foreground">
         <p>
           {tooOld
-            ? 'This brain cannot switch services yet. Update the box, then come back here.'
+            ? 'This memory core cannot switch services yet. Update the box, then come back here.'
             : 'Couldn’t load the services.'}
         </p>
         {!tooOld && (
@@ -294,7 +294,7 @@ function ConfirmSwitch({
                 <>
                   <p>
                     The box downloads about {svc?.description.downloadMb} MB and starts the service.
-                    This takes 1 to 3 minutes. The rest of the brain keeps running.
+                    This takes 1 to 3 minutes. The rest of the memory core keeps running.
                   </p>
                   <p>Memory: {svc?.description.memory}.</p>
                 </>

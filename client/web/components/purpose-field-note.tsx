@@ -28,8 +28,8 @@ export function PurposeFieldNote({
       <div className="flex items-start justify-between gap-3 text-xs">
         <p className={check.over ? 'text-destructive-ink' : 'text-muted-foreground'}>
           {check.over
-            ? `Too long by ${overBy.toLocaleString('en-US')} characters. Keep it to one or two sentences on what this brain is for.`
-            : 'One or two sentences on what this brain is for.'}
+            ? `Too long by ${overBy.toLocaleString('en-US')} characters. Keep it to one or two sentences on what this memory core is for.`
+            : 'One or two sentences on what this memory core is for.'}
         </p>
         <span
           aria-live="polite"

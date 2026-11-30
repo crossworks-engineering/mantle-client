@@ -449,7 +449,7 @@ function PagePreview({
         title={row.title}
         badges={
           isDraft ? (
-            <HeaderPill title="Showing the draft: edits not committed yet">uncommitted</HeaderPill>
+            <HeaderPill title="Showing the draft: edits not published yet">unpublished</HeaderPill>
           ) : null
         }
         edit={

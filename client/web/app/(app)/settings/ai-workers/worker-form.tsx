@@ -944,9 +944,9 @@ export function WorkerForm({
           <DeciderLastFailure model={worker.model} />
           <p className="text-xs text-muted-foreground">
             Sends one sample message to the saved model ({provider}) with three fixed questions
-            (which team, how urgent, is it a bug), as the brain sends it: the saved privacy level,
-            timeout and the model&apos;s request limits. Save first to test a change. Works while
-            every use is still off: it checks the key, the model and the route.
+            (which team, how urgent, is it a bug), as the memory core sends it: the saved privacy
+            level, timeout and the model&apos;s request limits. Save first to test a change. Works
+            while every use is still off: it checks the key, the model and the route.
           </p>
           <DecisionTestButton workerId={worker.id} />
         </section>

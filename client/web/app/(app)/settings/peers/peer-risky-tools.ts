@@ -43,7 +43,7 @@ export const RISKY_TOOL_GROUPS: readonly RiskyGroup[] = [
   {
     id: 'web',
     label: 'Web',
-    hint: 'Searches and fetches the web on this brain’s keys.',
+    hint: 'Searches and fetches the web on this memory core’s keys.',
     tools: ['web_search', 'web_search_pro', 'web_fetch', 'web_crawl', 'web_map'],
   },
   {
@@ -162,8 +162,8 @@ export const RISKY_TOOL_GROUPS: readonly RiskyGroup[] = [
   },
   {
     id: 'peers',
-    label: 'Other brains',
-    hint: 'Reaches a third brain on this brain’s links.',
+    label: 'Other memory cores',
+    hint: 'Reaches a third memory core on this memory core’s links.',
     tools: [
       'peer_list',
       'peer_query',

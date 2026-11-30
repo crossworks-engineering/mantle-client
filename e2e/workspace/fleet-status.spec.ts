@@ -86,7 +86,7 @@ test('the nav opens Fleet status: every box with its version and mark', async ({
   await expect(sections(page).getByRole('listitem')).toHaveText([
     /Overview/,
     /Compute/,
-    /Brain/,
+    /Memory core/,
     /Spend/,
     /Queues and workers/,
     /Sidecars/,
@@ -110,7 +110,7 @@ test('pick a box and a section: its cards, and the address keeps both', async ({
     .click();
   await expect(page).toHaveURL(/section=compute/);
   await expect(main.getByText('Cache hit')).toBeVisible();
-  await expect(main.getByText('Brain process', { exact: true })).toBeVisible();
+  await expect(main.getByText('Memory core process', { exact: true })).toBeVisible();
   await expect(main.getByRole('heading', { name: 'All systems normal' })).toHaveCount(0);
   await shot(page, 'fleet-status-healthy-compute');
 

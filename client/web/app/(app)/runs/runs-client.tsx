@@ -356,7 +356,7 @@ export function RunsClient() {
     <div className="flex h-full flex-col">
       {enabled === false && (
         <p className="shrink-0 border-b border-border bg-muted px-4 py-2 text-sm text-muted-foreground">
-          Runner queues are disabled on this brain (set <code>MANTLE_RUNS=1</code> to enable).
+          Runner queues are disabled on this memory core (set <code>MANTLE_RUNS=1</code> to enable).
           Existing runs remain inspectable below.
         </p>
       )}

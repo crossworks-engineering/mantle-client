@@ -178,7 +178,10 @@ test('a typed admin screen says the member cannot manage it', async ({ page }) =
   await signIn(page, 'member');
   for (const path of ['/settings/users', '/settings/pipelines', '/runs']) {
     await page.goto(path);
-    await expect(page.getByText('You cannot manage this part of the brain.'), path).toBeVisible();
+    await expect(
+      page.getByText('You cannot manage this part of the memory core.'),
+      path,
+    ).toBeVisible();
   }
   expect(beyondMember(api.asked('member'))).toEqual([]);
 });

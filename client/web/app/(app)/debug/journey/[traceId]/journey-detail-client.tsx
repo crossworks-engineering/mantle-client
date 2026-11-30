@@ -207,7 +207,7 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
       {/* Landed-in panel */}
       {j.landed ? (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold">Where it landed in your brain</h2>
+          <h2 className="text-sm font-semibold">Where it landed in your memory core</h2>
 
           {/* L6 + L5 */}
           <div className="grid gap-3 sm:grid-cols-2">

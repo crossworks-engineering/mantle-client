@@ -179,8 +179,8 @@ export function ApiAccessClient() {
             <div>
               <h2 className="text-sm font-semibold">Keys for scripts and MCP</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                A key lets a script or an MCP client use this brain as you, with fewer rights if you
-                choose: read only, or only some areas. It works on the public API (
+                A key lets a script or an MCP client use this memory core as you, with fewer rights
+                if you choose: read only, or only some areas. It works on the public API (
                 <code>/api/v1</code>) and on MCP. A plain sign-out does not end a key; a password
                 change or Sign out everywhere ends all of them. Revoke a key here.
               </p>
@@ -338,7 +338,9 @@ function NewKeyPanel({
       <CopyBlock code={ex.env} />
       <p className="text-xs text-muted-foreground">Try it:</p>
       <CopyBlock code={ex.http} />
-      <p className="text-xs text-muted-foreground">Or add this brain to Claude Code over MCP:</p>
+      <p className="text-xs text-muted-foreground">
+        Or add this memory core to Claude Code over MCP:
+      </p>
       <CopyBlock code={ex.mcp} />
       <div className="flex justify-end">
         <Button size="sm" onClick={onDone}>
@@ -534,7 +536,7 @@ function CreateKeyDialog({
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Make an API key</DialogTitle>
+          <DialogTitle>Make an access key</DialogTitle>
           <DialogDescription>The key acts as you, with the limits you set here.</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} noValidate>

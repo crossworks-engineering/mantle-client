@@ -69,7 +69,7 @@ export function ChangelogLink({ onNavigate }: { onNavigate?: () => void }) {
   const active = pathname === '/changelog' || pathname.startsWith('/changelog/');
   const linked = holdsAdminSeat(useViewerAreas());
   // The full detail the line drops, one half per line.
-  const detail = `MantleOS Desktop ${versionDetail()}\nBrain ${brainLabel}`;
+  const detail = `MantleOS Desktop ${versionDetail()}\nMemory core ${brainLabel}`;
 
   return (
     <div className="px-3 pb-3 group-data-[nav-collapsed=true]/shell:px-2">
@@ -131,7 +131,7 @@ function BuildLine({ brainVersion }: { brainVersion: string | null }) {
         {brainVersion && (
           <>
             <ArrowRight className="size-3 shrink-0 opacity-70" aria-hidden />
-            <span className="sr-only">brain</span>
+            <span className="sr-only">memory core</span>
             <span className="truncate">{brainVersion}</span>
           </>
         )}

@@ -414,7 +414,7 @@ function Wizard({
 
   async function onSavePurpose() {
     if (!purposeText.trim()) {
-      toast.error('Tell your assistant what this brain is for.');
+      toast.error('Tell your assistant what this memory core is for.');
       return;
     }
     // The server refuses an over-long purpose (400); say so before the round trip.
@@ -500,7 +500,7 @@ function Wizard({
         {step === 'profile' && (
           <StepShell
             title="Welcome to MantleOS"
-            blurb="This is your own AI brain — private, self-hosted, and it remembers. A few quick steps and it’s yours."
+            blurb="This is your own AI memory core: private, self-hosted, and it remembers. A few quick steps and it’s yours."
           >
             <div className="space-y-4">
               {/* Infra pre-flight — if the stack is half-up there's no point
@@ -590,7 +590,7 @@ function Wizard({
         {step === 'models' && (
           <StepShell
             title="Choose your models"
-            blurb="Two engines power your brain: a top-tier model for the assistant you talk to, and a fast model for the background workers that read and index everything you add. The defaults are excellent — and everything here can be changed later in Settings."
+            blurb="Two engines power your memory core: a top-tier model for the assistant you talk to, and a fast model for the background workers that read and index everything you add. The defaults are excellent: and everything here can be changed later in Settings."
           >
             <div className="space-y-6">
               <ModelChoiceCards
@@ -938,23 +938,25 @@ function Wizard({
 
         {(step === 'purpose' || step === 'personality') && !owner && (
           <StepShell
-            title={step === 'purpose' ? 'What is this brain for?' : 'Your assistant’s character'}
+            title={
+              step === 'purpose' ? 'What is this memory core for?' : 'Your assistant’s character'
+            }
             blurb={
               step === 'purpose'
                 ? OWNER_ONLY_PROMPT_TEXT
-                : 'The assistant’s persona is the brain owner’s to set.'
+                : 'The assistant’s persona is the memory core owner’s to set.'
             }
           >
             <p className="text-sm text-muted-foreground" data-testid="onboarding-owner-only">
-              The brain owner sets this. Continue to the next step.
+              The memory core owner sets this. Continue to the next step.
             </p>
           </StepShell>
         )}
 
         {step === 'purpose' && owner && (
           <StepShell
-            title="What is this brain for?"
-            blurb="Pick the speciality that fits best, then say in a sentence or two what the brain is for. This is not your assistant’s personality: you choose that on the next step."
+            title="What is this memory core for?"
+            blurb="Pick the speciality that fits best, then say in a sentence or two what the memory core is for. This is not your assistant’s personality: you choose that on the next step."
           >
             <div className="space-y-5">
               <RadioGroup
@@ -976,7 +978,7 @@ function Wizard({
                 ))}
               </RadioGroup>
 
-              <Field label="What this brain is for *">
+              <Field label="What this memory core is for *">
                 <Textarea
                   rows={3}
                   placeholder="e.g. Analyse RBI inspection reports and answer questions about asset integrity for a refinery."

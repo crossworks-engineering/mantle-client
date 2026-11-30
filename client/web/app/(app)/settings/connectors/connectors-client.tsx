@@ -846,7 +846,7 @@ export function ConnectorsClient() {
                         <FieldDescription>
                           From{' '}
                           <Link href="/settings/keys" className="underline underline-offset-2">
-                            Settings → API keys
+                            Settings → Provider keys
                           </Link>
                           .
                         </FieldDescription>

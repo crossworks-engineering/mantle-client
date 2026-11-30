@@ -56,7 +56,7 @@ export function ProfileDescriptionControl({ initial }: { initial: string }) {
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 404
-          ? 'This brain does not keep a description yet. It comes with its next update.'
+          ? 'This memory core does not keep a description yet. It comes with its next update.'
           : err instanceof ApiError && err.status === 403
             ? 'This tab is signed in as someone else now. Reload to edit your own description.'
             : err instanceof Error
@@ -83,8 +83,8 @@ export function ProfileDescriptionControl({ initial }: { initial: string }) {
       <div className="flex items-start justify-between gap-3">
         <p id="person-description-help" className="text-xs text-muted-foreground">
           Who you are to the team: a job title, a role or a relationship. It shows on your card next
-          to your name and status, and everyone on this brain can read it, agents included, so they
-          know whom to message.
+          to your name and status, and everyone on this memory core can read it, agents included, so
+          they know whom to message.
         </p>
         <span
           className={cn(

@@ -273,7 +273,7 @@ function AppDetailView({ app }: { app: AppDetail }) {
     try {
       await apiSend(`/api/apps/${app.id}/publish`, 'POST');
       play('commit');
-      toast.success('Committed. The live app is updated.');
+      toast.success('Published. The live app is updated.');
       await queryClient.invalidateQueries({ queryKey: APPS_KEY });
       setReloadKey((k) => k + 1);
     } catch (err) {
@@ -283,10 +283,10 @@ function AppDetailView({ app }: { app: AppDetail }) {
         const errors = (err.body?.errors as BuildMsg[] | undefined) ?? [];
         setBuildErrors(errors);
         play('danger');
-        toast.error(`${errors.length} error(s). Nothing was committed.`);
+        toast.error(`${errors.length} error(s). Nothing was published.`);
       } else {
         play('danger');
-        toast.error(appCodeErrorText(err, 'Commit failed.', { copy: isCopy }));
+        toast.error(appCodeErrorText(err, 'Publish failed.', { copy: isCopy }));
       }
     } finally {
       setBusy(null);
@@ -429,7 +429,7 @@ function AppDetailView({ app }: { app: AppDetail }) {
                 title={codeWhy ? undefined : 'Compile the draft and make it live'}
               >
                 <GitCommitHorizontal />
-                Commit
+                Publish
               </Button>
             </Why>
           }
@@ -493,10 +493,10 @@ function AppDetailView({ app }: { app: AppDetail }) {
               {
                 label: 'State',
                 value: app.hasDraft
-                  ? 'It has an unpublished draft: Commit makes it live.'
+                  ? 'It has an unpublished draft: Publish makes it live.'
                   : app.publishedBuild?.ok
-                    ? 'The live app is the last commit.'
-                    : 'It has no published build yet: Commit builds and publishes it.',
+                    ? 'The live app is the last published version.'
+                    : 'It has no published build yet: Publish builds it and makes it live.',
               },
               {
                 label: 'Tools',
@@ -720,7 +720,7 @@ function AppDetailView({ app }: { app: AppDetail }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Discard the draft?</AlertDialogTitle>
             <AlertDialogDescription>
-              Every change since the last commit goes, the assistant&apos;s included. The live app
+              Every change since the last publish goes, the assistant&apos;s included. The live app
               stays as it is. This can&apos;t be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>

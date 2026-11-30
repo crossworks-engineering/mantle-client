@@ -81,7 +81,7 @@ const ACTOR_LABEL: Record<AppSnapshot['actor'], string> = {
 const MODE_COPY: Record<AppRestoreMode, { title: string; body: string; action: string }> = {
   code: {
     title: 'Restore the code to the draft?',
-    body: 'The code from this entry goes into the draft. Nothing live changes until you preview and commit it.',
+    body: 'The code from this entry goes into the draft. Nothing live changes until you preview and publish it.',
     action: 'Restore code',
   },
   data: {
@@ -170,7 +170,7 @@ export function AppHistory({
         : '';
       toast.success(
         res.code === 'draft'
-          ? `v${entry.seq}'s code is in the draft: preview it, then commit.${tools}${undo}`
+          ? `v${entry.seq}'s code is in the draft: preview it, then publish.${tools}${undo}`
           : `Restored v${entry.seq}.${undo}`,
       );
     } catch (err) {
@@ -231,7 +231,7 @@ export function AppHistory({
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-3 p-4">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Every commit adds a version. A snapshot also keeps a copy of the app&apos;s data, so you
+          Every publish adds a version. A snapshot also keeps a copy of the app&apos;s data, so you
           can put both back.
         </p>
         <Button size="sm" variant="outline" onClick={() => setTaking(true)} disabled={busy}>
@@ -250,7 +250,7 @@ export function AppHistory({
         </div>
       ) : q.data.snapshots.length === 0 ? (
         <div className="p-8 text-center text-sm text-muted-foreground">
-          No history yet. Commit the app, or take a snapshot, to start it.
+          No history yet. Publish the app, or take a snapshot, to start it.
         </div>
       ) : (
         <ul className="flex flex-col divide-y divide-border rounded-md border border-border">

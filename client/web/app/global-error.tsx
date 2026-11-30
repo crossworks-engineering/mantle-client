@@ -44,7 +44,7 @@ export default function GlobalError({
       >
         <main style={{ maxWidth: '28rem', padding: '2rem', textAlign: 'center' }}>
           <h1 style={{ fontSize: '1rem', fontWeight: 600, margin: '0 0 0.5rem' }}>
-            This brain could not start its interface.
+            This memory core could not start its interface.
           </h1>
           <p
             style={{ fontSize: '0.8125rem', lineHeight: 1.5, margin: '0 0 1.25rem', opacity: 0.7 }}

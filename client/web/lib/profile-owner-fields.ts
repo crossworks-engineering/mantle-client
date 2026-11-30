@@ -15,7 +15,7 @@ export const OWNER_ONLY_PROFILE_KEYS = ['purpose', 'purposeArchetype', 'houseSty
 
 /** What a login that is not the brain owner reads where those fields are. */
 export const OWNER_ONLY_PROMPT_TEXT =
-  "What this brain is for, its speciality and the house style are the brain owner's to set.";
+  "What this memory core is for, its speciality and the house style are the memory core owner's to set.";
 
 /** The save body: the owner's as is; anyone else's without the owner's
  *  prompt keys, so an unrelated save never changes (or is refused over) them. */

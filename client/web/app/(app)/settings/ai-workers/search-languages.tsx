@@ -89,7 +89,7 @@ export function SearchLanguagesSetting() {
         Language codes, up to {max} (for example es, fr, pt-BR). Search by meaning already works
         across languages; search by words does not. With a code here, every word search also looks
         for the query&apos;s words in that language, translated by this worker&apos;s model: one
-        short call per new query and language, then kept. Leave it empty if the brain&apos;s
+        short call per new query and language, then kept. Leave it empty if the memory core&apos;s
         documents are in English.
       </FieldHint>
     </section>

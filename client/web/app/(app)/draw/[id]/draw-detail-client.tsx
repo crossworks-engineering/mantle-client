@@ -391,7 +391,7 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
           void queryClient.invalidateQueries({ queryKey: ['draws', initial.id] });
           return;
         }
-        toast.error(e instanceof Error ? e.message : 'Commit failed');
+        toast.error(e instanceof Error ? e.message : 'Publish failed');
         return;
       }
       committedHashRef.current = hash;
@@ -404,9 +404,9 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
       // Committed either way: the scene is kept.
       play('commit');
       if (hasSvg) {
-        toast.success('Committed');
+        toast.success('Published');
       } else {
-        toast.error('Committed, but the preview could not be generated');
+        toast.error('Published, but the preview could not be generated');
       }
     } finally {
       committingRef.current = false;
@@ -511,7 +511,7 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
     setReverting(true);
     try {
       await apiSend(`/api/draws/${initial.id}/discard-draft`, 'POST');
-      toast.success('Draft reverted to last commit');
+      toast.success('Draft reverted to the live version');
       // Refetch → rev-ahead → loadScene + remount via the draft watcher.
       void queryClient.invalidateQueries({ queryKey: ['draws', initial.id] });
     } catch (e) {
@@ -577,7 +577,7 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
         textActions={
           readOnly ? null : (
             <Button size="sm" onClick={() => void commit()} disabled={!dirty || committing}>
-              <GitCommitHorizontal /> Commit
+              <GitCommitHorizontal /> Publish
             </Button>
           )
         }
@@ -595,7 +595,7 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
             ? [
                 {
                   key: 'revert',
-                  label: reverting ? 'Reverting…' : 'Revert the drawing to the last commit',
+                  label: reverting ? 'Reverting…' : 'Revert the drawing to the live version',
                   icon: <Undo2 />,
                   onSelect: () => void revertDraft(),
                 },
@@ -691,8 +691,8 @@ function DrawEditor({ initial }: { initial: DrawDetail }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this drawing?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{title || 'Untitled drawing'}” and its brain index will be removed. Images embedded
-              from the files area are kept there.
+              “{title || 'Untitled drawing'}” and its memory core index will be removed. Images
+              embedded from the files area are kept there.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

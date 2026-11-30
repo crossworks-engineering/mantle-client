@@ -267,7 +267,7 @@ describe('statusIssues', () => {
         'Disk at 93%',
         'Documents is not answering',
         'The Runs process is starting',
-        'Brain capacity is in the watch zone',
+        'Memory core capacity is in the watch zone',
         'Embeddings are failing',
         'The last backup failed',
         'An update is available',

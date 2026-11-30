@@ -83,7 +83,7 @@ describe('inviteCreateErrorText', () => {
 
   it('says a contact is gone', () => {
     expect(inviteCreateErrorText(400, { reason: 'contact-not-found' })).toMatch(
-      /not in this brain/,
+      /not in this memory core/,
     );
   });
 

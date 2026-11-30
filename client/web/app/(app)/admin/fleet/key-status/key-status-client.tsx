@@ -435,7 +435,7 @@ function AllBoxes({
       <CallFail text={callFail} />
       <Part title="Side by side" action={<BusyLine busy={busy} />}>
         <KeyTable
-          label="Key status"
+          label="Provider key status"
           boxes={boxes}
           different={different}
           now={now}
@@ -535,7 +535,7 @@ function KeyStatus({ data }: { data: FleetOverview }) {
       detailFills
       list={
         <ListPane
-          title="Key status"
+          title="Provider key status"
           action={
             boxes.length > 0 ? (
               <Button

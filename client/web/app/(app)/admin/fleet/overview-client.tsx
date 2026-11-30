@@ -162,7 +162,7 @@ function Summary({ data, issues }: { data: FleetOverview; issues: FleetIssue[] }
       {data.envLines && (
         <Part
           title="To link a box"
-          action={<ScreenLink href={ccHref('boxes', 'new')}>Link a box</ScreenLink>}
+          action={<ScreenLink href={ccHref('boxes', 'new')}>Link a memory core</ScreenLink>}
         >
           <p className="text-sm">
             Add these two lines to the .env of each box this Control Center manages, then run docker

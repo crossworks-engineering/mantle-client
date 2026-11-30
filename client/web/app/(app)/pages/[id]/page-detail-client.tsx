@@ -313,7 +313,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
           void queryClient.invalidateQueries({ queryKey: ['pages', initial.id] });
           return;
         }
-        toast.error(e instanceof Error ? e.message : 'Commit failed');
+        toast.error(e instanceof Error ? e.message : 'Publish failed');
         return;
       }
       committedRef.current = snapshotStr;
@@ -324,7 +324,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
       setReviewMode(false); // nothing left to review
       setDiffOverlay(null);
       play('commit');
-      toast.success('Committed');
+      toast.success('Published');
     } finally {
       committingRef.current = false;
       setCommitting(false);
@@ -807,7 +807,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
     setReverting(true);
     try {
       await apiSend(`/api/pages/${initial.id}/discard-draft`, 'POST');
-      toast.success('Draft reverted to last commit');
+      toast.success('Draft reverted to the live version');
       onAiChanged();
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) return;
@@ -872,7 +872,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
             label:
               reviewChangeCount > 0
                 ? `Review changes (${reviewChangeCount})`
-                : 'Review changes: what Commit will publish',
+                : 'Review changes: what Publish will make live',
             icon: <GitCompareArrows />,
             pressed: reviewMode,
             onSelect: () => setReviewMode((v) => !v),
@@ -904,7 +904,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
       ? [
           {
             key: 'revert',
-            label: reverting ? 'Reverting…' : 'Revert the draft to the last commit',
+            label: reverting ? 'Reverting…' : 'Revert the draft to the live version',
             icon: <Undo2 />,
             onSelect: () => void revertDraft(),
           },
@@ -922,7 +922,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
       textActions={
         readOnly ? null : (
           <Button size="sm" onClick={() => void commit()} disabled={!docDirty || committing}>
-            <GitCommitHorizontal /> Commit
+            <GitCommitHorizontal /> Publish
           </Button>
         )
       }

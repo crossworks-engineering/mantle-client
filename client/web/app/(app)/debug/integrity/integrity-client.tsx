@@ -120,7 +120,7 @@ function CapabilitiesPanel({ caps }: { caps: Capabilities }) {
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-4 py-2.5">
       <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Brain readiness
+        Memory core readiness
       </span>
       {order.map((k) => {
         const c = caps[k];
@@ -227,8 +227,8 @@ function LandedRow({
             <AlertDialogHeader>
               <AlertDialogTitle>Delete “{item.title}”?</AlertDialogTitle>
               <AlertDialogDescription>
-                Permanently deletes this <code>{item.nodeType}</code> node and its entire brain
-                footprint — summary, embedding, facts, and graph edges — via the real cascade +
+                Permanently deletes this <code>{item.nodeType}</code> node and its entire memory
+                core footprint (summary, embedding, facts, and graph edges) via the real cascade +
                 reaper path. This is your actual data and cannot be undone.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -361,15 +361,16 @@ function LiveView() {
     <div className="space-y-4">
       <div>
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Live brain activity
+          Live memory core activity
         </h2>
         <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
           The real content you add — notes, pages, tasks, events, contacts, secrets, files, email —
-          as it lands in the brain. Each row shows whether the extractor indexed it (L5 summary ·
-          768-dim embedding · tsv · L4 facts · graph). <strong>Green</strong> = fully indexed;{' '}
-          <strong>skipped</strong> shows a correct non-index with its reason; <strong>fail</strong>{' '}
-          flags a real gap (success but no summary, dimension drift, duplicate edges). Filter by
-          type and page through the whole corpus; new content still appears automatically.
+          as it lands in the memory core. Each row shows whether the extractor indexed it (L5
+          summary · 768-dim embedding · tsv · L4 facts · graph). <strong>Green</strong> = fully
+          indexed; <strong>skipped</strong> shows a correct non-index with its reason;{' '}
+          <strong>fail</strong> flags a real gap (success but no summary, dimension drift, duplicate
+          edges). Filter by type and page through the whole corpus; new content still appears
+          automatically.
         </p>
       </div>
 
@@ -441,7 +442,7 @@ function LiveView() {
         <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-xs text-muted-foreground">
           {filtered
             ? `No ${TYPE_LABELS[typeFilter] ?? typeFilter} yet.`
-            : 'No content yet. Add a note, upload a file, or create an event and watch it land in the brain here.'}
+            : 'No content yet. Add a note, upload a file, or create an event and watch it land in the memory core here.'}
         </p>
       )}
 
@@ -577,7 +578,7 @@ function AuditView() {
             Corpus audit
           </h2>
           <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
-            Read-only scan of your <strong>existing</strong> brain for invariant violations —
+            Read-only scan of your <strong>existing</strong> memory core for invariant violations:
             silent-miss nodes, embedding-dimension drift, unembedded or reaper-missed facts,
             duplicate edges, orphan/over-merged entities. No writes, no cost. Complements the live
             view: the live view shows new content indexing correctly; this proves the data already

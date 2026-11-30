@@ -363,7 +363,7 @@ function Compute({ status }: { status: StatusData }) {
     <StatusSection
       id="compute"
       title={title('compute')}
-      description={`${description('compute')} Measured ${data.scope === 'host' ? 'on the host' : 'inside the brain container'}.`}
+      description={`${description('compute')} Measured ${data.scope === 'host' ? 'on the host' : 'inside the memory core container'}.`}
       level={level}
       levelText={levelWord(level)}
     >
@@ -399,7 +399,7 @@ function Compute({ status }: { status: StatusData }) {
         </CardContent>
         <div className="grid grid-cols-2 gap-4 border-t px-5 py-4 @xl/status:grid-cols-4">
           <Figure
-            label="Brain process"
+            label="Memory core process"
             value={formatUptime(host.uptimeSec)}
             hint={`${bytes(host.rssBytes)} resident · ${bytes(host.heapUsedBytes)} heap`}
           />
@@ -518,7 +518,7 @@ function Brain({ status }: { status: StatusData }) {
         <RemoteBrain capacity={status.box.data?.box.capacity ?? null} />
       ) : !d ? (
         status.dashboard.isError ? (
-          <Unavailable text="The brain numbers did not load." />
+          <Unavailable text="The memory core numbers did not load." />
         ) : (
           <Skeleton className="h-72 w-full rounded-xl" />
         )
@@ -667,7 +667,7 @@ function Queues({ status }: { status: StatusData }) {
           </CardContent>
         </Card>
         {status.remote ? (
-          <Unavailable text={NOT_CARRIED('Brain processes')} />
+          <Unavailable text={NOT_CARRIED('Memory core processes')} />
         ) : (
           <Processes
             processes={status.processes}
@@ -742,7 +742,7 @@ function Processes({
   return (
     <Card className="bg-card/70">
       <CardHeader>
-        <CardTitle className="text-base">Brain processes</CardTitle>
+        <CardTitle className="text-base">Memory core processes</CardTitle>
         <CardDescription>
           {known
             ? `As docker reports them, checked ${ago(checkedAt)}. Autoheal restarts a worker that stops.`
@@ -961,7 +961,7 @@ function Providers({ status }: { status: StatusData }) {
           <CardHeader>
             <CardTitle className="text-base">Outages</CardTitle>
             <CardDescription>
-              Embedding and extraction calls the brain could not make.
+              Embedding and extraction calls the memory core could not make.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">

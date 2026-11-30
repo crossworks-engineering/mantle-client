@@ -66,12 +66,12 @@ test.describe('settings → peers', () => {
   test('one toast for two controls becomes one message per control', async ({ ownerPage }) => {
     await ownerPage.setViewportSize({ width: 1600, height: 900 });
     await ownerPage.goto('/settings/peers');
-    // "Link a brain" opens the create form, whether or not peers exist.
+    // "Link a memory core" opens the create form, whether or not peers exist.
     const nameField = ownerPage.locator('#peer-name');
-    await ownerPage.getByRole('button', { name: 'Link a brain' }).click();
+    await ownerPage.getByRole('button', { name: 'Link a memory core' }).click();
     await expect(nameField).toBeVisible();
 
-    await ownerPage.getByRole('button', { name: /^Add brain$/i }).click();
+    await ownerPage.getByRole('button', { name: /^Link memory core$/i }).click();
 
     for (const id of ['peer-name', 'peer-url']) {
       const control = ownerPage.locator(`#${id}`);

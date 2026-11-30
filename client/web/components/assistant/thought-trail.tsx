@@ -41,7 +41,7 @@ function iconFor(kind: string) {
  *  middle column ("searching web"). Unknown kinds fall back to the raw bucket. */
 const KIND_PHRASE: Record<string, string> = {
   thinking: 'thinking',
-  brain: 'searching brain',
+  brain: 'searching memory core',
   web: 'searching web',
   delegate: 'delegating',
   tool: 'running tool',

@@ -148,7 +148,7 @@ export function LoginClient({
   const strapline = firstRun
     ? 'Create your login to begin.'
     : target
-      ? `Signed out of ${target.siteName?.trim() || 'this brain'}. Sign in again.`
+      ? `Signed out of ${target.siteName?.trim() || 'this memory core'}. Sign in again.`
       : add
         ? 'Add another login to this device.'
         : 'Sign in to your data-aware workspace.';

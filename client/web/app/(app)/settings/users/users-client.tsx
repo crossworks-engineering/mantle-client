@@ -83,7 +83,7 @@ import { OLD_RULE, passwordRuleError, usePasswordRule } from '@/lib/password-rul
 
 /** What the delete confirm says. */
 export const LOGIN_DELETE_TEXT =
-  'Their login stops working immediately. Nothing in the brain is removed: everything they created stays, and their past actions remain in the audit log.';
+  'Their login stops working immediately. Nothing in the memory core is removed: everything they created stays, and their past actions remain in the audit log.';
 
 /** The role a new login is made with. Not a choice on this screen: the
  *  brain's least (workspaces W5a). */
@@ -440,7 +440,8 @@ export function UsersClient() {
 
 /** What a login is, in a sentence: the Info button's text. */
 function loginAbout(user: UserRow): string {
-  if (user.isOwner) return 'The anchor login. The brain is keyed to it, so it can’t be deleted.';
+  if (user.isOwner)
+    return 'The anchor login. The memory core is keyed to it, so it can’t be deleted.';
   return 'A login. What it reads comes from its workspaces, not from this screen. Its actions are recorded under this identity.';
 }
 
@@ -573,7 +574,8 @@ function UserDetail({
             />
             <FieldHint id="person-description">
               Who this person is to the team: a job title, a role or a relationship. Everyone on
-              this brain reads it on their card, agents included, so they know whom to message.{' '}
+              this memory core reads it on their card, agents included, so they know whom to
+              message.{' '}
               <span className={cn('tabular-nums', descriptionOver && 'text-destructive-ink')}>
                 {descriptionLength}/{PERSON_DESCRIPTION_MAX}
               </span>
@@ -1001,7 +1003,7 @@ function AssistantCard({ user, onChanged }: { user: UserRow; onChanged: () => vo
                 for this login, on its own thread.
               </>
             ) : (
-              'Shares the brain’s default assistant. Each user’s chat with it is their own.'
+              'Shares the memory core’s default assistant. Each user’s chat with it is their own.'
             )}
           </p>
         </div>
@@ -1047,8 +1049,8 @@ function AssistantCard({ user, onChanged }: { user: UserRow; onChanged: () => vo
           <AlertDialogHeader>
             <AlertDialogTitle>Release {user.agent?.name}?</AlertDialogTitle>
             <AlertDialogDescription>
-              It stops being this login&apos;s assistant, so a fresh sign-in lands on the
-              brain&apos;s default instead. Someone already chatting to it keeps their place until
+              It stops being this login&apos;s assistant, so a fresh sign-in lands on the memory
+              core&apos;s default instead. Someone already chatting to it keeps their place until
               they pick another agent. The agent and its whole chat history stay: it becomes an
               ordinary shared agent, and you can delete it from Settings → Agents if you want it
               gone.
@@ -1131,8 +1133,8 @@ function AssistantFields({
         >
           {nameHint ?? (
             <>
-              Gives this login its own copy of an assistant. Leave blank to share the brain&apos;s
-              default assistant. Each user&apos;s chat is their own either way.
+              Gives this login its own copy of an assistant. Leave blank to share the memory
+              core&apos;s default assistant. Each user&apos;s chat is their own either way.
             </>
           )}
         </FieldHint>

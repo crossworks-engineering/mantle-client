@@ -14,7 +14,7 @@ export default function DriftLabPage() {
         <p className="text-xs text-muted-foreground">
           Every option of the animated background. Every colour comes from the current theme; switch
           themes or light/dark and the preview follows without rebuilding. Save it and it becomes
-          the brain&apos;s background on every surface.
+          the memory core&apos;s background on every surface.
         </p>
       </div>
       <DriftLab />

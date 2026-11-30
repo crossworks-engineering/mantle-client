@@ -4,17 +4,17 @@ import { expect, type Page } from '@playwright/test';
 export const WORK_ROWS = ['Pages', 'Notes', 'Files', 'Tables', 'Draw', 'Apps', 'Secrets'] as const;
 
 /** Rows only a login with an Admin area sees: the settings it manages and
- *  the brain's own screens. */
+ *  the memory core's own screens. */
 export const ADMIN_ROWS = [
   'Users',
   'Agents',
   'AI workers',
   'Connectors',
-  'API keys',
+  'Provider keys',
   'Tools',
   'Tool groups',
   'Skills',
-  'Peers',
+  'Linked memory cores',
   'Backups',
   'Pipelines',
   'Audit log',

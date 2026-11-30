@@ -32,7 +32,7 @@ const MARK: ToolAccessCopy = {
   dialogTitle: (slug) => `Mark “${slug}” as read-only?`,
   dialogBody: [
     'A read-only tool is offered to every user of a workspace that holds the connector, also on their MCP, and in the apps those workspaces hold.',
-    'The brain cannot see what an outside tool does. Mark only a tool that reads data and never changes it. Every call is logged with who made it.',
+    'The memory core cannot see what an outside tool does. Mark only a tool that reads data and never changes it. Every call is logged with who made it.',
   ],
   action: 'Mark read-only',
   toastOn: 'Marked read-only',
@@ -48,7 +48,7 @@ const EXTERNAL: ToolAccessCopy = {
   dialogTitle: (slug) => `Give “${slug}” External access?`,
   dialogBody: [
     'Everyone an app that declares this tool is shared with can call it: team members, clients, and contacts you send the app to. They can also call it by hand, from their browser, with ANY input, not only what the app’s screens send. No model checks the calls.',
-    'The brain can’t see what an outside tool does. Switch this on only for a tool that reads data and never changes it. Every call is logged with who made it.',
+    'The memory core can’t see what an outside tool does. Switch this on only for a tool that reads data and never changes it. Every call is logged with who made it.',
   ],
   action: 'Give External access',
   toastOn: 'External access is on',

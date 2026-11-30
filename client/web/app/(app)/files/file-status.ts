@@ -137,7 +137,7 @@ export const BADGE_LEGEND: { kind: StatusBadgeKind; title: string; meaning: stri
     title: 'Failed',
     meaning: 'Could not be read, or its database could not be built',
   },
-  { kind: 'running', title: 'Being read', meaning: 'The brain is reading it now' },
+  { kind: 'running', title: 'Being read', meaning: 'The memory core is reading it now' },
   {
     kind: 'waiting',
     title: 'Waiting',
@@ -160,7 +160,7 @@ export const BADGE_LEGEND: { kind: StatusBadgeKind; title: string; meaning: stri
   },
   {
     kind: 'done',
-    title: 'In the brain',
+    title: 'In the memory core',
     meaning: 'Read whole: found in search, facts and mentions',
   },
 ];
@@ -228,7 +228,7 @@ export const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 export function ingestLine(ingest: FileIngest, x: FileExtraction | undefined): string {
   switch (ingest) {
     case 'done':
-      return 'Read into the brain';
+      return 'Read into the memory core';
     case 'partial':
       return x?.pages ? `Read in part: ${x.pages.read} of ${x.pages.total} pages` : 'Read in part';
     case 'waiting':

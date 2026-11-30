@@ -309,7 +309,9 @@ describe('writes and errors', () => {
       '2 embeds were not shared: you may not share it there.',
     );
     // A code this UI does not know is named as the brain sent it.
-    expect(skippedText([sk('too_big')])).toBe('One embed was not shared: the brain said too_big.');
+    expect(skippedText([sk('too_big')])).toBe(
+      'One embed was not shared: the memory core said too_big.',
+    );
     // An embedded app is asked again, not reported as refused.
     expect(skippedText([sk('confirm_required')])).toBeNull();
     expect(needsConfirm([sk('forbidden'), sk('confirm_required')])).toEqual([

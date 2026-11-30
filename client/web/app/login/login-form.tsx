@@ -141,7 +141,7 @@ export function LoginForm({
         else if (result.same) {
           // The shell is the judge of what counts as the same brain.
           setAddress(here);
-          setError('That is this brain. Enter the password to add a login here.');
+          setError('That is this memory core. Enter the password to add a login here.');
         } else setOpened(result.name);
         return;
       }
@@ -250,7 +250,7 @@ export function LoginForm({
     <form onSubmit={onSubmit} className="space-y-4">
       {brains && (
         <div className="space-y-2">
-          <Label htmlFor="brain-address">Brain address</Label>
+          <Label htmlFor="brain-address">Memory core address</Label>
           <Input
             id="brain-address"
             type="url"
@@ -264,8 +264,8 @@ export function LoginForm({
           />
           <p className="text-xs text-muted-foreground">
             {elsewhere
-              ? 'Another brain opens in its own window, and you sign in there.'
-              : 'This brain. Change it to add a login on another one.'}
+              ? 'Another memory core opens in its own window, and you sign in there.'
+              : 'This memory core. Change it to add a login on another one.'}
           </p>
         </div>
       )}
@@ -315,7 +315,7 @@ export function LoginForm({
         </p>
       )}
       <SubmitButton pending={busy} className="w-full">
-        {elsewhere ? 'Open brain' : isSignup ? 'Create login' : 'Sign in'}
+        {elsewhere ? 'Open memory core' : isSignup ? 'Create login' : 'Sign in'}
       </SubmitButton>
     </form>
   );

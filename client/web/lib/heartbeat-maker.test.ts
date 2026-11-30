@@ -33,7 +33,7 @@ describe("a heartbeat's maker (W7a)", () => {
       { id: 'c', displayName: null, email: 'c@example.test' },
     ]);
     expect(heartbeatMakerText({ createdBy: null }, OWNER)).toBe('You');
-    expect(heartbeatMakerText({ createdBy: null }, SECOND_ADMIN)).toBe('The brain owner');
+    expect(heartbeatMakerText({ createdBy: null }, SECOND_ADMIN)).toBe('The memory core owner');
     expect(heartbeatMakerText({ createdBy: SECOND_ADMIN.loginId }, OWNER, names)).toBe('Ada');
     expect(heartbeatMakerText({ createdBy: 'c' }, OWNER, names)).toBe('c@example.test');
     expect(heartbeatMakerText({ createdBy: SECOND_ADMIN.loginId }, OWNER)).toBe('Another user');

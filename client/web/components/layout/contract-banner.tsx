@@ -52,7 +52,7 @@ export function ContractBanner({ onNavigate }: { onNavigate?: () => void }) {
         <div
           role="status"
           className={tone}
-          title="This app and the brain are on versions that do not work together. An admin must update one of them."
+          title="This app and the memory core are on versions that do not work together. An admin must update one of them."
         >
           <AlertTriangle className="size-4 shrink-0" />
           <span className="truncate group-data-[nav-collapsed=true]/shell:hidden">
@@ -68,11 +68,13 @@ export function ContractBanner({ onNavigate }: { onNavigate?: () => void }) {
         href="/settings/updates"
         onClick={onNavigate}
         className="flex items-center gap-2 rounded-md bg-destructive px-3 py-2 text-xs font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 group-data-[nav-collapsed=true]/shell:justify-center group-data-[nav-collapsed=true]/shell:px-0 group-data-[nav-collapsed=true]/shell:py-2"
-        title={`This interface needs brain v${BRAIN_FLOOR} or newer and speaks wire contract v${CONTRACT_VERSION}; the brain is ${server.version ? `v${server.version}` : 'of unknown version'} and speaks v${server.contractVersion ?? '?'}. Update the ${older ? 'brain' : 'interface'}.`}
+        title={`This interface needs memory core v${BRAIN_FLOOR} or newer and speaks wire contract v${CONTRACT_VERSION}; the memory core is ${server.version ? `v${server.version}` : 'of unknown version'} and speaks v${server.contractVersion ?? '?'}. Update the ${older ? 'brain' : 'interface'}.`}
       >
         <AlertTriangle className="size-4 shrink-0" />
         <span className="truncate group-data-[nav-collapsed=true]/shell:hidden">
-          {older ? 'Brain too old for this interface' : 'Interface too old for this brain'}
+          {older
+            ? 'Memory core too old for this interface'
+            : 'Interface too old for this memory core'}
         </span>
       </Link>
     </div>

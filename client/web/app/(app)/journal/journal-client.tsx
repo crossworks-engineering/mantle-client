@@ -287,7 +287,7 @@ export function JournalClient() {
     : query || activeKind || activeTag
       ? 'No journal entries match your search or filters.'
       : view === 'questions'
-        ? 'No open questions — the brain has everything it needs right now.'
+        ? 'No open questions: the memory core has everything it needs right now.'
         : view === 'agents'
           ? 'No agent notes yet. Agents log lessons, expectations, and questions here as they work.'
           : 'No journal entries yet. Click “New” to record who you are, or let your assistant log one.';
@@ -618,7 +618,7 @@ function JournalPreview({
           <aside className="rounded-md border border-border bg-muted/40 p-4">
             <div className="mb-2 flex items-center gap-1.5 text-sm font-medium">
               <HelpCircle className="size-4 text-primary-ink" aria-hidden />
-              The brain is missing this — your answer becomes shared knowledge.
+              The memory core is missing this: your answer becomes shared knowledge.
             </div>
             <GapAnswerForm gap={entry} onResolved={onResolved} />
           </aside>

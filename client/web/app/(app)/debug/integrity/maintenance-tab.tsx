@@ -41,7 +41,7 @@ const KIND_LABELS: Record<(typeof KIND_ORDER)[number], string> = {
   recurring: 'Recurring hygiene',
   remedy: 'Remedies — run when a monitor flags drift',
   ops: 'Ops — deliberate events',
-  backfill: 'Backfills — one-off, run when it applies to this brain',
+  backfill: 'Backfills: one-off, run when it applies to this memory core',
 };
 
 function CostBadge({ cost }: { cost: MaintenanceTaskInfo['cost'] }) {

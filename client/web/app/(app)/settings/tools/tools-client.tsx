@@ -816,7 +816,7 @@ export function ToolsClient() {
                       </Select>
                       <FieldHint
                         id="kind"
-                        warn="Shell runs on the brain itself, so it always asks before firing."
+                        warn="Shell runs on the memory core itself, so it always asks before firing."
                       >
                         How this tool does its work. Fixed once created.
                       </FieldHint>
@@ -962,7 +962,7 @@ export function ToolsClient() {
                           id="cmd"
                           aria-invalid={!!errors.cmd || undefined}
                           aria-describedby={errors.cmd ? 'cmd-error' : undefined}
-                          warn="This runs on the brain itself — keep it to something you'd type yourself."
+                          warn="This runs on the memory core itself: keep it to something you'd type yourself."
                         >
                           Use <code>{'${input.<field>}'}</code> placeholders. Values are
                           shell-escaped before substitution. 30s timeout, 10KB output cap.

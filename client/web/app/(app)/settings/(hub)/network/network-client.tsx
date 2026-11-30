@@ -213,8 +213,8 @@ function ActivateCard({
       <CardHeader>
         <CardTitle className="text-base">Activate Tailscale</CardTitle>
         <CardDescription>
-          Paste an auth key once — it&apos;s sealed in the vault (AES-256-GCM) like your API keys —
-          then activate or deactivate the tailnet right here. No SSH, no editing{' '}
+          Paste an auth key once: it&apos;s sealed in the vault (AES-256-GCM) like your provider
+          keys, then activate or deactivate the tailnet right here. No SSH, no editing{' '}
           <code className="font-mono">.env</code>.
         </CardDescription>
       </CardHeader>
@@ -265,7 +265,8 @@ function ActivateCard({
                 aria-describedby={hintId('ts-hostname')}
               />
               <FieldHint id="ts-hostname">
-                What this brain is called on your tailnet — other devices reach it by this name.
+                What this memory core is called on your tailnet: other devices reach it by this
+                name.
               </FieldHint>
             </div>
             <div className="flex gap-2">
@@ -360,8 +361,8 @@ function ActivateCard({
             <AlertDialogHeader>
               <AlertDialogTitle>Remove the network key?</AlertDialogTitle>
               <AlertDialogDescription>
-                The stored auth key is deleted. It cannot be read back: to connect this brain to the
-                tailnet again you enter a new key.
+                The stored auth key is deleted. It cannot be read back: to connect this memory core
+                to the tailnet again you enter a new key.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

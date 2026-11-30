@@ -9,7 +9,7 @@ import { ApiAccessClient } from '@/components/api-access/api-access-client';
 export default async function ApiAccessPage() {
   return (
     <>
-      <SetPageTitle title="API access" />
+      <SetPageTitle title="Access keys" />
       <ApiAccessClient />
     </>
   );

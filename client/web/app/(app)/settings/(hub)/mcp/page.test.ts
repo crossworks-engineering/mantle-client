@@ -38,7 +38,7 @@ describe('/settings/mcp: one screen, on the side the login reads', () => {
 
   it('an admin with only the Connectors area is told so', async () => {
     const html = await renderFor({ role: 'admin', areas: ['connectors'] });
-    expect(html).toContain('You cannot manage this part of the brain.');
+    expect(html).toContain('You cannot manage this part of the memory core.');
     expect(html).not.toContain('MCP-SCREEN');
   });
 
@@ -48,7 +48,7 @@ describe('/settings/mcp: one screen, on the side the login reads', () => {
 
   it('an admin without the Settings area is told so', async () => {
     const html = await renderFor({ role: 'admin', areas: ['users'] });
-    expect(html).toContain('You cannot manage this part of the brain.');
+    expect(html).toContain('You cannot manage this part of the memory core.');
     expect(html).not.toContain('MCP-SCREEN');
   });
 

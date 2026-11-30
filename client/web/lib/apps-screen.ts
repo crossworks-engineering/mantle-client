@@ -119,7 +119,7 @@ export function canChangeAppCode(app: object | null | undefined): boolean {
 
 /** Why the code controls are off for a login that cannot change the code. */
 export const APP_CODE_MANAGE_TEXT =
-  "Only a Moderator of this app's workspace can change its code, preview it or commit it.";
+  "Only a Moderator of this app's workspace can change its code, preview it or publish it.";
 
 /** Why the code controls are off, in the words the Code tab shows: on a
  *  read-only snapshot copy the copy's note (nobody changes a copy, a

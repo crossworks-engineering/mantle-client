@@ -51,7 +51,7 @@ test('the full nav, the owner Pages screen and Settings > Users', async ({ page 
   // No sign-in by email code and no client login (W8).
   await expect(main.getByText('Sign-in by email code')).toHaveCount(0);
   await expect(main.getByText(/client login/i)).toHaveCount(0);
-  await expect(page.getByText('You cannot manage this part of the brain.')).toHaveCount(0);
+  await expect(page.getByText('You cannot manage this part of the memory core.')).toHaveCount(0);
   const asked = api.asked('admin');
   for (const read of ['/api/users', '/api/team-admin/invites']) {
     expect(asked, read).toContain(`GET ${read}`);

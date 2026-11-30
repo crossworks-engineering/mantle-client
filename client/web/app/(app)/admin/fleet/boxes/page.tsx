@@ -6,7 +6,7 @@ import { BoxesClient } from './boxes-client';
 export default function BoxesPage() {
   return (
     <>
-      <SetPageTitle title="Linked boxes" />
+      <SetPageTitle title="Linked memory cores" />
       <BoxesClient />
     </>
   );

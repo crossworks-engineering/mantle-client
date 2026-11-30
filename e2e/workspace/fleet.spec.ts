@@ -4,8 +4,8 @@ import { FLEET_BOX, FLEET_BOX_B, newMockFleet, withMatrix } from './mock-fleet';
 import { CC_SCOPE, rowsInAnyScope, scopedNav } from './shell-nav';
 
 /**
- * The Control Center screens (the CC tab of the rail: Overview, Linked boxes,
- * Fleet status, Fleet matrix, Bans, Provider keys, Key status, Fleet sign-in, Agent models, Pool entry, Worker groups,
+ * The Control Center screens (the CC tab of the rail: Overview, Linked memory cores,
+ * Fleet status, Fleet matrix, Bans, Send provider keys, Provider key status, Fleet sign-in, Agent models, Pool entry, Send worker groups,
  * Update notice, Broadcast, Fleet changes) and the Users screen's Archived list
  * (docs/control-center.md in the mantle repo). A box is a Control Center when
  * GET /api/fleet answers 200 (`api.fleet` set); off one it answers 404 and
@@ -35,17 +35,17 @@ const MEMBER = LOGINS.member.loginId;
 const BOX_B = 'box-b.example.invalid';
 const SCREENS = [
   'Overview',
-  'Linked boxes',
+  'Linked memory cores',
   'Fleet status',
   'Fleet users',
   'Fleet matrix',
   'Bans',
-  'Provider keys',
-  'Key status',
+  'Send provider keys',
+  'Provider key status',
   'Fleet sign-in',
   'Agent models',
   'Pool entry',
-  'Worker groups',
+  'Send worker groups',
   'Update notice',
   'Broadcast',
   'Fleet changes',
@@ -79,7 +79,7 @@ test('not a Control Center: no CC tab, no screen in the nav, and the address say
   const answered = page.waitForResponse((r) => r.url().endsWith('/api/fleet'));
   await signIn(page, 'admin');
   await answered;
-  expect([...(await rowsInAnyScope(page, ['Users', 'Linked boxes', 'Bans']))]).toEqual(['Users']);
+  expect([...(await rowsInAnyScope(page, ['Users', 'Fleet matrix', 'Bans']))]).toEqual(['Users']);
   const nav = page.getByRole('navigation', { name: 'Primary' });
   await expect(nav.getByRole('radio', { name: CC_SCOPE, exact: true })).toHaveCount(0);
   for (const path of [PATH, MATRIX]) {
@@ -94,7 +94,7 @@ test('a member is not offered it, and the brain is not asked', async ({ page }) 
   api.fleet = newMockFleet();
   await signIn(page, 'member');
   await expect(page.getByRole('navigation').first()).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Linked boxes', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Linked memory cores', exact: true })).toHaveCount(0);
   await page.waitForTimeout(1500);
   expect(api.asked('member').filter((r) => r.includes('/api/fleet'))).toEqual([]);
 });
@@ -145,7 +145,7 @@ test('Overview: the numbers, the service, the two lines, and what needs an admin
   await expect(main.getByRole('heading', { name: BOX_B })).toBeVisible();
 });
 
-test('Linked boxes: each box as a card, link one more, remove one', async ({ page }) => {
+test('Linked memory cores: each box as a card, link one more, remove one', async ({ page }) => {
   api.fleet = newMockFleet();
   await signIn(page, 'admin');
   await page.goto(BOXES);
@@ -167,13 +167,13 @@ test('Linked boxes: each box as a card, link one more, remove one', async ({ pag
   await expect(main.getByText('sig', { exact: true })).toBeVisible();
   await expect(main.getByText('The box holds another key. Copy the key line again.')).toBeVisible();
 
-  // Link a box: the two lines and the form, in the pane.
-  await main.getByRole('button', { name: 'Link box' }).click();
+  // Link a memory core: the two lines and the form, in the pane.
+  await main.getByRole('button', { name: 'Link a memory core' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(main.getByText(/MANTLE_CONTROL_CENTER_KEY=ed25519:/)).toBeVisible();
   await main.locator('#fleet-box-url').fill('https://box-c.example.invalid');
   await main.locator('#fleet-box-label').fill('Box C');
-  await main.getByRole('button', { name: 'Add box' }).click();
+  await main.getByRole('button', { name: 'Link memory core' }).click();
   // The new box opens.
   await expect(main.getByRole('heading', { name: 'Box C' })).toBeVisible();
   await expect(main.getByText('Waiting for the first run')).toBeVisible();

@@ -240,7 +240,7 @@ open -a Tailscale`}
                   Local network
                 </Link>
                 . Paste the key into <strong>Auth key</strong>, set a <strong>Device name</strong>{' '}
-                (how other devices reach this brain), and click <strong>Save key</strong>.
+                (how other devices reach this memory core), and click <strong>Save key</strong>.
               </p>
             </Step>
             <Step n={2} title="Activate">

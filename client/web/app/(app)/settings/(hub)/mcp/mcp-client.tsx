@@ -179,7 +179,7 @@ export function McpSettingsClient({ source }: { source: McpSource }) {
               <div>
                 <h2 className="text-sm font-semibold">Remote MCP connector</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Use this brain from Claude or another MCP client, with your own login&apos;s
+                  Use this memory core from Claude or another MCP client, with your own login&apos;s
                   rights and nothing more.
                 </p>
               </div>
@@ -215,15 +215,15 @@ export function McpSettingsClient({ source }: { source: McpSource }) {
                   label="Copy the Claude Code command"
                 />
                 <p className="mt-3">
-                  A client that cannot sign in uses an API key instead. Make one in{' '}
+                  A client that cannot sign in uses an access key instead. Make one in{' '}
                   <Link href="/settings/api-access" className="underline underline-offset-2">
-                    API access
+                    Access keys
                   </Link>{' '}
                   and send it as a header:
                 </p>
                 <CopyLine
                   value={claudeCodeKeyCommand(view.connectorUrl)}
-                  label="Copy the API key command"
+                  label="Copy the access key command"
                 />
               </div>
 
@@ -255,9 +255,9 @@ export function McpSettingsClient({ source }: { source: McpSource }) {
                   <li>{WRITE_LINE}</li>
                   <li>
                     <KeyRound className="mr-1 inline size-3.5" />
-                    Your API keys are in{' '}
+                    Your access keys are in{' '}
                     <Link href="/settings/api-access" className="underline underline-offset-2">
-                      API access
+                      Access keys
                     </Link>
                     .
                   </li>

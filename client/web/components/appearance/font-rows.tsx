@@ -44,7 +44,7 @@ const ROWS: Row[] = [
   {
     slot: 'logo',
     label: 'Wordmark',
-    description: 'The brain’s name in the header. Set it in whatever carries the brand.',
+    description: 'The memory core’s name in the header. Set it in whatever carries the brand.',
     sample: ({ wordmark }) => wordmark,
   },
   {

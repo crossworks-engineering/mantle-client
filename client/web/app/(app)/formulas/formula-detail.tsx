@@ -316,8 +316,8 @@ export function FormulaDetail({
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{formula.title}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the formula and its brain index permanently. Anything that cited it keeps
-              only the text of the citation, not the calculation.
+              This removes the formula and its memory core index permanently. Anything that cited it
+              keeps only the text of the citation, not the calculation.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

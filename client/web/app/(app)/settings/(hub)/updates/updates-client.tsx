@@ -248,9 +248,9 @@ function InterfaceSection({
         ) : null}
       </div>
       <p className="text-xs text-muted-foreground">
-        The interface releases separately from the brain. A normal update installs the pair the
-        release was tested with{client.pairedTag ? ` (currently ${client.pairedTag})` : ''}; this
-        button moves the interface alone and takes a few seconds.
+        The interface releases separately from the memory core. A normal update installs the pair
+        the release was tested with{client.pairedTag ? ` (currently ${client.pairedTag})` : ''};
+        this button moves the interface alone and takes a few seconds.
       </p>
     </section>
   );

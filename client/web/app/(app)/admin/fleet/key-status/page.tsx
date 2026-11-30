@@ -6,7 +6,7 @@ import { KeyStatusClient } from './key-status-client';
 export default function KeyStatusPage() {
   return (
     <>
-      <SetPageTitle title="Key status" />
+      <SetPageTitle title="Provider key status" />
       <KeyStatusClient />
     </>
   );

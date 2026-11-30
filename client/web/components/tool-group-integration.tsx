@@ -227,7 +227,7 @@ export function ToolGroupIntegrationSection({
             <p className="text-xs text-muted-foreground">
               From the encrypted vault —{' '}
               <Link href="/settings/keys" className="underline underline-offset-2">
-                Settings → API keys
+                Settings → Provider keys
               </Link>{' '}
               is where keys are added. Only the <code className="font-mono">service/label</code>{' '}
               pointer is stored here; the key itself is decrypted inside the dispatcher.

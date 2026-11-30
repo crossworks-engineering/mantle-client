@@ -10,7 +10,7 @@ One spec set, two topologies:
 | `split`       | client (owner UI) on its own origin, server on the canonical origin                           | gate for Phase 4+; auto-skipped while `E2E_CLIENT_URL` is unset/equal |
 
 Specs: auth, pages CRUD, realtime SSE, `?at=` asset tokens, public share,
-PDF export, the brain's `/app-runtime` CORS, the editor header, `/tasks`
+PDF export, the memory core's `/app-runtime` CORS, the editor header, `/tasks`
 behaviour, the resizable shell, and the shared field primitives. The team-code
 portal's specs went with the portal (member logins Phase 6); the Team admin and
 member login specs went with Team admin and the member shell (phase W5c).
@@ -25,10 +25,10 @@ passes whatever the app does. Read the authored rules out of `document
 .styleSheets` instead — `shell-layout.spec.ts` does, and the comment there
 explains why.
 
-## The workspace specs (`pnpm e2e:workspace`): no brain needed
+## The workspace specs (`pnpm e2e:workspace`): no memory core needed
 
 `e2e/workspace/` holds specs for the one shell every login uses (phase W5c)
-that run against an in-memory brain the spec starts in its own process
+that run against a memory core held in memory, which the spec starts in its own process
 (`workspace/mock-workspace-api.ts`), not against a real one. Its own config,
 `playwright.workspace.config.ts`, starts `next dev` for this checkout on
 `:3921` with `MANTLE_SERVER_ORIGIN` pointed at the mock on `:3922`; nothing
@@ -40,7 +40,7 @@ when Playwright's bundled browser is not downloaded. `E2E_WORKSPACE_PORT` and
 Every spec signs in through the real `/login` form: the password goes to the
 mock's `POST /api/auth/token`, which answers one bearer per login (an admin
 and a member, one test password; no client login since W8). The mock answers `GET /api/shell`
-for each the way a W6b brain does (`role`, `loginId`, `workspaces`, `areas`,
+for each the way a W6b memory core does (`role`, `loginId`, `workspaces`, `areas`,
 `treeKinds`; the member's private workspace is "Mo Member (only you)",
 marked `private: true`), the owner tree and page routes every login's Pages
 screen reads in its own scope (each row and page with the caller's item caps:
@@ -49,7 +49,7 @@ snapshot copy), a file's detail and a `/n` node lookup,
 `POST /api/pages` with the `?ws=` rules (a Moderator's workspace, else the
 private one; 403 for a workspace the login is not in), and the few owner
 routes the admin's Users screen reads. It refuses a member every
-owner route the brain did not open to it (`MEMBER_OPEN` in shell-nav.ts),
+owner route the memory core did not open to it (`MEMBER_OPEN` in shell-nav.ts),
 answers the retired routes 410, and records every request with the login
 that sent it, so a spec can assert what a login never asked for. Anything
 else is a plain 404.
@@ -57,13 +57,13 @@ else is a plain 404.
 - `member-shell.spec.ts`: the rail with the work screens and Workspaces and no
   Admin rows; a switcher with exactly the member's workspaces, its private one
   as Only you; Pages with only the items of those workspaces, read from the
-  owner routes the brain opened to it and never a retired route; a new page
+  owner routes the memory core opened to it and never a retired route; a new page
   in the private workspace and in Team (as a Moderator), and a refusal in a
   workspace the member is no longer in; the item caps (a Team page moves and
   deletes, a read page and a snapshot copy show no Move, the read page no
   Edit or Delete); a `/n` link to a file opens it in its folder from
   `GET /api/files/files/:id`; a typed admin screen says "You cannot manage
-  this part of the brain."; `/review` and `/team-admin` land on the home.
+  this part of the memory core."; `/review` and `/team-admin` land on the home.
 - `company-sign-in.spec.ts`: Admin > Company sign-in in each mode: the secret
   in `setup`, the SCIM token on a Control Center only, the lock, the `.env`
   values, the refusals, the search palette, the redirect from the old
@@ -80,7 +80,7 @@ else is a plain 404.
   Archived list, Enable on an archived login, and Disable again
   (`mock-fleet.ts`).
 - `admin-shell.spec.ts`: the full nav with Settings > Users, the owner Pages
-  screen (every page of the brain) and the Users screen (no sign-in by email
+  screen (every page of the memory core) and the Users screen (no sign-in by email
   code and no client login since W8).
 - `admin-switcher.spec.ts`: an Admin user who is also in Team switches to
   Team and back; the switcher's label, the Pages list's `?ws=` and a new
@@ -96,7 +96,7 @@ else is a plain 404.
   with the agent's hands: from the profile menu, step by step, a settings
   step done as the user would; a `?lesson=` link only offers one, and a
   page outside the folder is refused.
-- `login-brains.spec.ts`: the sign-in screen against more than one brain (the
+- `login-brains.spec.ts`: the sign-in screen against more than one memory core (the
   desktop shell's per-window brain header) and after every way a sign-in fails.
 - `landing.spec.ts`: Home shows the current workspace's landing page and
   changes with the switcher (the Desk, or the workspace's home app); "All my
@@ -134,17 +134,17 @@ else is a plain 404.
   offered only to a login that has Tasks (`tasksKind` turns them on).
 - `tables-import.spec.ts`: Import on the Tables screen takes the three types
   and refuses another, opens the new table in the workspace picked, shows the
-  brain's words for a refusal; the upload dock's line for a spreadsheet shows
+  memory core's words for a refusal; the upload dock's line for a spreadsheet shows
   only when the shell says `noAutoTables`.
 - `tree-tabs.spec.ts`: the tree's view tabs (Folders, Recent, Most used,
   A to Z) fold to icons, each named by its label, when the list is dragged
   narrow, and never overlap, at the smallest, default and largest font size.
 - `pipelines.spec.ts`: Settings > Pipelines, read only: the list from a fixed
   answer with its counts and On, one GET and no write; a dash for a count the
-  brain did not make and the partial note.
+  memory core did not make and the partial note.
 
 CI runs them on every push and pull request (the `e2e-workspace` job in
-`.github/workflows/verify.yml`), with no brain and nothing configured.
+`.github/workflows/verify.yml`), with no memory core and nothing configured.
 
 ## The route coverage gate (`pnpm e2e:routes`)
 
@@ -152,7 +152,7 @@ A different instrument from the suite: `e2e/check-routes.mjs` derives every
 screen from `client/web/app`, opens each one in a real browser against a
 deployment you name, and fails on anything that does not actually render —
 an unresolved React placeholder, an empty `<main>`, a 5xx behind a tidy empty
-state, a bounce to `/login`. GET-only, so it is safe against a brain people
+state, a bounce to `/login`. GET-only, so it is safe against a memory core people
 rely on and against a read-only edge. It came from the mantle demo branch,
 where its fixture-driven predecessor had shipped 85 blank screens; it lives
 here because the route list has to be derived from the screens beside it.
@@ -164,16 +164,16 @@ ROUTES_ONLY=/journal,/traces pnpm e2e:routes -- …       # narrow the sweep
 ```
 
 Dynamic segments are filled from read-only API fixtures (`FIXTURES` in the
-script). A screen whose fixture is absent on that brain is reported SKIPPED,
+script). A screen whose fixture is absent on that memory core is reported SKIPPED,
 never counted as a pass; a new dynamic screen with no fixture rule is named
 so the gap is visible. `ROUTES_API_LOG=<path>` watches a local API log for
 server-side errors the browser cannot see (the demo bench sets it).
 
 ## Run it
 
-**You bring the brain.** This repo is the client: no server workspace, no
+**You bring the memory core.** This repo is the client: no server workspace, no
 database, so nothing here can start one. The runner brings the owner UI from
-this checkout, puts it on `:3901` in front of the brain you name, and runs the
+this checkout, puts it on `:3901` in front of the memory core you name, and runs the
 suite against that pair.
 
 ```sh
@@ -184,13 +184,13 @@ pnpm e2e:down                     # stop it
 ```
 
 ⚠ **The suite CREATES AND DELETES CONTENT** on whatever brain you name. Point
-it at a throwaway one, never at a brain anyone relies on.
+it at a throwaway one, never at a memory core anyone relies on.
 
 ### No brain to point at? Build a throwaway one
 
-The brain is a mantle checkout. This assumes mantle's dev sidecars are already
+The memory core is a mantle checkout. This assumes mantle's dev sidecars are already
 up (`mantle_dev_pg`, `mantle_dev_objectstore`); if they are not, `pnpm start` in
-that repo brings them up. Everything here is deliberately beside the dev brain rather
+that repo brings them up. Everything here is deliberately beside the dev memory core rather
 than on top of it: its own database, its own bucket, its own port.
 
 ```sh
@@ -213,7 +213,7 @@ DATABASE_URL="$DATABASE_URL" S3_BUCKET=mantle-e2e PORT=3900 \
   pnpm -C server/web dev
 ```
 
-Then, back here: `E2E_SERVER_URL=http://localhost:3900 pnpm e2e`. The brain has
+Then, back here: `E2E_SERVER_URL=http://localhost:3900 pnpm e2e`. The memory core has
 no owner, so global-setup creates one through the real signup path.
 
 Things that are easy to get wrong:
@@ -224,21 +224,21 @@ Things that are easy to get wrong:
   extension and no `auth.users`, and the migrations fail with a schema error
   that does not say so.
 - **`pgboss:init` runs under `tsx --env-file-if-exists=./.env.local`**, and that
-  file's `DATABASE_URL` points at the DEV brain. A shell variable does win — but
+  file's `DATABASE_URL` points at the DEV memory core. A shell variable does win, but
   confirm which database got the schema before starting anything that writes,
   because the thing you are about to point at it deletes content.
 - **`MANTLE_API_CORS_ORIGINS` must name the client origin** (`:3901`), or every
   browser test fails on CORS while the API-only ones pass — a confusing split
   that looks like an auth bug.
-- **`MANTLE_CLIENT_ORIGIN` should name it too**: it is where the brain sends
+- **`MANTLE_CLIENT_ORIGIN` should name it too**: it is where the memory core sends
   the `/n/<id>` links it builds (they live in the client app). No spec depends
   on it any more; the `/team` redirect spec that did went with the retired
   team portal.
-- **Do not bind the brain to `127.0.0.1`** (`HOST`). The PDF and drawing
+- **Do not bind the memory core to `127.0.0.1`** (`HOST`). The PDF and drawing
   render sidecar (`mantle_dev_browser`) is a container, and it reaches the
   brain at `host.docker.internal:<PORT>`. On loopback only, `pdf-export` fails
   with a 500 and the draws `snapshot cache` spec gets a null SVG, both from
-  `ERR_CONNECTION_REFUSED` in the brain's log. Leave `HOST` unset (the server
+  `ERR_CONNECTION_REFUSED` in the memory core's log. Leave `HOST` unset (the server
   defaults to `0.0.0.0`) and keep the port closed to the network.
 - **Migrate and the server must use the same `MANTLE_MASTER_KEY`**, and it must
   be a base64 32-byte key (`openssl rand -base64 32`). The read-only database
@@ -260,10 +260,10 @@ E2E_SERVER_URL=https://box.example.com \
 E2E_EMAIL=owner@example.com E2E_PASSWORD=… pnpm -C e2e e2e:same
 ```
 
-A brain with no owner yet bootstraps itself through the REAL first-run path:
+A memory core with no owner yet bootstraps itself through the REAL first-run path:
 signup → onboarding saveKey (dummy OpenRouter key — saved regardless of probe)
 → provision → finish. No DB backdoors; the integrity gates get exercised too.
-On a brain that already has one, set `E2E_EMAIL` / `E2E_PASSWORD` to match.
+On a memory core that already has one, set `E2E_EMAIL` / `E2E_PASSWORD` to match.
 
 `E2E_SKIP_PDF=1` skips the PDF spec on brains without the browserless sidecar.
 `E2E_CLIENT_PORT` moves the owner UI off `:3901`. Before the suite, `up`
@@ -292,7 +292,7 @@ repo". It did not.** Checked on 2026-09-15: mantle's `e2e/` holds
 `scripts/run-local.sh`, no compose file. The hermetic stack exists in NEITHER
 repo, and the ports some notes still quote for it (55432 / 59000 / 59222) bind
 nothing. If you go looking for it to save yourself the setup below, you will
-lose an hour. Build the brain instead — the recipe is above and takes minutes.
+lose an hour. Build the memory core instead: the recipe is above and takes minutes.
 
 Because nothing could run it, the suite quietly rotted: when it was first run
 again on 2026-09-15 it was 135 of 161, and four of those failures were specs

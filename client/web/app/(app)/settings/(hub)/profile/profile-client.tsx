@@ -220,7 +220,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
     setError(null);
     // The server refuses an over-long purpose (400); stop here with the reason.
     if (owner && purposeCheck.over) {
-      setError('“What this brain is for” is too long. Keep it to one or two sentences.');
+      setError('“What this memory core is for” is too long. Keep it to one or two sentences.');
       return;
     }
     // Builder pins ride along ONLY when this session changed them ({} = clear;
@@ -296,7 +296,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
         />
         <input type="hidden" name="avatarSeed" value={avatar?.seed ?? ''} />
         <p className="text-xs text-muted-foreground">
-          Generated from a seed, drawn in the brain&rsquo;s avatar style (
+          Generated from a seed, drawn in the memory core&rsquo;s avatar style (
           <Link href="/settings/appearance" className="underline underline-offset-2">
             Appearance
           </Link>
@@ -324,7 +324,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
           />
           <p className="text-xs text-muted-foreground">
             Replaces the &ldquo;mantle&rdquo; wordmark in the top-left header — e.g. the site or
-            team name (&ldquo;Refinery&rdquo;) — so it&apos;s obvious at a glance which brain
+            team name (&ldquo;Refinery&rdquo;), so it&apos;s obvious at a glance which memory core
             you&apos;re on. Leave blank for the default.
           </p>
         </div>
@@ -339,9 +339,9 @@ function ProfileForm({ data }: { data: ProfileData }) {
             placeholder="e.g. Refinery North"
           />
           <p className="text-xs text-muted-foreground">
-            Shown centred in the header as this brain&apos;s peer identity (replaces the old page
-            title). Styled with the header-centre font (Settings → Appearance → Fonts). Leave blank
-            for an empty centre.
+            Shown centred in the header as this memory core&apos;s peer identity (replaces the old
+            page title). Styled with the header-centre font (Settings → Appearance → Fonts). Leave
+            blank for an empty centre.
           </p>
         </div>
         {owner ? (
@@ -363,21 +363,21 @@ function ProfileForm({ data }: { data: ProfileData }) {
               <input type="hidden" name="purposeArchetype" value={archetype} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="purpose">What this brain is for</Label>
+              <Label htmlFor="purpose">What this memory core is for</Label>
               <Textarea
                 id="purpose"
                 name="purpose"
                 rows={3}
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
-                placeholder="A sentence or two on what this brain is mainly used for."
+                placeholder="A sentence or two on what this memory core is mainly used for."
                 aria-invalid={purposeCheck.over || undefined}
                 aria-describedby="purpose-note purpose-help"
               />
               <PurposeFieldNote id="purpose-note" check={purposeCheck} />
               <p id="purpose-help" className="text-xs text-muted-foreground">
-                Grounds every assistant in the brain&apos;s mission, injected at the top of each
-                conversation. Leave blank to clear it.
+                Grounds every assistant in the memory core&apos;s mission, injected at the top of
+                each conversation. Leave blank to clear it.
               </p>
             </div>
             <div className="space-y-1.5">

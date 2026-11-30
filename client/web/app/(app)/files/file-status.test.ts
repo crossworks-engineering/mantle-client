@@ -71,7 +71,7 @@ describe('statusBadge: the tooltip words', () => {
     const b = statusBadge({ ingest: 'done', job: 'queued', db: 'ready' });
     expect(b?.kind).toBe('waiting');
     expect(b?.lines).toEqual([
-      'Read into the brain',
+      'Read into the memory core',
       'In the queue to be read',
       'Database ready, built by a pipeline',
     ]);
@@ -455,7 +455,7 @@ describe('P5: the stale mark and the pipeline name', () => {
 
   it('no stale and no pipeline (a database built before the stamps): the plain lines', () => {
     expect(statusBadge({ ingest: 'done', db: 'ready' })?.lines).toEqual([
-      'Read into the brain',
+      'Read into the memory core',
       'Database ready, built by a pipeline',
     ]);
   });

@@ -51,7 +51,7 @@ export function OpsPanels({
               href="/inbox"
               className="text-xs text-primary-ink underline-offset-2 hover:underline"
             >
-              Inbox
+              Email
             </Link>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">

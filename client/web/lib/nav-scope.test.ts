@@ -48,7 +48,7 @@ describe('settings', () => {
         'Workspaces',
         'Company sign-in',
         'Tools',
-        'API keys',
+        'Provider keys',
         'Services',
         'Backups',
         'Updates',
@@ -72,7 +72,9 @@ describe('cc (owner, 2026-11-11)', () => {
     const cc = scopeGroups(NAV_GROUPS, 'cc');
     expect(labels(cc)).toEqual(['Control Center']);
     expect(cc[0]).toEqual(NAV_GROUPS.find((g) => g.label === 'Control Center'));
-    expect(names(cc)).toEqual(expect.arrayContaining(['Linked boxes', 'Fleet matrix', 'Bans']));
+    expect(names(cc)).toEqual(
+      expect.arrayContaining(['Linked memory cores', 'Fleet matrix', 'Bans']),
+    );
   });
 
   it('is a tab on a Control Center only, last', () => {

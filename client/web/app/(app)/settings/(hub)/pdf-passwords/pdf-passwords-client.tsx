@@ -180,8 +180,8 @@ export function PdfPasswordsClient() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete “{deleteTarget?.label || 'Untitled'}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              The brain can no longer open a PDF that needs this password. The password cannot be
-              read back: to use it again you enter it again.
+              The memory core can no longer open a PDF that needs this password. The password cannot
+              be read back: to use it again you enter it again.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

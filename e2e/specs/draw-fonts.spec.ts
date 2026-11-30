@@ -137,13 +137,13 @@ test.describe('draw editor fonts', () => {
         await ownerPage.keyboard.type(`Fonts ${scheme}`);
         await ownerPage.keyboard.press('Escape');
 
-        const commit = ownerPage.getByRole('button', { name: 'Commit' });
+        const commit = ownerPage.getByRole('button', { name: 'Publish' });
         await expect(commit).toBeEnabled({ timeout: 10_000 });
         await commit.click();
-        // The toast, exactly: "Committed, but the preview could not be
+        // The toast, exactly: "Published, but the preview could not be
         // generated" means the export failed.
         await expect(
-          ownerPage.getByRole('status').getByText('Committed', { exact: true }),
+          ownerPage.getByRole('status').getByText('Published', { exact: true }),
         ).toBeVisible({ timeout: 20_000 });
 
         const res = await ownerApi.get(`/api/draws/${draw.id}/svg`);

@@ -133,9 +133,9 @@ export function lastFailureHeadline(f: DeciderLastFailure, now?: Date): string {
 export function lastFailureNote(f: DeciderLastFailure): string | null {
   switch (lastFailureState(f)) {
     case 'failing':
-      return 'Search and chat run without the decider until it works. Fix the cause, then press Test below to check the fix. The brain never lowers the privacy level.';
+      return 'Search and chat run without the decider until it works. Fix the cause, then press Test below to check the fix. The memory core never lowers the privacy level.';
     case 'blip':
-      return 'The brain keeps calling it; it shows as an alert if it lasts 10 minutes.';
+      return 'The memory core keeps calling it; it shows as an alert if it lasts 10 minutes.';
     case 'idle':
       return 'No decision runs on it now (the worker or every use is off, or another decider runs), so it is not an alert. Test checks it before you switch it on.';
     default:

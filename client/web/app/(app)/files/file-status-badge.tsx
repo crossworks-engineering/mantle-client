@@ -111,7 +111,7 @@ export function FileStatusLegend({
         <DialogHeader>
           <DialogTitle>Status icons</DialogTitle>
           <DialogDescription>
-            The corner of a file&apos;s icon says what the brain did with it. Hover it for the
+            The corner of a file&apos;s icon says what the memory core did with it. Hover it for the
             words, or open Details on the file.
           </DialogDescription>
         </DialogHeader>

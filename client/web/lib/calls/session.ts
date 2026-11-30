@@ -204,7 +204,7 @@ export function joinFailureNotice(err: unknown): string {
   const status = (err as { status?: unknown } | null)?.status;
   switch (status) {
     case 404:
-      return 'Calls are off on this brain.';
+      return 'Calls are off on this memory core.';
     case 403:
       return 'You are not in this chat any more.';
     case 409:
@@ -249,7 +249,7 @@ export function leaveAfterDrop(reason: string | null): boolean {
 }
 
 /** The line for a brain that could not be asked (a blip): nothing is decided. */
-export const NOT_REACHED = 'The brain could not be reached. Try again.';
+export const NOT_REACHED = 'The memory core could not be reached. Try again.';
 
 /** The one line the token refresh shows when the brain refuses it. */
 export function refreshFailureNotice(err: unknown): string {

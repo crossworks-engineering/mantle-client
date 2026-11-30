@@ -27,7 +27,7 @@ import { signInErrorMessage } from '@/lib/sign-in-error';
 
 const NO_FLOW = 'This sign-in has ended. Start again.';
 const OTHER_BRAIN =
-  'This answer came from another address than the one this page uses. Open this brain at its public address and start again.';
+  'This answer came from another address than the one this page uses. Open this memory core at its public address and start again.';
 
 /** A flow that stopped goes back to where it began, saying why. */
 function stopped(flow: PendingFlow, result: string) {

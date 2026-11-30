@@ -606,8 +606,8 @@ function AddToPoolDialog({
         <DialogHeader>
           <DialogTitle>Add “{model.name ?? model.id}” to a pool</DialogTitle>
           <DialogDescription>
-            Copies the current pricing snapshot in, so the cost comparison works even on brains
-            connected directly to a provider.
+            Copies the current pricing snapshot in, so the cost comparison works even on memory
+            cores connected directly to a provider.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit}>
@@ -629,7 +629,7 @@ function AddToPoolDialog({
               {pool && <p className="text-xs text-muted-foreground">{pool.description}</p>}
               {!poolsQuery.isPending && pools.length === 0 && (
                 <p className="text-xs text-muted-foreground">
-                  Couldn’t load the pool list — this needs a brain running v0.232.42+.
+                  Couldn’t load the pool list: this needs a memory core running v0.232.42+.
                 </p>
               )}
             </Field>

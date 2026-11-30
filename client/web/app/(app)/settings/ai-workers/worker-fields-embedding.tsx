@@ -211,9 +211,9 @@ export function EmbeddingFields({
       {mismatched && (
         <div className="space-y-1 rounded border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive-ink">
           <p>
-            <strong>Dimension mismatch.</strong> This model emits {dim}-dim vectors; the brain's
-            column is {COLUMN_DIMS}. Save is blocked — switching would crash ingest on the first
-            call.
+            <strong>Dimension mismatch.</strong> This model emits {dim}-dim vectors; the memory
+            core's column is {COLUMN_DIMS}. Save is blocked: switching would crash ingest on the
+            first call.
           </p>
           <p className="text-destructive-ink/80">
             To use a non-{COLUMN_DIMS}-dim model you'd need a schema migration on every{' '}

@@ -173,8 +173,8 @@ export function DefaultModelPane() {
   return (
     <DetailPane icon={<Cpu />} title="Default Model" pill={pill}>
       <Callout>
-        Pick a model provider and one of this brain&apos;s keys for it. Every model picker in the
-        Control Center (Agent models, Pool entries) then lists that provider&apos;s models, with
+        Pick a model provider and one of this memory core&apos;s keys for it. Every model picker in
+        the Control Center (Agent models, Pool entries) then lists that provider&apos;s models, with
         their prices. It changes no box.
       </Callout>
       {state.kind === 'loading' ? (
@@ -249,9 +249,9 @@ function DefaultModelForm({ view }: { view: DefaultModelView }) {
   return (
     <>
       {choices.length === 0 ? (
-        <Callout tone="warn" title="This brain has no model provider key">
-          Add a key for a model provider (for example openrouter) under Settings, Keys. It then
-          shows here.
+        <Callout tone="warn" title="This memory core has no model provider key">
+          Add a key for a model provider (for example openrouter) under Settings, Provider keys. It
+          then shows here.
         </Callout>
       ) : (
         <form
@@ -301,8 +301,8 @@ function DefaultModelForm({ view }: { view: DefaultModelView }) {
               </Field>
             </div>
             <FieldDescription>
-              The providers this brain holds a key for. A key shows by its name and the hint the
-              Keys screen shows, never the key.
+              The providers this memory core holds a key for. A key shows by its name and the hint
+              the Keys screen shows, never the key.
             </FieldDescription>
             <div className="flex flex-wrap items-center gap-2">
               <SubmitButton pending={pending} disabled={!valid || !changed}>

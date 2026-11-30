@@ -840,7 +840,7 @@ export function navWithAreas<
 /** Until W5b a user of the Admin workspace IS an admin login: adding one is
  *  the role change to admin. Said where users are added to Admin. */
 export const ADMIN_ADD_TEXT =
-  'A user added here is an Admin user: they manage the brain and every workspace.';
+  'A user added here is an Admin user: they manage the memory core and every workspace.';
 
 /** What the Admin remove confirm adds: leaving Admin takes the person out
  *  of System too (the same call on the brain). */
@@ -860,10 +860,10 @@ export function removeUserText(
   name: string,
 ): string {
   if (isSystemWorkspace(ws)) {
-    return `${name} stops managing the brain's settings, assistants, connectors and keys. ${SYSTEM_REMOVE_PAIRED_TEXT}`;
+    return `${name} stops managing the memory core's settings, assistants, connectors and keys. ${SYSTEM_REMOVE_PAIRED_TEXT}`;
   }
   if (ws.isAdmin) {
-    return `${name} stops being an Admin user and cannot manage the brain. Their sessions end, so they sign in again. ${ADMIN_REMOVE_SYSTEM_TEXT}`;
+    return `${name} stops being an Admin user and cannot manage the memory core. Their sessions end, so they sign in again. ${ADMIN_REMOVE_SYSTEM_TEXT}`;
   }
   return `${name} stops reading the items shared with ${ws.name}, unless another of their workspaces has them.`;
 }

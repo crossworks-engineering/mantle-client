@@ -25,7 +25,7 @@ const ZONE_TEXT: Record<CapacityZone, string> = {
 const ZONE_LABEL: Record<CapacityZone, string> = {
   green: 'green: no action',
   watch: 'watch: run recall checks',
-  split: 'split: break out a brain',
+  split: 'split: break out a memory core',
 };
 
 /** The dial: an SVG donut showing worst-axis fill vs the split budget.
@@ -135,7 +135,7 @@ export function CapacityDial({ capacity }: { capacity: BrainCapacity }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Gauge className="size-4 text-muted-foreground" aria-hidden />
-          Brain capacity
+          Memory core capacity
         </CardTitle>
         <CardDescription>
           Corpus against the split policy, zone{' '}
@@ -168,7 +168,7 @@ export function CapacityDial({ capacity }: { capacity: BrainCapacity }) {
           />
           <p className="text-xs text-muted-foreground">
             Retrieval loses a little with every doubling of the corpus. A split helps once a whole
-            category can move to its own brain.
+            category can move to its own memory core.
           </p>
         </div>
       </CardContent>

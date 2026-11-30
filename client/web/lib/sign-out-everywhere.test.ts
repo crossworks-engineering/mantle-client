@@ -61,7 +61,7 @@ describe('sign out everywhere: the requests', () => {
     });
     await expect(signOutEverywhere()).resolves.toEqual({
       kind: 'error',
-      message: 'Could not reach the brain. Try again.',
+      message: 'Could not reach the memory core. Try again.',
     });
   });
 });

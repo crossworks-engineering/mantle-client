@@ -202,7 +202,8 @@ export function ProfileMenu({
     if (outcome === 'switched') return;
     setBusy(false);
     if (outcome === 'needs-sign-in') window.location.assign(signInAgainPath(s.id));
-    else if (outcome === 'unreachable') toast.error('The brain did not answer. Nothing changed.');
+    else if (outcome === 'unreachable')
+      toast.error('The memory core did not answer. Nothing changed.');
     else toast.error('Could not switch to that login.');
   }
 

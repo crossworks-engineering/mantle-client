@@ -329,7 +329,7 @@ test('a member at the typed address meets the area gate, and asks the brain noth
   api.ssoSetup.mode = 'setup';
   await signIn(page, 'member');
   await page.goto(PATH);
-  await expect(page.getByText('You cannot manage this part of the brain')).toBeVisible();
+  await expect(page.getByText('You cannot manage this part of the memory core')).toBeVisible();
   // The shell's reads have gone out by now; a stream never lets the network idle.
   await page.waitForTimeout(1500);
   expect(api.asked('member').filter((r) => r.includes('sso-setup'))).toEqual([]);

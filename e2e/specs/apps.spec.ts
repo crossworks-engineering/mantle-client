@@ -421,9 +421,9 @@ test.describe('apps', () => {
       await expect(header.getByRole('heading', { name: app.title })).toBeVisible();
       const words = header.getByTestId('app-header-text-actions');
       const icons = header.getByTestId('app-header-icon-actions');
-      // Commit is the one word button; Preview and the view switch are the
+      // Publish is the one word button; Preview and the view switch are the
       // app's tools, icons left of the fixed slots (item header contract).
-      await expect(words.getByRole('button', { name: 'Commit' })).toBeVisible();
+      await expect(words.getByRole('button', { name: 'Publish' })).toBeVisible();
       await expect(icons.getByRole('button', { name: /^Preview/ })).toBeVisible();
       await expect(icons.getByRole('button', { name: /^View:/ })).toBeVisible();
       const w = (await words.boundingBox())!;

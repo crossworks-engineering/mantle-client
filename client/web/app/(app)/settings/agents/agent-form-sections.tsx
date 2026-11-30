@@ -206,11 +206,11 @@ function CorpusMapCharsField({
         id="corpusMapChars"
         warn="It is sent on every turn, so each 1,000 characters costs about 300 tokens a turn."
       >
-        The overview of what the brain holds (pages, tables, files, notes, tasks) sent with each
-        message. Empty = the default, {CORPUS_MAP_DEFAULT_CHARS.toLocaleString('en-US')} characters.
-        Tokens are an estimate: characters ÷ {CORPUS_MAP_CHARS_PER_TOKEN}, measured on real maps,
-        which are mostly ids, counts and short titles (prose is nearer 4). The provider&apos;s
-        tokenizer decides the real count.
+        The overview of what the memory core holds (pages, tables, files, notes, tasks) sent with
+        each message. Empty = the default, {CORPUS_MAP_DEFAULT_CHARS.toLocaleString('en-US')}{' '}
+        characters. Tokens are an estimate: characters ÷ {CORPUS_MAP_CHARS_PER_TOKEN}, measured on
+        real maps, which are mostly ids, counts and short titles (prose is nearer 4). The
+        provider&apos;s tokenizer decides the real count.
       </FieldHint>
     </Field>
   );

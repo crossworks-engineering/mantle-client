@@ -12,7 +12,7 @@ import { InboxClient } from './inbox-client';
 export default async function InboxPage() {
   return (
     <>
-      <SetPageTitle title="Inbox" />
+      <SetPageTitle title="Email" />
       <Suspense
         fallback={
           <div className="flex h-full items-center justify-center py-16">

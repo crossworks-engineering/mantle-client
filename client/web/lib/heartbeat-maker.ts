@@ -34,7 +34,7 @@ export function heartbeatMakerText(
 ): string {
   if (isHeartbeatMaker(hb, viewer)) return 'You';
   const maker = hb.createdBy;
-  if (maker === null) return 'The brain owner';
+  if (maker === null) return 'The memory core owner';
   return names?.get(maker.toLowerCase()) ?? 'Another user';
 }
 

@@ -248,7 +248,7 @@ function Body({
         />
       </Section>
 
-      <Section title="In the brain" icon={Brain}>
+      <Section title="In the memory core" icon={Brain}>
         <Rows rows={v.brain} />
       </Section>
 
@@ -322,7 +322,7 @@ export function FileDetailsSheet({
     body = (
       <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          The brain has no processing details for this file.
+          The memory core has no processing details for this file.
         </p>
         {fallback.length + extra.length > 0 ? <Rows rows={[...fallback, ...extra]} /> : null}
       </div>

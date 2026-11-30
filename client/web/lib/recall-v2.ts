@@ -502,7 +502,7 @@ export function restoreCopy(rev: Pick<RecallRevisionDTO, 'summary' | 'cardSlug'>
     case 'card edited':
       return `Puts ${card} back as it was before that edit: title, body, use-when, options and prompt state. Anything written to it since is replaced.`;
     case 'card deleted':
-      return `Brings ${card} back with its text, its old link name and its old place, and puts back the options other cards had to it. A card deleted before the brain kept those comes back at the end, without them.`;
+      return `Brings ${card} back with its text, its old link name and its old place, and puts back the options other cards had to it. A card deleted before the memory core kept those comes back at the end, without them.`;
     case 'prompt edited by agent, awaits confirm':
       return `Puts back the text ${card} had before the agent changed it, as a confirmed prompt again.`;
     case 'prompt confirmed':

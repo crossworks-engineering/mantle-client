@@ -82,7 +82,7 @@ onSignOut(() => {
 export type FlowStarted = 'leaving' | 'in-browser' | 'stopped';
 
 const NOT_THIS_ADDRESS =
-  "Company sign-in works only at this brain's public address. Open it there, and try again.";
+  "Company sign-in works only at this memory core's public address. Open it there, and try again.";
 
 /**
  * Take the person to the provider. A web page leaves; the desktop shell asks

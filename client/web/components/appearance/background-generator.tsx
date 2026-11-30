@@ -138,9 +138,9 @@ export function BackgroundGenerator() {
         </h2>
         <p className="text-xs text-muted-foreground">
           An animated background drawn from the current colour theme. It follows every theme and
-          light/dark mode. Roll until one lands, then save it for the whole brain: it paints the
-          area behind every screen&apos;s content, the sign-in and invite screens, and public share
-          pages.{' '}
+          light/dark mode. Roll until one lands, then save it for the whole memory core: it paints
+          the area behind every screen&apos;s content, the sign-in and invite screens, and public
+          share pages.{' '}
           <Link href="/settings/appearance/drift" className="underline underline-offset-2">
             Every option is in the Drift lab
           </Link>

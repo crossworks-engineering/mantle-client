@@ -97,7 +97,7 @@ export function MemberPasswordDialog({
           break;
       }
     } catch {
-      toast.error('Could not reach the brain. Try again.');
+      toast.error('Could not reach the memory core. Try again.');
     } finally {
       setPending(false);
     }

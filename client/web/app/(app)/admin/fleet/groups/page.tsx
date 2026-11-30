@@ -5,7 +5,7 @@ import { GroupsClient } from './groups-client';
 export default function GroupsPage() {
   return (
     <>
-      <SetPageTitle title="Worker groups" />
+      <SetPageTitle title="Send worker groups" />
       <GroupsClient />
     </>
   );

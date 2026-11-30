@@ -26,7 +26,7 @@ export type { ItemCaps };
 
 /** The note an item screen shows on a snapshot copy. */
 export const SNAPSHOT_COPY_NOTE =
-  'This is your copy of an item that was accepted into the brain. It is read only. You can delete it.';
+  'This is your copy of an item that was accepted into the memory core. It is read only. You can delete it.';
 
 /** The note an item screen shows when the login may read the item but not
  *  change it. */

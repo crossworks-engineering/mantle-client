@@ -136,7 +136,9 @@ function FieldRow({ field }: { field: FieldDiff }) {
         <div className="mt-2 space-y-1.5">
           {field.removed && field.removed.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">In template, not in brain:</span>
+              <span className="text-xs text-muted-foreground">
+                In template, not in memory core:
+              </span>
               {field.removed.map((s) => (
                 <span
                   key={s}
@@ -149,7 +151,9 @@ function FieldRow({ field }: { field: FieldDiff }) {
           )}
           {field.added && field.added.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">In brain, not in template:</span>
+              <span className="text-xs text-muted-foreground">
+                In memory core, not in template:
+              </span>
               {field.added.map((s) => (
                 <span
                   key={s}
@@ -179,7 +183,9 @@ function FieldRow({ field }: { field: FieldDiff }) {
             <p className="font-mono text-xs">{asText(field.manifest)}</p>
           </div>
           <div>
-            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">This brain</p>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              This memory core
+            </p>
             <p className="font-mono text-xs">{asText(field.live)}</p>
           </div>
         </div>
@@ -190,7 +196,7 @@ function FieldRow({ field }: { field: FieldDiff }) {
 
 /** Per-kind one-liner shown in the adopt confirm dialog. */
 function adoptDescription(e: EntityDiff): string {
-  if (e.status === 'missing') return 'This will create it in your brain from the template.';
+  if (e.status === 'missing') return 'This will create it in your memory core from the template.';
   switch (e.kind) {
     case 'persona':
       return 'Unions the template’s default tool groups, delegation, and skills onto your persona. Your persona’s prompt, model, and parameters are left untouched.';
@@ -265,7 +271,7 @@ function ConfigView({ report }: { report: ConfigDiffReport }) {
     try {
       await apiSend('/api/config/adopt', 'POST', { kind: e.kind as AdoptKind, slug: e.slug });
       play('commit');
-      toast.success(`Committed changes to ${e.name}`);
+      toast.success(`Applied changes to ${e.name}`);
       queryClient.invalidateQueries({ queryKey: ['config'] });
     } catch (err) {
       play('danger');
@@ -280,7 +286,7 @@ function ConfigView({ report }: { report: ConfigDiffReport }) {
     try {
       const res = await apiSend<{ ok: true; count: number }>('/api/config/adopt-all', 'POST');
       play('commit');
-      toast.success(`Committed ${res.count} change${res.count === 1 ? '' : 's'} from template`);
+      toast.success(`Applied ${res.count} change${res.count === 1 ? '' : 's'} from template`);
       queryClient.invalidateQueries({ queryKey: ['config'] });
     } catch (err) {
       play('danger');
@@ -337,24 +343,24 @@ function ConfigView({ report }: { report: ConfigDiffReport }) {
                     className="mt-3 w-full"
                     disabled={submitting}
                   >
-                    Commit all ({adoptAllCount})
+                    Apply all ({adoptAllCount})
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      Commit {adoptAllCount} change{adoptAllCount === 1 ? '' : 's'} from the
+                      Apply {adoptAllCount} change{adoptAllCount === 1 ? '' : 's'} from the
                       template?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Applies every committable item now (the same syncs the next version bump would
-                      make). Worker model changes are excluded — commit those individually.
+                      Applies every change it can now (the same syncs the next version bump would
+                      make). Worker model changes are excluded: apply those one by one.
                       Operator-added items are never removed.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={runAdoptAll}>Commit all</AlertDialogAction>
+                    <AlertDialogAction onClick={runAdoptAll}>Apply all</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -443,13 +449,13 @@ function ConfigView({ report }: { report: ConfigDiffReport }) {
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button type="button" size="sm" disabled={submitting}>
-                        Commit changes
+                        Apply changes
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle>
-                          Commit changes to “{selected.name}” from the template?
+                          Apply changes to “{selected.name}” from the template?
                         </AlertDialogTitle>
                         <AlertDialogDescription>
                           {adoptDescription(selected)}
@@ -458,18 +464,18 @@ function ConfigView({ report }: { report: ConfigDiffReport }) {
                       <AlertDialogFooter>
                         <AlertDialogCancel>Cancel</AlertDialogCancel>
                         <AlertDialogAction onClick={() => runAdopt(selected)}>
-                          Commit
+                          Apply
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Writes the manifest version to this brain now.
+                    Writes the manifest version to this memory core now.
                   </p>
                 </>
               ) : selected.status === 'extra' ? (
                 <p className="text-xs text-muted-foreground">
-                  Operator-added — not in the template. Committing never deletes it.
+                  Operator-added: not in the template. Applying never deletes it.
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">In sync with the template.</p>

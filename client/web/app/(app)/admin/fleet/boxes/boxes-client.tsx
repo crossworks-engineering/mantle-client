@@ -117,7 +117,7 @@ function LinkBox({
       });
       setUrl('');
       setLabel('');
-      toast.success('Box added. Its first run starts now.');
+      toast.success('Memory core linked. Its first run starts now.');
       onAdded(res?.box?.id ?? null);
     } catch (err) {
       toast.error(refusalText(err, 'Could not add the box.'));
@@ -127,7 +127,7 @@ function LinkBox({
   };
 
   return (
-    <DetailPane icon={<Plus />} title="Link a box">
+    <DetailPane icon={<Plus />} title="Link a memory core">
       <Part title="Step 1: on the box">
         {data.envLines ? (
           <>
@@ -178,7 +178,7 @@ function LinkBox({
                 </Button>
               )}
               <SubmitButton pending={pending} disabled={!url.trim()}>
-                Add box
+                Link memory core
               </SubmitButton>
             </div>
           </FieldGroup>
@@ -314,7 +314,7 @@ function BoxDetail({
       {key && keyOf && (
         <Part
           title="Last provider key"
-          action={<ScreenLink href={ccHref('keys')}>Open Provider keys</ScreenLink>}
+          action={<ScreenLink href={ccHref('keys')}>Open Send provider keys</ScreenLink>}
         >
           <p className="text-sm">
             <span className="font-mono">{keyOf.service}</span>:{' '}
@@ -377,10 +377,10 @@ function Boxes({ data, refresh }: { data: FleetOverview; refresh: () => void }) 
         id="cc-boxes"
         list={
           <ListPane
-            title={`Linked boxes (${data.boxes.length})`}
+            title={`Linked memory cores (${data.boxes.length})`}
             action={
               <Button size="sm" onClick={() => setParam(NEW)}>
-                <Plus /> Link box
+                <Plus /> Link a memory core
               </Button>
             }
           >

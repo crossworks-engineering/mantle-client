@@ -158,7 +158,8 @@ export function PresentClient() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this canvas?</AlertDialogTitle>
             <AlertDialogDescription>
-              “{deleteTarget?.title ?? ''}”, its kept versions and its brain index will be removed.
+              “{deleteTarget?.title ?? ''}”, its kept versions and its memory core index will be
+              removed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

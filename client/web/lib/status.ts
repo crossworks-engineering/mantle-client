@@ -253,7 +253,7 @@ export const SIDECARS: readonly SidecarDef[] = [
     id: 'calls',
     title: 'Calls',
     engine: 'LiveKit',
-    role: 'Voice calls between the people of this brain.',
+    role: 'Voice calls between the people of this memory core.',
     service: 'calls',
     container: 'livekit',
   },
@@ -285,7 +285,7 @@ export const SIDECARS: readonly SidecarDef[] = [
     id: 'parser',
     title: 'Parser',
     engine: 'mantle-parser',
-    role: 'Reads every file the brain receives.',
+    role: 'Reads every file the memory core receives.',
     service: null,
     container: 'parser',
   },
@@ -585,12 +585,16 @@ export function statusIssues(inp: IssueInputs): Issue[] {
     out.push({ level: p.level, section: 'queues', text: `The ${p.title} process ${what}` });
   }
   if (inp.capacityZone === 'watch') {
-    out.push({ level: 'warn', section: 'brain', text: 'Brain capacity is in the watch zone' });
+    out.push({
+      level: 'warn',
+      section: 'brain',
+      text: 'Memory core capacity is in the watch zone',
+    });
   } else if (inp.capacityZone === 'split') {
     out.push({
       level: 'crit',
       section: 'brain',
-      text: 'Brain capacity has reached the split zone',
+      text: 'Memory core capacity has reached the split zone',
     });
   }
   for (const a of inp.providerAlerts) {
@@ -633,7 +637,7 @@ export function statusIssues(inp: IssueInputs): Issue[] {
     out.push({
       level: 'warn',
       section: 'version',
-      text: 'The interface and the brain need an update to work together',
+      text: 'The interface and the memory core need an update to work together',
     });
   }
   if (inp.updateAvailable) {

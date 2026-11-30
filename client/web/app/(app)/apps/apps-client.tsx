@@ -409,7 +409,7 @@ function AppPreview({
             <AppWindow className="size-8 opacity-50" aria-hidden />
             {admin ? (
               <>
-                This app has no published build yet. Open it to build and commit it, or ask the
+                This app has no published build yet. Open it to build and publish it, or ask the
                 assistant to build it.
                 <Button asChild size="sm" variant="outline">
                   <Link href={itemHref('apps', app.id, true)}>

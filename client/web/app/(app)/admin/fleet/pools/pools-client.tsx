@@ -103,7 +103,7 @@ function Pools({ data, refresh }: { data: FleetOverview; refresh: () => void }) 
                 <Spinner size={20} /> Loading…
               </div>
             ) : list.length === 0 ? (
-              <p className="text-sm text-muted-foreground">This brain lists no pools.</p>
+              <p className="text-sm text-muted-foreground">This memory core lists no pools.</p>
             ) : (
               <form
                 noValidate

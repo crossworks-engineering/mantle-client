@@ -63,9 +63,11 @@ export function ThisBrainAddress() {
   if (!address) return null;
   return (
     <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-1.5">
-      <span className="shrink-0 text-xs text-muted-foreground">This brain&apos;s address</span>
+      <span className="shrink-0 text-xs text-muted-foreground">
+        This memory core&apos;s address
+      </span>
       <code className="min-w-0 flex-1 truncate font-mono text-xs">{address}</code>
-      <CopyButton value={address} ariaLabel="Copy this brain's address" />
+      <CopyButton value={address} ariaLabel="Copy this memory core's address" />
     </div>
   );
 }
@@ -107,8 +109,8 @@ export function TokenReveal({
     >
       <p className="text-sm font-medium">Copy it now: it is shown only this once</p>
       <p className="text-xs text-muted-foreground">
-        Send it to {peerName}&apos;s owner by a private channel. This brain keeps only a hash, so if
-        it is lost you make a new one.
+        Send it to {peerName}&apos;s owner by a private channel. This memory core keeps only a hash,
+        so if it is lost you make a new one.
       </p>
       {replaced ? (
         <p className="text-xs font-medium text-warning-ink">
@@ -178,7 +180,9 @@ export function PeerTokens({
       onSaved();
       play('success');
       toast.success(
-        peer.hasOutboundToken ? 'Their token replaced' : `Linked: this brain can now call ${name}`,
+        peer.hasOutboundToken
+          ? 'Their token replaced'
+          : `Linked: this memory core can now call ${name}`,
       );
     } catch (err) {
       play('danger');
@@ -193,7 +197,7 @@ export function PeerTokens({
       id={`peer-tokens-${peer.id}`}
       icon={KeyRound}
       title="Pairing tokens"
-      description="A link has two tokens, one for each direction. Each brain makes the token the other one uses to call it, so you swap them once."
+      description="A link has two tokens, one for each direction. Each memory core makes the token the other one uses to call it, so you swap them once."
     >
       <div className="grid gap-4 @xl:grid-cols-2">
         {/* Ours: they call us with it. */}
@@ -203,8 +207,9 @@ export function PeerTokens({
             Your token for {name}
           </p>
           <p className="text-xs text-muted-foreground">
-            Made by this brain. {name} uses it to call this brain. Their owner pastes it on their
-            brain: Settings, Peers, open this brain, <em>Their token</em>.
+            Made by this memory core. {name} uses it to call this memory core. Their owner pastes it
+            on their memory core: Settings, Linked memory cores, open this memory core,{' '}
+            <em>Their token</em>.
           </p>
           <p className="text-xs text-muted-foreground">
             It was shown once, when you added {name}. Lost it? Make a new one: the old one stops
@@ -246,9 +251,9 @@ export function PeerTokens({
               aria-describedby={`peer-theirs-hint-${peer.id}`}
             />
             <FieldDescription id={`peer-theirs-hint-${peer.id}`}>
-              Made by {name}: their owner adds this brain on their Peers screen (with this
-              brain&apos;s address) and gets a token shown once. Paste it here; it is sealed, and
-              this brain can then call {name}.
+              Made by {name}: their owner adds this memory core on their Linked memory cores screen
+              (with this memory core&apos;s address) and gets a token shown once. Paste it here; it
+              is sealed, and this memory core can then call {name}.
             </FieldDescription>
           </Field>
           <div className="mt-auto flex justify-end">
@@ -276,7 +281,7 @@ export function PeerTokens({
             <AlertDialogTitle>Make a new token for {name}?</AlertDialogTitle>
             <AlertDialogDescription>
               The token {name} has now stops working at once. Until their owner pastes the new one,{' '}
-              {name} cannot call this brain.
+              {name} cannot call this memory core.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

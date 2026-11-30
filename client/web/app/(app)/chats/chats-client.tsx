@@ -90,7 +90,7 @@ export function ChatsClient() {
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm">
         <p className="text-muted-foreground">
           {missing
-            ? 'This brain has no chats yet. It needs a newer version of MantleOS.'
+            ? 'This memory core has no chats yet. It needs a newer version of MantleOS.'
             : listQuery.error instanceof Error
               ? listQuery.error.message
               : 'Failed to load the chats.'}

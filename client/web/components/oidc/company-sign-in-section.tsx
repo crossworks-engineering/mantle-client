@@ -106,7 +106,7 @@ export function CompanySignInSection() {
             <AlertDialogTitle>Remove the link to {label}?</AlertDialogTitle>
             <AlertDialogDescription>
               Your password becomes your only way in. This also signs you out on every device. Your
-              API keys keep working.
+              access keys keep working.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -50,7 +50,7 @@ describe('ShellGate', () => {
 
   it('says what failed, and never "the brain did not answer" for an answer', () => {
     expect(gate(false, 'offline')).toContain('This device is offline.');
-    expect(gate(false, 'unreachable')).toContain('The brain could not be reached.');
+    expect(gate(false, 'unreachable')).toContain('The memory core could not be reached.');
     const html = gate(false, 'error');
     expect(html).toContain('Something went wrong while loading it.');
     expect(html).not.toMatch(/did not answer|could not be reached|offline/i);

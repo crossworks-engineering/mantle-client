@@ -71,7 +71,7 @@ export function inviteCreateErrorText(
     case 'no-email':
       return 'This contact has no email address. Enter the email the invite is for.';
     case 'contact-not-found':
-      return 'That contact is not in this brain any more.';
+      return 'That contact is not in this memory core any more.';
     // A former client login's email or contact (W8): plain words, never the
     // reason code (lib/login-refusals.ts).
     case 'email-was-client':

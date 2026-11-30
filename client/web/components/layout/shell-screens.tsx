@@ -111,7 +111,7 @@ export function ShellLoadingScreen({
  *  workspace did not load. */
 export const PROBE_FAILURE_TEXT: Record<ShellProbeFailure, string> = {
   offline: 'This device is offline. The workspace loads once the connection is back.',
-  unreachable: 'The brain could not be reached. Check the connection.',
+  unreachable: 'The memory core could not be reached. Check the connection.',
   error: 'Something went wrong while loading it.',
 };
 

@@ -372,7 +372,7 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
     try {
       const flushed = await saveDraft();
       if (!flushed) {
-        toast.error('Draft not saved — commit aborted (nothing was published)');
+        toast.error('Draft not saved, so nothing was published');
         return;
       }
       await apiSend(`/api/tables/${initial.id}/commit`, 'POST', {});
@@ -381,13 +381,13 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
       savedDocRef.current = docRef.current;
       setHasDraft(false);
       play('commit');
-      toast.success('Committed');
+      toast.success('Published');
       // Refresh the list summary (title/updatedAt) + the selected-table query.
       void queryClient.invalidateQueries({ queryKey: ['tables'] });
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) return;
       play(commitFailedSound(e instanceof ApiError ? e.status : null));
-      toast.error(e instanceof Error ? e.message : 'Commit failed');
+      toast.error(e instanceof Error ? e.message : 'Publish failed');
       return;
     } finally {
       setCommitting(false);
@@ -452,7 +452,7 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
         }
         const totalRows = (j.tabs ?? []).reduce((a, t) => a + t.rows, 0);
         toast.success(
-          `Imported ${totalRows.toLocaleString()} rows across ${j.sheets} tab${j.sheets === 1 ? '' : 's'}. Review, then Commit.`,
+          `Imported ${totalRows.toLocaleString()} rows across ${j.sheets} tab${j.sheets === 1 ? '' : 's'}. Review, then Publish.`,
         );
       } catch (e) {
         if (e instanceof ApiError && e.status === 401) return;
@@ -545,7 +545,7 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
               onClick={() => void commit()}
               disabled={(clipped ? !hasDraft : !dirty) || committing}
             >
-              <GitCommitHorizontal /> Commit
+              <GitCommitHorizontal /> Publish
             </Button>
           ) : null
         }
@@ -555,7 +555,7 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
             nodeId={initial.id}
             canShare={access.share}
             shares={initial}
-            hint="Others and link holders always see the last committed version, never your draft."
+            hint="Others and link holders always see the last published version, never your draft."
           />
         }
         tools={[

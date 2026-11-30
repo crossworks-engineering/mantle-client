@@ -41,7 +41,7 @@ describe('ContractBanner', () => {
     const html = renderToStaticMarkup(
       createElement(QueryClientProvider, { client, children: createElement(ContractBanner) }),
     );
-    expect(html).toContain('Brain too old for this interface');
+    expect(html).toContain('Memory core too old for this interface');
   });
 
   it('shows nothing when the contracts agree', () => {

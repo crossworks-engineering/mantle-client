@@ -32,7 +32,7 @@ describe('ChangelogLink', () => {
     expect(html).toContain('src="/brand/mantleos-icon.svg"');
     expect(html).not.toContain('>MantleOS Desktop');
     expect(html).toContain(`title="MantleOS Desktop ${VERSION_LABEL}`);
-    expect(html).toContain('Brain v9.8.7');
+    expect(html).toContain('Memory core v9.8.7');
   });
 
   it('shows this build alone before the brain answers', () => {
@@ -42,7 +42,7 @@ describe('ChangelogLink', () => {
     );
     expect(visibleText(html)).toBe(VERSION_LABEL);
     expect(html).not.toContain('lucide-arrow-right');
-    expect(html).toMatch(/Brain (…|unavailable)/);
+    expect(html).toMatch(/Memory core (…|unavailable)/);
   });
 
   it.each([[['settings']], [['users']]])(

@@ -104,7 +104,7 @@ const TABS: Tab[] = [
     href: '/debug/topics',
     label: 'Topics',
     icon: MessagesSquare,
-    description: 'Conversation topics the brain has clustered out of your turns.',
+    description: 'Conversation topics the memory core has clustered out of your turns.',
   },
   {
     href: '/debug/digests',
@@ -146,7 +146,7 @@ const TABS: Tab[] = [
     href: '/debug/integrity',
     label: 'Integrity',
     icon: ShieldCheck,
-    description: 'What lands in the brain as you add it, plus a corpus invariant scan.',
+    description: 'What lands in the memory core as you add it, plus a corpus invariant scan.',
   },
   {
     href: '/debug/tool-validation',

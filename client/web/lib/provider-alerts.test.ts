@@ -48,10 +48,12 @@ describe('provider alert words (the 2026-10-04 no-credits case)', () => {
 
   it('gives the fix by error code, and where', () => {
     expect(alertFix(outage())).toMatch(/Add credits to the OpenAI account/);
-    expect(alertFix(outage({ code: 'auth' }))).toMatch(/Check the API key in Settings, Keys/);
+    expect(alertFix(outage({ code: 'auth' }))).toMatch(
+      /Check the provider key in Settings, Provider keys/,
+    );
     expect(alertFix(outage({ code: 'model' }))).toMatch(/Pick a model/);
     expect(alertFix(outage({ code: 'workspace', provider: 'anthropic' }))).toBe(
-      'Add or check the Anthropic workspace id on the key in Settings, Keys.',
+      'Add or check the Anthropic workspace id on the key in Settings, Provider keys.',
     );
     expect(alertFix(outage({ code: 'server', permanent: false }))).toMatch(/retries by itself/);
     expect(alertHref(outage())).toBe('/settings/embedding');
@@ -85,7 +87,7 @@ describe('provider alert words (the 2026-10-04 no-credits case)', () => {
   });
 
   it('says when the brain tries again', () => {
-    expect(nextTryText(outage(), NOW)).toBe('The brain tries again in 20 min.');
+    expect(nextTryText(outage(), NOW)).toBe('The memory core tries again in 20 min.');
     expect(nextTryText(outage({ nextProbeAt: null }), NOW)).toBeNull();
   });
 });

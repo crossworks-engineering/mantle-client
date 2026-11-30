@@ -60,8 +60,8 @@ export function AvatarStyleControls() {
         Avatar style
       </h2>
       <p className="text-xs text-muted-foreground">
-        Every generated avatar in this brain — yours and each agent&rsquo;s — is drawn in one style;
-        the seed is what makes each one different. Pick the style below.
+        Every generated avatar in this memory core (yours and each agent&rsquo;s) is drawn in one
+        style; the seed is what makes each one different. Pick the style below.
       </p>
       <RadioGroup
         value={avatarTint}

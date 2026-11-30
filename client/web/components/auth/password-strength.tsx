@@ -24,7 +24,7 @@ export function PasswordStrength({
   if (!rule) {
     return (
       <p id={id} className="text-muted-foreground pt-1 text-xs">
-        Checking this brain&apos;s password rule.
+        Checking this memory core&apos;s password rule.
       </p>
     );
   }
@@ -72,7 +72,7 @@ export function PasswordStrength({
         {rule.commonList ? (
           <li className="text-muted-foreground flex items-start gap-1.5">
             <Circle className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-            <span>Not a common password (the brain checks this when you save)</span>
+            <span>Not a common password (the memory core checks this when you save)</span>
           </li>
         ) : null}
       </ul>

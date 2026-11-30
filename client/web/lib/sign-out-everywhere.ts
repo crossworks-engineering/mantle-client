@@ -59,7 +59,7 @@ async function send(path: string, method: 'POST' | 'PATCH', body: unknown) {
     );
     return everywhereOutcome(res.status, await res.json().catch(() => null));
   } catch {
-    return { kind: 'error', message: 'Could not reach the brain. Try again.' } as const;
+    return { kind: 'error', message: 'Could not reach the memory core. Try again.' } as const;
   }
 }
 

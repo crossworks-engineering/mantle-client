@@ -9,7 +9,7 @@ import { KeysClient } from './keys-client';
 export default async function KeysSettingsPage() {
   return (
     <>
-      <SetPageTitle title="API keys" />
+      <SetPageTitle title="Provider keys" />
       <KeysClient />
     </>
   );

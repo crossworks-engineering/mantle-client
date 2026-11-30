@@ -31,8 +31,8 @@ export function UnreadFilesView({ onOpen }: { onOpen: (f: FileRow) => void }) {
       <header className="border-b border-border px-6 py-3">
         <h2 className="text-sm font-medium">Not read</h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          Files whose content the brain could not read, or read in part. Their missing content is
-          not in search. Hover a badge for what to do.
+          Files whose content the memory core could not read, or read in part. Their missing content
+          is not in search. Hover a badge for what to do.
         </p>
       </header>
       <div className="flex-1 overflow-y-auto scrollbar-thin">

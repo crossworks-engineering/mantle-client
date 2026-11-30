@@ -38,7 +38,7 @@ export const SECTIONS: readonly SectionMeta[] = [
   },
   {
     id: 'brain',
-    title: 'Brain',
+    title: 'Memory core',
     icon: BrainCircuit,
     description: 'Capacity, nodes, facts and the memory index.',
   },
@@ -52,13 +52,13 @@ export const SECTIONS: readonly SectionMeta[] = [
     id: 'queues',
     title: 'Queues and workers',
     icon: ListChecks,
-    description: 'Background jobs, the brain processes and syncs.',
+    description: 'Background jobs, the memory core processes and syncs.',
   },
   {
     id: 'sidecars',
     title: 'Sidecars',
     icon: Layers,
-    description: 'Every container beside the brain, on or off.',
+    description: 'Every container beside the memory core, on or off.',
   },
   {
     id: 'providers',

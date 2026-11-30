@@ -188,9 +188,9 @@ function DocumentationView({ data }: { data: DocsData }) {
       <div className="flex gap-2.5 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
         <p>
-          Index markdown documentation into the brain so the assistant can answer questions about
-          how the system works. Indexing is opt-in per collection — enabling one reconciles it now
-          and keeps tracking edits; disabling removes its indexed docs.
+          Index markdown documentation into the memory core so the assistant can answer questions
+          about how the system works. Indexing is opt-in per collection: enabling one reconciles it
+          now and keeps tracking edits; disabling removes its indexed docs.
         </p>
       </div>
 
@@ -203,8 +203,8 @@ function DocumentationView({ data }: { data: DocsData }) {
                 : `Disable “${confirm?.kind === 'one' ? confirm.label : ''}”?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the indexed documentation from the brain (the markdown files on disk are
-              untouched). You can re-enable to re-index at any time.
+              This removes the indexed documentation from the memory core (the markdown files on
+              disk are untouched). You can re-enable to re-index at any time.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

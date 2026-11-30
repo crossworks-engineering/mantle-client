@@ -62,14 +62,16 @@ function OneAlert({ alert, showLink }: { alert: ProviderAlert; showLink: boolean
     setAsking(true);
     try {
       await apiSend(RECOVER_PATH, 'POST', {});
-      toast.info('The brain tries again now. This notice goes away when it works.');
+      toast.info('The memory core tries again now. This notice goes away when it works.');
       // The brain probes within seconds; refresh so the card follows.
       setTimeout(
         () => void queryClient.invalidateQueries({ queryKey: PROVIDER_ALERTS_KEY }),
         15_000,
       );
     } catch (err) {
-      toast.error(`Could not ask the brain: ${err instanceof Error ? err.message : String(err)}`);
+      toast.error(
+        `Could not ask the memory core: ${err instanceof Error ? err.message : String(err)}`,
+      );
     } finally {
       setAsking(false);
     }

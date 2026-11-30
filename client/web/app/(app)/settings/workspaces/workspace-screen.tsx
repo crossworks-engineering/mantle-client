@@ -163,12 +163,12 @@ export function WorkspaceScreen({
                 Moderators change the workspace and its items.
               </p>
               {ws.isAdmin ? (
-                <p>The users of Admin manage the brain: settings, users and workspaces.</p>
+                <p>The users of Admin manage the memory core: settings, users and workspaces.</p>
               ) : null}
               {isSystemWorkspace(ws) ? (
                 <p>
-                  The users of System are Admin users who also manage the brain&apos;s settings,
-                  assistants, connectors and keys.
+                  The users of System are Admin users who also manage the memory core&apos;s
+                  settings, assistants, connectors and keys.
                 </p>
               ) : null}
             </HeaderInfoButton>

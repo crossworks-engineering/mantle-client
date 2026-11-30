@@ -133,15 +133,15 @@ export function alertFix(a: ProviderAlert): string {
     case 'quota':
       return `Add credits to the ${providerName(a.provider)} account, or switch provider in ${where}. A backup route keeps it working next time.`;
     case 'auth':
-      return `Check the API key in Settings, Keys, or switch provider in ${where}.`;
+      return `Check the provider key in Settings, Provider keys, or switch provider in ${where}.`;
     case 'no_key':
-      return `Add an API key in Settings, Keys, or switch provider in ${where}.`;
+      return `Add a provider key in Settings, Provider keys, or switch provider in ${where}.`;
     case 'model':
       return `Pick a model the provider offers in ${where}.`;
     case 'workspace':
-      return 'Add or check the Anthropic workspace id on the key in Settings, Keys.';
+      return 'Add or check the Anthropic workspace id on the key in Settings, Provider keys.';
     default:
-      return `The brain retries by itself. If it lasts, switch provider or add a backup route in ${where}.`;
+      return `The memory core retries by itself. If it lasts, switch provider or add a backup route in ${where}.`;
   }
 }
 
@@ -151,12 +151,12 @@ function deciderFix(a: ProviderAlert): string {
   const test = 'Then press Test on the decider worker in Settings, AI workers.';
   switch (a.code) {
     case 'privacy_route':
-      return `Choose another decider model, or lower its privacy level (untick "Request zero data retention"). The brain never lowers it by itself. ${test}`;
+      return `Choose another decider model, or lower its privacy level (untick "Request zero data retention"). The memory core never lowers it by itself. ${test}`;
     case 'quota':
       return `Add credits to the ${providerName(a.provider)} account. ${test}`;
     case 'auth':
     case 'no_key':
-      return `Check the API key in Settings, Keys. ${test}`;
+      return `Check the provider key in Settings, Provider keys. ${test}`;
     case 'model':
     case 'answer':
     case 'cut':
@@ -178,8 +178,8 @@ export function nextTryText(a: ProviderAlert, now: Date = new Date()): string | 
   if (!a.nextProbeAt) return null;
   const ms = Date.parse(a.nextProbeAt) - now.getTime();
   if (!Number.isFinite(ms)) return null;
-  if (ms <= 60_000) return 'The brain tries again within a minute.';
-  return `The brain tries again in ${Math.round(ms / 60_000)} min.`;
+  if (ms <= 60_000) return 'The memory core tries again within a minute.';
+  return `The memory core tries again in ${Math.round(ms / 60_000)} min.`;
 }
 
 function providerName(p: string | null): string {

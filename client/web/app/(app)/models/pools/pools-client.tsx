@@ -73,7 +73,7 @@ export function PoolsClient({ initialPool }: { initialPool: string }) {
     return (
       <p className="p-6 text-sm text-muted-foreground">
         Couldn’t load pools{q.error instanceof Error ? ` — ${q.error.message}` : ''}. This needs a
-        brain running v0.232.42+.
+        memory core running v0.232.42+.
       </p>
     );
   }

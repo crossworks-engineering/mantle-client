@@ -20,7 +20,7 @@ import { hasArea, shellAreasOf } from './workspaces';
 export const SECRETS_HREF = '/secrets';
 
 /** What the screen says when the brain refuses this login a secret (a 403). */
-export const SECRETS_REFUSED_TEXT = 'You have no access to secrets on this brain.';
+export const SECRETS_REFUSED_TEXT = 'You have no access to secrets on this memory core.';
 
 /** What the detail pane says when the brain answers that a secret is not
  *  there: deleted, or no longer shared with the login. */

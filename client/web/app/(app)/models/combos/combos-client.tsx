@@ -77,7 +77,7 @@ export function CombosClient({ initialCombo }: { initialCombo: string }) {
     return (
       <p className="p-6 text-sm text-muted-foreground">
         Couldn’t load combinations{q.error instanceof Error ? ` — ${q.error.message}` : ''}. This
-        needs a brain running v0.232.51+.
+        needs a memory core running v0.232.51+.
       </p>
     );
   }

@@ -580,8 +580,8 @@ function ContactForm({ contact }: { contact: ContactRow }) {
               aria-describedby="description-description"
             />
             <FieldDescription id="description-description">
-              The brain indexes this — facts and entities land on this contact&apos;s identity, so
-              Saskia can later answer &quot;who supplies aluminium profiles?&quot;.
+              The memory core indexes this: facts and entities land on this contact&apos;s identity,
+              so Saskia can later answer &quot;who supplies aluminium profiles?&quot;.
             </FieldDescription>
           </Field>
 

@@ -96,12 +96,12 @@ export function DraftPill({
   saving: boolean;
   dirty: boolean;
 }) {
-  if (committing) return <HeaderPill>committing…</HeaderPill>;
+  if (committing) return <HeaderPill>publishing…</HeaderPill>;
   if (saving) return <HeaderPill>saving…</HeaderPill>;
   if (dirty) {
     return (
-      <HeaderPill title="Edits saved as a draft: Commit publishes them">uncommitted</HeaderPill>
+      <HeaderPill title="Edits saved as a draft: Publish makes them live">unpublished</HeaderPill>
     );
   }
-  return <HeaderPill>committed</HeaderPill>;
+  return <HeaderPill>published</HeaderPill>;
 }

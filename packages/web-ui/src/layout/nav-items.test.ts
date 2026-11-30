@@ -86,15 +86,15 @@ describe('nav items this client adds before the shared list names them', () => {
     expect(matchNavItem('/settings/services')?.name).toBe('Services');
   });
 
-  it('Settings > API access is in the Settings group, once, right after MCP', () => {
+  it('Settings > Access keys is in the Settings group, once, right after MCP', () => {
     const settings = NAV_GROUPS.find((g) => g.label === 'Settings')!;
     const list = settings.items.map((i) => i.href);
     expect(list.filter((h) => h === '/settings/api-access')).toHaveLength(1);
     expect(list[list.indexOf('/settings/mcp') + 1]).toBe('/settings/api-access');
-    expect(matchNavItem('/settings/api-access')?.name).toBe('API access');
+    expect(matchNavItem('/settings/api-access')?.name).toBe('Access keys');
   });
 
-  it('Settings > Telegram is in the Settings group, once, right after API access (W7d)', () => {
+  it('Settings > Telegram is in the Settings group, once, right after Access keys (W7d)', () => {
     const settings = NAV_GROUPS.find((g) => g.label === 'Settings')!;
     const list = settings.items.map((i) => i.href);
     expect(list.filter((h) => h === '/settings/telegram')).toHaveLength(1);
@@ -161,17 +161,17 @@ describe('the Admin group (owner, 2026-11-09)', () => {
     const cc = NAV_GROUPS.find((g) => g.label === 'Control Center')!;
     expect(cc.items.map((i) => i.name)).toEqual([
       'Overview',
-      'Linked boxes',
+      'Linked memory cores',
       'Fleet status',
       'Fleet users',
       'Fleet matrix',
       'Bans',
-      'Provider keys',
-      'Key status',
+      'Send provider keys',
+      'Provider key status',
       'Fleet sign-in',
       'Agent models',
       'Pool entry',
-      'Worker groups',
+      'Send worker groups',
       'Update notice',
       'Broadcast',
       'Fleet changes',
@@ -183,8 +183,8 @@ describe('the Admin group (owner, 2026-11-09)', () => {
     expect(matchNavItem('/admin/fleet/matrix')?.name).toBe('Fleet matrix');
     expect(matchNavItem('/admin/fleet/users')?.name).toBe('Fleet users');
     expect(matchNavItem('/admin/fleet/status')?.name).toBe('Fleet status');
-    expect(matchNavItem('/admin/fleet/key-status')?.name).toBe('Key status');
-    expect(matchNavItem('/admin/fleet/keys')?.name).toBe('Provider keys');
+    expect(matchNavItem('/admin/fleet/key-status')?.name).toBe('Provider key status');
+    expect(matchNavItem('/admin/fleet/keys')?.name).toBe('Send provider keys');
   });
 
   it('Settings no longer holds Company sign-in', () => {

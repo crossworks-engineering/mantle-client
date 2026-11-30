@@ -175,7 +175,7 @@ export function PeerToolAccess({
         title="Tools (MCP)"
         description={
           <>
-            Lets {peerName} call this brain&apos;s tools as one login, with exactly that
+            Lets {peerName} call this memory core&apos;s tools as one login, with exactly that
             login&apos;s rights. Needs Remote MCP on (Settings, MCP).
           </>
         }
@@ -235,8 +235,8 @@ export function PeerToolAccess({
       {bound && access.writeEnabled && logins.asOwner ? (
         <p className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive-ink">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" />
-          {peerName} can now change this brain as you. Turn this on only for a brain you own and
-          trust.
+          {peerName} can now change this memory core as you. Turn this on only for a memory core you
+          own and trust.
         </p>
       ) : null}
 
@@ -253,9 +253,9 @@ export function PeerToolAccess({
           <AlertDialogHeader>
             <AlertDialogTitle>Let {peerName} act as the owner?</AlertDialogTitle>
             <AlertDialogDescription>
-              This brain makes a new token for {peerName}, and the token they have now stops working
-              at once. Copy the new one here and send it to their owner. {peerName} can then call
-              this brain&apos;s tools as you.
+              This memory core makes a new token for {peerName}, and the token they have now stops
+              working at once. Copy the new one here and send it to their owner. {peerName} can then
+              call this memory core&apos;s tools as you.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

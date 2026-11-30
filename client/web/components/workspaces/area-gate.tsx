@@ -6,7 +6,7 @@ import { mayOpenPath } from '@/lib/workspaces';
 import { useShellWorkspaces } from './use-shell-workspaces';
 
 /** What a screen the login may not manage says instead of itself. */
-export const AREA_REFUSED_TEXT = 'You cannot manage this part of the brain.';
+export const AREA_REFUSED_TEXT = 'You cannot manage this part of the memory core.';
 
 /**
  * Keeps a settings screen closed to a login without its area (plan 1.4,
