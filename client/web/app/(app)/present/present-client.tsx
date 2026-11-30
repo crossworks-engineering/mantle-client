@@ -98,6 +98,8 @@ export function PresentClient() {
         detailFills
         // Maximise collapses the folders (the list stays mounted).
         listCollapsed={zen}
+        itemOpen={!!address.id}
+        onBack={address.close}
         list={
           <aside className="flex h-full flex-col bg-muted/20">
             <ItemTree

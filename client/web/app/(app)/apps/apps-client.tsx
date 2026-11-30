@@ -207,6 +207,8 @@ export function AppsClient() {
         // box, scroll position and page survive the round trip (see the prop's
         // note in master-detail.tsx).
         listCollapsed={zen}
+        itemOpen={!!address.id}
+        onBack={address.close}
         list={
           <div className="flex h-full min-h-0 flex-col">
             <div className="flex min-h-0 flex-1 flex-col">

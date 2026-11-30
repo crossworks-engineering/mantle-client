@@ -124,6 +124,8 @@ export function ChatsClient() {
       id="chats"
       detailFills
       listCollapsed={zen}
+      itemOpen={!!address.id}
+      onBack={address.close}
       defaultListSize="380px"
       list={list}
       detail={

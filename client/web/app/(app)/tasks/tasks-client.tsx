@@ -580,6 +580,11 @@ export function TasksClient() {
     <MasterDetail
       id="tasks"
       listCollapsed={zen}
+      itemOpen={!!address.id || sel?.mode === 'create'}
+      onBack={() => {
+        setSel(null);
+        address.close();
+      }}
       list={
         showTree ? (
           <aside className="flex h-full flex-col bg-muted/20">

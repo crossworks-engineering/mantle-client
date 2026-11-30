@@ -331,6 +331,11 @@ export function FormulasClient() {
         id="formulas"
         defaultListSize="360px"
         listCollapsed={zen}
+        itemOpen={!!address.id || editor?.mode === 'new'}
+        onBack={() => {
+          setEditor(null);
+          address.close();
+        }}
         list={
           showTree ? (
             // No private formulas, and delete lives in the detail pane: the

@@ -496,7 +496,14 @@ export function JournalClient() {
 
   return (
     <>
-      <MasterDetail id="journal" listCollapsed={zen} list={listPane} detail={detailPane} />
+      <MasterDetail
+        id="journal"
+        listCollapsed={zen}
+        itemOpen={!!address.id}
+        onBack={address.close}
+        list={listPane}
+        detail={detailPane}
+      />
 
       {/* Discard-unsaved-changes guard */}
       <AlertDialog open={discard !== null} onOpenChange={(o) => !o && setDiscard(null)}>

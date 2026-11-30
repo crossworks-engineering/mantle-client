@@ -4,15 +4,19 @@ import { useEffect, useRef } from 'react';
 import { useDefaultLayout, type PanelImperativeHandle } from 'react-resizable-panels';
 
 import { cn } from '../lib/utils';
-import useMediaQuery from '../hooks/use-media-query';
+import { useBoxNarrow } from '../hooks/use-box-narrow';
+import { PaneBackContext } from './pane-back';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable';
 
 const LIST = 'list';
 const DETAIL = 'detail';
 const SPACER = 'spacer';
 
-/** Tailwind's `md`, the breakpoint the master-detail scaffold has always used. */
-const DESKTOP = '(min-width: 768px)';
+/** A size prop in px ('260px' is 260); anything else (a percent) counts as `fallback`. */
+function pxOf(size: string | undefined, fallback: number): number {
+  const m = /^(\d+(?:\.\d+)?)px$/.exec(size?.trim() ?? '');
+  return m ? Number(m[1]) : fallback;
+}
 
 /**
  * What `useDefaultLayout` reads on the SERVER.
@@ -52,8 +56,13 @@ const NO_STORAGE = { getItem: () => null, setItem: () => {} };
  * `detailFills` each drop it, for a screen where one side should take the
  * slack instead.
  *
- * Below `md` there is no divider and no spacer: the panes stack, exactly as the
- * grid did.
+ * The layout follows the room the scaffold GETS, not the window (T7): with the
+ * nav, Activity and a docked assistant open, a wide window can leave it less
+ * than the two panes' least widths. Below that sum there is no divider and no
+ * spacer. A screen that says whether an item is open (`itemOpen`) then shows
+ * one pane at a time: the list, then the item with a back link in its header
+ * (`onBack`), as a phone does it. Any other screen stacks the list above the
+ * item, as the grid did.
  *
  * `listCollapsed` drives the list column to zero width WITHOUT unmounting it —
  * what focus mode needs. The list keeps its search text, scroll position and
@@ -75,6 +84,8 @@ export function MasterDetail({
   detailFills = false,
   detailFirst = false,
   listCollapsed,
+  itemOpen,
+  onBack,
   className,
 }: {
   /** Persistence key. Unique per screen — two screens sharing one would share a width. */
@@ -132,9 +143,26 @@ export function MasterDetail({
    * behaviour exactly: the drag stops at `minListSize`.
    */
   listCollapsed?: boolean;
+  /**
+   * An item is open in the detail pane. Given, a box too narrow for both
+   * panes shows one at a time: the list while this is false, the item while
+   * it is true. Not given, the narrow box stacks them.
+   */
+  itemOpen?: boolean;
+  /** From the open item back to the list, in the one-pane layout (the item
+   *  header's back link). */
+  onBack?: () => void;
   className?: string;
 }) {
-  const isDesktop = useMediaQuery(DESKTOP);
+  // Side by side only while both panes get their least width. Measured on
+  // the scaffold's own box before the first paint (a layout effect), so the
+  // shape is right at once. null until then: the grid below, which is
+  // responsive on its own.
+  const need =
+    (listCollapsed ? 0 : listFills ? 320 : pxOf(minListSize, 260)) +
+    (detailFills ? 360 : pxOf(minDetailSize, 420));
+  const [setBox, narrow] = useBoxNarrow(need);
+  const isDesktop = narrow === null ? null : !narrow;
 
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
     id: `master-detail:${id}`,
@@ -171,11 +199,57 @@ export function MasterDetail({
     // screen, the rail offering to show a list that was never hidden.
   }, [collapsible, listCollapsed, isDesktop]);
 
-  // `isDesktop` is null until the first effect runs. Falling back to the CSS
-  // grid rather than to the stacked layout matters: the grid is responsive on
-  // its own, so a desktop load shows the right shape immediately instead of
-  // flashing a stacked list before the panels take over.
+  // In the one-pane layout the open item's header leads back to the list.
+  const paneBack = narrow && itemOpen !== undefined ? (onBack ?? null) : null;
+  const detailBody = <PaneBackContext.Provider value={paneBack}>{detail}</PaneBackContext.Provider>;
+
+  if (narrow && itemOpen !== undefined) {
+    // One pane at a time, the other `hidden`, not unmounted: the list keeps
+    // its search, scroll and page while the item is open.
+    return (
+      <div ref={setBox} className={cn('h-full min-h-0', className)} data-layout="one-pane">
+        <div
+          data-pane="list"
+          className={cn('flex h-full min-h-0 flex-col overflow-hidden', itemOpen && 'hidden')}
+        >
+          {list}
+        </div>
+        <div
+          data-pane="detail"
+          className={cn(
+            'relative h-full min-h-0 overflow-y-auto scrollbar-thin',
+            !itemOpen && 'hidden',
+          )}
+        >
+          {detailBody}
+        </div>
+      </div>
+    );
+  }
+
+  if (narrow) {
+    // Stacked: the list above the item, the page scrolling both.
+    return (
+      <div ref={setBox} className={className} data-layout="stacked">
+        <div
+          data-pane="list"
+          className={cn('flex flex-col border-b border-border', listCollapsed && 'hidden')}
+        >
+          {list}
+        </div>
+        <div data-pane="detail" className="relative">
+          {detailBody}
+        </div>
+      </div>
+    );
+  }
+
   if (!isDesktop) {
+    // Not measured yet (`isDesktop` is null until the layout effect runs).
+    // `isDesktop` is null until the first effect runs. Falling back to the CSS
+    // grid rather than to the stacked layout matters: the grid is responsive on
+    // its own, so a desktop load shows the right shape immediately instead of
+    // flashing a stacked list before the panels take over.
     // `hidden`, not unmounted — same contract as the collapsed panel above.
     const listCell = (
       <div
@@ -189,11 +263,12 @@ export function MasterDetail({
     );
     const detailCell = (
       <div className="relative md:h-full md:min-h-0 md:overflow-y-auto md:scrollbar-thin">
-        {detail}
+        {detailBody}
       </div>
     );
     return (
       <div
+        ref={setBox}
         className={cn('md:grid md:h-full md:overflow-hidden', className)}
         style={{
           gridTemplateColumns: listCollapsed
@@ -244,12 +319,13 @@ export function MasterDetail({
       // comes back.
       maxSize={detailFills || listCollapsed ? undefined : maxDetailSize}
     >
-      <div className="relative h-full min-h-0 overflow-y-auto scrollbar-thin">{detail}</div>
+      <div className="relative h-full min-h-0 overflow-y-auto scrollbar-thin">{detailBody}</div>
     </ResizablePanel>
   );
 
   return (
     <ResizablePanelGroup
+      elementRef={setBox}
       orientation="horizontal"
       id={`master-detail:${id}`}
       defaultLayout={defaultLayout}

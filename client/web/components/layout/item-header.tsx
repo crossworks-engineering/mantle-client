@@ -36,6 +36,7 @@ import { cn } from '@mantle/web-ui/lib/utils';
 import { FocusToggle } from './focus-toggle';
 import { useHeaderOverflow } from './header-overflow';
 import { useZenMode } from './zen-mode';
+import { usePaneBack } from '@mantle/web-ui/ui/pane-back';
 
 /** How long a closing menu takes to hand focus back to its trigger: a
  *  popover opened before that would take the focus move as a click outside
@@ -225,6 +226,11 @@ export function ItemHeader({
   'data-agent-risk'?: 'person';
 }) {
   const { zen, toggle } = useZenMode();
+  // In a narrow box's one-pane layout (MasterDetail `itemOpen`) the header
+  // leads back to the list, and Focus has nothing to hide: the list is
+  // already off screen.
+  const paneBack = usePaneBack();
+  const showFocus = focus && !paneBack;
   const rowRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const fixedRef = useRef<HTMLDivElement>(null);
@@ -328,7 +334,7 @@ export function ItemHeader({
             } as MoreEntry,
           ]
         : []),
-      ...(focus
+      ...(showFocus
         ? [
             {
               kind: 'action',
@@ -367,20 +373,36 @@ export function ItemHeader({
         sticky && 'sticky top-0 z-10 bg-background/60 backdrop-blur',
       )}
     >
-      {zen && section ? (
+      {(zen && section) || paneBack ? (
         <div ref={leadRef} className="flex shrink-0 items-center gap-3">
-          <Button
-            variant="outline"
-            size="sm"
-            className="-ml-1 pl-1.5"
-            onClick={toggle}
-            aria-label={`Back to ${section} (Esc)`}
-            title="Show the folders again (Esc)"
-            data-testid="item-header-back"
-          >
-            <ChevronLeft />
-            {section}
-          </Button>
+          {zen && section ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="-ml-1 pl-1.5"
+              onClick={toggle}
+              aria-label={`Back to ${section} (Esc)`}
+              title="Show the folders again (Esc)"
+              data-testid="item-header-back"
+            >
+              <ChevronLeft />
+              {section}
+            </Button>
+          ) : (
+            // The one-pane layout's way back: an icon, so the title keeps
+            // its room on a phone.
+            <Button
+              variant="outline"
+              size="icon"
+              className="-ml-1"
+              onClick={paneBack ?? undefined}
+              aria-label={`Back to ${section ?? 'the list'}`}
+              title={`Back to ${section ?? 'the list'}`}
+              data-testid="item-header-back"
+            >
+              <ChevronLeft />
+            </Button>
+          )}
           <span aria-hidden className="h-5 w-px bg-border" />
           {lead}
         </div>
@@ -435,7 +457,7 @@ export function ItemHeader({
                 </HeaderInfoButton>
               </span>
             ) : null}
-            {focus ? (
+            {showFocus ? (
               <span data-slot="focus">
                 <FocusToggle />
               </span>

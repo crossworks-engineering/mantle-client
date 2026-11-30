@@ -42,7 +42,10 @@ test.describe('field primitives', () => {
       const input = ownerPage.getByRole('textbox', { name: 'Search tasks' });
       await ownerPage.getByRole('button', { name: 'Edit task', exact: true }).click();
       const textarea = ownerPage.getByPlaceholder(/Anything to remember about this task/);
-      await expect(input).toBeVisible();
+      // On a phone the open task shows alone (one pane, T7); the list's search
+      // box stays mounted behind it, so its computed size is still the one a
+      // phone shows once the person goes back to the list.
+      await expect(input).toBeAttached();
       await expect(textarea).toBeVisible();
 
       const sizeOf = (locator: typeof input) =>

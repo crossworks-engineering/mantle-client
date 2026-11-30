@@ -319,13 +319,16 @@ test.describe('apps', () => {
     }
   });
 
-  test('phone width stacks the tree over the app', async ({ ownerApi, ownerPage }) => {
+  test('phone width shows the app alone, with a way back to the tree', async ({
+    ownerApi,
+    ownerPage,
+  }) => {
     await withApp(ownerApi, async (app) => {
       await ownerPage.setViewportSize({ width: 390, height: 844 });
       await ownerPage.goto(`/apps?id=${app.id}`);
-      // Stacked below `md`: no panels (and no list test id), the tree first.
-      await expect(ownerPage.getByRole('textbox', { name: 'Search apps' })).toBeVisible();
+      // One pane at a time in a narrow box (T7): the open app, no panels.
       await expect(ownerPage.getByRole('heading', { name: app.title })).toBeVisible();
+      await expect(ownerPage.getByRole('textbox', { name: 'Search apps' })).toBeHidden();
       // The running app gets real height, not the iframe's intrinsic 150px.
       const pane = ownerPage.getByTestId('app-preview-run');
       await expect.poll(async () => (await pane.boundingBox())?.height ?? 0).toBeGreaterThan(400);
@@ -335,6 +338,10 @@ test.describe('apps', () => {
       );
       expect(overflow).toBeLessThanOrEqual(1);
       await ownerPage.screenshot({ path: `${ARTIFACTS_DIR}apps-phone.png` });
+      // The header's back link leads to the tree.
+      await ownerPage.getByTestId('item-header-back').click();
+      await expect(ownerPage.getByRole('textbox', { name: 'Search apps' })).toBeVisible();
+      await expect(ownerPage.getByRole('heading', { name: app.title })).toBeHidden();
     });
   });
   test('Open after picking an app in /apps opens its own screen (no crash)', async ({

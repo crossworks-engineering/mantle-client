@@ -227,6 +227,8 @@ export function PagesClient() {
         // box, scroll position and page survive the round trip — see the prop's
         // note in master-detail.tsx.
         listCollapsed={zen}
+        itemOpen={!!routeId}
+        onBack={() => router.push('/pages')}
         list={
           <aside className="flex h-full flex-col bg-muted/20">
             <ItemTree

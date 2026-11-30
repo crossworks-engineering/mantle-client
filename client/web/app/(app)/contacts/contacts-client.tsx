@@ -168,6 +168,8 @@ export function ContactsClient() {
     <MasterDetail
       id="contacts"
       listCollapsed={zen}
+      itemOpen={!!address.id}
+      onBack={address.close}
       list={
         showTree ? (
           <aside className="flex h-full flex-col bg-muted/20">
