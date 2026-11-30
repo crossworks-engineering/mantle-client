@@ -35,7 +35,6 @@ describe('callEventOf', () => {
       }),
     ).toEqual({ type: 'call_ended', callId: 'c', seconds: 61, participants: 2 });
     expect(callEventOf({ authorKind: 'system', event: null })).toBeNull();
-    expect(callEventOf({ authorKind: 'system', event: undefined })).toBeNull();
     expect(callEventOf({ authorKind: 'login', event: started.event })).toBeNull();
     expect(
       callEventOf({ authorKind: 'system', event: { type: 'later', callId: 'x' } as never }),

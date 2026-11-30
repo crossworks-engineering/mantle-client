@@ -127,45 +127,6 @@ describe('previewLine', () => {
     const r = row({ preview: { authorName: 'Ann Lee', text: 'a\n\n b', authorKind: 'login' } });
     expect(previewLine(r, 'me')?.text).toBe('a b');
   });
-
-  it('names who sent a line through a credential, and through what', () => {
-    const viaAnn = {
-      authorName: 'Ann Lee',
-      text: 'Done',
-      authorKind: 'login' as const,
-      via: 'Claude Code',
-    };
-    expect(previewLine(row({ preview: viaAnn }), 'me')?.text).toBe('Ann via Claude Code: Done');
-    expect(previewLine(row({ kind: 'group', preview: viaAnn }), 'me')?.text).toBe(
-      'Ann via Claude Code: Done',
-    );
-    const mine = row({
-      kind: 'group',
-      preview: { authorName: 'Jo Me', text: 'Ok', authorKind: 'login', via: 'My key' },
-    });
-    expect(previewLine(mine, 'me')).toEqual({ mine: true, text: 'You via My key: Ok' });
-    expect(previewLine(row({ ...mine, kind: 'direct' }), 'me')?.text).toBe('You via My key: Ok');
-    const nameless = row({
-      preview: { authorName: null, text: 'Hi', authorKind: 'login', via: 'Peer' },
-    });
-    expect(previewLine(nameless, 'me')?.text).toBe('Someone via Peer: Hi');
-  });
-
-  it('shows no "via" for a browser session or a system line', () => {
-    const none = row({
-      preview: { authorName: 'Ann Lee', text: 'Hi', authorKind: 'login', via: null },
-    });
-    expect(previewLine(none, 'me')?.text).toBe('Hi');
-    const blank = row({
-      preview: { authorName: 'Ann Lee', text: 'Hi', authorKind: 'login', via: '  ' },
-    });
-    expect(previewLine(blank, 'me')?.text).toBe('Hi');
-    const sys = row({
-      kind: 'group',
-      preview: { authorName: null, text: 'Ann added Bo', authorKind: 'system', via: 'Claude Code' },
-    });
-    expect(previewLine(sys, 'me')?.text).toBe('Ann added Bo');
-  });
 });
 
 describe('rowMatches', () => {

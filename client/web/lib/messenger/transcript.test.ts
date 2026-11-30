@@ -43,6 +43,7 @@ function msg(seq: number, over: Partial<MessengerMessage> = {}): MessengerMessag
     replyToSeq: null,
     clientMsgId: null,
     status: 'complete',
+    event: null,
     editedAt: null,
     deletedAt: null,
     createdAt: new Date(2026, 9, 27, 10, 0, seq).toISOString(),

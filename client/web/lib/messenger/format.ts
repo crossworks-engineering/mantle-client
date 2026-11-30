@@ -120,17 +120,11 @@ export function previewLine(
   const me = myName(row.participants, myLoginId);
   const mine = p.authorKind === 'login' && !!me && p.authorName === me;
   const text = p.text === '' ? 'This message was deleted' : p.text.replace(/\s+/g, ' ').trim();
-  const via = p.authorKind === 'system' ? null : viaLabel(p.via);
   if (row.kind === 'group') {
-    if (mine) return { mine, text: `${authorVia('You', via)}: ${text}` };
+    if (mine) return { mine, text: `You: ${text}` };
     if (p.authorName && p.authorKind !== 'system') {
-      return { mine, text: `${authorVia(firstName(p.authorName), via)}: ${text}` };
+      return { mine, text: `${firstName(p.authorName)}: ${text}` };
     }
-  } else if (via) {
-    // A direct chat names nobody, except on a line sent through a
-    // credential: who, and through what, is the point of the mark.
-    const who = mine ? 'You' : firstName(p.authorName ?? 'Someone');
-    return { mine, text: `${authorVia(who, via)}: ${text}` };
   }
   return { mine, text };
 }
