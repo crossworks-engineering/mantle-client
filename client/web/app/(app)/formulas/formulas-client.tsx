@@ -200,9 +200,13 @@ export function FormulasClient() {
     // The templates are YAML because that is how a spec is authored; parse once
     // here so the editor only ever deals in the draft object. The parser loads
     // at the first template, not with the screen.
+    const YAML = await import('yaml').catch(() => null);
+    if (!YAML) {
+      toast.error('Could not load the template. Try again.');
+      return;
+    }
     let spec: Draft = {};
     try {
-      const YAML = await import('yaml');
       const parsed = YAML.parse(yaml);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) spec = parsed as Draft;
     } catch {
