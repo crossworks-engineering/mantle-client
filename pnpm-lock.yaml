@@ -5,10 +5,10 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@mantle/client-types': npm:@crossworks/client-types@0.712.38
-  '@mantle/content-core': npm:@crossworks/content-core@0.712.38
-  '@mantle/voice-client': npm:@crossworks/voice-client@0.712.38
-  '@mantle/share-ui': npm:@crossworks/share-ui@0.712.38
+  '@mantle/client-types': npm:@crossworks/client-types@0.712.58
+  '@mantle/content-core': npm:@crossworks/content-core@0.712.58
+  '@mantle/voice-client': npm:@crossworks/voice-client@0.712.58
+  '@mantle/share-ui': npm:@crossworks/share-ui@0.712.58
   '@excalidraw/mermaid-to-excalidraw': link:./stubs/mermaid-to-excalidraw
   nanoid@3: 3.3.18
   source-map-js: 1.2.2
@@ -82,17 +82,17 @@ importers:
         specifier: 0.18.1
         version: 0.18.1(patch_hash=815df0f398065739250d0663c070262a21b4676b1b93097ddc460616ad09228b)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(immer@11.1.18)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantle/client-types':
-        specifier: npm:@crossworks/client-types@0.712.38
-        version: '@crossworks/client-types@0.712.38'
+        specifier: npm:@crossworks/client-types@0.712.58
+        version: '@crossworks/client-types@0.712.58'
       '@mantle/content-core':
-        specifier: npm:@crossworks/content-core@0.712.38
-        version: '@crossworks/content-core@0.712.38'
+        specifier: npm:@crossworks/content-core@0.712.58
+        version: '@crossworks/content-core@0.712.58'
       '@mantle/share-ui':
-        specifier: npm:@crossworks/share-ui@0.712.38
-        version: '@crossworks/share-ui@0.712.38(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)'
+        specifier: npm:@crossworks/share-ui@0.712.58
+        version: '@crossworks/share-ui@0.712.58(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)'
       '@mantle/voice-client':
-        specifier: npm:@crossworks/voice-client@0.712.38
-        version: '@crossworks/voice-client@0.712.38'
+        specifier: npm:@crossworks/voice-client@0.712.58
+        version: '@crossworks/voice-client@0.712.58'
       '@mantle/web-ui':
         specifier: workspace:*
         version: link:../../packages/web-ui
@@ -266,8 +266,8 @@ importers:
   e2e:
     devDependencies:
       '@mantle/client-types':
-        specifier: npm:@crossworks/client-types@0.712.38
-        version: '@crossworks/client-types@0.712.38'
+        specifier: npm:@crossworks/client-types@0.712.58
+        version: '@crossworks/client-types@0.712.58'
       '@playwright/test':
         specifier: ^1.64.1
         version: 1.65.1
@@ -284,11 +284,11 @@ importers:
         specifier: ^10.7.0
         version: 10.7.0
       '@mantle/client-types':
-        specifier: npm:@crossworks/client-types@0.712.38
-        version: '@crossworks/client-types@0.712.38'
+        specifier: npm:@crossworks/client-types@0.712.58
+        version: '@crossworks/client-types@0.712.58'
       '@mantle/share-ui':
-        specifier: npm:@crossworks/share-ui@0.712.38
-        version: '@crossworks/share-ui@0.712.38(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)'
+        specifier: npm:@crossworks/share-ui@0.712.58
+        version: '@crossworks/share-ui@0.712.58(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)'
       '@radix-ui/react-alert-dialog':
         specifier: ^1.2.1
         version: 1.2.1(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -500,20 +500,20 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@crossworks/client-types@0.712.38':
-    resolution: {integrity: sha512-Pnj/mY9plEyj1ZVvtqpkgOIinu3fXY9vn6IvPJI2W/Y2rjGVBYU2l9hDkHXpKOTR/E1M7VF1Hfeyt+bAqMbYiw==}
+  '@crossworks/client-types@0.712.58':
+    resolution: {integrity: sha512-oZZrYPuuhewdx7+Ibrr+GPGOV60wA5PDsBRwrBYztpzKBgMfNGbN+hQ9lsQT8pyg2aR9+4/vM7bvt8JehT7iPg==}
 
-  '@crossworks/content-core@0.712.38':
-    resolution: {integrity: sha512-MGnjYyZiR+Nr0OA7TGrTC9IumvbL6cjp5Ftom5Jy+M04DwZf2AIZzr67Fxs81sUtAq5aO96cVe/KVzy9cuyT/Q==}
+  '@crossworks/content-core@0.712.58':
+    resolution: {integrity: sha512-/gudEPNMeYLM2biMwkOUkKQNc7gPuVpWHb2AP6RFPGcg/io2Lt1ewxSz3lb/0l31i0z6PfGIfY2sx4QgQVKxsQ==}
 
-  '@crossworks/share-ui@0.712.38':
-    resolution: {integrity: sha512-2NuJNXIexcLhVny9Eh/EINeku7Vrr8S8p3vtiB4z6Anfm5XGKMe+oG6PqTvdeNlF8Qa1JuHEfk2aiPem2EfgXQ==}
+  '@crossworks/share-ui@0.712.58':
+    resolution: {integrity: sha512-Kil6V3ZUoV+bXYRozzz0WK77xwvCC1TZJ7yO4m0A0huQ+h/BCaKeDQ+UjirQWHpo+PJvp4oyLPAKpAje270y/Q==}
     peerDependencies:
       react: ^19.2.7
       react-dom: ^19.2.7
 
-  '@crossworks/voice-client@0.712.38':
-    resolution: {integrity: sha512-iyVK8Ecx+XeB3df3RnVhbRud6FIH0qrzNVeUja8kCirZDCTQXPpXZFT3voR0FcArEgHoI4d1Z/bjiShT7Yks7w==}
+  '@crossworks/voice-client@0.712.58':
+    resolution: {integrity: sha512-KFN6JYIePAHKlgSNZ7IOh2l+4qAnSlspUCIv83uTH4Nb+tHFAZdTTlk3DbmHac0qvxj5IwIRFIMZE9yGa26DFQ==}
 
   '@date-fns/tz@1.5.0':
     resolution: {integrity: sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg==}
@@ -4704,20 +4704,20 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@crossworks/client-types@0.712.38': {}
+  '@crossworks/client-types@0.712.58': {}
 
-  '@crossworks/content-core@0.712.38':
+  '@crossworks/content-core@0.712.58':
     dependencies:
-      '@mantle/client-types': '@crossworks/client-types@0.712.38'
+      '@mantle/client-types': '@crossworks/client-types@0.712.58'
       marked: 18.3.0
       mathjs: 15.2.0
 
-  '@crossworks/share-ui@0.712.38(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)':
+  '@crossworks/share-ui@0.712.58(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
       '@dicebear/core': 10.7.0
       '@dicebear/styles': 10.6.0
-      '@mantle/client-types': '@crossworks/client-types@0.712.38'
-      '@mantle/content-core': '@crossworks/content-core@0.712.38'
+      '@mantle/client-types': '@crossworks/client-types@0.712.58'
+      '@mantle/content-core': '@crossworks/content-core@0.712.58'
       '@radix-ui/react-label': 2.1.17(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@radix-ui/react-slot': 1.5.0(@types/react@19.3.0)(react@19.3.1)
       class-variance-authority: 0.7.1
@@ -4734,7 +4734,7 @@ snapshots:
       - '@types/react-dom'
       - supports-color
 
-  '@crossworks/voice-client@0.712.38': {}
+  '@crossworks/voice-client@0.712.58': {}
 
   '@date-fns/tz@1.5.0': {}
 
