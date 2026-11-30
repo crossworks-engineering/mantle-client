@@ -413,7 +413,7 @@ pub fn rebuild_menu<R: Runtime>(app: &AppHandle<R>) {
         let front = shell.front();
         let mut brains = shell.profiles.load();
         brains.sort_by_key(|b| std::cmp::Reverse(b.last_used_at));
-        let submenu = Submenu::new(app, "Memory core", true)?;
+        let submenu = Submenu::new(app, "Memory Core", true)?;
         for brain in &brains {
             let item = CheckMenuItem::with_id(
                 app,

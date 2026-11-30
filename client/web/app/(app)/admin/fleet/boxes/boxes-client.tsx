@@ -314,7 +314,7 @@ function BoxDetail({
       {key && keyOf && (
         <Part
           title="Last provider key"
-          action={<ScreenLink href={ccHref('keys')}>Open Send provider keys</ScreenLink>}
+          action={<ScreenLink href={ccHref('keys')}>Send provider keys</ScreenLink>}
         >
           <p className="text-sm">
             <span className="font-mono">{keyOf.service}</span>:{' '}
