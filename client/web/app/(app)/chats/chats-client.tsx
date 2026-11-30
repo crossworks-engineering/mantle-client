@@ -127,7 +127,7 @@ export function ChatsClient() {
       itemOpen={!!address.id || composing}
       onBack={() => {
         setComposing(false);
-        address.close();
+        if (address.id) address.close();
       }}
       defaultListSize="380px"
       list={list}

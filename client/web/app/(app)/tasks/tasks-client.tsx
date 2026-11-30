@@ -587,7 +587,7 @@ export function TasksClient() {
       itemOpen={!!address.id || (sel?.mode === 'create' && !sel.auto)}
       onBack={() => {
         setSel(null);
-        address.close();
+        if (address.id) address.close();
       }}
       list={
         showTree ? (

@@ -504,7 +504,7 @@ export function JournalClient() {
         onBack={() =>
           guard(() => {
             setCreating(false);
-            address.close();
+            if (address.id) address.close();
           })
         }
         list={listPane}

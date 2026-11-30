@@ -167,7 +167,9 @@ export function MasterDetail({
   const need = Math.min(
     CONTENT_MIN,
     (listCollapsed ? 0 : listFills ? 320 : pxOf(minListSize, 260)) +
-      (detailFills ? 360 : pxOf(minDetailSize, 420)),
+      // A filling detail has no reading measure to keep (a code editor, an
+      // app): 240 px of it is still of use.
+      (detailFills ? 240 : pxOf(minDetailSize, 420)),
   );
   const [setBox, narrow] = useBoxNarrow(need);
   const isDesktop = narrow === null ? null : !narrow;

@@ -197,7 +197,7 @@ export function NotesClient() {
         onBack={() =>
           guard(() => {
             setCreating(false);
-            address.close();
+            if (address.id) address.close();
           })
         }
         list={
