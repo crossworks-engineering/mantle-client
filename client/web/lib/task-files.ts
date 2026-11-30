@@ -4,54 +4,23 @@
  * a task file may be, and which of a picked, dropped or pasted batch can go
  * up before a byte is sent.
  *
- * The type, the caps and the helpers mirror the brain's
- * `@mantle/client-types/task-files` (and `TaskFile` in its dto/rows.ts).
- * The pinned contract package predates them, so they live here until the
- * pin bump that carries them; then import them from there and keep only the
- * client's own helpers below.
+ * The type, the caps and the extension checks come from the contract
+ * package (`@mantle/client-types/task-files`, `TaskFile` in its dto/rows.ts);
+ * the client's own helpers are below.
  */
 
+import {
+  TASK_FILE_EXTS,
+  TASK_FILE_MAX_BYTES,
+  TASK_FILES_MAX,
+  isTaskFileType,
+  taskFileExt,
+} from '@mantle/client-types/task-files';
 import { decideComposerPaste, type PasteDecision, type PastedFileLike } from './composer-paste';
 import { formatBytes } from './upload-progress';
 
-/** One file on a task, as `GET /api/tasks/:id` lists it in `task.files`. */
-export type TaskFile = {
-  id: string;
-  filename: string;
-  mimeType: string;
-  sizeBytes: number;
-  createdAt: string;
-};
-
-/** 10 MB per file. */
-export const TASK_FILE_MAX_BYTES = 10 * 1024 * 1024;
-/** 5 files per task. */
-export const TASK_FILES_MAX = 5;
-/** Extensions a task file may have. No svg or html: they can carry script. */
-export const TASK_FILE_EXTS = [
-  'png',
-  'jpg',
-  'jpeg',
-  'gif',
-  'webp',
-  'pdf',
-  'txt',
-  'log',
-  'md',
-  'json',
-  'csv',
-] as const;
-
-/** The lower-case extension of `filename`, or '' when it has none. */
-export function taskFileExt(filename: string): string {
-  const dot = filename.lastIndexOf('.');
-  return dot > 0 ? filename.slice(dot + 1).toLowerCase() : '';
-}
-
-/** May a file of this name be put on a task? */
-export function isTaskFileType(filename: string): boolean {
-  return (TASK_FILE_EXTS as readonly string[]).includes(taskFileExt(filename));
-}
+export type { TaskFile } from '@mantle/client-types';
+export { TASK_FILE_MAX_BYTES, TASK_FILES_MAX, isTaskFileType, taskFileExt };
 
 // ─── Client helpers ─────────────────────────────────────────────────────────
 
