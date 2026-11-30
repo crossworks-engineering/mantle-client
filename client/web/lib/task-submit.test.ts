@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  REPLY_NOTE_MAX,
-  REPLY_VERSION_MAX,
+  SUBMISSION_NOTE_MAX,
+  SUBMISSION_VERSION_MAX,
   checkReply,
   fromLabel,
   sendLabel,
@@ -48,10 +48,10 @@ describe('checkReply', () => {
   });
 
   it('refuses a note or a version over the cap', () => {
-    expect(checkReply('a'.repeat(REPLY_NOTE_MAX), '').ok).toBe(true);
-    expect(checkReply('a'.repeat(REPLY_NOTE_MAX + 1), '').ok).toBe(false);
-    expect(checkReply('ok', 'v'.repeat(REPLY_VERSION_MAX)).ok).toBe(true);
-    expect(checkReply('ok', 'v'.repeat(REPLY_VERSION_MAX + 1)).ok).toBe(false);
+    expect(checkReply('a'.repeat(SUBMISSION_NOTE_MAX), '').ok).toBe(true);
+    expect(checkReply('a'.repeat(SUBMISSION_NOTE_MAX + 1), '').ok).toBe(false);
+    expect(checkReply('ok', 'v'.repeat(SUBMISSION_VERSION_MAX)).ok).toBe(true);
+    expect(checkReply('ok', 'v'.repeat(SUBMISSION_VERSION_MAX + 1)).ok).toBe(false);
   });
 });
 

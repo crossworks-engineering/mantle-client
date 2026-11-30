@@ -4,60 +4,35 @@
  * Center). An Admin replies once on the copy; then both tasks are done and
  * the sender's task shows the reply.
  *
- * The types mirror the brain's `TaskSubmission` on the task row. The pinned
- * contract package predates them, so they live here until the pin bump that
- * carries them, as `TaskFile` does in ./task-files. Pure helpers below, split
- * from the screen so they can be unit-tested.
+ * The types and caps come from the contract package (`TaskSubmission`
+ * and kin in @mantle/client-types). Pure helpers below, split from the
+ * screen so they can be unit-tested.
  */
+import {
+  SUBMISSION_NOTE_MAX,
+  SUBMISSION_VERSION_MAX,
+  type SubmissionKind,
+  type SubmitButton,
+  type SubmitTarget,
+  type TaskSubmission,
+} from '@mantle/client-types';
 
-export const SUBMISSION_KINDS = ['bug', 'feature', 'request'] as const;
-export type SubmissionKind = (typeof SUBMISSION_KINDS)[number];
+export {
+  SUBMISSION_KINDS,
+  SUBMISSION_NOTE_MAX,
+  SUBMISSION_VERSION_MAX,
+  type SubmissionKind,
+  type SubmissionReply,
+  type SubmitButton,
+  type SubmitTarget,
+  type TaskSubmission,
+} from '@mantle/client-types';
 
 export const SUBMISSION_KIND_LABEL: Record<SubmissionKind, string> = {
   bug: 'Bug',
   feature: 'Feature',
   request: 'Request',
 };
-
-export type SubmitTo = 'admin' | 'it';
-
-/** One entry of `GET /api/tasks/submit`: where this box can send a task. */
-export type SubmitTarget = { to: SubmitTo; label: string };
-
-export type SubmissionReply = {
-  status: 'done';
-  note: string;
-  version: string;
-  by: string;
-  at: string;
-};
-
-export type TaskSubmission =
-  | {
-      side: 'sent';
-      kind: SubmissionKind;
-      to: SubmitTo;
-      sentAt: string;
-      copyId?: string;
-      collectedAt?: string;
-      reply?: SubmissionReply;
-    }
-  | {
-      side: 'received';
-      kind: SubmissionKind;
-      from: {
-        box: { id: string; name: string } | null;
-        taskId: string;
-        by: { name: string; email: string };
-      };
-      receivedAt: string;
-      reply?: SubmissionReply;
-      replySentAt?: string;
-    };
-
-/** The reply note's cap and the version's, as the brain checks them. */
-export const REPLY_NOTE_MAX = 2000;
-export const REPLY_VERSION_MAX = 40;
 
 /** A send button's words: "Send to Admin", "Send to IT". */
 export function sendLabel(label: string): string {
@@ -66,7 +41,7 @@ export function sendLabel(label: string): string {
 
 /** Where a sent task went, in the words of the box's own button when the box
  *  still lists it, else the plain name. */
-export function sentToLabel(to: SubmitTo, targets: readonly SubmitTarget[]): string {
+export function sentToLabel(to: SubmitTarget, targets: readonly SubmitButton[]): string {
   return targets.find((t) => t.to === to)?.label ?? (to === 'admin' ? 'Admin' : 'IT');
 }
 
@@ -88,11 +63,11 @@ export function checkReply(
   const n = note.trim();
   const v = version.trim();
   if (!n) return { ok: false, error: 'Write a note for the reply.' };
-  if (n.length > REPLY_NOTE_MAX) {
-    return { ok: false, error: `The note is over ${REPLY_NOTE_MAX} characters.` };
+  if (n.length > SUBMISSION_NOTE_MAX) {
+    return { ok: false, error: `The note is over ${SUBMISSION_NOTE_MAX} characters.` };
   }
-  if (v.length > REPLY_VERSION_MAX) {
-    return { ok: false, error: `The version is over ${REPLY_VERSION_MAX} characters.` };
+  if (v.length > SUBMISSION_VERSION_MAX) {
+    return { ok: false, error: `The version is over ${SUBMISSION_VERSION_MAX} characters.` };
   }
   return { ok: true, body: v ? { note: n, version: v } : { note: n } };
 }

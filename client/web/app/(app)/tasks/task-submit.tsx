@@ -13,8 +13,8 @@ import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import {
-  REPLY_NOTE_MAX,
-  REPLY_VERSION_MAX,
+  SUBMISSION_NOTE_MAX,
+  SUBMISSION_VERSION_MAX,
   SUBMISSION_KINDS,
   SUBMISSION_KIND_LABEL,
   checkReply,
@@ -24,7 +24,7 @@ import {
   submitErrorText,
   type SubmissionKind,
   type SubmissionReply,
-  type SubmitTarget,
+  type SubmitButton as SendTarget,
   type TaskSubmission,
 } from '@/lib/task-submit';
 import type { TaskRow } from './task-detail';
@@ -34,10 +34,10 @@ import type { TaskRow } from './task-detail';
  * key, outside `['tasks']`, so a task refresh does not read it again. A
  * failed read gives no targets, so nothing to send with.
  */
-export function useSubmitTargets(): SubmitTarget[] {
+export function useSubmitTargets(): SendTarget[] {
   const query = useQuery({
     queryKey: ['task-submit-targets'],
-    queryFn: () => apiFetch<{ buttons: SubmitTarget[] }>('/api/tasks/submit'),
+    queryFn: () => apiFetch<{ buttons: SendTarget[] }>('/api/tasks/submit'),
     retry: false,
     staleTime: 5 * 60_000,
   });
@@ -82,7 +82,7 @@ export function TaskSendCard({
   onSent,
 }: {
   taskId: string;
-  targets: SubmitTarget[];
+  targets: SendTarget[];
   initialKind?: SubmissionKind;
   onSent: (task: TaskRow) => void;
 }) {
@@ -90,7 +90,7 @@ export function TaskSendCard({
   const [kind, setKind] = useState<SubmissionKind>(initialKind);
   const [sending, setSending] = useState<string | null>(null);
 
-  const send = async (to: SubmitTarget['to']) => {
+  const send = async (to: SendTarget['to']) => {
     setSending(to);
     try {
       const { task } = await apiSend<{ task: TaskRow }>(`/api/tasks/${taskId}/submit`, 'POST', {
@@ -168,7 +168,7 @@ export function TaskSubmissionCard({
 }: {
   taskId: string;
   submission: TaskSubmission;
-  targets: SubmitTarget[];
+  targets: SendTarget[];
   onReplied: (task: TaskRow) => void;
 }) {
   const kind = SUBMISSION_KIND_LABEL[submission.kind] ?? submission.kind;
@@ -257,7 +257,7 @@ function ReplyForm({ taskId, onReplied }: { taskId: string; onReplied: (task: Ta
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={3}
-          maxLength={REPLY_NOTE_MAX}
+          maxLength={SUBMISSION_NOTE_MAX}
           placeholder="What was done, or why not."
           aria-invalid={!!error || undefined}
           aria-describedby={error ? 'task-reply-error' : undefined}
@@ -270,7 +270,7 @@ function ReplyForm({ taskId, onReplied }: { taskId: string; onReplied: (task: Ta
           id="task-reply-version"
           value={version}
           onChange={(e) => setVersion(e.target.value)}
-          maxLength={REPLY_VERSION_MAX}
+          maxLength={SUBMISSION_VERSION_MAX}
           className="sm:max-w-48"
           aria-describedby="task-reply-version-description"
         />
