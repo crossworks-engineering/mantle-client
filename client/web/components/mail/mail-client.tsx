@@ -60,6 +60,8 @@ export function MailClient({
   const [isCollapsed, setIsCollapsed] = React.useState(defaultCollapsed);
   const [setBox, narrow] = useBoxNarrow(THREE_PANES_MIN);
   const [foldersOpen, setFoldersOpen] = React.useState(false);
+  // Another account: the drawer has done its job.
+  React.useEffect(() => setFoldersOpen(false), [currentAccountId]);
 
   const rail = (collapsed: boolean, onPick?: () => void) => (
     <>
@@ -135,6 +137,7 @@ export function MailClient({
     // against the global nav and live-activity column at any collapse state.
     <div
       ref={setBox}
+      data-mail-shell=""
       className="fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-10 overflow-hidden bg-background md:left-[var(--nav-w)] lg:right-[var(--activity-r)]"
     >
       <TooltipProvider delayDuration={0}>
@@ -142,21 +145,20 @@ export function MailClient({
           // One pane at a time (T7): the list, or the open message with a
           // way back to the list. The folders open in a drawer.
           <>
-            {messageOpen ? (
-              <div className="flex h-full flex-col">
-                <div className="flex items-center border-b border-border px-3 py-1.5">
-                  <Button asChild variant="outline" size="sm" className="-ml-1 pl-1.5">
-                    <Link href={backHref ?? tabAllHref}>
-                      <ChevronLeft />
-                      {folderTitle}
-                    </Link>
-                  </Button>
-                </div>
-                <div className="min-h-0 flex-1">{readerSlot}</div>
+            {/* Both mounted, the other `hidden`: the list keeps its scroll
+                while a message is open. */}
+            <div className={cn('flex h-full flex-col', !messageOpen && 'hidden')}>
+              <div className="flex items-center border-b border-border px-3 py-1.5">
+                <Button asChild variant="outline" size="sm" className="-ml-1 pl-1.5">
+                  <Link href={backHref ?? tabAllHref}>
+                    <ChevronLeft />
+                    {folderTitle}
+                  </Link>
+                </Button>
               </div>
-            ) : (
-              listPane
-            )}
+              <div className="min-h-0 flex-1">{readerSlot}</div>
+            </div>
+            <div className={cn('h-full', messageOpen && 'hidden')}>{listPane}</div>
             <Sheet open={foldersOpen} onOpenChange={setFoldersOpen}>
               <SheetContent side="left" className="flex w-72 flex-col gap-0 p-0">
                 <SheetTitle className="sr-only">Folders</SheetTitle>
