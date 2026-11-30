@@ -214,7 +214,7 @@ pub fn open_brain<R: Runtime>(app: &AppHandle<R>, profile_id: &str) -> Result<()
         let profile = shell
             .profiles
             .find(profile_id)
-            .ok_or("Unknown brain. Refresh the list.")?;
+            .ok_or("Unknown memory core. Refresh the list.")?;
         let _ = shell.profiles.touch(profile_id);
         profile
     };
@@ -223,7 +223,7 @@ pub fn open_brain<R: Runtime>(app: &AppHandle<R>, profile_id: &str) -> Result<()
     } else {
         let win = build_brain_window(app, &profile)?;
         if !keep_if_listed(app, win, &profile.id) {
-            return Err("Unknown brain. Refresh the list.".into());
+            return Err("Unknown memory core. Refresh the list.".into());
         }
         shell.trace(|| format!("window {} opened at {}", label_for(&profile.id), ui_root()));
     }
@@ -413,7 +413,7 @@ pub fn rebuild_menu<R: Runtime>(app: &AppHandle<R>) {
         let front = shell.front();
         let mut brains = shell.profiles.load();
         brains.sort_by_key(|b| std::cmp::Reverse(b.last_used_at));
-        let submenu = Submenu::new(app, "Brain", true)?;
+        let submenu = Submenu::new(app, "Memory core", true)?;
         for brain in &brains {
             let item = CheckMenuItem::with_id(
                 app,
@@ -431,7 +431,7 @@ pub fn rebuild_menu<R: Runtime>(app: &AppHandle<R>) {
         submenu.append(&MenuItem::with_id(
             app,
             MENU_ADD_REMOVE,
-            "Add or Remove a Brain…",
+            "Add or Remove a Memory Core…",
             true,
             Some("CmdOrCtrl+Shift+B"),
         )?)?;

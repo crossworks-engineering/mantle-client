@@ -116,7 +116,7 @@ fn setup<R: Runtime>(
     if dialog::macos_major() < 14 {
         dialog::alert(
             "MantleOS needs macOS 14 or later",
-            "This version of macOS cannot keep each brain's window apart from the others. Update macOS to Sonoma (14) or later.",
+            "This version of macOS cannot keep each memory core's window apart from the others. Update macOS to Sonoma (14) or later.",
         );
         std::process::exit(1);
     }

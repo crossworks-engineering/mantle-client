@@ -55,7 +55,7 @@
           // it takes a second click.
           const remove = document.createElement('button');
           remove.className = 'remove';
-          remove.title = 'Forget this brain';
+          remove.title = 'Forget this memory core';
           remove.textContent = '×';
           let armed = null;
           remove.addEventListener('click', async () => {

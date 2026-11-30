@@ -1,7 +1,7 @@
 # MantleOS on Tauri (T1)
 
 The desktop shell rebuilt on Tauri 2: the owner UI's static export
-(`client/web/out`) in one window per brain, each window on its own WebKit
+(`client/web/out`) in one window per memory core, each window on its own WebKit
 data store, the logins in the OS keychain. The Electron shell it was rebuilt
 from was removed on 2026-11-25; its last state is `client/desktop` at commit
 680c78fa (v0.17.2), where the files named below as Electron's still are.
@@ -12,37 +12,37 @@ from was removed on 2026-11-25; its last state is `client/desktop` at commit
   brain windows only (`src/host.rs`, a Rust port of the host contract in
   `docs/static-ui-host.md`). The export is embedded at compile time and looked
   up exactly; Tauri's own `tauri://localhost` is left with no files.
-  Everything the scheme serves is public: a brain's frames can load any of it
+  Everything the scheme serves is public: a memory core's frames can load any of it
   with a `<script src>`.
-- **Nothing intercepts http.** The page talks to its brain directly from
+- **Nothing intercepts http.** The page talks to its memory core directly from
   WebKit. The fence is the CSP the scheme serves (the build's `csp.txt` for
-  this brain, exactly the TS host's), the navigation handlers, and the
-  page-load guard (`src/fence.rs`, `src/windows.rs`). A brain window has no
+  this memory core, exactly the TS host's), the navigation handlers, and the
+  page-load guard (`src/fence.rs`, `src/windows.rs`). A memory core window has no
   IPC command at all.
 - **Navigation.** The navigation handlers only allow or refuse; they never
   open anything outside the app, because wry asks them for every frame, with
-  no user gesture needed. A brain window allows the UI, its brain's origin
-  (for the brain's frames), about:blank, about:srcdoc and a matching blob:.
+  no user gesture needed. A memory core window allows the UI, its memory core's origin
+  (for the memory core's frames), about:blank, about:srcdoc and a matching blob:.
   When the MAIN frame commits anywhere but the UI it is sent back to
   `mantle-ui://localhost/`. Links open in the browser only through a
   new-window request (`on_new_window`), which WebKit's popup blocker ties to
   a click; the page script turns a plain main-frame link off the UI into one.
-- **One window per brain**, labelled `brain-<profile id>`. macOS: a WebKit
-  data store per brain (`data_store_identifier`, macOS 14 and later; the app
+- **One window per memory core**, labelled `brain-<profile id>`. macOS: a WebKit
+  data store per memory core (`data_store_identifier`, macOS 14 and later; the app
   refuses to run below that, because wry would quietly share one store).
-  Linux: a data folder per brain.
+  Linux: a data folder per memory core.
 - **The vault** (`src/vault.rs`) has Electron's shape and rules
   (`client/desktop/src/main/vault.ts` at 680c78fa), with the keychain where Electron had
   files: service = the app identifier, user = `<profile id>` for the one
   unscoped slot an earlier build used, `<profile id>/<session id>` per
   login; `adopt` moves the slot's bearer to a login; `keepOnly` drops stray
-  copies older than 120 s. A non-secret index per brain lists the session
+  copies older than 120 s. A non-secret index per memory core lists the session
   ids and when each was written. **The keychain is the only copy**: nothing
   else holds a bearer, the page asks again on every read, and a write the
   keychain refuses is simply not stored (the next read tells the truth).
   The index is written first, and when it cannot be written the keychain is
   not either (that login is simply not stored, traced but not shown as the
-  keychain notice), so every entry is one the index names. Removing a brain
+  keychain notice), so every entry is one the index names. Removing a memory core
   deletes what its index names, then sweeps the keychain for its
   `<profile id>/` prefix (keyring-core's search) in case one was missed.
 - **No keychain: this run only.** When the platform has no keychain, or the
@@ -62,13 +62,13 @@ mantle-ui://localhost/_mantle/vault` with `X-Mantle-Vault: 1` and a JSON
   body `{op, ...args}`; the answer is `{"value": <string or null>}`. It is
   answered only for POST with that header, `Origin` exactly
   `mantle-ui://localhost`, from a `brain-<uuid>` window the shell opened for
-  a brain it lists, whose current URL is on the UI origin; anything else is
-  403 with an empty body and nothing done. The brain comes from the window's
+  a memory core it lists, whose current URL is on the UI origin; anything else is
+  403 with an empty body and nothing done. The memory core comes from the window's
   label, never from the body. The work runs off the main thread (the
   scheme's asynchronous handler, then `spawn_blocking`), one call at a time
   under one lock per process, and nothing that shows UI runs under it.
-  Whether the brain is still listed is asked again under that lock, with
-  the call (`Vault::when`); removing a brain takes it off the list first and
+  Whether the memory core is still listed is asked again under that lock, with
+  the call (`Vault::when`); removing a memory core takes it off the list first and
   then removes its logins under the same lock, so a call on its way is
   refused, or comes first and is swept.
 - **The keychain notice.** With no keychain, a notice says at start that
@@ -83,29 +83,29 @@ mantle-ui://localhost/_mantle/vault` with `X-Mantle-Vault: 1` and a JSON
   window. The window is built on the main thread, queued there from a task
   after setup, and never from under the vault's lock. The only native dialog
   left is the modal alert for a start that cannot go on.
-- **Removing a brain** deletes its keychain entries and index, closes its
+- **Removing a memory core** deletes its keychain entries and index, closes its
   window and removes its data store (`commands.rs`, `windows.rs`). When a
   store is still in use, or the keychain refuses to delete a login (or to
-  search for them), the brain is listed in `pending-removals.json`, and the
+  search for them), the memory core is listed in `pending-removals.json`, and the
   next start retries, as a task: the logins first, then the store, and the
-  brain stays listed until both are done. Setup never waits for it. On
+  memory core stays listed until both are done. Setup never waits for it. On
   macOS WebKit's store calls answer on the main thread's run loop, so a
   main thread blocked on them never gets the answer (the app hung at start
   that way). No window can use a removed brain's store or logins
-  meanwhile: the brain is not listed. A window opened for a brain while it
+  meanwhile: the memory core is not listed. A window opened for a memory core while it
   was being removed is checked against the list once it is built: if the
-  brain is gone it is destroyed, and the brain is listed for the retry,
+  memory core is gone it is destroyed, and the memory core is listed for the retry,
   which removes the store that window made.
-- **Adding a brain** probes it with no lock held, then takes the profile
-  list's lock only to load, merge and save: opening a brain takes that lock
+- **Adding a memory core** probes it with no lock held, then takes the profile
+  list's lock only to load, merge and save: opening a memory core takes that lock
   on the main thread.
-- **Company sign-in.** The page opens the brain's start URL in the system
+- **Company sign-in.** The page opens the memory core's start URL in the system
   browser (`mantleDesktop.oidc.open`, the vault endpoint's `oidcOpen`: that
   brain's `/api/auth/oidc/start` and nothing else). The flow comes back as
   `mantle://oidc#...`, through the deep-link plugin (and, on Linux, the
   single-instance plugin, which hands a second process's link over). The shell
   keeps only the fields the flow's end can hold and loads them on the window's
-  `/auth/oidc`, the page the web app ends on, which compares the brain and holds
+  `/auth/oidc`, the page the web app ends on, which compares the memory core and holds
   the verifier (`src/fence.rs`, `src/windows.rs`). Any app can open such a link,
   so only a window that sent a sign-in out takes one, within 15 minutes, and the
   page's Cancel ends the wait; any other moves nothing. Other `mantle://` links are
@@ -133,7 +133,7 @@ objc2-app-kit 0.3.2 with NSAlert only (macOS), gtk 0.18.2 (Linux).
 
 The shell's own two requests (the appearance for env.js, the version probe)
 check TLS against the OS trust store through ureq's `platform-verifier`
-feature (rustls-platform-verifier 0.7.1, locked in `Cargo.lock`), so a brain
+feature (rustls-platform-verifier 0.7.1, locked in `Cargo.lock`), so a memory core
 on a private CA the computer trusts works for them as it does for WebKit.
 
 **Accepted advisory:** glib (RUSTSEC-2024-0429) comes in with Tauri's GTK 3
@@ -185,7 +185,7 @@ in localStorage, and the next run is back on `/login`.
 
 - **A Secret Service that asks to be unlocked holds up the vault** (Linux).
   Keychain calls run under the vault's one lock, so while GNOME Keyring or
-  KeePassXC waits for its unlock prompt, every vault call, in every brain
+  KeePassXC waits for its unlock prompt, every vault call, in every memory core
   window, waits with it (each page's synchronous `tokenVault` call blocks
   that page) until the prompt is answered. The read that checks the
   keychain at start (`Vault::new`) runs on the main thread, before the
@@ -201,9 +201,9 @@ in localStorage, and the next run is back on `/login`.
   no-ops.
 - Downloads (WebKit cancels them without a download handler), the tray,
   updates, signing, installers and the Linux bundles, "add a login for another
-  brain" (`brains.openForLogin`), permission prompts (the microphone).
+  memory core" (`brains.openForLogin`), permission prompts (the microphone).
 - The sub-frame fence: wry asks the navigation handler for every frame
-  without saying which, so the brain origin is allowed for its frames (the
+  without saying which, so the memory core origin is allowed for its frames (the
   main frame is sent back by the page-load guard). Electron's rule that an
   app frame stays on its own frame documents (`frameNavigationAllowed`)
   needs the frame's own URL, which wry does not give. On Linux the same
