@@ -278,6 +278,8 @@ export function InboxClient() {
         email: selectedId,
       })}
       defaultCollapsed={defaultCollapsed}
+      messageOpen={!!selectedId}
+      backHref={inboxHref({ account: accountId!, folder: selectedFolder, tab })}
       listSlot={listSlot}
       readerSlot={readerSlot}
     />
