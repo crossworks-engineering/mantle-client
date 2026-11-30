@@ -64,5 +64,6 @@ export function useShellRoom(c: ShellColumns): ShellFit {
         assistantCovers: false,
         helpCovers: false,
         assistantMax: Infinity,
+        assistantMaxOpen: Infinity,
       };
 }

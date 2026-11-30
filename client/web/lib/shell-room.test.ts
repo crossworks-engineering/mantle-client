@@ -64,6 +64,8 @@ describe('shellRoom', () => {
     // Wider than the room (a width saved on a bigger screen): drawn narrower.
     expect(at(1440, 256, 320, 900).assistantWidth).toBe(d.assistantMax);
     expect(at(1440, 256, 320, 900).assistantCovers).toBe(false);
+    // Beside an open Activity the drag stops sooner.
+    expect(at(1600, 256, 320, 400).assistantMaxOpen).toBe(1600 - CONTENT_MIN - NAV_W_MIN - 320);
   });
 
   it('counts no Activity for a login without one', () => {

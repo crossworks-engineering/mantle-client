@@ -23,9 +23,19 @@ import { ARTIFACTS_DIR } from '../lib/env';
  *     file nobody touching the shell will open.
  */
 
-/** Where the shell publishes its chrome widths. Read from a length-valued
- *  property (`width`, `left`, `right`, `inset`…) by every framed region. */
-const WIDTH_VARS = ['--nav-w', '--activity-w', '--assistant-w', '--help-w'];
+/** Where the shell publishes its chrome widths, and what the content leaves
+ *  beside it (the `-r` vars, T7). Read from a length-valued property
+ *  (`width`, `left`, `right`, `inset`…) by every framed region. */
+const WIDTH_VARS = [
+  '--nav-w',
+  '--activity-w',
+  '--assistant-w',
+  '--help-w',
+  '--activity-r',
+  '--assistant-r',
+  '--help-r',
+  '--dock-r',
+];
 
 test.describe('shell layout', () => {
   test.skip(({ topology }) => topology === 'same-origin', 'owner UI lives on the client app');

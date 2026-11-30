@@ -70,8 +70,9 @@ export type ShellRoom = {
   assistantCovers: boolean;
   helpCovers: boolean;
   /** The widest the docked assistant may be dragged and still sit beside
-   *  the content. */
+   *  the content: beside Activity's rail, and beside an open Activity. */
   assistantMax: number;
+  assistantMaxOpen: number;
 };
 
 export function shellRoom(i: ShellRoomInput): ShellRoom {
@@ -97,6 +98,7 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
       assistantCovers: false,
       helpCovers: false,
       assistantMax: Infinity,
+      assistantMaxOpen: Infinity,
     };
   }
   const navOpenMax = i.activity > 0 ? navMax(i.activity) : navRailMax;
@@ -115,5 +117,6 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
     assistantCovers,
     helpCovers: i.help > 0 && room - (assistantCovers ? 0 : assistantWidth) < i.help,
     assistantMax: i.window - CONTENT_MIN - navLeast - activityRail,
+    assistantMaxOpen: i.window - CONTENT_MIN - navLeast - Math.max(activityRail, i.activity),
   };
 }
