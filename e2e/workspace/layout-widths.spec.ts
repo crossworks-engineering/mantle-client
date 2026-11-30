@@ -41,8 +41,13 @@ async function sideOverflow(page: Page): Promise<number> {
   return page.evaluate(() => {
     const doc = document.documentElement.scrollWidth - window.innerWidth;
     // The content area, and the screens that frame their own fixed box
-    // (Email), which add nothing to the page's own scroll width.
-    const boxes = [...document.querySelectorAll<HTMLElement>('main, [data-mail-shell]')];
+    // (Email), which add nothing to the page's own scroll width, and the
+    // panes that clip on their own (MasterDetail's).
+    const boxes = [
+      ...document.querySelectorAll<HTMLElement>(
+        'main, [data-mail-shell], [data-layout], [data-pane], [data-slot="resizable-panel"] > div',
+      ),
+    ];
     return Math.max(doc, ...boxes.map((b) => b.scrollWidth - b.clientWidth));
   });
 }
