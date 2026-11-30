@@ -515,11 +515,19 @@ export default tseslint.config(
             ['./formula-detail', 'FormulaDetail'],
             ['./[id]/app-detail-client', 'AppDetailClient'],
             ['../recall-graph', 'RecallGraph'],
-          ].map(([name, value]) => ({
-            name,
-            importNames: [value],
-            message: `${value} loads with dynamic() in this file; a plain import puts its engine back in the screen's first load.`,
-          })),
+            ['@/components/page-editor/page-editor', 'PageEditor'],
+            ['@/components/page-editor/static-doc', 'StaticDoc'],
+          ]
+            .map(([name, value]) => ({
+              name,
+              importNames: [value],
+              message: `${value} loads with dynamic() in this file; a plain import puts its engine back in the screen's first load.`,
+            }))
+            .concat({
+              name: 'yaml',
+              message:
+                "The YAML parser loads at its first use (await import('yaml')); a plain import puts it in the screen's first load.",
+            }),
         },
       ],
     },
