@@ -16,7 +16,8 @@ import type { FileRow } from './files-shared';
  * A folder's files, a page at a time. `files` holds every page read so far;
  * `more` asks for the next one (a no-op while one is on its way or at the
  * end); `all` reads the rest and answers the whole folder (null when a
- * page fails), for a sort or a select-all, which need the whole folder. `key` names the cache: one shape per key.
+ * page fails or the folder changed meanwhile), for a sort or a select-all,
+ * which need the whole folder. `key` names the cache: one shape per key.
  */
 export function useFolderFiles(
   key: 'list' | 'pane',
@@ -35,13 +36,18 @@ export function useFolderFiles(
   });
   const files = useMemo(() => q.data?.pages.flatMap((p) => p.files) ?? null, [q.data]);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = q;
+  // The folder on screen now: all() answers null when it changed meanwhile.
+  const pathNow = useRef(path);
+  pathNow.current = path;
   const more = () => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
   };
   const all = async (): Promise<FileRow[] | null> => {
+    const start = path;
     let r = await fetchNextPage();
-    while (!r.isError && r.hasNextPage) r = await fetchNextPage();
-    return r.isError ? null : (r.data?.pages.flatMap((p) => p.files) ?? null);
+    while (!r.isError && r.hasNextPage && pathNow.current === start) r = await fetchNextPage();
+    if (r.isError || pathNow.current !== start) return null;
+    return r.data?.pages.flatMap((p) => p.files) ?? null;
   };
   return { query: q, files, hasMore: hasNextPage, loadingMore: isFetchingNextPage, more, all };
 }

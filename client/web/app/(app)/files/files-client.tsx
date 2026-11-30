@@ -294,8 +294,24 @@ function FilesView({
   const [dataUnder, setDataUnder] = useState<string | null>(null);
 
   // A sort needs the whole folder: while pages are left, the list keeps the
-  // server's name order, and a sort header reads the rest first (sortBy).
+  // server's name order, and any other sort reads the rest first. A page
+  // that fails puts the sort back to name order, with a message.
   const partial = more !== null;
+  const moreNow = useRef(more);
+  moreNow.current = more;
+  useEffect(() => {
+    if (!partial || (sort.key === 'name' && sort.dir === 'asc')) return;
+    let gone = false;
+    void moreNow.current?.all().then((list) => {
+      if (list || gone) return;
+      setSort({ key: 'name', dir: 'asc' });
+      toast.error('Could not read the whole folder to sort it.');
+    });
+    return () => {
+      gone = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per sort and folder
+  }, [partial, sort.key, sort.dir, currentPath]);
   const sortedFiles = useMemo(() => {
     if (partial) return files;
     const dir = sort.dir === 'asc' ? 1 : -1;
@@ -316,10 +332,6 @@ function FilesView({
       }
     });
   }, [files, sort, partial]);
-  const sortBy = (key: SortKey) => {
-    if (more) void more.all();
-    toggleSort(key);
-  };
 
   // Which dialog is open — one value, because only one ever is. The six flags
   // this replaces could spell thirty-one states that must never happen, and
@@ -745,7 +757,7 @@ function FilesView({
     }));
   }, [currentPath, foldersByPath]);
 
-  const allSelected = files.length > 0 && selectedFileIds.size === files.length;
+  const allSelected = !partial && files.length > 0 && selectedFileIds.size === files.length;
   const someSelected = selectedFileIds.size > 0 && !allSelected;
   // Select all means the whole folder: read the pages left first.
   const selectAll = async () => {
@@ -1466,7 +1478,7 @@ function FilesView({
                             ).map(([key, label, align]) => (
                               <th key={key} className={`px-3 py-2 ${align}`}>
                                 <RowButton
-                                  onClick={() => sortBy(key)}
+                                  onClick={() => toggleSort(key)}
                                   className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground ${align === 'text-right' ? 'flex-row-reverse' : ''}`}
                                 >
                                   {label}
@@ -1482,7 +1494,7 @@ function FilesView({
                             <th className="px-3 py-2 text-left">Summary</th>
                             <th className="px-3 py-2 text-left">
                               <RowButton
-                                onClick={() => sortBy('modified')}
+                                onClick={() => toggleSort('modified')}
                                 className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground"
                               >
                                 Modified
