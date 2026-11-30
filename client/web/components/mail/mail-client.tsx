@@ -191,14 +191,14 @@ export function MailClient({
 
             <ResizableHandle withHandle />
 
-            {/* Pane 2 — folder title + All/Unread tabs + message list */}
+            {/* Pane 2: folder title, All/Unread tabs, message list */}
             <ResizablePanel defaultSize="32%" minSize="25%">
               {listPane}
             </ResizablePanel>
 
             <ResizableHandle withHandle />
 
-            {/* Pane 3 — reader */}
+            {/* Pane 3: the reader */}
             <ResizablePanel defaultSize="48%" minSize="30%">
               {readerSlot}
             </ResizablePanel>

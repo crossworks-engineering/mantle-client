@@ -39,7 +39,8 @@ test.describe('field primitives', () => {
       // detail.
       await ownerPage.goto(`/tasks?selected=${task.id}`);
 
-      const input = ownerPage.getByRole('textbox', { name: 'Search tasks' });
+      // includeHidden: on a phone the open task shows alone, the list behind it.
+      const input = ownerPage.getByRole('textbox', { name: 'Search tasks', includeHidden: true });
       await ownerPage.getByRole('button', { name: 'Edit task', exact: true }).click();
       const textarea = ownerPage.getByPlaceholder(/Anything to remember about this task/);
       // On a phone the open task shows alone (one pane, T7); the list's search

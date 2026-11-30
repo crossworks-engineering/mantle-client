@@ -499,8 +499,14 @@ export function JournalClient() {
       <MasterDetail
         id="journal"
         listCollapsed={zen}
-        itemOpen={!!address.id}
-        onBack={address.close}
+        itemOpen={!!address.id || creating}
+        // Through the guard: a draft with changes asks before it goes.
+        onBack={() =>
+          guard(() => {
+            setCreating(false);
+            address.close();
+          })
+        }
         list={listPane}
         detail={detailPane}
       />

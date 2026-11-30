@@ -192,8 +192,14 @@ export function NotesClient() {
         // box, scroll position and page survive the round trip — see the prop's
         // note in master-detail.tsx.
         listCollapsed={zen}
-        itemOpen={!!address.id}
-        onBack={address.close}
+        itemOpen={!!address.id || creating}
+        // Through the guard: a draft with changes asks before it goes.
+        onBack={() =>
+          guard(() => {
+            setCreating(false);
+            address.close();
+          })
+        }
         list={
           <aside className="flex h-full flex-col bg-muted/20">
             <ItemTree

@@ -124,8 +124,11 @@ export function ChatsClient() {
       id="chats"
       detailFills
       listCollapsed={zen}
-      itemOpen={!!address.id}
-      onBack={address.close}
+      itemOpen={!!address.id || composing}
+      onBack={() => {
+        setComposing(false);
+        address.close();
+      }}
       defaultListSize="380px"
       list={list}
       detail={

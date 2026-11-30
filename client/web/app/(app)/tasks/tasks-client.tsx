@@ -67,7 +67,9 @@ import type { SubmissionKind } from '@/lib/task-submit';
 /** `in`: "New task inside" a tree folder, where it goes once saved.
  *  `kind`: a report (Report a bug or request), the kind its Send starts on. */
 type Selection =
-  { mode: 'create'; in?: TreeFolder; kind?: SubmissionKind } | { mode: 'view'; id: string } | null;
+  | { mode: 'create'; in?: TreeFolder; kind?: SubmissionKind; auto?: boolean }
+  | { mode: 'view'; id: string }
+  | null;
 
 type TasksListResponse = { tasks: TaskRow[]; total: number; page: number; pageSize: number };
 
@@ -221,7 +223,9 @@ export function TasksClient() {
     // /tasks opened a composer instead of the first task.
     if (!activeQuery.isSuccess) return;
     if (tasks.length === 0 && (activeQuery.data?.tasks.length ?? 0) > 0) return;
-    setSel(tasks[0] ? { mode: 'view', id: tasks[0].id } : { mode: 'create' });
+    // `auto`: an empty list's own form, not one the person asked for (a
+    // narrow box shows the list for it, with New).
+    setSel(tasks[0] ? { mode: 'view', id: tasks[0].id } : { mode: 'create', auto: true });
   }, [tasks, sel, isBoard, showTree, activeQuery.isSuccess, activeQuery.data]);
 
   // The task in the address is the open one (a link, Back, a pick).
@@ -353,7 +357,7 @@ export function TasksClient() {
       if (isBoard || showTree) {
         setSel(null);
       } else {
-        setSel(nextList[0] ? { mode: 'view', id: nextList[0].id } : { mode: 'create' });
+        setSel(nextList[0] ? { mode: 'view', id: nextList[0].id } : { mode: 'create', auto: true });
       }
       return nextList;
     });
@@ -580,7 +584,7 @@ export function TasksClient() {
     <MasterDetail
       id="tasks"
       listCollapsed={zen}
-      itemOpen={!!address.id || sel?.mode === 'create'}
+      itemOpen={!!address.id || (sel?.mode === 'create' && !sel.auto)}
       onBack={() => {
         setSel(null);
         address.close();

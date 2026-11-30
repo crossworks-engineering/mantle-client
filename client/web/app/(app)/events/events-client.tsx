@@ -47,7 +47,10 @@ import type { TreeFolder } from '@mantle/web-ui/types/tree';
 import { play } from '@/lib/sounds/play';
 
 /** `in`: "New event inside" a tree folder, where it goes once saved. */
-type Selection = { mode: 'create'; in?: TreeFolder } | { mode: 'view'; id: string } | null;
+/** `auto`: an empty list's own form, not one the person asked for (a narrow
+ *  box shows the list for it, with New). */
+type Selection =
+  { mode: 'create'; in?: TreeFolder; auto?: boolean } | { mode: 'view'; id: string } | null;
 
 const GROUP_ORDER: DayGroup[] = ['today', 'tomorrow', 'this_week', 'later', 'past'];
 const GROUP_LABEL: Record<DayGroup, string> = {
@@ -158,7 +161,7 @@ export function EventsClient() {
     // revisited — every fresh load of /events opened a composer.
     if (!listQuery.isSuccess) return;
     if (events.length === 0 && (listQuery.data?.events.length ?? 0) > 0) return;
-    setSel(events[0] ? { mode: 'view', id: events[0].id } : { mode: 'create' });
+    setSel(events[0] ? { mode: 'view', id: events[0].id } : { mode: 'create', auto: true });
   }, [events, sel, showTree, listQuery.isSuccess, listQuery.data]);
 
   // Debounced search → URL (?q=); resets to page 1.
@@ -240,7 +243,7 @@ export function EventsClient() {
     setEvents((p) => p.filter((e) => e.id !== id));
     if (address.id === id) address.close();
     if (showTree) setSel(null);
-    else setSel(next[0] ? { mode: 'view', id: next[0].id } : { mode: 'create' });
+    else setSel(next[0] ? { mode: 'view', id: next[0].id } : { mode: 'create', auto: true });
     startTransition(async () => {
       await queryClient.invalidateQueries({ queryKey: ['events'] });
     });
@@ -339,7 +342,7 @@ export function EventsClient() {
             onCancel={() => {
               const first = all[0];
               if (showTree) setSel(null);
-              else setSel(first ? { mode: 'view', id: first.id } : { mode: 'create' });
+              else setSel(first ? { mode: 'view', id: first.id } : { mode: 'create', auto: true });
             }}
           />
         </FormShell>
@@ -367,7 +370,7 @@ export function EventsClient() {
     <MasterDetail
       id="events"
       listCollapsed={zen}
-      itemOpen={!!address.id || sel?.mode === 'create'}
+      itemOpen={!!address.id || (sel?.mode === 'create' && !sel.auto)}
       onBack={() => {
         setSel(null);
         address.close();
