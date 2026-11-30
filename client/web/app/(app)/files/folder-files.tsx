@@ -15,7 +15,8 @@ import type { FileRow } from './files-shared';
 /**
  * A folder's files, a page at a time. `files` holds every page read so far;
  * `more` asks for the next one (a no-op while one is on its way or at the
- * end). `key` names the cache: one shape per key.
+ * end); `all` reads the rest and answers the whole folder (null when a
+ * page fails), for a sort or a select-all, which need the whole folder. `key` names the cache: one shape per key.
  */
 export function useFolderFiles(
   key: 'list' | 'pane',
@@ -37,13 +38,18 @@ export function useFolderFiles(
   const more = () => {
     if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
   };
-  return { query: q, files, hasMore: hasNextPage, loadingMore: isFetchingNextPage, more };
+  const all = async (): Promise<FileRow[] | null> => {
+    let r = await fetchNextPage();
+    while (!r.isError && r.hasNextPage) r = await fetchNextPage();
+    return r.isError ? null : (r.data?.pages.flatMap((p) => p.files) ?? null);
+  };
+  return { query: q, files, hasMore: hasNextPage, loadingMore: isFetchingNextPage, more, all };
 }
 
 /**
  * The row after the last file of a list with more to load: it asks for the
- * next page when it scrolls near the viewport, and again when a page lands
- * while it is still in view (`count` changes). A button does the same, for
+ * next page when it scrolls into view, and again when a page lands while it
+ * is still in view (`count` changes). A button does the same, for
  * a keyboard or a list that does not scroll.
  */
 export function MoreFiles({
@@ -63,12 +69,9 @@ export function MoreFiles({
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) cb.current();
-      },
-      { rootMargin: '400px' },
-    );
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) cb.current();
+    });
     io.observe(el);
     return () => io.disconnect();
   }, [count]);

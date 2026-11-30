@@ -93,7 +93,7 @@ export function FileEditor({
   treeMove?: boolean;
   /** The file's detail, once loaded: the files screen opens its folder when
    *  the link named only the file (a /n link). */
-  onLoaded?: (file: { parentPath: string }) => void;
+  onLoaded?: (file: Pick<FileRow, 'id' | 'filename' | 'parentPath'>) => void;
 }) {
   const toAsset = useAssetUrl();
   const toast = useToast();

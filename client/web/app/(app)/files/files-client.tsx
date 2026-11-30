@@ -176,7 +176,9 @@ export function FilesClient() {
       currentPath={currentPath}
       currentFolder={currentFolder}
       files={files}
-      more={folder.hasMore ? { loading: folder.loadingMore, load: folder.more } : null}
+      more={
+        folder.hasMore ? { loading: folder.loadingMore, load: folder.more, all: folder.all } : null
+      }
     />
   );
 }
@@ -195,7 +197,7 @@ function FilesView({
   currentFolder: FolderRow | null;
   files: FileRow[];
   /** The folder has more files than the pages read so far. */
-  more: { loading: boolean; load: () => void } | null;
+  more: { loading: boolean; load: () => void; all: () => Promise<FileRow[] | null> } | null;
 }) {
   const toAsset = useAssetUrl();
   const router = useRouter();
@@ -204,6 +206,10 @@ function FilesView({
   const queryClient = useQueryClient();
   const [files, setFiles] = useState<FileRow[]>(initialFiles);
   const [selectedFileIds, setSelectedFileIds] = useState<Set<string>>(new Set());
+  const [loadedFile, setLoadedFile] = useState<Pick<
+    FileRow,
+    'id' | 'filename' | 'parentPath'
+  > | null>(null);
   const [busy, startTransition] = useTransition();
   // Effective brain-indexing mode for the folder being viewed — what the
   // header toggle displays and what un-flagged file rows badge under.
@@ -287,7 +293,11 @@ function FilesView({
   // Data files from a folder's header: that folder and below; from the rail: all.
   const [dataUnder, setDataUnder] = useState<string | null>(null);
 
+  // A sort needs the whole folder: while pages are left, the list keeps the
+  // server's name order, and a sort header reads the rest first (sortBy).
+  const partial = more !== null;
   const sortedFiles = useMemo(() => {
+    if (partial) return files;
     const dir = sort.dir === 'asc' ? 1 : -1;
     const label = (f: FileRow) => describeFile(f.mimeType, f.filename).label;
     return [...files].sort((a, b) => {
@@ -305,7 +315,11 @@ function FilesView({
           return a.filename.localeCompare(b.filename, undefined, { numeric: true }) * dir;
       }
     });
-  }, [files, sort]);
+  }, [files, sort, partial]);
+  const sortBy = (key: SortKey) => {
+    if (more) void more.all();
+    toggleSort(key);
+  };
 
   // Which dialog is open — one value, because only one ever is. The six flags
   // this replaces could spell thirty-one states that must never happen, and
@@ -357,7 +371,11 @@ function FilesView({
   // preamble lines, and the agent has no way to tell which one is meant. The
   // path is a handful of bytes and settles it. Content deliberately stays out —
   // once the ref resolves, the node tools can read the body.
-  const openFileRow = openFileId ? (files.find((f) => f.id === openFileId) ?? null) : null;
+  // A file on a page not read yet: the editor's own read names it.
+  const openFileRow = openFileId
+    ? (files.find((f) => f.id === openFileId) ??
+      (loadedFile?.id === openFileId ? loadedFile : null))
+    : null;
   useSurfaceAssist({
     node: openFileRow
       ? {
@@ -729,6 +747,11 @@ function FilesView({
 
   const allSelected = files.length > 0 && selectedFileIds.size === files.length;
   const someSelected = selectedFileIds.size > 0 && !allSelected;
+  // Select all means the whole folder: read the pages left first.
+  const selectAll = async () => {
+    const list = more ? await more.all() : files;
+    if (list) setSelectedFileIds(new Set(list.map((f) => f.id)));
+  };
 
   return (
     <>
@@ -949,6 +972,7 @@ function FilesView({
                   onClose={() => openFile(null)}
                   onSaved={refresh}
                   onLoaded={(file) => {
+                    setLoadedFile(file);
                     // A /n link names only the file: open its folder too.
                     const href = fileFolderHref(searchParams, file.parentPath);
                     if (href) router.replace(href);
@@ -1430,11 +1454,7 @@ function FilesView({
                                 checked={
                                   allSelected ? true : someSelected ? 'indeterminate' : false
                                 }
-                                onCheckedChange={(v) =>
-                                  v
-                                    ? setSelectedFileIds(new Set(files.map((f) => f.id)))
-                                    : clearPick()
-                                }
+                                onCheckedChange={(v) => (v ? void selectAll() : clearPick())}
                               />
                             </th>
                             {(
@@ -1446,7 +1466,7 @@ function FilesView({
                             ).map(([key, label, align]) => (
                               <th key={key} className={`px-3 py-2 ${align}`}>
                                 <RowButton
-                                  onClick={() => toggleSort(key)}
+                                  onClick={() => sortBy(key)}
                                   className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground ${align === 'text-right' ? 'flex-row-reverse' : ''}`}
                                 >
                                   {label}
@@ -1462,7 +1482,7 @@ function FilesView({
                             <th className="px-3 py-2 text-left">Summary</th>
                             <th className="px-3 py-2 text-left">
                               <RowButton
-                                onClick={() => toggleSort('modified')}
+                                onClick={() => sortBy('modified')}
                                 className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground"
                               >
                                 Modified

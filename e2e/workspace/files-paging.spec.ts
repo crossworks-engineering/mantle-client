@@ -73,6 +73,19 @@ test('the Files list shows the first page, then the next one near its end', asyn
   expect(asks.some((q) => q.get('cursor') === 'c1' && q.get('limit') === '500')).toBe(true);
 });
 
+test('a sort reads the rest of the folder first', async ({ page }) => {
+  const asks = await twoPages(page);
+  await signIn(page, 'admin');
+  await page.goto('/files?path=files');
+
+  const main = page.getByRole('main');
+  await expect(main.getByText('a-00.md')).toBeVisible();
+  await main.getByRole('button', { name: 'Size', exact: true }).click();
+  await expect(main.getByText('zz-last.md')).toBeAttached();
+  expect(asks.some((q) => q.get('cursor') === 'c1')).toBe(true);
+  await expect(main.getByRole('button', { name: 'Load more files' })).toHaveCount(0);
+});
+
 test('a pane of the two-pane view reads its folder in pages of 200', async ({ page }) => {
   const asks = await twoPages(page);
   await page.addInitScript(() => localStorage.setItem('files:view', 'dual'));
