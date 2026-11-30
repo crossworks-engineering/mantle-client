@@ -138,7 +138,7 @@ export function MailClient({
     <div
       ref={setBox}
       data-mail-shell=""
-      className="fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-10 overflow-hidden bg-background md:left-[var(--nav-w)] lg:right-[var(--activity-r)]"
+      className="fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-10 overflow-hidden bg-background md:left-[var(--nav-w)] lg:right-[calc(var(--activity-r)+var(--dock-r))]"
     >
       <TooltipProvider delayDuration={0}>
         {narrow ? (

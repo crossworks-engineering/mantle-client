@@ -11,8 +11,9 @@ import { NAV_W_MIN } from './nav-width';
  * at least CONTENT_MIN wide, in three steps, each only when the one before
  * was not enough:
  *
- * 1. The open nav narrows, down to its own least width.
- * 2. An open Activity column shows as its collapsed rail. Its button then
+ * 1. The open nav narrows, down to its own least width: first for an open
+ *    Activity, else for Activity's rail, and for the docked columns.
+ * 2. An open Activity that still does not fit shows its rail. Its button then
  *    opens it as a drawer over the content, until it is closed again.
  * 3. The docked assistant and help columns cover the content area whole, as
  *    they always have below the `lg` width.
@@ -45,11 +46,15 @@ export type ShellRoomInput = {
 };
 
 export type ShellRoom = {
-  /** The nav's drawn width. */
-  nav: number;
+  /** The nav's drawn width beside an open Activity. */
+  navOpen: number;
+  /** The nav's drawn width beside Activity's rail (or no Activity). */
+  navRail: number;
   /** Activity open fits beside the content. When not, it shows its rail and
-   *  opens only as a drawer. */
+   *  opens only as a drawer. Always true with no Activity column. */
   activityFits: boolean;
+  /** The widest Activity that still fits (a drag stops there). */
+  activityMax: number;
   /** The docked columns cover the content area instead of sitting beside it. */
   dockCovers: boolean;
 };
@@ -58,11 +63,26 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
   const rail = i.rail ?? RAIL_W;
   const activityRail = i.wide && i.activity > 0 ? rail : 0;
   const dock = i.wide ? i.dock : 0;
-  const nav = i.navCollapsed
-    ? i.nav
-    : Math.min(i.nav, Math.max(NAV_W_MIN, i.window - CONTENT_MIN - activityRail - dock));
-  if (!i.wide) return { nav, activityFits: true, dockCovers: false };
-  const activityFits = i.window - nav - i.activity - i.dock >= CONTENT_MIN;
-  const dockCovers = i.dock > 0 && i.window - nav - activityRail - i.dock < CONTENT_MIN;
-  return { nav, activityFits, dockCovers };
+  const navBeside = (right: number) =>
+    i.navCollapsed
+      ? i.nav
+      : Math.min(i.nav, Math.max(NAV_W_MIN, i.window - CONTENT_MIN - right - dock));
+  const navRail = navBeside(activityRail);
+  if (!i.wide) {
+    return {
+      navOpen: navRail,
+      navRail,
+      activityFits: true,
+      activityMax: Infinity,
+      dockCovers: false,
+    };
+  }
+  const navOpen = i.activity > 0 ? navBeside(i.activity) : navRail;
+  return {
+    navOpen,
+    navRail,
+    activityFits: i.activity === 0 || i.window - navOpen - i.activity - i.dock >= CONTENT_MIN,
+    activityMax: i.window - CONTENT_MIN - i.dock - (i.navCollapsed ? i.nav : NAV_W_MIN),
+    dockCovers: i.dock > 0 && i.window - navRail - activityRail - i.dock < CONTENT_MIN,
+  };
 }

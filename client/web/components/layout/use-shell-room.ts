@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { shellRoom } from '@/lib/shell-room';
+import { shellRoom, type ShellRoom } from '@/lib/shell-room';
 
 /** The side columns as the person set them. */
 export type ShellColumns = {
@@ -15,14 +15,8 @@ export type ShellColumns = {
   helpOpen: boolean;
 };
 
-export type ShellFit = {
-  /** The nav's drawn width, px (the person's width, or less when the window is narrow). */
-  nav: number;
-  /** Activity open fits beside the content; when not, it is a rail and a drawer. */
-  activityFits: boolean;
-  /** The docked assistant and help cover the content area instead. */
-  dockCovers: boolean;
-};
+/** lib/shell-room.ts's answer for this window. */
+export type ShellFit = ShellRoom;
 
 function subscribe(onChange: () => void) {
   window.addEventListener('resize', onChange);
@@ -44,7 +38,9 @@ function fitKey(c: ShellColumns): string {
     activity: c.activityWidth,
     dock: c.dockPx + (c.helpOpen ? 22 * rem : 0),
   });
-  return `${r.nav}|${r.activityFits ? 1 : 0}|${r.dockCovers ? 1 : 0}`;
+  return [r.navOpen, r.navRail, r.activityFits ? 1 : 0, r.activityMax, r.dockCovers ? 1 : 0].join(
+    '|',
+  );
 }
 
 /** How the side columns fit this window (lib/shell-room.ts): read again on each resize. */
@@ -52,12 +48,14 @@ export function useShellRoom(c: ShellColumns): ShellFit {
   const key = useSyncExternalStore(
     subscribe,
     () => fitKey(c),
-    () => `${c.navWidth}|1|0`,
+    () => `${c.navWidth}|${c.navWidth}|1|Infinity|0`,
   );
-  const [nav, activityFits, dockCovers] = key.split('|');
+  const [navOpen, navRail, activityFits, activityMax, dockCovers] = key.split('|');
   return {
-    nav: Number(nav),
+    navOpen: Number(navOpen),
+    navRail: Number(navRail),
     activityFits: activityFits === '1',
+    activityMax: Number(activityMax),
     dockCovers: dockCovers === '1',
   };
 }

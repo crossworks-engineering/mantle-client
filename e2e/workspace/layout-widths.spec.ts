@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { PAGES, signIn, startMockWorkspaceApi, type MockWorkspaceApi } from './mock-workspace-api';
 
 /**
@@ -123,8 +123,10 @@ test('Activity that does not fit shows its rail and opens as a drawer', async ({
   // Its button opens it over the content, which keeps its box.
   await page.getByRole('button', { name: 'Expand activity' }).click();
   await expect(shell).toHaveAttribute('data-activity-drawer', 'true');
-  const activity = (await page.locator('[data-tour="activity"]').boundingBox())!;
-  expect(activity.width).toBeGreaterThan(200);
+  // Its width eases open over 200 ms.
+  await expect
+    .poll(async () => (await page.locator('[data-tour="activity"]').boundingBox())?.width ?? 0)
+    .toBeGreaterThan(300);
   expect((await main.boundingBox())!.width).toBe(before.width);
   await page.getByRole('button', { name: 'Collapse activity' }).click();
   await expect(shell).toHaveAttribute('data-activity-drawer', 'false');
@@ -152,16 +154,21 @@ test('the docked assistant keeps its column at 1440 and covers the content at 12
   await expect(dock).toBeVisible();
   await expect(shell).toHaveAttribute('data-dock-covers', 'false');
   await expect(shell).toHaveAttribute('data-activity-collapsed', 'true');
-  const d = (await dock.boundingBox())!;
-  const a = (await page.locator('[data-tour="activity"]').boundingBox())!;
-  const m = (await main.boundingBox())!;
-  expect(d.x + d.width, 'the assistant ends where Activity starts').toBeLessThanOrEqual(a.x + 1);
-  expect(m.x + m.width, 'the content ends where the assistant starts').toBeLessThanOrEqual(d.x + 1);
-  expect(m.width).toBeGreaterThanOrEqual(680);
+  // The rails ease to their widths over 200 ms: read the boxes once they rest.
+  const box = async (l: Locator) => (await l.boundingBox())!;
+  const activity = page.locator('[data-tour="activity"]');
+  await expect
+    .poll(async () => {
+      const [d, a, m] = [await box(dock), await box(activity), await box(main)];
+      return (
+        d.x + d.width <= a.x + 1 && // the assistant ends where Activity starts
+        m.x + m.width <= d.x + 1 && // the content ends where the assistant starts
+        m.width >= 680
+      );
+    })
+    .toBe(true);
   // No room for the column: the assistant covers the content area, as below lg.
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(shell).toHaveAttribute('data-dock-covers', 'true');
-  const covered = (await dock.boundingBox())!;
-  const content = (await main.boundingBox())!;
-  expect(covered.x).toBeLessThanOrEqual(content.x + 1);
+  await expect.poll(async () => (await box(dock)).x <= (await box(main)).x + 1).toBe(true);
 });

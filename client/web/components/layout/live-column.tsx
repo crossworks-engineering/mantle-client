@@ -167,12 +167,15 @@ export function LiveColumn({
   collapsed,
   onToggle,
   width,
+  max = ACTIVITY_W_MAX,
   onWidthChange,
   onWidthDraggingChange,
 }: {
   collapsed: boolean;
   onToggle: () => void;
   width: number;
+  /** The widest a drag may make it (the shell's room, T7). */
+  max?: number;
   onWidthChange: (px: number) => void;
   /** Fires on grab and release of the width drag, so the shell can suspend its
    *  transitions — the width itself now only arrives on release. */
@@ -219,7 +222,7 @@ export function LiveColumn({
           label="Resize activity column"
           value={width}
           min={ACTIVITY_W_MIN}
-          max={ACTIVITY_W_MAX}
+          max={max}
           onChange={onWidthChange}
           // This column IS `--activity-w`; the drag writes it on the shell root
           // and reports once, on release, rather than re-rendering the frame on

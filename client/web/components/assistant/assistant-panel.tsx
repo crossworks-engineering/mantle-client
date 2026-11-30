@@ -243,7 +243,7 @@ export function AssistantPanel({ covers = false }: { covers?: boolean }) {
           shell's own offsets, and below lg the column geometry does not apply,
           so the handle is hidden there rather than dragging a width nothing
           reads. */}
-      {display === 'docked' && (
+      {display === 'docked' && !covers && (
         <RailHandle
           label="Resize assistant"
           side="left"

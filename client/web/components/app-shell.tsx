@@ -28,6 +28,8 @@ import { RailHandle } from '@mantle/web-ui/ui/rail-handle';
 import {
   ACTIVITY_W_COOKIE,
   ACTIVITY_W_DEFAULT,
+  ACTIVITY_W_MAX,
+  ACTIVITY_W_MIN,
   NAV_W_COOKIE,
   NAV_W_DEFAULT,
   NAV_W_MAX,
@@ -476,12 +478,17 @@ function ShellFrame({
     dockPx: assistantPanel === 'open' && assistantDocked ? dockWidth : 0,
     helpOpen,
   });
-  const navNarrowed = !navCollapsed && fit.nav < navWidth;
   // Activity where it does not fit: its rail, opened on demand as a drawer
-  // over the content (the person's saved choice is left as it is).
+  // over the content (the person's saved choice is left as it is). A drawer
+  // left open goes once Activity fits again.
   const [activityDrawer, setActivityDrawer] = useState(false);
+  useEffect(() => {
+    if (fit.activityFits) setActivityDrawer(false);
+  }, [fit.activityFits]);
   const activityOpen = fit.activityFits ? !activityCollapsed : activityDrawer;
   const activityIsDrawer = !fit.activityFits && activityDrawer;
+  const navDrawn = fit.activityFits && activityOpen ? fit.navOpen : fit.navRail;
+  const navNarrowed = !navCollapsed && navDrawn < navWidth;
 
   // Leaving the SECTION leaves focus mode: a screen without the item header
   // has no way OUT, so arriving there with the chrome hidden would be a trap.
@@ -673,7 +680,7 @@ function ShellFrame({
             // frame already positions against, so one flip reflows everything.
             // Collapsed and zen keep their fixed widths: the handle is only
             // offered on the expanded rail, so a drag can never fight a toggle.
-            '--nav-w': zen ? '0px' : navCollapsed ? '3.5rem' : `${fit.nav}px`,
+            '--nav-w': zen ? '0px' : navCollapsed ? '3.5rem' : `${navDrawn}px`,
             '--activity-w':
               zen || !adminSeat ? '0px' : activityOpen ? `${activityWidth}px` : '3.5rem',
             '--assistant-w': assistantW,
@@ -684,6 +691,7 @@ function ShellFrame({
             // it offset against these.
             '--activity-r': activityIsDrawer ? '3.5rem' : 'var(--activity-w)',
             '--dock-r': fit.dockCovers ? '0px' : 'calc(var(--assistant-w) + var(--help-w))',
+            '--assistant-r': fit.dockCovers ? '0px' : 'var(--assistant-w)',
           } as React.CSSProperties
         }
       >
@@ -762,6 +770,8 @@ function ShellFrame({
             collapsed={!activityOpen}
             onToggle={toggleActivity}
             width={activityWidth}
+            // A drag stops where Activity would no longer fit (T7).
+            max={Math.max(ACTIVITY_W_MIN, Math.min(ACTIVITY_W_MAX, fit.activityMax))}
             onWidthChange={(px) => applyRailWidth(px, setActivityWidth, ACTIVITY_W_COOKIE)}
             onWidthDraggingChange={startRailDrag}
           />
@@ -841,7 +851,7 @@ function ShellFrame({
             inherits --activity-w (sits left of the activity rail) and persists
             across route changes. pointer-events-none lets clicks fall through the
             gaps; the dock re-enables its own. */}
-        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-r)+var(--assistant-w)+1rem)]">
+        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-r)+var(--assistant-r)+1rem)]">
           {/* New chat lines as a card, while no chat window is open. */}
           {role === 'admin' || role === 'member' ? <BubbleStack /> : null}
           {/* The call this tab is in, and an incoming call's ring (calls P1). */}
