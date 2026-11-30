@@ -57,6 +57,8 @@ describe('shellRoom', () => {
     const wide = at(1920, 256, 320, 700, 352);
     expect(wide.helpCovers).toBe(true);
     expect(wide.activityFits).toBe(true);
+    // Nor does it narrow the assistant's drag.
+    expect(wide.assistantMaxOpen).toBeGreaterThanOrEqual(700);
   });
 
   it('stops an Activity or assistant drag where it would no longer fit', () => {

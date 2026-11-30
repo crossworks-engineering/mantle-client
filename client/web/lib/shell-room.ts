@@ -122,6 +122,10 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
     helpCovers,
     assistantMax: i.window - CONTENT_MIN - navLeast - activityRail,
     assistantMaxOpen:
-      i.window - CONTENT_MIN - navLeast - Math.max(activityRail, i.activity) - i.help,
+      i.window -
+      CONTENT_MIN -
+      navLeast -
+      Math.max(activityRail, i.activity) -
+      (helpCovers ? 0 : i.help),
   };
 }

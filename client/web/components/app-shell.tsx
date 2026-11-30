@@ -707,7 +707,9 @@ function ShellFrame({
             // The rail's width while Activity is a drawer, and while it eases
             // shut: the content keeps its box through the close.
             '--activity-r':
-              activityIsDrawer || (wasDrawer && !besideOpen) ? '3.5rem' : 'var(--activity-w)',
+              !zen && adminSeat && (activityIsDrawer || (wasDrawer && !besideOpen))
+                ? '3.5rem'
+                : 'var(--activity-w)',
             '--assistant-r': fit.assistantCovers ? '0px' : 'var(--assistant-w)',
             '--help-r': fit.helpCovers ? '0px' : 'var(--help-w)',
             '--dock-r': 'calc(var(--assistant-r) + var(--help-r))',
