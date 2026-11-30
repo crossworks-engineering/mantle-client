@@ -619,10 +619,10 @@ export function serveCappedText(type: string | undefined, offered: number): stri
 /** Said when the link changed under the panel (another user, another tab). */
 export const LINK_CHANGED_TEXT = 'This link changed. Check the list again.';
 
-/** The brain's 404 for a link that is gone (revoked by another user or tab
- *  after the panel read it). Only that 404: any other 404 is thrown. */
+/** The server's 404 for a link that is gone (revoked by another user or tab
+ *  after the panel read it): code not_found. Any other 404 is thrown. */
 function isLinkGone(e: ApiError): boolean {
-  return e.status === 404 && (e.body?.error === 'not_found' || e.message === 'not_found');
+  return e.status === 404 && grantErrorCode(e) === 'not_found';
 }
 
 /** A served-list write: the panel's view can be old, and the brain replaces

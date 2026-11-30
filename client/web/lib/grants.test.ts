@@ -547,7 +547,7 @@ describe('a served-list write reads the link again first (L4)', () => {
     expect(LINK_CHANGED_TEXT).toBe('This link changed. Check the list again.');
   });
 
-  it('a 409 or a 404 not_found from the brain is "changed"; other refusals are thrown', async () => {
+  it('a 409 or a 404 with code not_found is "changed"; other refusals are thrown', async () => {
     const conflict = vi.fn(async () => {
       throw new ApiError('conflict', 409);
     });
@@ -555,7 +555,7 @@ describe('a served-list write reads the link again first (L4)', () => {
       await sendServeChange({ read: async () => fresh([]), send: conflict }, 's1', ['a'], true),
     ).toBe('changed');
     const gone = vi.fn(async () => {
-      throw new ApiError('not_found', 404, { error: 'not_found' });
+      throw new ApiError('Item not found.', 404, { error: 'Item not found.', code: 'not_found' });
     });
     expect(
       await sendServeChange({ read: async () => fresh([]), send: gone }, 's1', ['a'], true),
@@ -565,6 +565,12 @@ describe('a served-list write reads the link again first (L4)', () => {
     });
     await expect(
       sendServeChange({ read: async () => fresh([]), send: otherMissing }, 's1', ['a'], true),
+    ).rejects.toBeInstanceOf(ApiError);
+    const notGranted = vi.fn(async () => {
+      throw new ApiError('Not granted.', 404, { error: 'Not granted.', code: 'not_granted' });
+    });
+    await expect(
+      sendServeChange({ read: async () => fresh([]), send: notGranted }, 's1', ['a'], true),
     ).rejects.toBeInstanceOf(ApiError);
     const refused = vi.fn(async () => {
       throw new ApiError('no', 403);
