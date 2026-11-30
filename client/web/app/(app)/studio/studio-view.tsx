@@ -450,7 +450,8 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
 
   return (
     // `@container`: the two panes below pick their shape from the room the
-    // view gets, not from the window (T7). Under 48rem they stack.
+    // view gets, not from the window (T7). Under the shell's content floor
+    // (680 px) they stack, so a side column never switches them.
     <div className="@container flex h-full flex-col">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
@@ -509,8 +510,8 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
           <HealthReport graph={graph} />
         </div>
       ) : viewMode === 'workers' ? (
-        <div className="grid min-h-0 flex-1 grid-rows-2 @3xl:grid-cols-[1fr_minmax(360px,420px)] @3xl:grid-rows-1">
-          <div className="min-h-0 overflow-y-auto scrollbar-thin border-b border-border p-4 @3xl:border-r @3xl:border-b-0">
+        <div className="grid min-h-0 flex-1 grid-rows-2 @min-[680px]:grid-cols-[1fr_minmax(360px,420px)] @min-[680px]:grid-rows-1">
+          <div className="min-h-0 overflow-y-auto scrollbar-thin border-b border-border p-4 @min-[680px]:border-r @min-[680px]:border-b-0">
             <div className="mx-auto flex max-w-md flex-col gap-1">
               {graph.workers.map((w, i) => (
                 <RowButton
@@ -555,8 +556,8 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
           </aside>
         </div>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-rows-2 @3xl:grid-cols-[1fr_minmax(360px,420px)] @3xl:grid-rows-1">
-          <div className="min-h-0 border-b border-border bg-muted/10 @3xl:border-r @3xl:border-b-0">
+        <div className="grid min-h-0 flex-1 grid-rows-2 @min-[680px]:grid-cols-[1fr_minmax(360px,420px)] @min-[680px]:grid-rows-1">
+          <div className="min-h-0 border-b border-border bg-muted/10 @min-[680px]:border-r @min-[680px]:border-b-0">
             <StudioCanvas
               nodes={sub.nodes}
               edges={sub.edges}
