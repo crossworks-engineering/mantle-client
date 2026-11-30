@@ -43,7 +43,10 @@ describe('shellRoom', () => {
     expect(r.assistantCovers).toBe(false);
     expect(r.assistantWidth).toBe(1280 - NAV_W_MIN - RAIL_W - CONTENT_MIN);
     expect(r.activityFits).toBe(false);
-    expect(at(1200, 256, 320, 480).assistantCovers).toBe(true);
+    // Covering, the assistant takes no column: Activity open still fits.
+    const c = at(1200, 256, 320, 480);
+    expect(c.assistantCovers).toBe(true);
+    expect(c.activityFits).toBe(true);
   });
 
   it('gives the help column way first, so the assistant keeps its column', () => {
@@ -64,8 +67,12 @@ describe('shellRoom', () => {
     // Wider than the room (a width saved on a bigger screen): drawn narrower.
     expect(at(1440, 256, 320, 900).assistantWidth).toBe(d.assistantMax);
     expect(at(1440, 256, 320, 900).assistantCovers).toBe(false);
-    // Beside an open Activity the drag stops sooner.
+    // Beside an open Activity, and an open help column, the drag stops sooner.
     expect(at(1600, 256, 320, 400).assistantMaxOpen).toBe(1600 - CONTENT_MIN - NAV_W_MIN - 320);
+    const h = at(1920, 256, 320, 320, 352);
+    expect(h.activityFits).toBe(true);
+    expect(h.assistantMaxOpen).toBe(1920 - CONTENT_MIN - NAV_W_MIN - 320 - 352);
+    expect(at(1920, 256, 320, h.assistantMaxOpen, 352).activityFits).toBe(true);
   });
 
   it('counts no Activity for a login without one', () => {

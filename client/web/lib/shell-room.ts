@@ -83,8 +83,8 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
   const navLeast = Math.min(i.nav, NAV_W_MIN);
   // The widest the nav may be with `right` beside it and the content its room.
   const navMax = (right: number) =>
-    i.navCollapsed ? i.nav : Math.max(navLeast, i.window - CONTENT_MIN - right - dock);
-  const navRailMax = navMax(activityRail);
+    i.navCollapsed ? i.nav : Math.max(navLeast, i.window - CONTENT_MIN - right);
+  const navRailMax = navMax(activityRail + dock);
   const navRail = Math.min(i.nav, navRailMax);
   if (!i.wide) {
     return {
@@ -101,22 +101,26 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
       assistantMaxOpen: Infinity,
     };
   }
-  const navOpenMax = i.activity > 0 ? navMax(i.activity) : navRailMax;
-  const navOpen = Math.min(i.nav, navOpenMax);
   const room = i.window - navRail - activityRail - CONTENT_MIN;
   const assistantCovers = i.assistant > 0 && room < ASSISTANT_W_MIN;
   const assistantWidth = assistantCovers ? i.assistant : Math.min(i.assistant, room);
+  // Beside an open Activity, only the columns that sit beside the content
+  // count: a covering assistant takes no column.
+  const besideDock = (assistantCovers ? 0 : i.assistant) + i.help;
+  const navOpenMax = i.activity > 0 ? navMax(i.activity + besideDock) : navRailMax;
+  const navOpen = Math.min(i.nav, navOpenMax);
   return {
     navOpen,
     navOpenMax,
     navRail,
     navRailMax,
-    activityFits: i.activity === 0 || i.window - navOpen - i.activity - dock >= CONTENT_MIN,
-    activityMax: i.window - CONTENT_MIN - dock - navLeast,
+    activityFits: i.activity === 0 || i.window - navOpen - i.activity - besideDock >= CONTENT_MIN,
+    activityMax: i.window - CONTENT_MIN - besideDock - navLeast,
     assistantWidth,
     assistantCovers,
     helpCovers: i.help > 0 && room - (assistantCovers ? 0 : assistantWidth) < i.help,
     assistantMax: i.window - CONTENT_MIN - navLeast - activityRail,
-    assistantMaxOpen: i.window - CONTENT_MIN - navLeast - Math.max(activityRail, i.activity),
+    assistantMaxOpen:
+      i.window - CONTENT_MIN - navLeast - Math.max(activityRail, i.activity) - i.help,
   };
 }
