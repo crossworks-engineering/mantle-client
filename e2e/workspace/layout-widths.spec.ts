@@ -40,9 +40,10 @@ test.afterEach(async () => {
 async function sideOverflow(page: Page): Promise<number> {
   return page.evaluate(() => {
     const doc = document.documentElement.scrollWidth - window.innerWidth;
-    const main = document.querySelector('main');
-    const inMain = main ? main.scrollWidth - main.clientWidth : 0;
-    return Math.max(doc, inMain);
+    // The content area, and the screens that frame their own fixed box
+    // (Email), which add nothing to the page's own scroll width.
+    const boxes = [...document.querySelectorAll<HTMLElement>('main, [data-mail-shell]')];
+    return Math.max(doc, ...boxes.map((b) => b.scrollWidth - b.clientWidth));
   });
 }
 
@@ -104,7 +105,7 @@ test('a deep link to a page loads its split-out reader', async ({ page }) => {
   await expect(main.locator('[data-layout]')).toHaveCount(0);
 });
 
-test('a narrow window floats Activity over the content, which keeps 680 px', async ({ page }) => {
+test('Activity that does not fit shows its rail and opens as a drawer', async ({ page }) => {
   // Activity open, the nav dragged to its widest: on main this left the
   // content 360 px of a 1,100 px window.
   await page.addInitScript(() => {
@@ -114,16 +115,27 @@ test('a narrow window floats Activity over the content, which keeps 680 px', asy
   await page.setViewportSize({ width: 1100, height: 800 });
   await signIn(page, 'admin');
   await page.goto('/pages');
-  await expect(page.locator('.mantle-shell')).toHaveAttribute('data-activity-float', 'true');
-  await expect(page.locator('[data-tour="activity"]')).toBeVisible();
-  const main = (await page.getByRole('main').boundingBox())!;
-  expect(main.width).toBeGreaterThanOrEqual(680);
-  // Room enough again: Activity takes its place beside the content.
+  const shell = page.locator('.mantle-shell');
+  const main = page.getByRole('main');
+  await expect(shell).toHaveAttribute('data-activity-collapsed', 'true');
+  const before = (await main.boundingBox())!;
+  expect(before.width).toBeGreaterThanOrEqual(680);
+  // Its button opens it over the content, which keeps its box.
+  await page.getByRole('button', { name: 'Expand activity' }).click();
+  await expect(shell).toHaveAttribute('data-activity-drawer', 'true');
+  const activity = (await page.locator('[data-tour="activity"]').boundingBox())!;
+  expect(activity.width).toBeGreaterThan(200);
+  expect((await main.boundingBox())!.width).toBe(before.width);
+  await page.getByRole('button', { name: 'Collapse activity' }).click();
+  await expect(shell).toHaveAttribute('data-activity-drawer', 'false');
+  // Room enough again: Activity open beside the content, as the person left it.
   await page.setViewportSize({ width: 1800, height: 800 });
-  await expect(page.locator('.mantle-shell')).toHaveAttribute('data-activity-float', 'false');
+  await expect(shell).toHaveAttribute('data-activity-collapsed', 'false');
 });
 
-test('a floating Activity never covers the docked assistant', async ({ page }) => {
+test('the docked assistant keeps its column at 1440 and covers the content at 1280', async ({
+  page,
+}) => {
   // The audit's case: 1,440 px with the nav, Activity and the docked assistant
   // open left the content 384 px on main.
   api.chats.on = true;
@@ -134,14 +146,22 @@ test('a floating Activity never covers the docked assistant', async ({ page }) =
   await signIn(page, 'admin');
   await page.goto('/pages');
   await page.getByRole('button', { name: 'Toggle chats (⌘I)' }).click();
+  const shell = page.locator('.mantle-shell');
   const dock = page.locator('[data-assistant-panel]');
-  const activity = page.locator('[data-tour="activity"]');
+  const main = page.getByRole('main');
   await expect(dock).toBeVisible();
-  await expect(page.locator('.mantle-shell')).toHaveAttribute('data-dock-float', 'true');
-  await expect(page.locator('.mantle-shell')).toHaveAttribute('data-activity-float', 'true');
+  await expect(shell).toHaveAttribute('data-dock-covers', 'false');
+  await expect(shell).toHaveAttribute('data-activity-collapsed', 'true');
   const d = (await dock.boundingBox())!;
-  const a = (await activity.boundingBox())!;
+  const a = (await page.locator('[data-tour="activity"]').boundingBox())!;
+  const m = (await main.boundingBox())!;
   expect(d.x + d.width, 'the assistant ends where Activity starts').toBeLessThanOrEqual(a.x + 1);
-  const main = (await page.getByRole('main').boundingBox())!;
-  expect(main.width).toBeGreaterThanOrEqual(680);
+  expect(m.x + m.width, 'the content ends where the assistant starts').toBeLessThanOrEqual(d.x + 1);
+  expect(m.width).toBeGreaterThanOrEqual(680);
+  // No room for the column: the assistant covers the content area, as below lg.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(shell).toHaveAttribute('data-dock-covers', 'true');
+  const covered = (await dock.boundingBox())!;
+  const content = (await main.boundingBox())!;
+  expect(covered.x).toBeLessThanOrEqual(content.x + 1);
 });

@@ -24,7 +24,9 @@ const HelpRailBody = dynamic(() => import('./help-rail-body').then((m) => m.Help
   ssr: false,
 });
 
-export function HelpRail() {
+/** `covers`: no room beside the content (lib/shell-room.ts): the column
+ *  covers the content area, as it does below `lg`. */
+export function HelpRail({ covers = false }: { covers?: boolean }) {
   const pathname = usePathname();
   const topic = helpTopicForPath(pathname ?? '/');
   const { open, everOpened, close } = useHelpRail();
@@ -36,8 +38,10 @@ export function HelpRail() {
   return (
     <div
       className={cn(
-        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 flex flex-col border-border md:left-[var(--nav-w)] lg:right-[calc(var(--activity-w)+var(--assistant-w))]',
-        'lg:left-auto lg:w-[var(--help-w)] lg:border-l lg:group-data-[dock-float=true]/shell:shadow-xl',
+        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 flex flex-col border-border md:left-[var(--nav-w)]',
+        covers
+          ? 'lg:right-[var(--activity-r)]'
+          : 'lg:right-[calc(var(--activity-r)+var(--assistant-w))] lg:left-auto lg:w-[var(--help-w)] lg:border-l',
         // The wash: same family as the header's, so the column reads as shell
         // chrome rather than content. Built from `primary`, so it re-tints with
         // every theme instead of pinning a colour.

@@ -7,8 +7,9 @@ import { shellRoom } from '@/lib/shell-room';
 export type ShellColumns = {
   navWidth: number;
   navCollapsed: boolean;
-  /** Activity: none (not an admin, or focus mode), its collapsed rail, or its width. */
-  activity: 'none' | 'collapsed' | number;
+  /** Activity's open width; 0 when there is no Activity column (not an
+   *  admin, or focus mode). Open or collapsed, its width is asked about. */
+  activityWidth: number;
   /** The docked assistant column's width; 0 when it is not docked and open. */
   dockPx: number;
   helpOpen: boolean;
@@ -17,8 +18,10 @@ export type ShellColumns = {
 export type ShellFit = {
   /** The nav's drawn width, px (the person's width, or less when the window is narrow). */
   nav: number;
-  activityFloats: boolean;
-  dockFloats: boolean;
+  /** Activity open fits beside the content; when not, it is a rail and a drawer. */
+  activityFits: boolean;
+  /** The docked assistant and help cover the content area instead. */
+  dockCovers: boolean;
 };
 
 function subscribe(onChange: () => void) {
@@ -38,10 +41,10 @@ function fitKey(c: ShellColumns): string {
     wide: window.matchMedia('(min-width: 64rem)').matches,
     nav: c.navCollapsed ? rail : c.navWidth,
     navCollapsed: c.navCollapsed,
-    activity: c.activity === 'none' ? 0 : c.activity === 'collapsed' ? rail : c.activity,
+    activity: c.activityWidth,
     dock: c.dockPx + (c.helpOpen ? 22 * rem : 0),
   });
-  return `${r.nav}|${r.activityFloats ? 1 : 0}|${r.dockFloats ? 1 : 0}`;
+  return `${r.nav}|${r.activityFits ? 1 : 0}|${r.dockCovers ? 1 : 0}`;
 }
 
 /** How the side columns fit this window (lib/shell-room.ts): read again on each resize. */
@@ -49,12 +52,12 @@ export function useShellRoom(c: ShellColumns): ShellFit {
   const key = useSyncExternalStore(
     subscribe,
     () => fitKey(c),
-    () => `${c.navWidth}|0|0`,
+    () => `${c.navWidth}|1|0`,
   );
-  const [nav, activityFloats, dockFloats] = key.split('|');
+  const [nav, activityFits, dockCovers] = key.split('|');
   return {
     nav: Number(nav),
-    activityFloats: activityFloats === '1',
-    dockFloats: dockFloats === '1',
+    activityFits: activityFits === '1',
+    dockCovers: dockCovers === '1',
   };
 }

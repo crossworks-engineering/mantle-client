@@ -89,7 +89,10 @@ function firstPlacement() {
  * draft, and any live turn stream survive a minimise/restore — or a change of
  * shape — without a re-fetch. `Esc` minimises.
  */
-export function AssistantPanel() {
+/** `covers`: the window has no room for the docked column beside the content
+ *  (lib/shell-room.ts), so the panel covers the content area, as it does
+ *  below `lg`. */
+export function AssistantPanel({ covers = false }: { covers?: boolean }) {
   const {
     panel,
     everOpened,
@@ -200,11 +203,12 @@ export function AssistantPanel() {
       // (lib/agent-ui/look.ts).
       data-assistant-panel=""
       className={cn(
-        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 bg-background md:left-[var(--nav-w)] lg:right-[var(--activity-w)]',
+        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 bg-background md:left-[var(--nav-w)] lg:right-[var(--activity-r)]',
         // Column: a right column beside the visible editor (lg+ only — below lg
         // the overlay geometry above still applies).
         display === 'docked' &&
-          'lg:left-auto lg:w-[var(--assistant-w)] lg:border-l lg:border-border lg:group-data-[dock-float=true]/shell:shadow-xl',
+          !covers &&
+          'lg:left-auto lg:w-[var(--assistant-w)] lg:border-l lg:border-border',
         // Window: the box comes in as CSS variables rather than inline
         // left/top/width/height, so it can be scoped to `lg:` like everything
         // else here. An inline style would beat the media query and drag the

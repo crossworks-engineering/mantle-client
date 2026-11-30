@@ -452,9 +452,10 @@ function ShellFrame({
     void refreshAllSessions();
   }, [brand]);
 
-  // Close the drawer on navigation.
+  // Close the drawers on navigation.
   useEffect(() => {
     setMobileOpen(false);
+    setActivityDrawer(false);
   }, [pathname]);
 
   // Distraction-free ("focus") mode — hides all four chrome regions and gives
@@ -464,17 +465,23 @@ function ShellFrame({
   const zenCtx = useMemo(() => ({ zen, toggle: () => setZen((v) => !v) }), [zen]);
 
   // How the side columns fit this window (T7, lib/shell-room.ts): the content
-  // keeps at least 680 px. A narrow window narrows the nav, then floats an
-  // open Activity column over the content, then the docked assistant and help.
-  // Focus mode draws no nav: it takes no room.
+  // keeps at least 680 px. A narrow window narrows the nav; then Activity
+  // shows its rail and opens only as a drawer over the content; then the
+  // docked assistant and help cover the content area, as below `lg`. Focus
+  // mode draws no nav: it takes no room.
   const fit = useShellRoom({
     navWidth: zen ? 0 : navWidth,
     navCollapsed: navCollapsed && !zen,
-    activity: zen || !adminSeat ? 'none' : activityCollapsed ? 'collapsed' : activityWidth,
+    activityWidth: zen || !adminSeat ? 0 : activityWidth,
     dockPx: assistantPanel === 'open' && assistantDocked ? dockWidth : 0,
     helpOpen,
   });
   const navNarrowed = !navCollapsed && fit.nav < navWidth;
+  // Activity where it does not fit: its rail, opened on demand as a drawer
+  // over the content (the person's saved choice is left as it is).
+  const [activityDrawer, setActivityDrawer] = useState(false);
+  const activityOpen = fit.activityFits ? !activityCollapsed : activityDrawer;
+  const activityIsDrawer = !fit.activityFits && activityDrawer;
 
   // Leaving the SECTION leaves focus mode: a screen without the item header
   // has no way OUT, so arriving there with the chrome hidden would be a trap.
@@ -510,11 +517,19 @@ function ShellFrame({
       writeCookie(NAV_COOKIE, !v);
       return !v;
     });
-  const toggleActivity = () =>
+  const toggleActivity = () => {
+    if (!fit.activityFits) {
+      setActivityDrawer((v) => !v);
+      return;
+    }
     setActivityCollapsed((v) => {
       writeCookie(ACTIVITY_COOKIE, !v);
       return !v;
     });
+  };
+  // For the key listener below, which is registered once.
+  const toggleActivityRef = useRef(toggleActivity);
+  toggleActivityRef.current = toggleActivity;
 
   // Keyboard shortcuts: ⌘/Ctrl+B toggles the nav, ⌘/Ctrl+J toggles Activity,
   // ⌘/Ctrl+K opens the search palette. Skipped while typing / editing so ⌘B
@@ -549,10 +564,7 @@ function ShellFrame({
           return !v;
         });
       } else {
-        setActivityCollapsed((v) => {
-          writeCookie(ACTIVITY_COOKIE, !v);
-          return !v;
-        });
+        toggleActivityRef.current();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -651,10 +663,10 @@ function ShellFrame({
         // transition list as the rails — so its drag has to suspend the ease
         // for the whole frame just as theirs does.
         data-resizing={resizing || dockResizing ? 'true' : 'false'}
-        data-activity-collapsed={activityCollapsed ? 'true' : 'false'}
+        data-activity-collapsed={activityOpen ? 'false' : 'true'}
         data-zen={zen ? 'true' : 'false'}
-        data-activity-float={fit.activityFloats ? 'true' : 'false'}
-        data-dock-float={fit.dockFloats ? 'true' : 'false'}
+        data-activity-drawer={activityIsDrawer ? 'true' : 'false'}
+        data-dock-covers={fit.dockCovers ? 'true' : 'false'}
         style={
           {
             // Focus mode zeroes every chrome offset — the SAME vars the whole
@@ -663,14 +675,15 @@ function ShellFrame({
             // offered on the expanded rail, so a drag can never fight a toggle.
             '--nav-w': zen ? '0px' : navCollapsed ? '3.5rem' : `${fit.nav}px`,
             '--activity-w':
-              zen || !adminSeat ? '0px' : activityCollapsed ? '3.5rem' : `${activityWidth}px`,
+              zen || !adminSeat ? '0px' : activityOpen ? `${activityWidth}px` : '3.5rem',
             '--assistant-w': assistantW,
             '--help-w': helpW,
-            // What the content leaves beside it on the right: the columns'
-            // widths, or less where a column floats over the content (T7).
-            // The content and everything that frames it offset against these.
-            '--activity-r': fit.activityFloats ? '3.5rem' : 'var(--activity-w)',
-            '--dock-r': fit.dockFloats ? '0px' : 'calc(var(--assistant-w) + var(--help-w))',
+            // What the content leaves beside it on the right (T7): Activity's
+            // rail while it is a drawer; nothing for the docked columns while
+            // they cover the content. The content and everything that frames
+            // it offset against these.
+            '--activity-r': activityIsDrawer ? '3.5rem' : 'var(--activity-w)',
+            '--dock-r': fit.dockCovers ? '0px' : 'calc(var(--assistant-w) + var(--help-w))',
           } as React.CSSProperties
         }
       >
@@ -746,7 +759,7 @@ function ShellFrame({
             brain's activity) */}
         {zen || !adminSeat ? null : (
           <LiveColumn
-            collapsed={activityCollapsed}
+            collapsed={!activityOpen}
             onToggle={toggleActivity}
             width={activityWidth}
             onWidthChange={(px) => applyRailWidth(px, setActivityWidth, ACTIVITY_W_COOKIE)}
@@ -795,13 +808,13 @@ function ShellFrame({
             A member chats in the same assistant, on its own threads (W7c), and
             its unread count follows its thread stream; a client has no chat
             yet. */}
-        {role === 'admin' || role === 'member' ? <AssistantPanel /> : null}
+        {role === 'admin' || role === 'member' ? <AssistantPanel covers={fit.dockCovers} /> : null}
         {role === 'admin' || role === 'member' ? <AssistantUnreadSync /> : null}
         {/* The messenger's one live connection, its toasts and the desktop
             badge (Messenger V1 Phase 2); nothing on a brain without it. */}
         {role === 'admin' || role === 'member' ? <MessengerShell /> : null}
         {/* Help reads the owner help route: an admin's in W5c. */}
-        {role === 'admin' ? <HelpRail /> : null}
+        {role === 'admin' ? <HelpRail covers={fit.dockCovers} /> : null}
 
         {/* The guided tour — a spotlight and a card above everything, only
             when a tour is running (MANTLE_TOUR once per browser, or ?tour=).
@@ -828,7 +841,7 @@ function ShellFrame({
             inherits --activity-w (sits left of the activity rail) and persists
             across route changes. pointer-events-none lets clicks fall through the
             gaps; the dock re-enables its own. */}
-        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-w)+var(--assistant-w)+1rem)]">
+        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-r)+var(--assistant-w)+1rem)]">
           {/* New chat lines as a card, while no chat window is open. */}
           {role === 'admin' || role === 'member' ? <BubbleStack /> : null}
           {/* The call this tab is in, and an incoming call's ring (calls P1). */}
