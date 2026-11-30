@@ -228,7 +228,13 @@ export function PagesClient() {
         // note in master-detail.tsx.
         listCollapsed={zen}
         itemOpen={!!routeId}
-        onBack={() => router.push('/pages')}
+        onBack={() => {
+          // Back to the list keeps its search and view; only the edit mode goes.
+          const rest = new URLSearchParams(searchParams.toString());
+          rest.delete('edit');
+          const q = rest.toString();
+          router.push(q ? `/pages?${q}` : '/pages');
+        }}
         list={
           <aside className="flex h-full flex-col bg-muted/20">
             <ItemTree
