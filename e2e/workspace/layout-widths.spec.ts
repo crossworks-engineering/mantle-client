@@ -83,7 +83,7 @@ test('on a phone a list screen shows the list, then the item with a way back', a
   // The reader is split out of the first load (T6): it lands, no empty pane.
   await expect(main.getByText(POLICY_TEXT)).toBeVisible();
   await expect(main.locator('[data-pane="list"]')).toBeHidden();
-  await main.getByTestId('item-header-back').click();
+  await main.getByTestId('pane-back').click();
   await expect(page).toHaveURL((u) => u.pathname === '/pages');
   await expect(row).toBeVisible();
   await expect(main.locator('[data-pane="detail"]')).toBeHidden();

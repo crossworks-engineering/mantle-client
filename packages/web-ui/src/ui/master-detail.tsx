@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { useDefaultLayout, type PanelImperativeHandle } from 'react-resizable-panels';
 
 import { cn } from '../lib/utils';
+import { CONTENT_MIN } from '../lib/content-min';
+import { Button } from './button';
 import { useBoxNarrow } from '../hooks/use-box-narrow';
 import { PaneBackContext } from './pane-back';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable';
@@ -60,9 +63,9 @@ const NO_STORAGE = { getItem: () => null, setItem: () => {} };
  * nav, Activity and a docked assistant open, a wide window can leave it less
  * than the two panes' least widths. Below that sum there is no divider and no
  * spacer. A screen that says whether an item is open (`itemOpen`) then shows
- * one pane at a time: the list, then the item with a back link in its header
- * (`onBack`), as a phone does it. Any other screen stacks the list above the
- * item, as the grid did.
+ * one pane at a time: the list, then the item under a Back row (`onBack`), as
+ * a phone does it. Any other screen stacks the list above the item, as the
+ * grid did.
  *
  * `listCollapsed` drives the list column to zero width WITHOUT unmounting it —
  * what focus mode needs. The list keeps its search text, scroll position and
@@ -149,18 +152,23 @@ export function MasterDetail({
    * it is true. Not given, the narrow box stacks them.
    */
   itemOpen?: boolean;
-  /** From the open item back to the list, in the one-pane layout (the item
-   *  header's back link). */
+  /** From the open item back to the list, in the one-pane layout (a Back
+   *  row above the item). */
   onBack?: () => void;
   className?: string;
 }) {
-  // Side by side only while both panes get their least width. Measured on
-  // the scaffold's own box before the first paint (a layout effect), so the
-  // shape is right at once. null until then: the grid below, which is
-  // responsive on its own.
-  const need =
+  // Side by side only while both panes get their least width, and never
+  // asking for more than the shell keeps for its content (CONTENT_MIN): a
+  // side column opened or closed at a desktop width then never flips the
+  // screen between one pane and two, which would remount both panes.
+  // Measured on the scaffold's own box before the first paint (a layout
+  // effect), so the shape is right at once. null until then: the grid below,
+  // which is responsive on its own.
+  const need = Math.min(
+    CONTENT_MIN,
     (listCollapsed ? 0 : listFills ? 320 : pxOf(minListSize, 260)) +
-    (detailFills ? 360 : pxOf(minDetailSize, 420));
+      (detailFills ? 360 : pxOf(minDetailSize, 420)),
+  );
   const [setBox, narrow] = useBoxNarrow(need);
   const isDesktop = narrow === null ? null : !narrow;
 
@@ -199,7 +207,7 @@ export function MasterDetail({
     // screen, the rail offering to show a list that was never hidden.
   }, [collapsible, listCollapsed, isDesktop]);
 
-  // In the one-pane layout the open item's header leads back to the list.
+  // In the one-pane layout the item header knows it (and drops Focus).
   const paneBack = narrow && itemOpen !== undefined ? (onBack ?? null) : null;
   const detailBody = <PaneBackContext.Provider value={paneBack}>{detail}</PaneBackContext.Provider>;
 
@@ -216,21 +224,39 @@ export function MasterDetail({
         </div>
         <div
           data-pane="detail"
-          className={cn(
-            'relative h-full min-h-0 overflow-y-auto scrollbar-thin',
-            !itemOpen && 'hidden',
-          )}
+          className={cn('flex h-full min-h-0 flex-col', !itemOpen && 'hidden')}
         >
-          {detailBody}
+          {/* The way back to the list, above every kind of detail (some have
+              no item header). */}
+          {onBack ? (
+            <div className="flex h-10 shrink-0 items-center border-b border-border px-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="-ml-1 pl-1.5"
+                onClick={onBack}
+                data-testid="pane-back"
+              >
+                <ChevronLeft />
+                Back
+              </Button>
+            </div>
+          ) : null}
+          <div className="relative min-h-0 flex-1 overflow-y-auto scrollbar-thin">{detailBody}</div>
         </div>
       </div>
     );
   }
 
   if (narrow) {
-    // Stacked: the list above the item, the page scrolling both.
+    // Stacked: the list above the item, one scroll box for both (the box
+    // may sit in a parent that does not scroll).
     return (
-      <div ref={setBox} className={className} data-layout="stacked">
+      <div
+        ref={setBox}
+        className={cn('h-full min-h-0 overflow-y-auto scrollbar-thin', className)}
+        data-layout="stacked"
+      >
         <div
           data-pane="list"
           className={cn('flex flex-col border-b border-border', listCollapsed && 'hidden')}

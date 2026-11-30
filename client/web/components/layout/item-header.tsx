@@ -226,9 +226,8 @@ export function ItemHeader({
   'data-agent-risk'?: 'person';
 }) {
   const { zen, toggle } = useZenMode();
-  // In a narrow box's one-pane layout (MasterDetail `itemOpen`) the header
-  // leads back to the list, and Focus has nothing to hide: the list is
-  // already off screen.
+  // In a narrow box's one-pane layout (MasterDetail `itemOpen`) Focus has
+  // nothing to hide: the list is already off screen.
   const paneBack = usePaneBack();
   const showFocus = focus && !paneBack;
   const rowRef = useRef<HTMLDivElement>(null);
@@ -373,36 +372,20 @@ export function ItemHeader({
         sticky && 'sticky top-0 z-10 bg-background/60 backdrop-blur',
       )}
     >
-      {(zen && section) || paneBack ? (
+      {zen && section ? (
         <div ref={leadRef} className="flex shrink-0 items-center gap-3">
-          {zen && section ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className="-ml-1 pl-1.5"
-              onClick={toggle}
-              aria-label={`Back to ${section} (Esc)`}
-              title="Show the folders again (Esc)"
-              data-testid="item-header-back"
-            >
-              <ChevronLeft />
-              {section}
-            </Button>
-          ) : (
-            // The one-pane layout's way back: an icon, so the title keeps
-            // its room on a phone.
-            <Button
-              variant="outline"
-              size="icon"
-              className="-ml-1"
-              onClick={paneBack ?? undefined}
-              aria-label={`Back to ${section ?? 'the list'}`}
-              title={`Back to ${section ?? 'the list'}`}
-              data-testid="item-header-back"
-            >
-              <ChevronLeft />
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            size="sm"
+            className="-ml-1 pl-1.5"
+            onClick={toggle}
+            aria-label={`Back to ${section} (Esc)`}
+            title="Show the folders again (Esc)"
+            data-testid="item-header-back"
+          >
+            <ChevronLeft />
+            {section}
+          </Button>
           <span aria-hidden className="h-5 w-px bg-border" />
           {lead}
         </div>

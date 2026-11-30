@@ -338,8 +338,8 @@ test.describe('apps', () => {
       );
       expect(overflow).toBeLessThanOrEqual(1);
       await ownerPage.screenshot({ path: `${ARTIFACTS_DIR}apps-phone.png` });
-      // The header's back link leads to the tree.
-      await ownerPage.getByTestId('item-header-back').click();
+      // The pane's Back row leads to the tree.
+      await ownerPage.getByTestId('pane-back').click();
       await expect(ownerPage.getByRole('textbox', { name: 'Search apps' })).toBeVisible();
       await expect(ownerPage.getByRole('heading', { name: app.title })).toBeHidden();
     });
