@@ -8,6 +8,7 @@ import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Sheet, SheetContent, SheetTitle } from '@mantle/web-ui/ui/sheet';
 import { useBoxNarrow } from '@mantle/web-ui/hooks/use-box-narrow';
+import { CONTENT_MIN } from '@mantle/web-ui/lib/content-min';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@mantle/web-ui/ui/resizable';
 import { Separator } from '@mantle/web-ui/ui/separator';
 import { TooltipProvider } from '@mantle/web-ui/ui/tooltip';
@@ -18,8 +19,9 @@ import { writePref } from '@mantle/web-ui/ui-prefs';
 const NAV_COLLAPSED_PCT = 4;
 
 /** Below this width (the mail box's own, px) the three panes do not fit: one
- *  pane at a time, the folders in a drawer (T7). */
-const THREE_PANES_MIN = 720;
+ *  pane at a time, the folders in a drawer (T7). The shell's content floor,
+ *  so opening a side column never switches it. */
+const THREE_PANES_MIN = CONTENT_MIN;
 
 /**
  * Three-pane mail shell (account/folder rail · message list · reader),
