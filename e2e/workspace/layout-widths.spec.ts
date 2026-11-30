@@ -152,7 +152,7 @@ test('the docked assistant keeps its column at 1440 and covers the content at 12
   const dock = page.locator('[data-assistant-panel]');
   const main = page.getByRole('main');
   await expect(dock).toBeVisible();
-  await expect(shell).toHaveAttribute('data-dock-covers', 'false');
+  await expect(shell).toHaveAttribute('data-assistant-covers', 'false');
   await expect(shell).toHaveAttribute('data-activity-collapsed', 'true');
   // The rails ease to their widths over 200 ms: read the boxes once they rest.
   const box = async (l: Locator) => (await l.boundingBox())!;
@@ -169,6 +169,6 @@ test('the docked assistant keeps its column at 1440 and covers the content at 12
     .toBe(true);
   // No room for the column: the assistant covers the content area, as below lg.
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(shell).toHaveAttribute('data-dock-covers', 'true');
+  await expect(shell).toHaveAttribute('data-assistant-covers', 'true');
   await expect.poll(async () => (await box(dock)).x <= (await box(main)).x + 1).toBe(true);
 });

@@ -40,8 +40,8 @@ export function HelpRail({ covers = false }: { covers?: boolean }) {
       className={cn(
         'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 flex flex-col border-border md:left-[var(--nav-w)]',
         covers
-          ? 'lg:right-[var(--activity-r)]'
-          : 'lg:right-[calc(var(--activity-r)+var(--assistant-w))] lg:left-auto lg:w-[var(--help-w)] lg:border-l',
+          ? 'lg:right-[calc(var(--activity-r)+var(--assistant-r))]'
+          : 'lg:right-[calc(var(--activity-r)+var(--assistant-r))] lg:left-auto lg:w-[var(--help-w)] lg:border-l',
         // The wash: same family as the header's, so the column reads as shell
         // chrome rather than content. Built from `primary`, so it re-tints with
         // every theme instead of pinning a colour.

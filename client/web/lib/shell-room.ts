@@ -15,8 +15,9 @@ import { NAV_W_MIN } from './nav-width';
  *    Activity, else for Activity's rail, and for the docked columns.
  * 2. An open Activity that still does not fit shows its rail. Its button then
  *    opens it as a drawer over the content, until it is closed again.
- * 3. The docked assistant and help columns cover the content area whole, as
- *    they always have below the `lg` width.
+ * 3. The docked help column, then the docked assistant, cover the content
+ *    area whole, as they always have below the `lg` width. A drag of the
+ *    assistant stops where it would have to.
  *
  * Nothing floats over part of the content for good, so a list screen
  * measures the room it can show. Below `lg` Activity is hidden and the
@@ -41,48 +42,70 @@ export type ShellRoomInput = {
   navCollapsed: boolean;
   /** Activity's open width; 0 when this login has no Activity column. */
   activity: number;
-  /** The docked assistant and help columns, together. */
-  dock: number;
+  /** The docked assistant column; 0 when it is not docked and open. */
+  assistant: number;
+  /** The help column; 0 when it is closed. */
+  help: number;
 };
 
 export type ShellRoom = {
-  /** The nav's drawn width beside an open Activity. */
+  /** The nav's drawn width beside an open Activity, and the widest a drag
+   *  may make it there. */
   navOpen: number;
-  /** The nav's drawn width beside Activity's rail (or no Activity). */
+  navOpenMax: number;
+  /** The same beside Activity's rail (or no Activity). */
   navRail: number;
+  navRailMax: number;
   /** Activity open fits beside the content. When not, it shows its rail and
    *  opens only as a drawer. Always true with no Activity column. */
   activityFits: boolean;
   /** The widest Activity that still fits (a drag stops there). */
   activityMax: number;
-  /** The docked columns cover the content area instead of sitting beside it. */
-  dockCovers: boolean;
+  /** The docked assistant, and the help column, cover the content area
+   *  instead of sitting beside it. The help column gives way first. */
+  assistantCovers: boolean;
+  helpCovers: boolean;
+  /** The widest the docked assistant may be dragged and still sit beside
+   *  the content. */
+  assistantMax: number;
 };
 
 export function shellRoom(i: ShellRoomInput): ShellRoom {
   const rail = i.rail ?? RAIL_W;
   const activityRail = i.wide && i.activity > 0 ? rail : 0;
-  const dock = i.wide ? i.dock : 0;
-  const navBeside = (right: number) =>
-    i.navCollapsed
-      ? i.nav
-      : Math.min(i.nav, Math.max(NAV_W_MIN, i.window - CONTENT_MIN - right - dock));
-  const navRail = navBeside(activityRail);
+  const dock = i.wide ? i.assistant + i.help : 0;
+  const navLeast = i.navCollapsed ? i.nav : NAV_W_MIN;
+  // The widest the nav may be with `right` beside it and the content its room.
+  const navMax = (right: number) =>
+    i.navCollapsed ? i.nav : Math.max(NAV_W_MIN, i.window - CONTENT_MIN - right - dock);
+  const navRailMax = navMax(activityRail);
+  const navRail = Math.min(i.nav, navRailMax);
   if (!i.wide) {
     return {
       navOpen: navRail,
+      navOpenMax: navRailMax,
       navRail,
+      navRailMax,
       activityFits: true,
       activityMax: Infinity,
-      dockCovers: false,
+      assistantCovers: false,
+      helpCovers: false,
+      assistantMax: Infinity,
     };
   }
-  const navOpen = i.activity > 0 ? navBeside(i.activity) : navRail;
+  const navOpenMax = i.activity > 0 ? navMax(i.activity) : navRailMax;
+  const navOpen = Math.min(i.nav, navOpenMax);
+  const room = i.window - navRail - activityRail;
+  const assistantCovers = i.assistant > 0 && room - i.assistant < CONTENT_MIN;
   return {
     navOpen,
+    navOpenMax,
     navRail,
-    activityFits: i.activity === 0 || i.window - navOpen - i.activity - i.dock >= CONTENT_MIN,
-    activityMax: i.window - CONTENT_MIN - i.dock - (i.navCollapsed ? i.nav : NAV_W_MIN),
-    dockCovers: i.dock > 0 && i.window - navRail - activityRail - i.dock < CONTENT_MIN,
+    navRailMax,
+    activityFits: i.activity === 0 || i.window - navOpen - i.activity - dock >= CONTENT_MIN,
+    activityMax: i.window - CONTENT_MIN - dock - navLeast,
+    assistantCovers,
+    helpCovers: i.help > 0 && room - (assistantCovers ? 0 : i.assistant) - i.help < CONTENT_MIN,
+    assistantMax: i.window - CONTENT_MIN - navLeast - activityRail - i.help,
   };
 }

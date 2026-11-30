@@ -487,8 +487,13 @@ function ShellFrame({
   }, [fit.activityFits]);
   const activityOpen = fit.activityFits ? !activityCollapsed : activityDrawer;
   const activityIsDrawer = !fit.activityFits && activityDrawer;
-  const navDrawn = fit.activityFits && activityOpen ? fit.navOpen : fit.navRail;
-  const navNarrowed = !navCollapsed && navDrawn < navWidth;
+  const besideOpen = fit.activityFits && activityOpen;
+  const navDrawn = besideOpen ? fit.navOpen : fit.navRail;
+  // A drag of a rail stops where the content would lose its room.
+  const navMax = Math.max(
+    NAV_W_MIN,
+    Math.min(NAV_W_MAX, besideOpen ? fit.navOpenMax : fit.navRailMax),
+  );
 
   // Leaving the SECTION leaves focus mode: a screen without the item header
   // has no way OUT, so arriving there with the chrome hidden would be a trap.
@@ -673,7 +678,8 @@ function ShellFrame({
         data-activity-collapsed={activityOpen ? 'false' : 'true'}
         data-zen={zen ? 'true' : 'false'}
         data-activity-drawer={activityIsDrawer ? 'true' : 'false'}
-        data-dock-covers={fit.dockCovers ? 'true' : 'false'}
+        data-assistant-covers={fit.assistantCovers ? 'true' : 'false'}
+        data-help-covers={fit.helpCovers ? 'true' : 'false'}
         style={
           {
             // Focus mode zeroes every chrome offset — the SAME vars the whole
@@ -690,8 +696,9 @@ function ShellFrame({
             // they cover the content. The content and everything that frames
             // it offset against these.
             '--activity-r': activityIsDrawer ? '3.5rem' : 'var(--activity-w)',
-            '--dock-r': fit.dockCovers ? '0px' : 'calc(var(--assistant-w) + var(--help-w))',
-            '--assistant-r': fit.dockCovers ? '0px' : 'var(--assistant-w)',
+            '--assistant-r': fit.assistantCovers ? '0px' : 'var(--assistant-w)',
+            '--help-r': fit.helpCovers ? '0px' : 'var(--help-w)',
+            '--dock-r': 'calc(var(--assistant-r) + var(--help-r))',
           } as React.CSSProperties
         }
       >
@@ -726,15 +733,13 @@ function ShellFrame({
               @mantle/web-ui/area-backdrop. */}
             <AreaBackdrop area="menu" />
             {body(undefined, navCollapsed)}
-            {/* Collapsed rails aren't draggable: the toggle owns that width.
-                Nor is a rail the window has narrowed (T7): a drag would
-                grow it under the pointer and snap it back on release. */}
-            {navCollapsed || navNarrowed ? null : (
+            {/* Collapsed rails aren't draggable: the toggle owns that width. */}
+            {navCollapsed ? null : (
               <RailHandle
                 label="Resize navigation"
-                value={navWidth}
+                value={navDrawn}
                 min={NAV_W_MIN}
-                max={NAV_W_MAX}
+                max={navMax}
                 onChange={(px) => applyRailWidth(px, setNavWidth, NAV_W_COOKIE)}
                 // The drag writes `--nav-w` on this shell root directly and
                 // reports once, on release. `onChange` used to fire per
@@ -770,8 +775,13 @@ function ShellFrame({
             collapsed={!activityOpen}
             onToggle={toggleActivity}
             width={activityWidth}
-            // A drag stops where Activity would no longer fit (T7).
-            max={Math.max(ACTIVITY_W_MIN, Math.min(ACTIVITY_W_MAX, fit.activityMax))}
+            // A drag stops where Activity would no longer fit (T7); a drawer
+            // covers the content anyway, so it keeps the full range.
+            max={
+              activityIsDrawer
+                ? ACTIVITY_W_MAX
+                : Math.max(ACTIVITY_W_MIN, Math.min(ACTIVITY_W_MAX, fit.activityMax))
+            }
             onWidthChange={(px) => applyRailWidth(px, setActivityWidth, ACTIVITY_W_COOKIE)}
             onWidthDraggingChange={startRailDrag}
           />
@@ -818,13 +828,15 @@ function ShellFrame({
             A member chats in the same assistant, on its own threads (W7c), and
             its unread count follows its thread stream; a client has no chat
             yet. */}
-        {role === 'admin' || role === 'member' ? <AssistantPanel covers={fit.dockCovers} /> : null}
+        {role === 'admin' || role === 'member' ? (
+          <AssistantPanel covers={fit.assistantCovers} maxWidth={fit.assistantMax} />
+        ) : null}
         {role === 'admin' || role === 'member' ? <AssistantUnreadSync /> : null}
         {/* The messenger's one live connection, its toasts and the desktop
             badge (Messenger V1 Phase 2); nothing on a brain without it. */}
         {role === 'admin' || role === 'member' ? <MessengerShell /> : null}
         {/* Help reads the owner help route: an admin's in W5c. */}
-        {role === 'admin' ? <HelpRail covers={fit.dockCovers} /> : null}
+        {role === 'admin' ? <HelpRail covers={fit.helpCovers} /> : null}
 
         {/* The guided tour — a spotlight and a card above everything, only
             when a tour is running (MANTLE_TOUR once per browser, or ?tour=).

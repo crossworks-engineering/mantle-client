@@ -91,8 +91,15 @@ function firstPlacement() {
  */
 /** `covers`: the window has no room for the docked column beside the content
  *  (lib/shell-room.ts), so the panel covers the content area, as it does
- *  below `lg`. */
-export function AssistantPanel({ covers = false }: { covers?: boolean }) {
+ *  below `lg`. `maxWidth`: the widest the column may be dragged and still
+ *  sit beside the content. */
+export function AssistantPanel({
+  covers = false,
+  maxWidth = ASSISTANT_W_MAX,
+}: {
+  covers?: boolean;
+  maxWidth?: number;
+}) {
   const {
     panel,
     everOpened,
@@ -249,7 +256,7 @@ export function AssistantPanel({ covers = false }: { covers?: boolean }) {
           side="left"
           value={dockWidth}
           min={ASSISTANT_W_MIN}
-          max={ASSISTANT_W_MAX}
+          max={Math.max(ASSISTANT_W_MIN, Math.min(ASSISTANT_W_MAX, maxWidth))}
           onChange={setDockWidth}
           // Same as the two shell rails: the drag writes `--assistant-w` on the
           // shell root and commits once, on release. Without it every move went

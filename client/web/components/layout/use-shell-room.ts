@@ -23,7 +23,8 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener('resize', onChange);
 }
 
-/** As a string, so React renders again only when the fit changes, not on each resize tick. */
+/** As a string, so React renders again only when the fit changes, not on each
+ *  resize tick. JSON writes Infinity as null; the reader turns it back. */
 function fitKey(c: ShellColumns): string {
   // Rails and the help column are sized in rem: they grow with the text size.
   const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
@@ -36,11 +37,10 @@ function fitKey(c: ShellColumns): string {
     nav: c.navCollapsed ? rail : c.navWidth,
     navCollapsed: c.navCollapsed,
     activity: c.activityWidth,
-    dock: c.dockPx + (c.helpOpen ? 22 * rem : 0),
+    assistant: c.dockPx,
+    help: c.helpOpen ? 22 * rem : 0,
   });
-  return [r.navOpen, r.navRail, r.activityFits ? 1 : 0, r.activityMax, r.dockCovers ? 1 : 0].join(
-    '|',
-  );
+  return JSON.stringify(r);
 }
 
 /** How the side columns fit this window (lib/shell-room.ts): read again on each resize. */
@@ -48,14 +48,20 @@ export function useShellRoom(c: ShellColumns): ShellFit {
   const key = useSyncExternalStore(
     subscribe,
     () => fitKey(c),
-    () => `${c.navWidth}|${c.navWidth}|1|Infinity|0`,
+    () => '',
   );
-  const [navOpen, navRail, activityFits, activityMax, dockCovers] = key.split('|');
-  return {
-    navOpen: Number(navOpen),
-    navRail: Number(navRail),
-    activityFits: activityFits === '1',
-    activityMax: Number(activityMax),
-    dockCovers: dockCovers === '1',
-  };
+  // Before the first read (no window on a build): every column in its place.
+  return key
+    ? (JSON.parse(key, (_, v) => (v === null ? Infinity : v)) as ShellFit)
+    : {
+        navOpen: c.navWidth,
+        navOpenMax: Infinity,
+        navRail: c.navWidth,
+        navRailMax: Infinity,
+        activityFits: true,
+        activityMax: Infinity,
+        assistantCovers: false,
+        helpCovers: false,
+        assistantMax: Infinity,
+      };
 }
