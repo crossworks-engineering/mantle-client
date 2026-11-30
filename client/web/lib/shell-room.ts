@@ -1,5 +1,5 @@
 import { CONTENT_MIN } from '@mantle/web-ui/lib/content-min';
-import { NAV_W_MIN } from './nav-width';
+import { ASSISTANT_W_MIN, NAV_W_MIN } from './nav-width';
 
 /**
  * The room the content area keeps beside the shell's side columns (T7).
@@ -61,8 +61,12 @@ export type ShellRoom = {
   activityFits: boolean;
   /** The widest Activity that still fits (a drag stops there). */
   activityMax: number;
+  /** The docked assistant's drawn width: the person's, or less while the
+   *  window is narrow (down to its least width). */
+  assistantWidth: number;
   /** The docked assistant, and the help column, cover the content area
-   *  instead of sitting beside it. The help column gives way first. */
+   *  instead of sitting beside it: the assistant once even its least width
+   *  does not fit, help once it does not fit beside the assistant. */
   assistantCovers: boolean;
   helpCovers: boolean;
   /** The widest the docked assistant may be dragged and still sit beside
@@ -74,10 +78,11 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
   const rail = i.rail ?? RAIL_W;
   const activityRail = i.wide && i.activity > 0 ? rail : 0;
   const dock = i.wide ? i.assistant + i.help : 0;
-  const navLeast = i.navCollapsed ? i.nav : NAV_W_MIN;
+  // The least the nav can be: none in focus mode, its rail when collapsed.
+  const navLeast = Math.min(i.nav, NAV_W_MIN);
   // The widest the nav may be with `right` beside it and the content its room.
   const navMax = (right: number) =>
-    i.navCollapsed ? i.nav : Math.max(NAV_W_MIN, i.window - CONTENT_MIN - right - dock);
+    i.navCollapsed ? i.nav : Math.max(navLeast, i.window - CONTENT_MIN - right - dock);
   const navRailMax = navMax(activityRail);
   const navRail = Math.min(i.nav, navRailMax);
   if (!i.wide) {
@@ -88,6 +93,7 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
       navRailMax,
       activityFits: true,
       activityMax: Infinity,
+      assistantWidth: i.assistant,
       assistantCovers: false,
       helpCovers: false,
       assistantMax: Infinity,
@@ -95,8 +101,9 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
   }
   const navOpenMax = i.activity > 0 ? navMax(i.activity) : navRailMax;
   const navOpen = Math.min(i.nav, navOpenMax);
-  const room = i.window - navRail - activityRail;
-  const assistantCovers = i.assistant > 0 && room - i.assistant < CONTENT_MIN;
+  const room = i.window - navRail - activityRail - CONTENT_MIN;
+  const assistantCovers = i.assistant > 0 && room < ASSISTANT_W_MIN;
+  const assistantWidth = assistantCovers ? i.assistant : Math.min(i.assistant, room);
   return {
     navOpen,
     navOpenMax,
@@ -104,8 +111,9 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
     navRailMax,
     activityFits: i.activity === 0 || i.window - navOpen - i.activity - dock >= CONTENT_MIN,
     activityMax: i.window - CONTENT_MIN - dock - navLeast,
+    assistantWidth,
     assistantCovers,
-    helpCovers: i.help > 0 && room - (assistantCovers ? 0 : i.assistant) - i.help < CONTENT_MIN,
-    assistantMax: i.window - CONTENT_MIN - navLeast - activityRail - i.help,
+    helpCovers: i.help > 0 && room - (assistantCovers ? 0 : assistantWidth) < i.help,
+    assistantMax: i.window - CONTENT_MIN - navLeast - activityRail,
   };
 }

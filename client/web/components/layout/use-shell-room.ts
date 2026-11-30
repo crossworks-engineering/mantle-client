@@ -60,6 +60,7 @@ export function useShellRoom(c: ShellColumns): ShellFit {
         navRailMax: Infinity,
         activityFits: true,
         activityMax: Infinity,
+        assistantWidth: c.dockPx,
         assistantCovers: false,
         helpCovers: false,
         assistantMax: Infinity,

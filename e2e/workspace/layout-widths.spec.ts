@@ -135,7 +135,7 @@ test('Activity that does not fit shows its rail and opens as a drawer', async ({
   await expect(shell).toHaveAttribute('data-activity-collapsed', 'false');
 });
 
-test('the docked assistant keeps its column at 1440 and covers the content at 1280', async ({
+test('the docked assistant keeps its column at 1440 and covers the content at 1200', async ({
   page,
 }) => {
   // The audit's case: 1,440 px with the nav, Activity and the docked assistant
@@ -168,7 +168,7 @@ test('the docked assistant keeps its column at 1440 and covers the content at 12
     })
     .toBe(true);
   // No room for the column: the assistant covers the content area, as below lg.
-  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.setViewportSize({ width: 1200, height: 900 });
   await expect(shell).toHaveAttribute('data-assistant-covers', 'true');
   await expect.poll(async () => (await box(dock)).x <= (await box(main)).x + 1).toBe(true);
 });

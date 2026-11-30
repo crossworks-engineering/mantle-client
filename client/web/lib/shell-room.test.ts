@@ -37,11 +37,13 @@ describe('shellRoom', () => {
     expect(1440 - r.navRail - RAIL_W - 480).toBe(CONTENT_MIN);
   });
 
-  it('lets the assistant cover the content when even the narrowed nav is not enough', () => {
+  it('narrows the assistant, then lets it cover the content below its least width', () => {
     const r = at(1280, 256, 320, 480);
     expect(r.navRail).toBe(NAV_W_MIN);
-    expect(r.assistantCovers).toBe(true);
+    expect(r.assistantCovers).toBe(false);
+    expect(r.assistantWidth).toBe(1280 - NAV_W_MIN - RAIL_W - CONTENT_MIN);
     expect(r.activityFits).toBe(false);
+    expect(at(1200, 256, 320, 480).assistantCovers).toBe(true);
   });
 
   it('gives the help column way first, so the assistant keeps its column', () => {
@@ -58,14 +60,27 @@ describe('shellRoom', () => {
     expect(at(1366, 256, r.activityMax + 1, 0).activityFits).toBe(false);
     const d = at(1440, 256, 320, 480);
     expect(d.assistantMax).toBe(1440 - CONTENT_MIN - NAV_W_MIN - RAIL_W);
-    expect(at(1440, 256, 320, d.assistantMax).assistantCovers).toBe(false);
-    expect(at(1440, 256, 320, d.assistantMax + 1).assistantCovers).toBe(true);
+    expect(at(1440, 256, 320, d.assistantMax).assistantWidth).toBe(d.assistantMax);
+    // Wider than the room (a width saved on a bigger screen): drawn narrower.
+    expect(at(1440, 256, 320, 900).assistantWidth).toBe(d.assistantMax);
+    expect(at(1440, 256, 320, 900).assistantCovers).toBe(false);
   });
 
   it('counts no Activity for a login without one', () => {
     const member = at(1280, 256, 0, 480);
     expect(member.activityFits).toBe(true);
-    expect(member.assistantCovers).toBe(true);
+    expect(member.assistantCovers).toBe(false);
+    // Focus mode draws no nav: a drag may use its room too.
+    const focus = shellRoom({
+      window: 1280,
+      wide: true,
+      nav: 0,
+      navCollapsed: false,
+      activity: 0,
+      assistant: 480,
+      help: 0,
+    });
+    expect(focus.assistantMax).toBe(1280 - CONTENT_MIN);
   });
 
   it('narrows only the nav below lg, and leaves a collapsed nav alone', () => {

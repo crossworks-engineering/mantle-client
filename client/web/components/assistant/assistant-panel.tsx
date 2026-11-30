@@ -95,9 +95,13 @@ function firstPlacement() {
  *  sit beside the content. */
 export function AssistantPanel({
   covers = false,
+  width,
   maxWidth = ASSISTANT_W_MAX,
 }: {
   covers?: boolean;
+  /** The docked column's drawn width (the shell's; less than the saved one
+   *  while the window is narrow). */
+  width?: number;
   maxWidth?: number;
 }) {
   const {
@@ -210,7 +214,11 @@ export function AssistantPanel({
       // (lib/agent-ui/look.ts).
       data-assistant-panel=""
       className={cn(
-        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 bg-background md:left-[var(--nav-w)] lg:right-[var(--activity-r)]',
+        'fixed inset-x-0 bottom-0 top-[var(--top-bar-h)] z-20 bg-background md:left-[var(--nav-w)]',
+        // Covering, it stops beside a help column that still has its place.
+        covers
+          ? 'lg:right-[calc(var(--activity-r)+var(--help-r))]'
+          : 'lg:right-[var(--activity-r)]',
         // Column: a right column beside the visible editor (lg+ only — below lg
         // the overlay geometry above still applies).
         display === 'docked' &&
@@ -254,7 +262,7 @@ export function AssistantPanel({
         <RailHandle
           label="Resize assistant"
           side="left"
-          value={dockWidth}
+          value={width ?? dockWidth}
           min={ASSISTANT_W_MIN}
           max={Math.max(ASSISTANT_W_MIN, Math.min(ASSISTANT_W_MAX, maxWidth))}
           onChange={setDockWidth}

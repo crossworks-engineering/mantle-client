@@ -689,13 +689,17 @@ function ShellFrame({
             '--nav-w': zen ? '0px' : navCollapsed ? '3.5rem' : `${navDrawn}px`,
             '--activity-w':
               zen || !adminSeat ? '0px' : activityOpen ? `${activityWidth}px` : '3.5rem',
-            '--assistant-w': assistantW,
+            // The docked column at the width the window has room for (T7).
+            '--assistant-w':
+              assistantPanel === 'open' && assistantDocked ? `${fit.assistantWidth}px` : assistantW,
             '--help-w': helpW,
             // What the content leaves beside it on the right (T7): Activity's
             // rail while it is a drawer; nothing for the docked columns while
             // they cover the content. The content and everything that frames
             // it offset against these.
-            '--activity-r': activityIsDrawer ? '3.5rem' : 'var(--activity-w)',
+            // The rail's width while Activity is a drawer, and while it eases
+            // shut: the content keeps its box through the close.
+            '--activity-r': besideOpen || zen || !adminSeat ? 'var(--activity-w)' : '3.5rem',
             '--assistant-r': fit.assistantCovers ? '0px' : 'var(--assistant-w)',
             '--help-r': fit.helpCovers ? '0px' : 'var(--help-w)',
             '--dock-r': 'calc(var(--assistant-r) + var(--help-r))',
@@ -782,7 +786,15 @@ function ShellFrame({
                 ? ACTIVITY_W_MAX
                 : Math.max(ACTIVITY_W_MIN, Math.min(ACTIVITY_W_MAX, fit.activityMax))
             }
-            onWidthChange={(px) => applyRailWidth(px, setActivityWidth, ACTIVITY_W_COOKIE)}
+            onWidthChange={(px) => {
+              applyRailWidth(px, setActivityWidth, ACTIVITY_W_COOKIE);
+              // A drawer the person sized is one they want open: open it in
+              // their saved choice too, so it stays open once it fits.
+              if (activityIsDrawer && activityCollapsed) {
+                setActivityCollapsed(false);
+                writeCookie(ACTIVITY_COOKIE, false);
+              }
+            }}
             onWidthDraggingChange={startRailDrag}
           />
         )}
@@ -829,7 +841,11 @@ function ShellFrame({
             its unread count follows its thread stream; a client has no chat
             yet. */}
         {role === 'admin' || role === 'member' ? (
-          <AssistantPanel covers={fit.assistantCovers} maxWidth={fit.assistantMax} />
+          <AssistantPanel
+            covers={fit.assistantCovers}
+            width={fit.assistantWidth}
+            maxWidth={fit.assistantMax}
+          />
         ) : null}
         {role === 'admin' || role === 'member' ? <AssistantUnreadSync /> : null}
         {/* The messenger's one live connection, its toasts and the desktop
