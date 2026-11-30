@@ -70,6 +70,7 @@ import { OfferCard } from '@/components/oidc/offer-card';
 import { ProviderAlertBanner } from '@/components/needs-you/provider-alert-banner';
 import { UpdateNotice } from '@/components/update-notice/update-notice';
 import { ZenModeContext } from '@/components/layout/zen-mode';
+import { useShellRoom } from '@/components/layout/use-shell-room';
 import { WorkspaceSwitcher } from '@/components/workspaces/workspace-switcher';
 import { AreaGate } from '@/components/workspaces/area-gate';
 import { ShellGate } from '@/components/layout/shell-screens';
@@ -462,6 +463,18 @@ function ShellFrame({
   const [zen, setZen] = useState(false);
   const zenCtx = useMemo(() => ({ zen, toggle: () => setZen((v) => !v) }), [zen]);
 
+  // How the side columns fit this window (T7, lib/shell-room.ts): the content
+  // keeps at least 640 px. A narrow window narrows the nav, then floats an
+  // open Activity column over the content, then the docked assistant and help.
+  const fit = useShellRoom({
+    navWidth,
+    navCollapsed,
+    activity: zen || !adminSeat ? 'none' : activityCollapsed ? 'collapsed' : activityWidth,
+    dockPx: assistantPanel === 'open' && assistantDocked ? dockWidth : 0,
+    helpOpen,
+  });
+  const navNarrowed = !navCollapsed && fit.nav < navWidth;
+
   // Leaving the SECTION leaves focus mode: a screen without the item header
   // has no way OUT, so arriving there with the chrome hidden would be a trap.
   // Within a section it stays (item header contract, 2026-10-21): reading one
@@ -639,17 +652,24 @@ function ShellFrame({
         data-resizing={resizing || dockResizing ? 'true' : 'false'}
         data-activity-collapsed={activityCollapsed ? 'true' : 'false'}
         data-zen={zen ? 'true' : 'false'}
+        data-activity-float={fit.activityFloats ? 'true' : 'false'}
+        data-dock-float={fit.dockFloats ? 'true' : 'false'}
         style={
           {
             // Focus mode zeroes every chrome offset — the SAME vars the whole
             // frame already positions against, so one flip reflows everything.
             // Collapsed and zen keep their fixed widths: the handle is only
             // offered on the expanded rail, so a drag can never fight a toggle.
-            '--nav-w': zen ? '0px' : navCollapsed ? '3.5rem' : `${navWidth}px`,
+            '--nav-w': zen ? '0px' : navCollapsed ? '3.5rem' : `${fit.nav}px`,
             '--activity-w':
               zen || !adminSeat ? '0px' : activityCollapsed ? '3.5rem' : `${activityWidth}px`,
             '--assistant-w': assistantW,
             '--help-w': helpW,
+            // What the content leaves beside it on the right: the columns'
+            // widths, or less where a column floats over the content (T7).
+            // The content and everything that frames it offset against these.
+            '--activity-r': fit.activityFloats ? '3.5rem' : 'var(--activity-w)',
+            '--dock-r': fit.dockFloats ? '0px' : 'calc(var(--assistant-w) + var(--help-w))',
           } as React.CSSProperties
         }
       >
@@ -684,8 +704,10 @@ function ShellFrame({
               @mantle/web-ui/area-backdrop. */}
             <AreaBackdrop area="menu" />
             {body(undefined, navCollapsed)}
-            {/* Collapsed rails aren't draggable: the toggle owns that width. */}
-            {navCollapsed ? null : (
+            {/* Collapsed rails aren't draggable: the toggle owns that width.
+                Nor is a rail the window has narrowed (T7): a drag would
+                grow it under the pointer and snap it back on release. */}
+            {navCollapsed || navNarrowed ? null : (
               <RailHandle
                 label="Resize navigation"
                 value={navWidth}
@@ -748,7 +770,7 @@ function ShellFrame({
             order, so the (also positioned) main and chrome paint over it. */}
         <div
           aria-hidden
-          className="pointer-events-none fixed inset-0 top-[var(--top-bar-h)] md:left-[var(--nav-w)] lg:right-[calc(var(--activity-w)+var(--assistant-w)+var(--help-w))]"
+          className="pointer-events-none fixed inset-0 top-[var(--top-bar-h)] md:left-[var(--nav-w)] lg:right-[calc(var(--activity-r)+var(--dock-r))]"
         >
           <DriftSurface />
         </div>
@@ -756,7 +778,7 @@ function ShellFrame({
         {/* No `transition-[left,right]` — see the aside above and globals.css. */}
         <main
           data-tour="main"
-          className="fixed inset-0 top-[var(--top-bar-h)] overflow-y-auto scrollbar-thin md:left-[var(--nav-w)] lg:right-[calc(var(--activity-w)+var(--assistant-w)+var(--help-w))]"
+          className="fixed inset-0 top-[var(--top-bar-h)] overflow-y-auto scrollbar-thin md:left-[var(--nav-w)] lg:right-[calc(var(--activity-r)+var(--dock-r))]"
         >
           <Suspense fallback={null}>
             <LastOpenedLoginProvider login={loginKey}>
@@ -805,7 +827,7 @@ function ShellFrame({
             inherits --activity-w (sits left of the activity rail) and persists
             across route changes. pointer-events-none lets clicks fall through the
             gaps; the dock re-enables its own. */}
-        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-w)+var(--assistant-w)+1rem)]">
+        <div className="pointer-events-none fixed bottom-4 right-4 z-40 flex w-96 max-w-[calc(100vw-2rem)] flex-col items-stretch gap-3 lg:right-[calc(var(--activity-r)+var(--assistant-w)+1rem)]">
           {/* New chat lines as a card, while no chat window is open. */}
           {role === 'admin' || role === 'member' ? <BubbleStack /> : null}
           {/* The call this tab is in, and an incoming call's ring (calls P1). */}

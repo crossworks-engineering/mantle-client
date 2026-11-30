@@ -205,7 +205,7 @@ export function LiveColumn({
   return (
     <aside
       data-tour="activity"
-      className="fixed inset-y-0 right-0 z-30 hidden w-[var(--activity-w)] flex-col border-l bg-sidebar lg:flex"
+      className="fixed inset-y-0 right-0 z-30 hidden w-[var(--activity-w)] flex-col border-l bg-sidebar lg:flex group-data-[activity-float=true]/shell:shadow-xl"
     >
       {/* `-z-10`: the aside is `fixed z-30` and so owns a stacking context, in
           which a negative-z child paints above its background but below the
