@@ -338,7 +338,7 @@ export function FormulasClient() {
         itemOpen={!!address.id || editor?.mode === 'new'}
         onBack={() => {
           setEditor(null);
-          address.close();
+          if (address.id) address.close();
         }}
         list={
           showTree ? (
