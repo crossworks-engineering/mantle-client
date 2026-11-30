@@ -8,8 +8,7 @@
  */
 import { useMemo, useState } from 'react';
 import { WorkspaceChips } from '@/components/share/workspace-chips';
-import { useQuery } from '@tanstack/react-query';
-import { ApiError, apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { ApiError, apiSend } from '@mantle/web-ui/api-fetch';
 import { Folder } from 'lucide-react';
 import { KIND_TINT, describeFile } from '@mantle/web-ui/lib/mime-label';
 import { Button } from '@mantle/web-ui/ui/button';
@@ -20,6 +19,7 @@ import { AppTile } from '@/components/app-nav/app-tile';
 import { Checkbox } from '@mantle/web-ui/ui/checkbox';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { FILES_ROOT, fmtSize } from './files-shared';
+import { MoreFiles, useFolderFiles } from './folder-files';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { DROP_PATH_ATTR } from '@/lib/file-drop';
 import {
@@ -31,7 +31,7 @@ import {
   VisibilityConfirmDialog,
   type PendingConfirm,
 } from '@/components/item-tree/visibility-confirm';
-import type { FileRow, FolderRow } from './files-shared';
+import type { FolderRow } from './files-shared';
 
 export function ChildFolders({
   tree,
@@ -340,18 +340,10 @@ export function FilePane({
   onToggleSelect: (key: string) => void;
   onOpenFile: (id: string, parentPath: string) => void;
 }) {
-  const filesQuery = useQuery({
-    // Own namespace, NOT ['files','list',…]: the outer folder view caches the
-    // {files} ENVELOPE under that key while this pane caches the bare array —
-    // sharing the key hands one component the other's shape and `.map`
-    // explodes on the envelope. Same-shape-or-separate-key is the rule; the
-    // ['files'] prefix keeps it inside the invalidation blast radius.
-    queryKey: ['files', 'pane', path],
-    queryFn: () =>
-      apiFetch<{ files: FileRow[] }>(`/api/files/files?parent=${encodeURIComponent(path)}`).then(
-        (r) => r.files,
-      ),
-  });
+  // Own key, NOT ['files','list',…] (the folder view's): one shape per key.
+  // The ['files'] prefix keeps it inside the invalidation blast radius. A
+  // large folder comes in pages of 200 (T4).
+  const folder = useFolderFiles('pane', path, 200);
   const childFolders = useMemo(
     () =>
       tree
@@ -430,7 +422,7 @@ export function FilePane({
               </RowButton>
             </li>
           ))}
-          {(filesQuery.data ?? []).map((f) => {
+          {(folder.files ?? []).map((f) => {
             const d = describeFile(f.mimeType, f.filename);
             const PaneIcon = d.icon;
             return (
@@ -457,10 +449,17 @@ export function FilePane({
               </li>
             );
           })}
-          {filesQuery.data && filesQuery.data.length === 0 && childFolders.length === 0 && (
+          {folder.files && folder.files.length === 0 && childFolders.length === 0 && (
             <li className="px-3 py-6 text-center text-xs text-muted-foreground">Empty folder</li>
           )}
         </ul>
+        {folder.hasMore && folder.files && (
+          <MoreFiles
+            count={folder.files.length}
+            loading={folder.loadingMore}
+            onMore={folder.more}
+          />
+        )}
       </div>
     </div>
   );

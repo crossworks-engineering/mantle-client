@@ -120,6 +120,7 @@ import { folderCrumbs } from '@/lib/file-drop';
 import { isPickClick, keepOnScreen, pickClick, withoutPicks } from '@/lib/pick-range';
 import { FileDropOverlay, useFileDrop } from './file-drop-zone';
 import { FileRowMenu, SelectionBar } from './files-selection';
+import { MoreFiles, useFolderFiles } from './folder-files';
 import { FileListRow, FileTile } from './files-rows';
 import { HistoryMenuItem, useHistorySheet } from '@/components/file-history/file-history-sheet';
 import { hasHistory, treeItemVersions } from '@/lib/file-history';
@@ -141,15 +142,15 @@ export function FilesClient() {
   const currentPath = tree.some((f) => f.path === requestedPath) ? requestedPath : FILES_ROOT;
   const currentFolder = tree.find((f) => f.path === currentPath) ?? null;
 
-  const filesQuery = useQuery({
-    queryKey: ['files', 'list', currentPath],
-    queryFn: () =>
-      apiFetch<{ files: FileRow[] }>(`/api/files/files?parent=${encodeURIComponent(currentPath)}`),
+  // A large folder comes in pages of 500 (T4): the first shows at once, the
+  // next when the list is scrolled near its end.
+  const folder = useFolderFiles('list', currentPath, 500, {
     enabled: treeQuery.isSuccess,
-    placeholderData: (prev) => prev,
+    keepPrevious: true,
   });
+  const filesQuery = folder.query;
 
-  const files = filesQuery.data?.files ?? EMPTY_ROWS;
+  const files = folder.files ?? EMPTY_ROWS;
 
   if (treeQuery.isPending || (filesQuery.isPending && !filesQuery.data)) {
     return (
@@ -170,7 +171,13 @@ export function FilesClient() {
   }
 
   return (
-    <FilesView tree={tree} currentPath={currentPath} currentFolder={currentFolder} files={files} />
+    <FilesView
+      tree={tree}
+      currentPath={currentPath}
+      currentFolder={currentFolder}
+      files={files}
+      more={folder.hasMore ? { loading: folder.loadingMore, load: folder.more } : null}
+    />
   );
 }
 
@@ -181,11 +188,14 @@ function FilesView({
   currentPath,
   currentFolder,
   files: initialFiles,
+  more,
 }: {
   tree: FolderRow[];
   currentPath: string;
   currentFolder: FolderRow | null;
   files: FileRow[];
+  /** The folder has more files than the pages read so far. */
+  more: { loading: boolean; load: () => void } | null;
 }) {
   const toAsset = useAssetUrl();
   const router = useRouter();
@@ -1473,6 +1483,9 @@ function FilesView({
                           ))}
                         </tbody>
                       </table>
+                    )}
+                    {view !== 'dual' && more && files.length > 0 && (
+                      <MoreFiles count={files.length} loading={more.loading} onMore={more.load} />
                     )}
                   </div>
                 </>

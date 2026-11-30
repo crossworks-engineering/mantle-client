@@ -24,7 +24,6 @@ import { cn } from '@mantle/web-ui/lib/utils';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { Button } from '@mantle/web-ui/ui/button';
 import { useToast } from '@mantle/web-ui/ui/toast';
-import { apiFetch } from '@mantle/web-ui/api-fetch';
 import {
   CLASH_DETAIL,
   aggregateProgress,
@@ -68,6 +67,7 @@ import { useNoAutoTables } from '@/components/workspaces/use-shell-workspaces';
 import { uploadBatchSound } from '@/lib/sounds/events';
 import { play } from '@/lib/sounds/play';
 import { useFolderWhere } from '@/lib/use-folder-where';
+import { findInFolder } from '@/lib/folder-files';
 
 /**
  * App-wide background file uploader. Lives in the persistent app shell so a
@@ -157,11 +157,14 @@ const FALLBACK_LIMIT_BYTES = 64 * 1024 * 1024;
  */
 async function checkClash(file: File, parentPath: string): Promise<ClashVerdict | null> {
   try {
-    const { files } = await apiFetch<{
-      files: Array<{ filename?: string; sizeBytes?: number; sha256?: string | null }>;
-    }>(`/api/files/files?parent=${encodeURIComponent(parentPath)}`);
+    // Every page until the name turns up (T4): a name on page 2 must not
+    // pass the check in silence.
     const name = storedFilename(file.name);
-    const row = files.find((f) => f.filename === name);
+    const row = await findInFolder<{
+      filename?: string;
+      sizeBytes?: number;
+      sha256?: string | null;
+    }>(parentPath, (f) => f.filename === name);
     const stored =
       row && typeof row.sizeBytes === 'number'
         ? { sizeBytes: row.sizeBytes, sha256: row.sha256 ?? null }
