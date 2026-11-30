@@ -285,7 +285,7 @@ function DefaultModelForm({ view }: { view: DefaultModelView }) {
                 </Select>
               </Field>
               <Field>
-                <FieldLabel htmlFor="fleet-default-key">API key</FieldLabel>
+                <FieldLabel htmlFor="fleet-default-key">Provider key</FieldLabel>
                 <Select value={keyId} onValueChange={setKeyId} disabled={provider === ''}>
                   <SelectTrigger id="fleet-default-key">
                     <SelectValue placeholder="Pick a key" />
@@ -302,7 +302,7 @@ function DefaultModelForm({ view }: { view: DefaultModelView }) {
             </div>
             <FieldDescription>
               The providers this memory core holds a key for. A key shows by its name and the hint
-              the Keys screen shows, never the key.
+              the Provider keys screen shows, never the key.
             </FieldDescription>
             <div className="flex flex-wrap items-center gap-2">
               <SubmitButton pending={pending} disabled={!valid || !changed}>

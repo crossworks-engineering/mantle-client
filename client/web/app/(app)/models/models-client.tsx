@@ -395,7 +395,9 @@ function EmptyList({
   const box =
     'rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground';
   if (meta.needsKey)
-    return <p className={box}>No API key for {provider?.label}. Add one to browse its models.</p>;
+    return (
+      <p className={box}>No provider key for {provider?.label}. Add one to browse its models.</p>
+    );
   if (meta.unsupported)
     return <p className={box}>{provider?.label} doesn’t expose a model catalog here.</p>;
   if (meta.error) return <p className={box}>Couldn’t load models.</p>;
@@ -412,12 +414,12 @@ function ProviderSplash({ meta, provider }: { meta: Meta; provider?: ProviderMet
       {meta.needsKey ? (
         <>
           <p className="text-sm text-muted-foreground">
-            No API key configured for <strong>{provider?.label}</strong>.
+            No provider key for <strong>{provider?.label}</strong>.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Button asChild size="sm">
               <a href="/settings/keys">
-                <KeyRound /> Add API key
+                <KeyRound /> Add a provider key
               </a>
             </Button>
             {provider && (

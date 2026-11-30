@@ -8,7 +8,7 @@ import { PeersClient } from './peers-client';
 export default async function PeersSettingsPage() {
   return (
     <>
-      <SetPageTitle title="Peers" />
+      <SetPageTitle title="Linked memory cores" />
       <PeersClient />
     </>
   );

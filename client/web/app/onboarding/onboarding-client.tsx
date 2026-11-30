@@ -590,7 +590,7 @@ function Wizard({
         {step === 'models' && (
           <StepShell
             title="Choose your models"
-            blurb="Two engines power your memory core: a top-tier model for the assistant you talk to, and a fast model for the background workers that read and index everything you add. The defaults are excellent: and everything here can be changed later in Settings."
+            blurb="Two engines power your memory core: a top-tier model for the assistant you talk to, and a fast model for the background workers that read and index everything you add. The defaults are excellent, and everything here can be changed later in Settings."
           >
             <div className="space-y-6">
               <ModelChoiceCards
