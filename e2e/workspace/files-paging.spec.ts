@@ -64,7 +64,9 @@ test('the Files list shows the first page, then the next one near its end', asyn
 
   const main = page.getByRole('main');
   await expect(main.getByText('a-00.md')).toBeVisible();
-  await main.getByText('a-59.md').scrollIntoViewIfNeeded();
+  // Scrolling to the end shows the Load more files row, which reads the next page.
+  await main.getByText('a-59.md').hover();
+  await page.mouse.wheel(0, 20000);
   await expect(main.getByText('zz-last.md')).toBeVisible();
   await expect(main.getByRole('button', { name: 'Load more files' })).toHaveCount(0);
 
@@ -94,7 +96,8 @@ test('a pane of the two-pane view reads its folder in pages of 200', async ({ pa
 
   const main = page.getByRole('main');
   await expect(main.getByText('a-00.md').first()).toBeVisible();
-  await main.getByText('a-59.md').first().scrollIntoViewIfNeeded();
+  await main.getByText('a-59.md').first().hover();
+  await page.mouse.wheel(0, 20000);
   await expect(main.getByText('zz-last.md').first()).toBeVisible();
   expect(asks.some((q) => q.get('limit') === '200' && !q.has('cursor'))).toBe(true);
   expect(asks.some((q) => q.get('limit') === '200' && q.get('cursor') === 'c1')).toBe(true);
