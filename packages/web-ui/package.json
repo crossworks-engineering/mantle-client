@@ -52,6 +52,7 @@
     "./lib/format-datetime": "./src/lib/format-datetime.ts",
     "./lib/mime-label": "./src/lib/mime-label.ts",
     "./lib/model-name": "./src/lib/model-name.ts",
+    "./lib/content-min": "./src/lib/content-min.ts",
     "./lib/motion": "./src/lib/motion.ts",
     "./lib/random-theme": "./src/lib/random-theme.ts",
     "./lib/safe-download": "./src/lib/safe-download.ts",

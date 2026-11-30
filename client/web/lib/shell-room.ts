@@ -1,3 +1,4 @@
+import { CONTENT_MIN } from '@mantle/web-ui/lib/content-min';
 import { NAV_W_MIN } from './nav-width';
 
 /**
@@ -26,8 +27,8 @@ import { NAV_W_MIN } from './nav-width';
  * none of this applies.
  */
 
-/** The least width the content area keeps, in CSS px. */
-export const CONTENT_MIN = 680;
+/** The least width the content area keeps, in CSS px (shared with MasterDetail). */
+export { CONTENT_MIN };
 /** A collapsed rail (3.5rem at the default text size). */
 export const RAIL_W = 56;
 

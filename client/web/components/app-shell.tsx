@@ -466,9 +466,10 @@ function ShellFrame({
   // How the side columns fit this window (T7, lib/shell-room.ts): the content
   // keeps at least 680 px. A narrow window narrows the nav, then floats an
   // open Activity column over the content, then the docked assistant and help.
+  // Focus mode draws no nav: it takes no room.
   const fit = useShellRoom({
-    navWidth,
-    navCollapsed,
+    navWidth: zen ? 0 : navWidth,
+    navCollapsed: navCollapsed && !zen,
     activity: zen || !adminSeat ? 'none' : activityCollapsed ? 'collapsed' : activityWidth,
     dockPx: assistantPanel === 'open' && assistantDocked ? dockWidth : 0,
     helpOpen,
