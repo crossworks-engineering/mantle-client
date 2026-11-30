@@ -9,12 +9,9 @@
  * refuses anything over the limit, and this module lets the UI say so first.
  */
 
-/**
- * Mirror of `PURPOSE_MAX_CHARS` in `@mantle/client-types/purpose-limits`. The
- * pinned contract predates that module; import it from there at the next pin
- * bump and delete this copy.
- */
-export const PURPOSE_MAX_CHARS = 600;
+import { PURPOSE_MAX_CHARS } from '@mantle/client-types/purpose-limits';
+
+export { PURPOSE_MAX_CHARS };
 
 /** Paste length above which the persona hint shows even without other signs:
  *  a real "one or two sentences" purpose rarely passes 400 characters. */
