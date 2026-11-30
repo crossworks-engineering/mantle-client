@@ -148,11 +148,12 @@ export function MailClient({
             {/* Both mounted, the other `hidden`: the list keeps its scroll
                 while a message is open. */}
             <div className={cn('flex h-full flex-col', !messageOpen && 'hidden')}>
-              <div className="flex items-center border-b border-border px-3 py-1.5">
-                <Button asChild variant="outline" size="sm" className="-ml-1 pl-1.5">
-                  <Link href={backHref ?? tabAllHref}>
+              {/* The same Back row as a list screen's one pane (MasterDetail). */}
+              <div className="flex h-10 shrink-0 items-center border-b border-border px-3">
+                <Button asChild variant="ghost" size="sm" className="-ml-1 pl-1.5">
+                  <Link href={backHref ?? tabAllHref} data-testid="pane-back">
                     <ChevronLeft />
-                    {folderTitle}
+                    Back
                   </Link>
                 </Button>
               </div>
