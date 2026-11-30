@@ -2,7 +2,6 @@
 
 import { itemHref, useItemAddress } from '@/components/layout/use-item-address';
 import { useShellRole } from '@/components/layout/shell-role';
-import { AppDetailClient } from './[id]/app-detail-client';
 import { HeaderPill } from '@/components/layout/item-header';
 import { shareMarksOf } from '@/components/share/access-stack';
 import { AccessSlot } from '@/components/share/access-slot';
@@ -69,6 +68,15 @@ import {
 import { useIsAdminUser, useIsBrainOwner } from '@/components/workspaces/use-shell-workspaces';
 import { AppItemHeader } from '@/components/app-nav/app-item-header';
 import { play } from '@/lib/sounds/play';
+import dynamic from 'next/dynamic';
+import { PaneLoading } from '@/components/layout/pane-loading';
+
+// An app's detail carries the code editor and its highlighter: it loads
+// when an app opens, not with the app list.
+const AppDetailClient = dynamic(
+  () => import('./[id]/app-detail-client').then((m) => m.AppDetailClient),
+  { ssr: false, loading: PaneLoading },
+);
 
 /** What the delete dialog needs. */
 type DeleteTarget = { id: string; title: string };

@@ -43,9 +43,17 @@ import { tablesAdapter } from '@/components/item-tree/kinds/simple';
 import { treeKey } from '@/components/item-tree/tree-api';
 import { useFileNewItem } from '@/components/item-tree/use-file-new-item';
 import type { TreeFolder } from '@mantle/web-ui/types/tree';
-import { TableDetailClient } from './[id]/table-detail-client';
+import dynamic from 'next/dynamic';
+import { PaneLoading } from '@/components/layout/pane-loading';
 import { TableImportDialog } from './table-import-dialog';
 import type { TableDetail, TableRow } from '@mantle/content-core/table-model';
+
+// The grid carries the formula engine (mathjs, about 600 KB): it loads when
+// a table opens, not with the folder list.
+const TableDetailClient = dynamic(
+  () => import('./[id]/table-detail-client').then((m) => m.TableDetailClient),
+  { ssr: false, loading: PaneLoading },
+);
 
 export function TablesShell() {
   // Maximise from the item header collapses the list too.

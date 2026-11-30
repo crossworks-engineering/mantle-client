@@ -38,7 +38,6 @@ import {
   recallKeys,
   writeErrorText,
 } from '@/lib/recall-v2';
-import { RecallGraph } from '../recall-graph';
 import { CardEditor } from './card-editor';
 import { CardList } from './card-list';
 import { CardsView } from './cards-view';
@@ -46,6 +45,15 @@ import { AddCardDialog, MapSettingsDialog } from './map-dialogs';
 import { RevisionsPanel } from './revisions-panel';
 import { cardQuery, mapQuery, useMapWrite } from './use-map-write';
 import type { RecallV2View } from './recall-v2-client';
+import dynamic from 'next/dynamic';
+import { PaneLoading } from '@/components/layout/pane-loading';
+
+// The graph view carries the diagram library (xyflow, d3): it loads when the
+// graph view opens, not with the cards.
+const RecallGraph = dynamic(() => import('../recall-graph').then((m) => m.RecallGraph), {
+  ssr: false,
+  loading: PaneLoading,
+});
 
 /** What the screen hands the workbench for its unsaved-edit guard: whether
  *  the open card has unsaved edits, and a way to run a navigation that would

@@ -7,7 +7,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { WorkspaceChips } from '@/components/share/workspace-chips';
 import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import YAML from 'yaml';
 import { Plus, Search, Sigma, X } from 'lucide-react';
 import {
   Dialog,
@@ -16,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mantle/web-ui/ui/dialog';
-import { FormulaEditor, type Draft } from './formula-editor';
+import type { Draft } from './formula-editor';
 import { FORMULA_TEMPLATES } from './formula-templates';
 import { Button } from '@mantle/web-ui/ui/button';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
@@ -48,8 +47,22 @@ import { treeKey } from '@/components/item-tree/tree-api';
 import { useTreeOrList } from '@/components/item-list/tree-or-list';
 import { useFileNewItem } from '@/components/item-tree/use-file-new-item';
 import type { TreeFolder } from '@mantle/web-ui/types/tree';
-import { FormulaDetail, type FormulaRow } from './formula-detail';
+import type { FormulaRow } from './formula-detail';
 import { play } from '@/lib/sounds/play';
+import dynamic from 'next/dynamic';
+import { PaneLoading } from '@/components/layout/pane-loading';
+
+// The editor and the detail carry the formula engine (mathjs) and the math
+// renderer (KaTeX), about 800 KB: they load when a formula opens, not with
+// the folder list.
+const FormulaEditor = dynamic(() => import('./formula-editor').then((m) => m.FormulaEditor), {
+  ssr: false,
+  loading: PaneLoading,
+});
+const FormulaDetail = dynamic(() => import('./formula-detail').then((m) => m.FormulaDetail), {
+  ssr: false,
+  loading: PaneLoading,
+});
 
 type ListResponse = {
   formulas: FormulaRow[];
@@ -183,11 +196,13 @@ export function FormulasClient() {
     if (id !== address.id || address.editing) address.open(id);
   }
 
-  function openTemplate(yaml: string) {
+  async function openTemplate(yaml: string) {
     // The templates are YAML because that is how a spec is authored; parse once
-    // here so the editor only ever deals in the draft object.
+    // here so the editor only ever deals in the draft object. The parser loads
+    // at the first template, not with the screen.
     let spec: Draft = {};
     try {
+      const YAML = await import('yaml');
       const parsed = YAML.parse(yaml);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) spec = parsed as Draft;
     } catch {
@@ -275,7 +290,7 @@ export function FormulasClient() {
             {FORMULA_TEMPLATES.map((t) => (
               <RowButton
                 key={t.key}
-                onClick={() => openTemplate(t.yaml)}
+                onClick={() => void openTemplate(t.yaml)}
                 className="block w-full rounded-md border border-border bg-card p-3 text-left transition-colors hover:bg-muted/50"
               >
                 <div className="text-sm font-medium text-foreground">{t.name}</div>

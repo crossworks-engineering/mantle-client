@@ -488,4 +488,40 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // A screen's first load holds its list, not its heavy panes (T6). These
+    // panes load with dynamic() when an item opens; a plain import of one
+    // puts its engine (TipTap, mathjs, KaTeX, xyflow, the code highlighter)
+    // back in the screen's first load. A type import names no value and
+    // stays allowed.
+    files: [
+      'client/web/app/(app)/pages/pages-client.tsx',
+      'client/web/app/(app)/tables/tables-shell.tsx',
+      'client/web/app/(app)/files/files-client.tsx',
+      'client/web/app/(app)/formulas/formulas-client.tsx',
+      'client/web/app/(app)/apps/apps-client.tsx',
+      'client/web/app/(app)/recall/v2/map-workbench.tsx',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ['./[id]/page-detail-client', 'PageDetailClient'],
+            ['@/components/page-editor/page-view', 'PageView'],
+            ['./[id]/table-detail-client', 'TableDetailClient'],
+            ['./file-editor', 'FileEditor'],
+            ['./formula-editor', 'FormulaEditor'],
+            ['./formula-detail', 'FormulaDetail'],
+            ['./[id]/app-detail-client', 'AppDetailClient'],
+            ['../recall-graph', 'RecallGraph'],
+          ].map(([name, value]) => ({
+            name,
+            importNames: [value],
+            message: `${value} loads with dynamic() in this file; a plain import puts its engine back in the screen's first load.`,
+          })),
+        },
+      ],
+    },
+  },
 );

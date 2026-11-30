@@ -1,7 +1,8 @@
 'use client';
 
 import { useRememberLastOpened } from '@/components/last-opened/last-opened';
-import { PageDetailClient } from './[id]/page-detail-client';
+import dynamic from 'next/dynamic';
+import { PaneLoading } from '@/components/layout/pane-loading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { revealInFolds } from '@mantle/share-ui/heading-fold-dom';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -46,7 +47,6 @@ import { useLiveTreeFolder } from '@/components/item-tree/use-tree-cache';
 import { useFileNewItem } from '@/components/item-tree/use-file-new-item';
 import { visibilityRefusal } from '@/components/item-tree/sharing';
 import type { TreeFolder } from '@mantle/web-ui/types/tree';
-import { PageView } from '@/components/page-editor/page-view';
 import { CanvasEmbedHost } from '@/components/page-editor/canvas-embed';
 import { shareMarksOf } from '@/components/share/access-stack';
 import { AccessSlot } from '@/components/share/access-slot';
@@ -61,6 +61,18 @@ import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import type { PageRow } from '@mantle/client-types';
 import { play } from '@/lib/sounds/play';
+
+// The editor and the reader carry the page engine (TipTap, ProseMirror, the
+// math and code renderers): about a megabyte. They load when a page opens,
+// not with the folder list.
+const PageDetailClient = dynamic(
+  () => import('./[id]/page-detail-client').then((m) => m.PageDetailClient),
+  { ssr: false, loading: PaneLoading },
+);
+const PageView = dynamic(
+  () => import('@/components/page-editor/page-view').then((m) => m.PageView),
+  { ssr: false, loading: PaneLoading },
+);
 
 export function PagesClient() {
   const router = useRouter();

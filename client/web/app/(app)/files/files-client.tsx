@@ -43,7 +43,6 @@ import {
 } from 'lucide-react';
 import { KIND_TINT, describeFile } from '@mantle/web-ui/lib/mime-label';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
-import { FileEditor } from './file-editor';
 import { DataFilesView } from './file-data';
 import { detailsFallback, FileDetailsSheet } from './file-details';
 import { FileStatusLegend } from './file-status-badge';
@@ -124,6 +123,15 @@ import { MoreFiles, useFolderFiles } from './folder-files';
 import { FileListRow, FileTile } from './files-rows';
 import { HistoryMenuItem, useHistorySheet } from '@/components/file-history/file-history-sheet';
 import { hasHistory, treeItemVersions } from '@/lib/file-history';
+import dynamic from 'next/dynamic';
+import { PaneLoading } from '@/components/layout/pane-loading';
+
+// An open file's pane carries the Markdown renderer and the file's own
+// views: it loads when a file opens, not with the folder.
+const FileEditor = dynamic(() => import('./file-editor').then((m) => m.FileEditor), {
+  ssr: false,
+  loading: PaneLoading,
+});
 
 /** The three shapes the file list can take; anything else in storage is stale. */
 const VIEW_CHOICES = oneOf('list', 'grid', 'dual');
