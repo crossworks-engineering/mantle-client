@@ -115,8 +115,8 @@ export function DrawDetailClient({ drawId }: { drawId: string }) {
     );
   }
   if (drawQuery.isError) {
-    const notFound =
-      drawQuery.error instanceof Error && /not found|404/i.test(drawQuery.error.message);
+    // A 404 sends no code: its status is the code (T15).
+    const notFound = drawQuery.error instanceof ApiError && drawQuery.error.status === 404;
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm">
         <p className="text-muted-foreground">

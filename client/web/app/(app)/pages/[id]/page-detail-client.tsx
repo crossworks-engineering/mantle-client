@@ -133,8 +133,8 @@ export function PageDetailClient({ pageId }: { pageId: string }) {
     );
   }
   if (pageQuery.isError) {
-    const notFound =
-      pageQuery.error instanceof Error && /not found|404/i.test(pageQuery.error.message);
+    // A 404 sends no code: its status is the code (T15).
+    const notFound = pageQuery.error instanceof ApiError && pageQuery.error.status === 404;
     return (
       <div className="flex h-dvh flex-col items-center justify-center gap-3 p-6 text-center text-sm">
         <p className="text-muted-foreground">
