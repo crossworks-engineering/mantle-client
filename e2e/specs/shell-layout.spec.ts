@@ -23,19 +23,13 @@ import { ARTIFACTS_DIR } from '../lib/env';
  *     file nobody touching the shell will open.
  */
 
-/** Where the shell publishes its chrome widths, and what the content leaves
- *  beside it (the `-r` vars, T7). Read from a length-valued property
- *  (`width`, `left`, `right`, `inset`…) by every framed region. */
-const WIDTH_VARS = [
-  '--nav-w',
-  '--activity-w',
-  '--assistant-w',
-  '--help-w',
-  '--activity-r',
-  '--assistant-r',
-  '--help-r',
-  '--dock-r',
-];
+/** Where the shell publishes its chrome widths: registered lengths the shell
+ *  itself eases. Read from a length-valued property (`width`, `left`,
+ *  `right`, `inset`…) by every framed region. */
+const WIDTH_VARS = ['--nav-w', '--activity-w', '--assistant-w', '--help-w'];
+/** What the content leaves beside it (T7): plain vars built from the widths
+ *  above, read the same way, so no consumer may transition them either. */
+const ROOM_VARS = ['--activity-r', '--assistant-r', '--help-r', '--dock-r'];
 
 test.describe('shell layout', () => {
   test.skip(({ topology }) => topology === 'same-origin', 'owner UI lives on the client app');
@@ -147,102 +141,108 @@ test.describe('shell layout', () => {
     await ownerPage.goto('/tasks');
     await expect(ownerPage.locator('.mantle-shell')).toBeVisible();
 
-    const report = await ownerPage.evaluate((vars: string[]) => {
-      const styleRules: CSSStyleRule[] = [];
-      const walk = (list: CSSRuleList) => {
-        for (const rule of Array.from(list)) {
-          if (rule instanceof CSSStyleRule) styleRules.push(rule);
-          // Grouping rules — @media, @supports, @layer — hold the rest.
-          const nested = (rule as CSSGroupingRule).cssRules;
-          if (nested) walk(nested);
+    const report = await ownerPage.evaluate(
+      (vars: string[]) => {
+        const styleRules: CSSStyleRule[] = [];
+        const walk = (list: CSSRuleList) => {
+          for (const rule of Array.from(list)) {
+            if (rule instanceof CSSStyleRule) styleRules.push(rule);
+            // Grouping rules — @media, @supports, @layer — hold the rest.
+            const nested = (rule as CSSGroupingRule).cssRules;
+            if (nested) walk(nested);
+          }
+        };
+        for (const sheet of Array.from(document.styleSheets)) {
+          try {
+            walk(sheet.cssRules);
+          } catch {
+            // A cross-origin sheet cannot be read; the app ships its own.
+          }
         }
-      };
-      for (const sheet of Array.from(document.styleSheets)) {
-        try {
-          walk(sheet.cssRules);
-        } catch {
-          // A cross-origin sheet cannot be read; the app ships its own.
-        }
-      }
 
-      const matches = (el: Element, selector: string) => {
-        try {
-          return el.matches(selector);
-        } catch {
-          return false; // a selector this browser cannot parse matches nothing
-        }
-      };
+        const matches = (el: Element, selector: string) => {
+          try {
+            return el.matches(selector);
+          } catch {
+            return false; // a selector this browser cannot parse matches nothing
+          }
+        };
 
-      /** Rules that ENABLE a transition. A universal selector is skipped and so
-       *  is `transition: none` — neither can start one, and the universal reset
-       *  is the test harness's, not the app's. */
-      const enablers = styleRules
-        .map((rule) => ({
-          selector: rule.selectorText,
-          props: (rule.style.getPropertyValue('transition-property') || '')
-            .split(',')
-            .map((s) => s.trim())
-            .filter((s) => s && s !== 'none'),
-        }))
-        .filter((r) => r.props.length > 0 && !r.selector.includes('*'));
+        /** Rules that ENABLE a transition. A universal selector is skipped and so
+         *  is `transition: none` — neither can start one, and the universal reset
+         *  is the test harness's, not the app's. */
+        const enablers = styleRules
+          .map((rule) => ({
+            selector: rule.selectorText,
+            props: (rule.style.getPropertyValue('transition-property') || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter((s) => s && s !== 'none'),
+          }))
+          .filter((r) => r.props.length > 0 && !r.selector.includes('*'));
 
-      const bad: string[] = [];
-      const seen = new Set<string>();
-      for (const rule of styleRules) {
-        // Which properties this rule derives from one of the variables.
-        const derived = Array.from(rule.style).filter((prop) => {
-          const value = rule.style.getPropertyValue(prop);
-          return vars.some((name) => value.includes(`var(${name}`));
-        });
-        if (derived.length === 0) continue;
+        const bad: string[] = [];
+        const seen = new Set<string>();
+        for (const rule of styleRules) {
+          // Which properties this rule derives from one of the variables.
+          const derived = Array.from(rule.style).filter((prop) => {
+            const value = rule.style.getPropertyValue(prop);
+            return vars.some((name) => value.includes(`var(${name}`));
+          });
+          if (derived.length === 0) continue;
 
-        let readers: Element[];
-        try {
-          readers = Array.from(document.querySelectorAll(rule.selectorText));
-        } catch {
-          continue;
-        }
-        for (const el of readers) {
-          for (const enabler of enablers) {
-            if (!matches(el, enabler.selector)) continue;
-            for (const prop of derived) {
-              if (!enabler.props.includes(prop) && !enabler.props.includes('all')) continue;
-              const key = `${rule.selectorText}|${prop}|${enabler.selector}`;
-              if (seen.has(key)) continue;
-              seen.add(key);
-              bad.push(
-                `<${el.tagName.toLowerCase()}> takes ${prop} from a shell width var ` +
-                  `(${rule.selectorText}) and transitions it (${enabler.selector})`,
-              );
+          let readers: Element[];
+          try {
+            readers = Array.from(document.querySelectorAll(rule.selectorText));
+          } catch {
+            continue;
+          }
+          for (const el of readers) {
+            for (const enabler of enablers) {
+              if (!matches(el, enabler.selector)) continue;
+              for (const prop of derived) {
+                if (!enabler.props.includes(prop) && !enabler.props.includes('all')) continue;
+                const key = `${rule.selectorText}|${prop}|${enabler.selector}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                bad.push(
+                  `<${el.tagName.toLowerCase()}> takes ${prop} from a shell width var ` +
+                    `(${rule.selectorText}) and transitions it (${enabler.selector})`,
+                );
+              }
             }
           }
         }
-      }
 
-      // The positive half, from the same authored css: the shell IS what
-      // transitions the variables.
-      const shell = document.querySelector('.mantle-shell')!;
-      const shellTransitions = styleRules
-        .filter((r) => matches(shell, r.selectorText))
-        .flatMap((r) =>
-          (r.style.getPropertyValue('transition-property') || '').split(',').map((s) => s.trim()),
+        // The positive half, from the same authored css: the shell IS what
+        // transitions the variables.
+        const shell = document.querySelector('.mantle-shell')!;
+        const shellTransitions = styleRules
+          .filter((r) => matches(shell, r.selectorText))
+          .flatMap((r) =>
+            (r.style.getPropertyValue('transition-property') || '').split(',').map((s) => s.trim()),
+          );
+        // And they are REGISTERED lengths — an `@property` whose `initial-value`
+        // is in rem is invalid and dropped silently, which leaves the var
+        // unregistered and the transition above a no-op. A registered `<length>`
+        // computes to px; an unregistered one keeps whatever token was written.
+        const computedVars = vars.map((name) =>
+          getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
         );
-      // And they are REGISTERED lengths — an `@property` whose `initial-value`
-      // is in rem is invalid and dropped silently, which leaves the var
-      // unregistered and the transition above a no-op. A registered `<length>`
-      // computes to px; an unregistered one keeps whatever token was written.
-      const computedVars = vars.map((name) =>
-        getComputedStyle(document.documentElement).getPropertyValue(name).trim(),
-      );
-      return { bad, shellTransitions, computedVars };
-    }, WIDTH_VARS);
+        return { bad, shellTransitions, computedVars };
+      },
+      [...WIDTH_VARS, ...ROOM_VARS],
+    );
 
     expect(
       report.bad,
       'animate the VARIABLE on .mantle-shell, never the consumers — see globals.css',
     ).toEqual([]);
     for (const name of WIDTH_VARS) expect(report.shellTransitions).toContain(name);
-    for (const value of report.computedVars) expect(value).toMatch(/^-?[\d.]+px$/);
+    // The registered widths read in px; the room vars are plain and are not.
+    for (const value of report.computedVars.slice(0, WIDTH_VARS.length)) {
+      expect(value).toMatch(/^-?[\d.]+px$/);
+    }
   });
 
   test('both shell rails show a drag grip at rest, the same one every divider shows', async ({
