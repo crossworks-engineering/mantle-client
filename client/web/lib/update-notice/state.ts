@@ -6,13 +6,10 @@
  * answers "off". The brain's own rule (a new version or an hour clears an
  * "on") lives brain-side; the client holds an "on" with no answer for an
  * hour from the last one at most.
- *
- * LOCAL COPY of @mantle/client-types dto/update-notice.ts `UpdateNoticeView`
- * until the contract pin moves past the release that ships it.
  */
+import type { UpdateNoticeView } from '@mantle/client-types';
 
-/** GET /api/update-notice's answer. */
-export type UpdateNoticeView = { on: boolean; version: string };
+export type { UpdateNoticeView };
 
 /** What one poll found. `unreachable`: no answer, a gateway error, or an
  *  answer that is not the brain's (a proxy's error page, a 404). */
