@@ -251,23 +251,31 @@ export function MasterDetail({
   }
 
   if (narrow) {
-    // Stacked: the list above the item, one scroll box for both (the box
-    // may sit in a parent that does not scroll).
+    // Stacked: one above the other, in the scaffold's own order (`detailFirst`
+    // puts the item first, as the board's form).
+    const listPane = (
+      <div
+        data-pane="list"
+        className={cn('flex flex-col border-b border-border', listCollapsed && 'hidden')}
+      >
+        {list}
+      </div>
+    );
+    const detailPane = (
+      <div data-pane="detail" className="relative">
+        {detailBody}
+      </div>
+    );
+    // One scroll box for both (the box may sit in a parent that does not
+    // scroll).
     return (
       <div
         ref={setBox}
         className={cn('h-full min-h-0 overflow-y-auto scrollbar-thin', className)}
         data-layout="stacked"
       >
-        <div
-          data-pane="list"
-          className={cn('flex flex-col border-b border-border', listCollapsed && 'hidden')}
-        >
-          {list}
-        </div>
-        <div data-pane="detail" className="relative">
-          {detailBody}
-        </div>
+        {detailFirst ? detailPane : listPane}
+        {detailFirst ? listPane : detailPane}
       </div>
     );
   }
