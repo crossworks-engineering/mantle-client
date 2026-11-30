@@ -53,6 +53,10 @@ describe('shellRoom', () => {
     const r = at(1600, 256, 320, 480, 352);
     expect(r.assistantCovers).toBe(false);
     expect(r.helpCovers).toBe(true);
+    // A covering help column takes no column from an open Activity.
+    const wide = at(1920, 256, 320, 700, 352);
+    expect(wide.helpCovers).toBe(true);
+    expect(wide.activityFits).toBe(true);
   });
 
   it('stops an Activity or assistant drag where it would no longer fit', () => {

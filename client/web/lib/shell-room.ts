@@ -104,9 +104,10 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
   const room = i.window - navRail - activityRail - CONTENT_MIN;
   const assistantCovers = i.assistant > 0 && room < ASSISTANT_W_MIN;
   const assistantWidth = assistantCovers ? i.assistant : Math.min(i.assistant, room);
+  const helpCovers = i.help > 0 && room - (assistantCovers ? 0 : assistantWidth) < i.help;
   // Beside an open Activity, only the columns that sit beside the content
-  // count: a covering assistant takes no column.
-  const besideDock = (assistantCovers ? 0 : i.assistant) + i.help;
+  // count: a covering assistant or help column takes no column.
+  const besideDock = (assistantCovers ? 0 : i.assistant) + (helpCovers ? 0 : i.help);
   const navOpenMax = i.activity > 0 ? navMax(i.activity + besideDock) : navRailMax;
   const navOpen = Math.min(i.nav, navOpenMax);
   return {
@@ -118,7 +119,7 @@ export function shellRoom(i: ShellRoomInput): ShellRoom {
     activityMax: i.window - CONTENT_MIN - besideDock - navLeast,
     assistantWidth,
     assistantCovers,
-    helpCovers: i.help > 0 && room - (assistantCovers ? 0 : assistantWidth) < i.help,
+    helpCovers,
     assistantMax: i.window - CONTENT_MIN - navLeast - activityRail,
     assistantMaxOpen:
       i.window - CONTENT_MIN - navLeast - Math.max(activityRail, i.activity) - i.help,

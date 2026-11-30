@@ -488,6 +488,13 @@ function ShellFrame({
   const activityOpen = fit.activityFits ? !activityCollapsed : activityDrawer;
   const activityIsDrawer = !fit.activityFits && activityDrawer;
   const besideOpen = fit.activityFits && activityOpen;
+  // While a drawer eases shut the content keeps the rail's offset; a column
+  // that sat beside the content eases the content with it, as before.
+  const [wasDrawer, setWasDrawer] = useState(false);
+  useEffect(() => {
+    if (activityIsDrawer) setWasDrawer(true);
+    else if (besideOpen) setWasDrawer(false);
+  }, [activityIsDrawer, besideOpen]);
   const navDrawn = besideOpen ? fit.navOpen : fit.navRail;
   // A drag of a rail stops where the content would lose its room.
   const navMax = Math.max(
@@ -699,7 +706,8 @@ function ShellFrame({
             // it offset against these.
             // The rail's width while Activity is a drawer, and while it eases
             // shut: the content keeps its box through the close.
-            '--activity-r': besideOpen || zen || !adminSeat ? 'var(--activity-w)' : '3.5rem',
+            '--activity-r':
+              activityIsDrawer || (wasDrawer && !besideOpen) ? '3.5rem' : 'var(--activity-w)',
             '--assistant-r': fit.assistantCovers ? '0px' : 'var(--assistant-w)',
             '--help-r': fit.helpCovers ? '0px' : 'var(--help-w)',
             '--dock-r': 'calc(var(--assistant-r) + var(--help-r))',
