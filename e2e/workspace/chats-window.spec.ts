@@ -17,6 +17,11 @@ import { scopedNav } from './shell-nav';
 const CHAT = 'c0000000-0000-4000-8000-000000000001';
 const GROUP = 'c0000000-0000-4000-8000-000000000002';
 
+// Room for the docked column at its own width (T7): at 1,280 px the shell
+// draws it narrower so the content keeps 680 px, and its header folds the
+// shape buttons these specs press into More.
+test.use({ viewport: { width: 1440, height: 900 } });
+
 let api: MockWorkspaceApi;
 test.beforeEach(async ({ baseURL }) => {
   api = await startMockWorkspaceApi(new URL(baseURL!).origin);

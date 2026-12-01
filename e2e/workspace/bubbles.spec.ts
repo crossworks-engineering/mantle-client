@@ -781,6 +781,9 @@ test('a pin in one tab holds the card in the other', async ({ page, context }) =
 });
 
 test('the Chats window still moves, by the same drag helper', async ({ page }) => {
+  // Room for the docked column at its own width (T7), so its shape buttons
+  // are on its header, not folded into More.
+  await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'admin');
   await settled(page);
 
