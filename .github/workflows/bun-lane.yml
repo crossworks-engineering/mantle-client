@@ -117,7 +117,9 @@ jobs:
   e2e-workspace-bun:
     runs-on: ubuntu-24.04
     # The same 265 specs as verify.yml's e2e-workspace, with `next dev` on Bun.
-    timeout-minutes: 40
+    # 60, not 40: the run took 39 minutes at v0.17.12 and went over 40 at v0.17.13
+    # (panes that load when an item opens compile on first use under next dev).
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
