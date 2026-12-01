@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { EDITION } from '@mantle/web-ui/edition';
 import { STAGE, type NoticePhase } from '@/lib/update-notice/state';
 
 export const NOTICE_HEADING = 'Update In Progress';
@@ -32,7 +33,7 @@ export function UpdateNoticeBody({ phase }: { phase: Exclude<NoticePhase, 'off'>
     <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/mantleos-logo-stacked.svg"
+        src={EDITION.marks.stacked}
         alt=""
         aria-hidden
         width={160}

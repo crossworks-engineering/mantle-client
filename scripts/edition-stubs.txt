@@ -1,0 +1,5 @@
+# The edition slot (docs/editions.md): the only base files an edition may
+# replace. Every other file an edition brings must be new. One path a line,
+# from the repo root. scripts/edition-check.sh reads this list, and
+# packages/web-ui/src/edition.test.ts holds it to the stubs that exist.
+packages/web-ui/src/edition.ts

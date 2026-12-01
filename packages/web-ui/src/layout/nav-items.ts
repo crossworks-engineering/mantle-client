@@ -28,6 +28,7 @@ import {
   type NavGroup,
   type NavItem,
 } from '@mantle/share-ui/nav-items';
+import { EDITION } from '../edition';
 
 export * from '@mantle/share-ui/nav-items';
 
@@ -239,6 +240,8 @@ export function withAdded(
 // local export wins over `export *`), so every consumer gets the filtered list.
 export const NAV_GROUPS: NavGroup[] = withAddedGroups(
   withRenamed(withAdded(withoutRetired(SHARED_NAV_GROUPS))),
+  // The edition's menu groups (edition.ts, docs/editions.md): none in base.
+  [...ADDED_NAV_GROUPS, ...EDITION.navGroups],
 );
 
 /** Flat list of every nav item, in sidebar order. */

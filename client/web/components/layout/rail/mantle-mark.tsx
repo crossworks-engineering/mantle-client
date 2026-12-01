@@ -1,3 +1,4 @@
+import { EDITION } from '@mantle/web-ui/edition';
 import { cn } from '@mantle/web-ui/lib/utils';
 
 /**
@@ -14,6 +15,9 @@ import { cn } from '@mantle/web-ui/lib/utils';
  * (`mantleos-logo-stacked.svg`) is for rare big square placements and does
  * not work small: only the update notice uses it
  * (components/update-notice/update-notice-body.tsx).
+ *
+ * The paths come from the edition slot (@mantle/web-ui/edition), today's
+ * MantleOS files in base.
  *
  * ONE file per mark, not a light/dark pair like the old Jackdaw art: the
  * MantleOS art is drawn in its own warm colours, with no ink that has to flip
@@ -41,7 +45,7 @@ export function MantleBadge({
     <span className={cn('contents', visibility)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/mantleos-icon.svg"
+        src={EDITION.marks.icon}
         alt=""
         aria-hidden
         width={32}
@@ -65,8 +69,8 @@ export function MantleLogo({
     <span className={cn('contents', visibility)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/mantleos-logo.svg"
-        alt="MantleOS"
+        src={EDITION.marks.wordmark}
+        alt={EDITION.productName}
         width={166}
         height={40}
         className={cn('w-auto object-contain', className)}

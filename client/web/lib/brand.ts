@@ -1,4 +1,5 @@
 import type { BrainAppearance } from '@mantle/web-ui/appearance';
+import { EDITION } from '@mantle/web-ui/edition';
 
 /**
  * The brain's own identity, read off the PUBLIC appearance payload.
@@ -26,8 +27,9 @@ import type { BrainAppearance } from '@mantle/web-ui/appearance';
 export const SITE_NAME_MAX = 40;
 
 /** The product's own name — the last fallback, never a stored value. MantleOS
- *  since the one-brand rename (2026-10-17); it was "Jackdaw" before. */
-export const FALLBACK_NAME = 'MantleOS';
+ *  since the one-brand rename (2026-10-17); it was "Jackdaw" before. The name
+ *  comes from the edition slot, MantleOS in base. */
+export const FALLBACK_NAME = EDITION.productName;
 
 export type BrandFields = {
   siteName: string | null;

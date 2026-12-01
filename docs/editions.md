@@ -1,0 +1,59 @@
+# Editions
+
+An edition is a private layer on base. It is built from one base tag, and it
+only adds files. Base stays the same with or without an edition: a build with
+no edition is plain MantleOS, exactly as before.
+
+## The one stub
+
+An edition may replace one base file in this repo:
+`packages/web-ui/src/edition.ts` (exported as `@mantle/web-ui/edition`). The
+list of such stubs is `scripts/edition-stubs.txt`. Every other file an
+edition brings must be new to the tree.
+
+The stub holds three things, and three hooks read them:
+
+- **Product name.** `FALLBACK_NAME` in `client/web/lib/brand.ts`: the name
+  shown where a box has no site name of its own. MantleOS in base.
+- **Marks.** The icon, the one-line wordmark and the stacked logo, as paths
+  under `client/web/public/`. The rail marks
+  (`components/layout/rail/mantle-mark.tsx`) and the update notice read them.
+  An edition adds its own files there and points the stub at them.
+- **Menu groups.** Each edition group is placed right after the group its
+  `after` names (`NAV_GROUPS` in `packages/web-ui/src/layout/nav-items.ts`).
+  Base groups keep their order. A group whose label the list already has is
+  skipped: an edition adds groups, it never replaces one. None in base.
+
+**Who sees an edition's menu group.** An edition group has no gate of its own.
+Its screens fall under the settings area by default. An href not listed in
+`PATH_AREAS` (`client/web/lib/workspaces.ts`) counts as settings. So only
+logins with the settings area see it, under the Settings tab. A group that
+needs its own gate (as the Control Center group has, in `lib/fleet.ts` and
+`lib/nav-scope.ts`) brings that gate with its own files.
+
+**What the slot does not change.** The browser tab icons
+(`client/web/app/favicon.ico`, `icon.svg`, `apple-icon.png`) stay MantleOS.
+So do a few literal "MantleOS" strings outside the three hooks: the build
+card, the changelog link, desktop notifications and the system actor's label in
+history. An edition does not rename them in this version.
+
+Colour themes are not in the stub. They are generated in the mantle repo's
+share-ui package from its edition seeds (`themes/edition-seeds.mjs`), and an
+edition build takes them from the edition's own server tree.
+
+## The check
+
+`scripts/edition-check.sh <overlay-dir>` holds the add-only rule. The overlay
+holds the edition's files at their base paths. A file that would replace a
+base file other than a listed stub is refused with its path, and the script
+exits 1. It copies nothing: the edition build copies after it passes. Point it
+at the folder that holds the files at their base paths (the `client/` folder of
+the edition repo), not a folder above or below it.
+
+The check works by path. So an edition must not add a file that shadows a base
+module under another extension, for example a `.js` beside a base `.ts` of the
+same name. The edition author is trusted: this is a rule for them, not a guard.
+
+`packages/web-ui/src/edition.test.ts` keeps the base values, checks that each
+listed stub exists, and proves the menu hook with a public sample edition.
+`client/web/lib/brand-edition.test.ts` does the same for the product name.
