@@ -147,7 +147,7 @@ test.describe('shell layout', () => {
         const walk = (list: CSSRuleList) => {
           for (const rule of Array.from(list)) {
             if (rule instanceof CSSStyleRule) styleRules.push(rule);
-            // Grouping rules — @media, @supports, @layer — hold the rest.
+            // Grouping rules (@media, @supports, @layer) hold the rest.
             const nested = (rule as CSSGroupingRule).cssRules;
             if (nested) walk(nested);
           }
@@ -169,7 +169,7 @@ test.describe('shell layout', () => {
         };
 
         /** Rules that ENABLE a transition. A universal selector is skipped and so
-         *  is `transition: none` — neither can start one, and the universal reset
+         *  is `transition: none`: neither can start one, and the universal reset
          *  is the test harness's, not the app's. */
         const enablers = styleRules
           .map((rule) => ({
@@ -222,7 +222,7 @@ test.describe('shell layout', () => {
           .flatMap((r) =>
             (r.style.getPropertyValue('transition-property') || '').split(',').map((s) => s.trim()),
           );
-        // And they are REGISTERED lengths — an `@property` whose `initial-value`
+        // And they are REGISTERED lengths: an `@property` whose `initial-value`
         // is in rem is invalid and dropped silently, which leaves the var
         // unregistered and the transition above a no-op. A registered `<length>`
         // computes to px; an unregistered one keeps whatever token was written.
