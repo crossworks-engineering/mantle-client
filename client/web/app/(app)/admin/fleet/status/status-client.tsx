@@ -212,6 +212,9 @@ function Status({ data }: { data: FleetOverview }) {
               minListSize="220px"
               maxListSize="380px"
               detailFills
+              // A board, not a reading measure: of use at 240 px, so it keeps
+              // two panes inside the outer detail (T7).
+              minDetailSize="240px"
               list={
                 <StatusNav
                   status={status}
