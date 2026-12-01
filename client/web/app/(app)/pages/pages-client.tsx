@@ -217,6 +217,8 @@ export function PagesClient() {
         defaultListSize="300px"
         minListSize="220px"
         maxListSize="560px"
+        // The reader's own least width (its MeasurePane): narrower, one pane.
+        minDetailSize="480px"
         // `detailFills`, WITH a `MeasurePane` inside the detail. The pane takes
         // every spare pixel; the page centers within it at a width the reader
         // drags, margins splitting the slack equally. The earlier spacer

@@ -81,7 +81,7 @@ export function MasterDetail({
   minListSize = '260px',
   maxListSize = '560px',
   defaultDetailSize = '672px',
-  minDetailSize = '420px',
+  minDetailSize,
   maxDetailSize = '1100px',
   listFills = false,
   detailFills = false,
@@ -100,6 +100,9 @@ export function MasterDetail({
   maxListSize?: string;
   /** `672px` is `max-w-2xl`, the measure these forms used before they were draggable. */
   defaultDetailSize?: string;
+  /** The detail's least width: 420px by default. With `detailFills` the panel
+   *  has none, and this only says when the box is too narrow for both panes
+   *  (360px by default). */
   minDetailSize?: string;
   maxDetailSize?: string;
   /**
@@ -167,9 +170,9 @@ export function MasterDetail({
   const need = Math.min(
     CONTENT_MIN,
     (listCollapsed ? 0 : listFills ? 320 : pxOf(minListSize, 260)) +
-      // A filling detail has no reading measure to keep (a code editor, an
-      // app): 240 px of it is still of use.
-      (detailFills ? 240 : pxOf(minDetailSize, 420)),
+      // A filling detail asks 360 px unless it names its own least width
+      // (a code editor is of use at 240 px; a reader asks its measure).
+      pxOf(minDetailSize, detailFills ? 360 : 420),
   );
   const [setBox, narrow] = useBoxNarrow(need);
   const isDesktop = narrow === null ? null : !narrow;
@@ -347,7 +350,7 @@ export function MasterDetail({
       // Sizeless when it fills, for the same reason the list is under
       // `listFills`: the group hands it whatever is left.
       defaultSize={detailFills ? undefined : defaultDetailSize}
-      minSize={detailFills ? undefined : minDetailSize}
+      minSize={detailFills ? undefined : (minDetailSize ?? '420px')}
       // No cap while the list is collapsed. The shell widens the group as
       // focus mode hides its chrome; a capped detail cannot take that width,
       // and the group hands it to the collapsed list instead, which then

@@ -577,6 +577,9 @@ function AppDetailView({ app }: { app: AppDetail }) {
             // reading prose — capping it at 672px would hand the slack to an
             // empty spacer and wrap the lines the tab exists to show.
             detailFills
+            // The editor is of use at 240 px: below that the tree and the
+            // editor stack (a narrow box, T7).
+            minDetailSize="240px"
             list={
               <FileTree
                 paths={paths}

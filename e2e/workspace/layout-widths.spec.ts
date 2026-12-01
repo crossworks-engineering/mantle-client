@@ -95,6 +95,17 @@ test('on a phone a list screen shows the list, then the item with a way back', a
   await expect(main.locator('[data-pane="detail"]')).toBeHidden();
 });
 
+test('on a tablet an open page shows alone, not in a squeezed pane', async ({ page }) => {
+  // 768 - 200 (nav) leaves 568 px: under the list plus the reader's 480.
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await signIn(page, 'admin');
+  await page.goto(`/pages/${PAGES.policy.id}`);
+  const main = page.getByRole('main');
+  await expect(main.locator('[data-layout="one-pane"]')).toBeVisible();
+  await expect(main.locator('[data-pane="list"]')).toBeHidden();
+  await expect(main.getByTestId('pane-back')).toBeVisible();
+});
+
 test('a deep link to a page loads its split-out reader', async ({ page }) => {
   api.pageDocs[PAGES.policy.id] = {
     type: 'doc',
