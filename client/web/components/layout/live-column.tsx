@@ -409,7 +409,8 @@ export function LiveColumn({
  * show only when there are some. Numbers of the whole box, nothing else.
  *
  * Not a second header: it wears the section label the lists below wear. For
- * a login that may open Status it is a link to that screen's queues section.
+ * a login that may open Status it is a link to that screen (the screen has
+ * no reader of a section hash, so the link names none).
  */
 function QueueStrip({ queue }: { queue: ActivityQueue }) {
   const statusLink = mayOpenPath(useViewerAreas(), '/status');
@@ -451,8 +452,8 @@ function QueueStrip({ queue }: { queue: ActivityQueue }) {
   );
   return statusLink ? (
     <Link
-      href="/status#status-queues"
-      title="Open Status: queues and workers"
+      href="/status"
+      title="Open Status"
       className={cn(stripClass, 'transition-colors hover:bg-foreground/[0.06]')}
     >
       {body}
