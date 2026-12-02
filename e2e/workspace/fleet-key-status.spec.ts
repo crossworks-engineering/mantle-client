@@ -430,6 +430,12 @@ test('Send provider keys links to the provider key status, and back', async ({ p
   await signIn(page, 'admin');
   await page.goto('/admin/fleet/keys');
   const main = page.getByRole('main');
+  // The agent's read is of the screen as it is at that moment, and the
+  // agent's hands are there before the screen has its form (next dev builds
+  // a screen when it is first asked for). Read straight after the load, the
+  // work area was empty and had no name. So the form comes first.
+  await expect(main.getByRole('combobox', { name: 'Provider' })).toBeVisible();
+  await expect(main.locator('[data-secret]').first()).toBeVisible();
   // The key field (a SecretInput) is in the work area: the agent's read
   // names the area by its id; the form's controls keep their names.
   const { entries } = await agentRead(page);
