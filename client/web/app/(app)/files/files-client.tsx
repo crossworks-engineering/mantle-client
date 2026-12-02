@@ -616,13 +616,13 @@ function FilesView({
     void reindex
       .start(rows)
       .then((out) => out && rows.length > 1 && setSelectedFileIds(new Set(out.left)));
-  // A file's one menu, the same in the list and the grid (files-selection.tsx).
   /** The thumbnail of a file's picture (an image, or a drawing's render by
    *  its reader), or null for a file with none. */
   const thumbUrlOf = (f: FileRow) => {
     const id = pictureFileId(f);
     return id ? toAsset(`/api/files/files/${id}?thumb=1`) : null;
   };
+  // A file's one menu, the same in the list and the grid (files-selection.tsx).
   const rowMenu = (f: FileRow, className?: string) => (
     <FileRowMenu
       file={f}
@@ -1461,7 +1461,10 @@ function FilesView({
                       <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 p-4">
                         {sortedFiles.map((f) => (
                           <FileTile
-                            key={f.id}
+                            // By the picture too: a tile whose picture did
+                            // not load shows its icon, and a new picture of
+                            // the file (a new render) is tried again.
+                            key={`${f.id}:${pictureFileId(f) ?? ''}`}
                             {...itemProps(f)}
                             thumbUrl={thumbUrlOf(f)}
                             picking={selectedFileIds.size > 0}
