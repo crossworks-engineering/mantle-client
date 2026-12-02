@@ -57,10 +57,12 @@ export function queueAhead(q: ActivityQueue): number {
   return q.waiting + q.retrying;
 }
 
-/** Whether the queue has work to show. A quiet box shows no strip, so the
- *  column looks as it did; old dead letters alone do not open it. */
+/** Whether the queue has work to show: an item is read, waits, or waits
+ *  for another try. A quiet box shows no strip, so the column looks as it
+ *  did: neither old dead letters nor the items that just finished open it
+ *  (a box that reads one mail every few minutes would show it all day). */
 export function queueHasWork(q: ActivityQueue | null): q is ActivityQueue {
-  return !!q && q.running + q.waiting + q.retrying + q.doneLast10Min > 0;
+  return !!q && q.running + q.waiting + q.retrying > 0;
 }
 
 /** A count for a line of text: 12345 is "12,345". */
@@ -78,7 +80,8 @@ export function badgeText(n: number): string {
 
 /**
  * How long the items ahead take at the rate of the last ten minutes, as
- * words: "about 5 min left", "about 1 h 50 min left", "about 3 days left".
+ * words: "about 5 min left", "about 1 h 50 min left", "about 3 days left",
+ * "more than 30 days left".
  * Null when nothing waits or nothing finished in the window: no rate, so
  * no guess. Derived on each render from the counts, never stored. It is an
  * estimate: a file may take a second or an hour.
@@ -88,7 +91,7 @@ export function timeLeftText(q: ActivityQueue): string | null {
   if (ahead <= 0 || q.doneLast10Min <= 0) return null;
   const minutes = (ahead / q.doneLast10Min) * 10;
   if (minutes < 1) return 'less than 1 min left';
-  if (minutes < 60) return `about ${Math.round(minutes)} min left`;
+  if (Math.round(minutes) < 60) return `about ${Math.round(minutes)} min left`;
   if (minutes < 48 * 60) {
     // To the ten minutes: an estimate does not earn the single minute.
     const rounded = Math.round(minutes / 10) * 10;
@@ -96,5 +99,7 @@ export function timeLeftText(q: ActivityQueue): string | null {
     const m = rounded % 60;
     return m === 0 ? `about ${h} h left` : `about ${h} h ${m} min left`;
   }
-  return `about ${Math.round(minutes / (24 * 60))} days left`;
+  const days = Math.round(minutes / (24 * 60));
+  // A rate of one item in ten minutes says little about a month of work.
+  return days > 30 ? 'more than 30 days left' : `about ${days} days left`;
 }

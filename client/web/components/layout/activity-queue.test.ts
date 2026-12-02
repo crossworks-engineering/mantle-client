@@ -57,11 +57,14 @@ describe('queueHasWork', () => {
     expect(queueHasWork(q({ deadLettered: 3 }))).toBe(false);
   });
 
-  it('shows while items run, wait, retry or just finished', () => {
+  it('shows while items run, wait or retry', () => {
     expect(queueHasWork(q({ running: 1 }))).toBe(true);
     expect(queueHasWork(q({ waiting: 1 }))).toBe(true);
     expect(queueHasWork(q({ retrying: 1 }))).toBe(true);
-    expect(queueHasWork(q({ doneLast10Min: 1 }))).toBe(true);
+  });
+
+  it('items that just finished do not open it: a box that reads now and then stays quiet', () => {
+    expect(queueHasWork(q({ doneLast10Min: 4 }))).toBe(false);
   });
 });
 
@@ -105,9 +108,18 @@ describe('timeLeftText', () => {
     expect(timeLeftText(q({ waiting: 360, doneLast10Min: 30 }))).toBe('about 2 h left');
   });
 
-  it('says days from two days on', () => {
+  it('never says 60 min: the hour takes over', () => {
+    // 179 ahead at 30 in 10 min: 59.7 min.
+    expect(timeLeftText(q({ waiting: 179, doneLast10Min: 30 }))).toBe('about 1 h left');
+    expect(timeLeftText(q({ waiting: 177, doneLast10Min: 30 }))).toBe('about 59 min left');
+  });
+
+  it('says days from two days on, and no more than 30', () => {
     // 20,000 ahead at 10 in 10 min: 20,000 min, about 14 days.
     expect(timeLeftText(q({ waiting: 20_000, doneLast10Min: 10 }))).toBe('about 14 days left');
+    expect(timeLeftText(q({ waiting: 1_000_000, doneLast10Min: 1 }))).toBe(
+      'more than 30 days left',
+    );
   });
 });
 

@@ -35,7 +35,6 @@ import { formatElapsed } from './elapsed';
 import {
   badgeText,
   countText,
-  queueAhead,
   queueHasWork,
   queueOf,
   timeLeftText,
@@ -61,8 +60,8 @@ function useJourneyLinks(): boolean {
  * of the same answer, ./activity-queue.ts). It shows only while the queue has
  * work, so a quiet box looks as it did.
  *
- * Collapses to a narrow icon rail (`collapsed`): just status pips — running /
- * waiting in the queue / failed / recent counts — that expand the panel on
+ * Collapses to a narrow icon rail (`collapsed`): just status pips (running,
+ * waiting in the queue, failed, recent counts) that expand the panel on
  * click. Width tracks the
  * shell's `--activity-w` var so `main`/FleetLayout offsets stay in lockstep.
  * Both collapse and expand are controls on THIS column (header button one way,
@@ -258,7 +257,7 @@ export function LiveColumn({
       {collapsed ? (
         <CollapsedRail
           active={active.length}
-          waiting={queueHasWork(queue) ? queueAhead(queue) : 0}
+          waiting={queueHasWork(queue) ? queue.waiting : 0}
           failures={failures.length}
           recent={recent.length}
           loaded={loaded}
@@ -474,7 +473,8 @@ function CollapsedRail({
   onToggle,
 }: {
   active: number;
-  /** Items ahead in the extract queue (waiting or in retry); 0 hides the pip. */
+  /** Items that wait in the extract queue, the strip's "waiting"; 0 hides
+   *  the pip. */
   waiting: number;
   failures: number;
   recent: number;
