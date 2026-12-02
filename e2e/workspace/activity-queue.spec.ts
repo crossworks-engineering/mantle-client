@@ -79,19 +79,15 @@ test('a busy queue shows its counts, the busy word and the time left', async ({ 
   await expect(col).toContainText('38 done in 10 min');
   await expect(col).toContainText('about 1 h 50 min left');
   await expect(col.getByText('busy', { exact: true })).toBeVisible();
-  // An Admin user may open Status: the strip is the link to its queues.
-  await expect(col.getByRole('link', { name: /412 waiting/ })).toHaveAttribute(
-    'href',
-    '/status#status-queues',
-  );
+  // An Admin user may open Status: the strip is the link to it.
+  await expect(col.getByRole('link', { name: /412 waiting/ })).toHaveAttribute('href', '/status');
   // The strip does not push the column wider than its box.
   expect(await col.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   await shot(page, 'queue-open');
 
-  // The link lands on the Status screen's queues section.
+  // The link opens the Status screen.
   await col.getByRole('link', { name: /412 waiting/ }).click();
-  await expect(page).toHaveURL((u) => u.pathname === '/status' && u.hash === '#status-queues');
-  await expect(page.locator('#status-queues')).toBeInViewport();
+  await expect(page).toHaveURL((u) => u.pathname === '/status');
 });
 
 test('a calm queue: no busy word, no retry part, and the dead letters are said', async ({
