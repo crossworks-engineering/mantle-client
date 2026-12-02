@@ -2,7 +2,14 @@
 
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { Activity, AlertCircle, CheckCircle2, PanelRight, PanelRightClose } from 'lucide-react';
+import {
+  Activity,
+  AlertCircle,
+  CheckCircle2,
+  Layers,
+  PanelRight,
+  PanelRightClose,
+} from 'lucide-react';
 import { AiThinkingOrb } from '@/components/ai-thinking-orb';
 import { GeneratedAvatar } from '@mantle/web-ui/generated-avatar';
 import { Button } from '@mantle/web-ui/ui/button';
@@ -25,6 +32,15 @@ import { play } from '@/lib/sounds/play';
 import { useViewerAreas } from '@/components/workspaces/use-shell-workspaces';
 import { mayOpenPath } from '@/lib/workspaces';
 import { formatElapsed } from './elapsed';
+import {
+  badgeText,
+  countText,
+  queueAhead,
+  queueHasWork,
+  queueOf,
+  timeLeftText,
+  type ActivityQueue,
+} from './activity-queue';
 
 /** The Journey screen (/debug/journey) is a settings screen: its links show
  *  only for a login that may open it (an Admin user outside System may not). */
@@ -39,8 +55,15 @@ function useJourneyLinks(): boolean {
  * raw trace kinds. Links into the Journey story. Polls /api/activity — every 5s
  * while expanded, far slower while collapsed (see COLLAPSED_POLL_MS).
  *
+ * The lists have a cap (12 running, 30 recent), so during a long read of
+ * thousands of files they cannot say how many wait. The queue strip under the
+ * header can: the extract queue of the whole box as counts (the `queue` block
+ * of the same answer, ./activity-queue.ts). It shows only while the queue has
+ * work, so a quiet box looks as it did.
+ *
  * Collapses to a narrow icon rail (`collapsed`): just status pips — running /
- * failed / recent counts — that expand the panel on click. Width tracks the
+ * waiting in the queue / failed / recent counts — that expand the panel on
+ * click. Width tracks the
  * shell's `--activity-w` var so `main`/FleetLayout offsets stay in lockstep.
  * Both collapse and expand are controls on THIS column (header button one way,
  * rail button the other); they used to share the shell's footer bar with the
@@ -204,6 +227,7 @@ export function LiveColumn({
   const live = active.length > 0;
   const hasAny = active.length + failures.length + recent.length > 0;
   const journeyLinks = useJourneyLinks();
+  const queue = queueOf(data);
 
   return (
     <aside
@@ -234,6 +258,7 @@ export function LiveColumn({
       {collapsed ? (
         <CollapsedRail
           active={active.length}
+          waiting={queueHasWork(queue) ? queueAhead(queue) : 0}
           failures={failures.length}
           recent={recent.length}
           loaded={loaded}
@@ -279,6 +304,8 @@ export function LiveColumn({
               <PanelRightClose className="size-4" aria-hidden />
             </Button>
           </div>
+
+          {queueHasWork(queue) && <QueueStrip queue={queue} />}
 
           <div className="flex-1 overflow-y-auto scrollbar-thin">
             {!loaded ? (
@@ -375,21 +402,86 @@ export function LiveColumn({
   );
 }
 
-/** The collapsed icon rail: an expand button + busy / failed / done pips. */
+/**
+ * The extract queue at a glance, under the column's header and outside its
+ * scroll area: how many items wait, are read now and wait for another try,
+ * how many finished in the last ten minutes, and about how long the rest
+ * takes at that rate. "busy" is the server's own busy rule. Dead letters
+ * show only when there are some. Numbers of the whole box, nothing else.
+ *
+ * Not a second header: it wears the section label the lists below wear. For
+ * a login that may open Status it is a link to that screen's queues section.
+ */
+function QueueStrip({ queue }: { queue: ActivityQueue }) {
+  const statusLink = mayOpenPath(useViewerAreas(), '/status');
+  const left = timeLeftText(queue);
+  const stripClass = 'block border-b px-4 py-2.5';
+  const body = (
+    <>
+      <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <Layers className="size-3 shrink-0" aria-hidden />
+        <span>Queue</span>
+        {queue.busy && <span className="ml-auto shrink-0 text-warning-ink">busy</span>}
+      </div>
+      <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm tabular-nums">
+        <span>
+          <span className="font-semibold">{countText(queue.waiting)}</span>{' '}
+          <span className="text-muted-foreground">waiting</span>
+        </span>
+        <span>
+          <span className="font-semibold">{countText(queue.running)}</span>{' '}
+          <span className="text-muted-foreground">reading</span>
+        </span>
+        {queue.retrying > 0 && (
+          <span>
+            <span className="font-semibold">{countText(queue.retrying)}</span>{' '}
+            <span className="text-muted-foreground">retry</span>
+          </span>
+        )}
+      </div>
+      <div className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+        {countText(queue.doneLast10Min)} done in 10 min
+        {left && <> · {left}</>}
+      </div>
+      {queue.deadLettered > 0 && (
+        <div className="mt-0.5 text-xs tabular-nums text-destructive-ink">
+          {countText(queue.deadLettered)} could not be read
+        </div>
+      )}
+    </>
+  );
+  return statusLink ? (
+    <Link
+      href="/status#status-queues"
+      title="Open Status: queues and workers"
+      className={cn(stripClass, 'transition-colors hover:bg-foreground/[0.06]')}
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className={stripClass}>{body}</div>
+  );
+}
+
+/** The collapsed icon rail: an expand button + busy / waiting / failed / done
+ *  pips. */
 function CollapsedRail({
   active,
+  waiting,
   failures,
   recent,
   loaded,
   onToggle,
 }: {
   active: number;
+  /** Items ahead in the extract queue (waiting or in retry); 0 hides the pip. */
+  waiting: number;
   failures: number;
   recent: number;
   loaded: boolean;
   onToggle: () => void;
 }) {
-  const idle = loaded && active + failures + recent === 0;
+  const idle = loaded && active + waiting + failures + recent === 0;
   return (
     <div className="flex flex-1 flex-col items-center gap-1 overflow-y-auto py-2 scrollbar-none">
       <Button
@@ -414,6 +506,14 @@ function CollapsedRail({
         icon={<AiThinkingOrb />}
       />
       <StatusPip
+        show={waiting > 0}
+        count={waiting}
+        badge={badgeText(waiting)}
+        title={`${countText(waiting)} waiting in the queue`}
+        onClick={onToggle}
+        icon={<Layers className="size-4 text-muted-foreground" aria-hidden />}
+      />
+      <StatusPip
         show={failures > 0}
         count={failures}
         title={`${failures} failed`}
@@ -436,12 +536,15 @@ function CollapsedRail({
 function StatusPip({
   icon,
   count,
+  badge,
   title,
   onClick,
   show,
 }: {
   icon: React.ReactNode;
   count: number;
+  /** The badge's own text, for a count that must not stop at "9+". */
+  badge?: string;
   title: string;
   onClick: () => void;
   show: boolean;
@@ -459,7 +562,7 @@ function StatusPip({
       {icon}
       {count > 0 && (
         <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-semibold text-primary-foreground ring-2 ring-sidebar">
-          {count > 9 ? '9+' : count}
+          {badge ?? (count > 9 ? '9+' : count)}
         </span>
       )}
     </Button>
