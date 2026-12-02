@@ -85,6 +85,8 @@ function ensureStream(path: string, s: Stream): void {
     {
       onActivity: () => each((sub) => sub.onActivity?.()),
       onConnect: () => each((sub) => sub.onConnect?.()),
+      // Open for the life of the page (apiEventStream says why it is low).
+      priority: 'low',
     },
   );
 }

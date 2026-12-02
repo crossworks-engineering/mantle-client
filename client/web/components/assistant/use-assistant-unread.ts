@@ -61,15 +61,20 @@ export function AssistantUnreadSync() {
     // Back from the background: a reply may have landed while it was shut.
     if (opened.current) void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
     opened.current = true;
-    return apiEventStream(THREAD_STREAM_PATH, (data) => {
-      if (pingChangesUnread(data)) {
-        void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
-        // The one chat list and its count carry the thread too. The query
-        // above may have no reader here, so it cannot be left to pass this on.
-        void queryClient.invalidateQueries({ queryKey: messengerKeys.list });
-        void queryClient.invalidateQueries({ queryKey: messengerKeys.unread });
-      }
-    });
+    return apiEventStream(
+      THREAD_STREAM_PATH,
+      (data) => {
+        if (pingChangesUnread(data)) {
+          void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
+          // The one chat list and its count carry the thread too. The query
+          // above may have no reader here, so it cannot be left to pass this on.
+          void queryClient.invalidateQueries({ queryKey: messengerKeys.list });
+          void queryClient.invalidateQueries({ queryKey: messengerKeys.unread });
+        }
+      },
+      // Open for the life of the page (apiEventStream says why it is low).
+      { priority: 'low' },
+    );
   }, [live, queryClient]);
   return null;
 }

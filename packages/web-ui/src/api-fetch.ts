@@ -277,10 +277,27 @@ export function apiEventStream(
     /** Each successful (re)connect: what was missed while it was down is
      *  for the consumer to fetch. */
     onConnect?: () => void;
+    /** `'low'` for a stream that stays open for the life of the page (the
+     *  realtime, messenger and assistant-thread streams). Chrome rates a
+     *  link with a round trip of 272 ms or more as "3G", and on such a link
+     *  it starts a low-priority request (a screen's code, an image, a link
+     *  prefetch) only while `low in flight + 3 x other in flight < 8`. Three
+     *  open streams at the default priority count 9, so every such request
+     *  waited out Chrome's 15 s limit: the first click on a screen took 17 s
+     *  for a user 300 ms away. Asked for at low priority, an open stream
+     *  counts 1. A stream somebody waits on (a turn's own stream) leaves this
+     *  unset: Chrome never holds a default-priority request. A browser
+     *  without fetch priority ignores the field. */
+    priority?: 'low';
   },
 ): () => void {
+  const priority = opts?.priority;
   return eventStreamCore(
-    (headers, signal) => fetch(`${apiBaseValue()}${path}`, withAuth({ signal, headers })),
+    (headers, signal) =>
+      fetch(
+        `${apiBaseValue()}${path}`,
+        withAuth(priority ? { signal, headers, priority } : { signal, headers }),
+      ),
     bounceToLogin,
     onMessage,
     opts,

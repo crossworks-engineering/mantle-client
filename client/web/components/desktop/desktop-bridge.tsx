@@ -20,20 +20,25 @@ export function DesktopBridge() {
   useEffect(() => {
     const desktop = desktopShell();
     if (!desktop) return;
-    return apiEventStream('/api/assistant/stream', (data) => {
-      if (document.visibilityState === 'visible') return;
-      let event: { agentSlug?: string; direction?: string };
-      try {
-        event = JSON.parse(data) as typeof event;
-      } catch {
-        return;
-      }
-      if (event.direction !== 'outbound') return;
-      desktop.notify({
-        title: 'MantleOS',
-        body: event.agentSlug ? `${event.agentSlug} replied` : 'Assistant replied',
-      });
-    });
+    return apiEventStream(
+      '/api/assistant/stream',
+      (data) => {
+        if (document.visibilityState === 'visible') return;
+        let event: { agentSlug?: string; direction?: string };
+        try {
+          event = JSON.parse(data) as typeof event;
+        } catch {
+          return;
+        }
+        if (event.direction !== 'outbound') return;
+        desktop.notify({
+          title: 'MantleOS',
+          body: event.agentSlug ? `${event.agentSlug} replied` : 'Assistant replied',
+        });
+      },
+      // Open for the life of the page (apiEventStream says why it is low).
+      { priority: 'low' },
+    );
   }, []);
   return null;
 }
