@@ -156,6 +156,16 @@ describe('createStaticHost', () => {
     );
     expect(other.status).toBe(200);
     expect(await other.text()).toBe('wOF2 one');
+
+    // A changed face has a new tag, and the old tag gets the new bytes.
+    put('fonts/library/face.woff2', 'wOF2 two, longer');
+    const changed = await h(
+      new Request(`${UI_ORIGIN}${path}`, { headers: { 'if-none-match': etag! } }),
+    );
+    expect(changed.status).toBe(200);
+    expect(await changed.text()).toBe('wOF2 two, longer');
+    expect(changed.headers.get('etag')).not.toBe(etag);
+    put('fonts/library/face.woff2', 'wOF2 one');
   });
 
   it('gives no validator to a hashed font, a page or another asset', async () => {

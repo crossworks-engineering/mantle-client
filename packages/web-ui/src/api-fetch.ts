@@ -293,11 +293,7 @@ export function apiEventStream(
 ): () => void {
   const priority = opts?.priority;
   return eventStreamCore(
-    (headers, signal) =>
-      fetch(
-        `${apiBaseValue()}${path}`,
-        withAuth(priority ? { signal, headers, priority } : { signal, headers }),
-      ),
+    (headers, signal) => fetch(`${apiBaseValue()}${path}`, withAuth({ signal, headers, priority })),
     bounceToLogin,
     onMessage,
     opts,

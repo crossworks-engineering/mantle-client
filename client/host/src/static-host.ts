@@ -195,6 +195,27 @@ export function createStaticHost(opts: StaticHostOptions): (request: Request) =>
     }))());
   const root = normalize(opts.uiDir + sep);
 
+  // A font's tag: the hash of its bytes, read once per version of the file on
+  // disk. A hash, not the file's time: a build gives every file a new time,
+  // and an unchanged face must survive a release.
+  const etags = new Map<string, { version: string; etag: string }>();
+  async function etagOf(file: string): Promise<string | null> {
+    try {
+      const st = await stat(file);
+      const version = `${st.mtimeMs}:${st.size}`;
+      const known = etags.get(file);
+      if (known?.version === version) return known.etag;
+      const hash = createHash('sha256')
+        .update(await readFile(file))
+        .digest('base64url');
+      const etag = `"${hash.slice(0, 27)}"`;
+      etags.set(file, { version, etag });
+      return etag;
+    } catch {
+      return null;
+    }
+  }
+
   async function find(segments: string[], routes: HostManifest) {
     const tryPath = async (rel: string) => {
       // A name Windows reads as another file (`invite.html.`, `invite.html `,
@@ -261,24 +282,22 @@ export function createStaticHost(opts: StaticHostOptions): (request: Request) =>
       headers['cache-control'] = 'public, max-age=31536000, immutable';
     } else {
       headers['cache-control'] = 'no-cache';
-    }
-    const body = await readFile(hit.file);
-    // A font outside /_next/static keeps one URL for ever
-    // (`/fonts/library/<face>.woff2`), so it is revalidated, never immutable.
-    // Its validator is the hash of its bytes: the browser keeps the face and
-    // asks with the tag, and an unchanged face answers 304 with no body.
-    // Without a validator `no-cache` meant a full fetch on every load (the
-    // largest face is 1.9 MB). A hash, not the file's time: a build gives
-    // every file a new time, and an unchanged face must survive a release.
-    if (hit.status === 200 && type.startsWith('font/') && headers['cache-control'] === 'no-cache') {
-      const etag = `"${createHash('sha256').update(body).digest('base64url').slice(0, 27)}"`;
-      headers.etag = etag;
-      // A compressing proxy may hand the tag back as a weak one.
-      if (request.headers.get('if-none-match')?.replace(/^W\//, '') === etag) {
-        return new Response(null, { status: 304, headers });
+      // A font here keeps one URL for ever (`/fonts/library/<face>.woff2`),
+      // so it is revalidated, never immutable. Its validator is the hash of
+      // its bytes: the browser keeps the face and asks with the tag, and an
+      // unchanged face answers 304 with no body and no read of the file.
+      // Without a validator `no-cache` meant a full fetch on every load (the
+      // largest face is 1.9 MB).
+      const etag = type.startsWith('font/') ? await etagOf(hit.file) : null;
+      if (etag) {
+        headers.etag = etag;
+        // A compressing proxy may hand the tag back as a weak one.
+        if (request.headers.get('if-none-match')?.replace(/^W\//, '') === etag) {
+          return new Response(null, { status: 304, headers });
+        }
       }
     }
-    return new Response(body, { status: hit.status, headers });
+    return new Response(await readFile(hit.file), { status: hit.status, headers });
   };
 }
 
