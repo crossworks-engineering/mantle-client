@@ -7,11 +7,19 @@ import {
   ListChecks,
   PlugZap,
   Tag,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { formatCount } from '@mantle/web-ui/lib/format-bytes';
 import { formatMicroUsd } from '@mantle/web-ui/traces-format';
-import { overallText, sidecarTally, type SectionId } from '@/lib/status';
+import {
+  overallText,
+  sidecarTally,
+  sinceActiveText,
+  usageCounted,
+  usageLabel,
+  type SectionId,
+} from '@/lib/status';
 import type { StatusData } from './use-status';
 
 export type SectionMeta = {
@@ -29,6 +37,12 @@ export const SECTIONS: readonly SectionMeta[] = [
     title: 'Overview',
     icon: Activity,
     description: 'The headline, and everything that needs attention.',
+  },
+  {
+    id: 'use',
+    title: 'Use',
+    icon: Users,
+    description: 'How much people use this memory core.',
   },
   {
     id: 'compute',
@@ -85,6 +99,20 @@ export function sectionStat(id: SectionId, s: StatusData): string | null {
   switch (id) {
     case 'overview':
       return health ? overallText(s.issues) : null;
+    case 'use': {
+      // Absent: a memory core of an earlier release. Null: the count failed.
+      if (!box) return null;
+      const u = box.usage;
+      if (!u) return 'No data';
+      const c = usageCounted(u);
+      const since =
+        u.daysSinceActive === null
+          ? 'never active'
+          : u.daysSinceActive <= 0
+            ? 'active today'
+            : `last active ${sinceActiveText(u.daysSinceActive)} ago`;
+      return `${usageLabel(u)} · ${c.active7d} of ${c.total} ${c.members ? 'members' : 'people'} in 7 days · ${since}`;
+    }
     case 'compute':
       return health
         ? `CPU ${pct(health.host.cpuLoadPct)} · memory ${pct(health.host.mem?.usedPct)} · disk ${pct(health.host.disk?.usedPct)}`

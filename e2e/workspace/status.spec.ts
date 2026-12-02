@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { signIn, startMockWorkspaceApi, type MockWorkspaceApi } from './mock-workspace-api';
 
 /**
@@ -8,6 +8,12 @@ import { signIn, startMockWorkspaceApi, type MockWorkspaceApi } from './mock-wor
  * the brain's processes as docker reports them, and the old /dashboard
  * address landing here. In-memory brain (mock-status.ts), no real one.
  */
+
+/** E2E_SHOTS=<dir> also saves screenshots there. */
+const SHOTS = process.env.E2E_SHOTS || '';
+const shot = async (page: Page, name: string) => {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+};
 
 let api: MockWorkspaceApi;
 test.beforeEach(async ({ baseURL }) => {
@@ -25,6 +31,16 @@ test('the board sits in the resizable content area, with every sidecar', async (
   await expect(main.locator('[data-slot="resizable-handle"]').first()).toBeVisible();
   await expect(main.getByRole('navigation', { name: 'Status sections' })).toBeVisible();
   await expect(main.getByRole('heading', { name: 'All systems normal' })).toBeVisible();
+
+  // How much people use the box: the state, the counts, the areas.
+  const use = main.locator('#status-use');
+  await expect(use.getByRole('heading', { name: /Use/ })).toContainText('Active');
+  await expect(use.getByText('5 of 7', { exact: true })).toBeVisible();
+  await expect(use.getByText('Connector sessions', { exact: true })).toBeVisible();
+  await expect(use.getByText('up from 140 the week before')).toBeVisible();
+  await expect(use.getByRole('listitem').filter({ hasText: 'Recall' })).toContainText('0');
+  await use.scrollIntoViewIfNeeded();
+  await shot(page, 'status-use');
 
   const sidecars = main.locator('#status-sidecars');
   for (const name of [

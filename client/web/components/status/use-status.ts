@@ -34,6 +34,7 @@ import {
   sectionLevel,
   sidecarStates,
   statusIssues,
+  usageLevel,
   type BoxStatusView,
   type Level,
   type SectionId,
@@ -206,6 +207,7 @@ export function deriveStatus(p: StatusParts) {
   });
   const known: Record<SectionId, boolean> = {
     overview: !!health.data,
+    use: !!box.data,
     compute: !!health.data,
     brain: !!dashboard.data || (!!p.remote && !!box.data?.box.capacity),
     spend: !!dashboard.data || !!box.data,
@@ -223,7 +225,10 @@ export function deriveStatus(p: StatusParts) {
           'overview',
           known.overview,
         )
-      : sectionLevel(issues, s, known[s]);
+      : s === 'use'
+        ? // Its own reading: quiet is plain, stale a warning, no data not known.
+          usageLevel(box.data?.box.usage)
+        : sectionLevel(issues, s, known[s]);
   return { sidecars, processes, issues, level, contractMismatch };
 }
 

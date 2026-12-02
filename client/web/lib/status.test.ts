@@ -5,6 +5,7 @@ import {
   PROCESSES,
   SIDECARS,
   containerLevel,
+  healthProbes,
   overallText,
   processStates,
   pushSample,
@@ -12,6 +13,13 @@ import {
   sectionLevel,
   sidecarState,
   sidecarStates,
+  sinceActiveText,
+  usageCounted,
+  usageLabel,
+  usageLevel,
+  weekTrend,
+  type BoxStatus,
+  type BoxUsage,
   sidecarTally,
   statusIssues,
   type BoxContainerState,
@@ -371,5 +379,91 @@ describe('the restart signal (docker does not count autoheal restarts)', () => {
   it('a word the updater could not vouch for is not known', () => {
     expect(containerLevel({ ...running(), container: 'unknown' })).toBe('unknown');
     expect(containerLevel(running('unknown'))).toBe('unknown');
+  });
+});
+
+describe('the use of a box', () => {
+  const usage = (over: Partial<BoxUsage> = {}): BoxUsage => ({
+    state: 'active',
+    daysSinceActive: 0,
+    people: { total: 12, active1d: 2, active7d: 3, active30d: 5 },
+    members: { total: 10, active7d: 2, active30d: 4 },
+    week: { turns: [4, 30], connectorSessions: [40, 8], itemsAdded: [0, 0], appsOpened: [5, 5] },
+    itemsOpened7d: 6,
+    areas30d: {
+      chat: 2,
+      connector: 3,
+      files: 1,
+      pages: 1,
+      notes: 0,
+      tables: 0,
+      present: 0,
+      draw: 0,
+      apps: 1,
+      tasks: 0,
+      recall: 0,
+    },
+    ...over,
+  });
+
+  it('the word and the level: no data is not known, never stale', () => {
+    expect(usageLabel(usage())).toBe('Active');
+    expect(usageLabel(usage({ state: 'quiet' }))).toBe('Quiet');
+    expect(usageLabel(usage({ state: 'stale' }))).toBe('Stale');
+    expect(usageLabel(null)).toBe('No data');
+    expect(usageLabel(undefined)).toBe('No data');
+    expect(usageLevel(usage())).toBe('ok');
+    expect(usageLevel(usage({ state: 'quiet' }))).toBe('idle');
+    expect(usageLevel(usage({ state: 'stale' }))).toBe('warn');
+    expect(usageLevel(null)).toBe('unknown');
+    expect(usageLevel(undefined)).toBe('unknown');
+  });
+
+  it('the counted people: the members when the box has any', () => {
+    expect(usageCounted(usage())).toEqual({
+      total: 10,
+      active7d: 2,
+      active30d: 4,
+      members: true,
+    });
+    expect(usageCounted(usage({ members: { total: 0, active7d: 0, active30d: 0 } }))).toEqual({
+      total: 12,
+      active7d: 3,
+      active30d: 5,
+      members: false,
+    });
+  });
+
+  it('the days and the trend in words', () => {
+    expect(sinceActiveText(null)).toBe('never');
+    expect(sinceActiveText(0)).toBe('today');
+    expect(sinceActiveText(1)).toBe('1 day');
+    expect(sinceActiveText(20)).toBe('20 days');
+    expect(weekTrend([4, 30])).toBe('down from 30 the week before');
+    expect(weekTrend([40, 8])).toBe('up from 8 the week before');
+    expect(weekTrend([5, 5])).toBe('the same as the week before');
+    expect(weekTrend([0, 0])).toBeNull();
+  });
+
+  it('use is no issue of the headline, whatever its state', () => {
+    const base = {
+      health: null,
+      sidecars: [],
+      capacityZone: null,
+      providerAlerts: [],
+      updateAvailable: false,
+      backup: null,
+      backupsEnabled: null,
+      contractMismatch: false,
+    };
+    const box = (u: BoxUsage | null | undefined) => ({ usage: u }) as BoxStatus;
+    for (const u of [usage(), usage({ state: 'quiet' }), usage({ state: 'stale' }), null]) {
+      expect(statusIssues({ ...base, box: box(u) })).toEqual([]);
+    }
+  });
+
+  it("a late use count is not a probe of the box's health", () => {
+    expect(healthProbes(['usage'])).toEqual([]);
+    expect(healthProbes(['host.cpu', 'usage', 'postgres'])).toEqual(['host.cpu', 'postgres']);
   });
 });
