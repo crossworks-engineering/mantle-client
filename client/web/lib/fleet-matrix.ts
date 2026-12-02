@@ -6,7 +6,17 @@
  * prompt, a key or user data. Pure, so it is unit-tested.
  */
 import { FLEET_PATH, FLEET_KEY, reasonText } from './fleet';
-import { pctLevel, worst, type BoxStatus, type Level } from './status';
+import {
+  healthProbes,
+  pctLevel,
+  sinceActiveText,
+  usageCounted,
+  usageLabel,
+  worst,
+  type BoxStatus,
+  type BoxUsageState,
+  type Level,
+} from './status';
 
 export const FLEET_MATRIX_PATH = `${FLEET_PATH}/matrix`;
 export const FLEET_MATRIX_KEY = [...FLEET_KEY, 'matrix'];
@@ -98,7 +108,7 @@ export function healthLevel(status: BoxStatus | null): Level {
     'ok',
     pctLevel(status.host.mem?.usedPct),
     pctLevel(status.host.disk?.usedPct),
-    serviceDown || status.degraded.length > 0 ? 'warn' : 'ok',
+    serviceDown || healthProbes(status.degraded).length > 0 ? 'warn' : 'ok',
   );
 }
 
@@ -107,6 +117,52 @@ export function healthLabel(level: Level): string {
   if (level === 'warn') return 'Warning';
   if (level === 'ok') return 'Healthy';
   return 'Not known';
+}
+
+/**
+ * A box's use in the matrix: the state word, the counted people active in 7
+ * days of their total (named: members, or people on a box with no member,
+ * where our own Admin logins count too), and how long since one was active. `none`: the box
+ * sends no use (an earlier release, a failed count, no status at all), and
+ * it reads "No data", never stale.
+ */
+export function boxUse(status: BoxStatus | null | undefined): {
+  state: BoxUsageState | 'none';
+  label: string;
+  detail: string | null;
+} {
+  const u = status?.usage;
+  if (!u) return { state: 'none', label: usageLabel(null), detail: null };
+  const c = usageCounted(u);
+  const since =
+    u.daysSinceActive === null
+      ? 'never active'
+      : u.daysSinceActive <= 0
+        ? 'today'
+        : `${sinceActiveText(u.daysSinceActive)} ago`;
+  const who = c.members ? 'members' : 'people';
+  return {
+    state: u.state,
+    label: usageLabel(u),
+    detail: `${c.active7d} of ${c.total} ${who} · ${since}`,
+  };
+}
+
+const USE_RANK: Record<BoxUsageState | 'none', number> = { stale: 0, quiet: 1, active: 2, none: 3 };
+
+/** The rows by use: stale first, then quiet, then active, and the boxes
+ *  with no data last. In one state, the longest without a person first
+ *  (never active before all). The given order breaks a tie. */
+export function sortByUse<T extends Pick<FleetMatrixRow, 'facts'>>(rows: readonly T[]): T[] {
+  const key = (r: T): [number, number] => {
+    const u = r.facts?.status?.usage;
+    if (!u) return [USE_RANK.none, 0];
+    return [USE_RANK[u.state], -(u.daysSinceActive ?? Number.MAX_SAFE_INTEGER)];
+  };
+  return rows
+    .map((row, i) => ({ row, i, k: key(row) }))
+    .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.i - b.i)
+    .map((x) => x.row);
 }
 
 export function signInLabel(mode: FleetFacts['signIn']): string {

@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { LOGINS, signIn, startMockWorkspaceApi, type MockWorkspaceApi } from './mock-workspace-api';
-import { FLEET_BOX, FLEET_BOX_B, newMockFleet, withMatrix } from './mock-fleet';
+import { FLEET_BOX, FLEET_BOX_B, newMockFleet, withMatrix, withUse } from './mock-fleet';
 import { CC_SCOPE, rowsInAnyScope, scopedNav } from './shell-nav';
 
 /**
@@ -33,6 +33,12 @@ const NOTICE = `${PATH}/notice`;
 const CHANGES = `${PATH}/changes`;
 const MEMBER = LOGINS.member.loginId;
 const BOX_B = 'box-b.example.invalid';
+
+/** E2E_SHOTS=<dir> also saves screenshots there. */
+const SHOTS = process.env.E2E_SHOTS || '';
+const shot = async (page: Page, name: string) => {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+};
 const SCREENS = [
   'Overview',
   'Linked memory cores',
@@ -376,6 +382,30 @@ test('phase 2: one box picked sends that box only', async ({ page }) => {
   expect(api.fleet.keySent[0]!.boxIds).toEqual([FLEET_BOX.id]);
 });
 
+test('the matrix says how much each box is used, and puts the stale boxes first', async ({
+  page,
+}) => {
+  api.fleet = withUse(withMatrix(newMockFleet()));
+  await signIn(page, 'admin');
+  await page.goto(MATRIX);
+  const main = page.getByRole('main');
+  const matrix = main.getByRole('table', { name: 'Fleet matrix' });
+  const rows = matrix.getByRole('row');
+  const a = rows.filter({ hasText: 'Box A' });
+  await expect(a.getByText('Active', { exact: true })).toBeVisible();
+  await expect(a.getByText('2 of 3 members · today')).toBeVisible();
+  const b = rows.filter({ hasText: BOX_B });
+  await expect(b.getByText('Stale', { exact: true })).toBeVisible();
+  await expect(b.getByText('0 of 3 members · 20 days ago')).toBeVisible();
+  // As given, Box A is first. By use, the stale box is, and the address keeps it.
+  await expect(rows.nth(1)).toContainText('Box A');
+  await matrix.getByRole('button', { name: 'Use' }).click();
+  await expect(page).toHaveURL(/[?&]sort=use/);
+  await expect(rows.nth(1)).toContainText(BOX_B);
+  await expect(rows.nth(2)).toContainText('Box A');
+  await shot(page, 'fleet-matrix-use');
+});
+
 test('phase 3: the matrix sets every box side by side, and old facts say so', async ({ page }) => {
   api.fleet = withMatrix(newMockFleet());
   await signIn(page, 'admin');
@@ -389,6 +419,8 @@ test('phase 3: the matrix sets every box side by side, and old facts say so', as
   await expect(a.getByText('v0.500.42')).toBeVisible();
   await expect(a.getByText('Required', { exact: true })).toBeVisible();
   await expect(a.getByText('Good', { exact: true })).toBeVisible();
+  // A box that sends no use (an earlier release) says so: never stale.
+  await expect(a.getByText('No data', { exact: true })).toBeVisible();
   // Box B: its last read failed; the old facts stay and say they are old.
   const b = matrix.getByRole('row').filter({ hasText: BOX_B });
   await expect(b.getByText('Down', { exact: true })).toBeVisible();

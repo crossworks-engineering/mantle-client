@@ -95,8 +95,111 @@ export type BoxStatus = {
     deadLettered: number;
   } | null;
   logins: { admin: number; member: number; disabled: number; total: number } | null;
+  /** How much people use the box. Null when the count failed; absent from a
+   *  box of an earlier release. Both read as "no data", never as stale. */
+  usage?: BoxUsage | null;
   degraded: string[];
 };
+
+export type BoxUsageState = 'active' | 'quiet' | 'stale';
+
+/** The areas of the product, in the order the screen shows them, with the
+ *  name each has in the interface. */
+export const USAGE_AREAS = [
+  ['chat', 'Chat'],
+  ['connector', 'Connector'],
+  ['files', 'Files'],
+  ['pages', 'Pages'],
+  ['notes', 'Notes'],
+  ['tables', 'Tables'],
+  ['present', 'Present'],
+  ['draw', 'Draw'],
+  ['apps', 'Apps'],
+  ['tasks', 'Tasks'],
+  ['recall', 'Recall'],
+] as const;
+export type BoxUsageArea = (typeof USAGE_AREAS)[number][0];
+
+/**
+ * The `usage` part of the box status (mantle server/web/lib/box-usage.ts):
+ * counts and one word, never who. Only a strong sign of a person counts (a
+ * sign-in, a chat turn, a call from their own connector, an opened item, an
+ * opened app), never an open client and never the system's work. Mirrors
+ * `BoxUsage` in @mantle/client-types; declared here until the pinned
+ * contract carries it.
+ */
+export type BoxUsage = {
+  state: BoxUsageState;
+  /** Whole days since the newest sign of a counted person; null: none. */
+  daysSinceActive: number | null;
+  people: { total: number; active1d: number; active7d: number; active30d: number };
+  /** The logins that are not Admin users. The state reads these when the
+   *  box has any, else every login. */
+  members: { total: number; active7d: number; active30d: number };
+  /** [the last 7 days, the 7 days before]. */
+  week: {
+    turns: [number, number];
+    /** Work sessions over people's own connectors. */
+    connectorSessions: [number, number];
+    itemsAdded: [number, number];
+    /** By the logins that are not Admin users. */
+    appsOpened: [number, number];
+  };
+  itemsOpened7d: number;
+  areas30d: Record<BoxUsageArea, number>;
+};
+
+/** The probes that say something of a box's health. The use count is not
+ *  one: a late or failed count reads "No data" in its own place. */
+export function healthProbes(degraded: readonly string[]): string[] {
+  return degraded.filter((d) => d !== 'usage');
+}
+
+/** "Active", "Quiet", "Stale"; "No data" for a box that sends none. */
+export function usageLabel(usage: BoxUsage | null | undefined): string {
+  if (!usage) return 'No data';
+  return usage.state === 'active' ? 'Active' : usage.state === 'quiet' ? 'Quiet' : 'Stale';
+}
+
+/** A box's use as a level, for its own section only (use is not health,
+ *  so it is no issue of the headline): stale is a warning, quiet is plain,
+ *  and no data is not known (never stale). */
+export function usageLevel(usage: BoxUsage | null | undefined): Level {
+  if (!usage) return 'unknown';
+  return usage.state === 'active' ? 'ok' : usage.state === 'quiet' ? 'idle' : 'warn';
+}
+
+/** The people the state reads: the members when the box has any. */
+export function usageCounted(usage: BoxUsage): {
+  total: number;
+  active7d: number;
+  active30d: number;
+  members: boolean;
+} {
+  return usage.members.total > 0
+    ? { ...usage.members, members: true }
+    : {
+        total: usage.people.total,
+        active7d: usage.people.active7d,
+        active30d: usage.people.active30d,
+        members: false,
+      };
+}
+
+/** "today", "1 day", "12 days"; "never" with no sign at all. */
+export function sinceActiveText(days: number | null): string {
+  if (days === null) return 'never';
+  return days <= 0 ? 'today' : days === 1 ? '1 day' : `${days} days`;
+}
+
+/** This week against the week before, in a few words: "up from 4", "down
+ *  from 30", "the same", or null when both are zero. */
+export function weekTrend(pair: readonly [number, number]): string | null {
+  const [now, before] = pair;
+  if (now === 0 && before === 0) return null;
+  if (now === before) return 'the same as the week before';
+  return `${now > before ? 'up' : 'down'} from ${before} the week before`;
+}
 
 /** One long-running container as the updater sidecar last saw it. */
 export type BoxContainerState = {
@@ -535,7 +638,15 @@ export function processStates(
 export type Issue = { level: 'warn' | 'crit'; section: SectionId; text: string };
 
 export type SectionId =
-  'overview' | 'compute' | 'brain' | 'spend' | 'queues' | 'sidecars' | 'providers' | 'version';
+  | 'overview'
+  | 'use'
+  | 'compute'
+  | 'brain'
+  | 'spend'
+  | 'queues'
+  | 'sidecars'
+  | 'providers'
+  | 'version';
 
 export type IssueInputs = {
   health: SystemHealth | null;
