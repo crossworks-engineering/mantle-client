@@ -565,8 +565,10 @@ function FilePreviewBody({ file }: { file: FileRow }) {
   const toAsset = useAssetUrl();
   const src = toAsset(`/api/files/files/${file.id}?raw=1`);
   // A picture that does not load (it was deleted since the file was read
-  // here) gives the download card back.
-  const [previewFailed, setPreviewFailed] = useState(false);
+  // here) gives the download card back: held by the picture's id, so
+  // another picture of the file is tried again.
+  const [failedPreview, setFailedPreview] = useState<string | null>(null);
+  const preview = file.preview && failedPreview !== file.preview.fileId ? file.preview : null;
   const mime = file.mimeType || '';
   const isImage = mime.startsWith('image/');
   const isPdf = mime === 'application/pdf';
@@ -616,15 +618,15 @@ function FilePreviewBody({ file }: { file: FileRow }) {
   // A file the browser cannot show whose reader drew it (a DWG, DXF, DGN or
   // DWF drawing): that picture, an image file of its own, with the file's
   // download below it.
-  if (file.preview && !previewFailed) {
+  if (preview) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto scrollbar-thin bg-muted/20 p-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={toAsset(`/api/files/files/${file.preview.fileId}?raw=1`)}
+            src={toAsset(`/api/files/files/${preview.fileId}?raw=1`)}
             alt={`Preview of ${file.filename}`}
-            onError={() => setPreviewFailed(true)}
+            onError={() => setFailedPreview(preview.fileId)}
             className="max-h-full max-w-full rounded-md border border-border object-contain"
           />
         </div>
