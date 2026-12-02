@@ -18,7 +18,7 @@ import { WorkspaceChips } from '@/components/share/workspace-chips';
 import { HistoryMark } from '@/components/file-history/history-mark';
 import { ExtractionBadge } from './extraction-badge';
 import { FileStatusBadge } from './file-status-badge';
-import { fmtRelative, fmtSize, type FileRow } from './files-shared';
+import { fmtRelative, fmtSize, pictureFileId, type FileRow } from './files-shared';
 
 type FileItemProps = {
   file: FileRow;
@@ -71,6 +71,9 @@ export function FileTile({
   const described = describeFile(f.mimeType, f.filename);
   const TypeIcon = described.icon;
   const hasPicture = thumbUrl !== null;
+  // The file is its own picture (an image), as pictureFileId reads it; any
+  // other picture is the render of a drawing.
+  const ownPicture = pictureFileId(f) === f.id;
   return (
     <div className="group relative" onContextMenu={contextMenu(onMenu)}>
       <RowButton
@@ -103,7 +106,7 @@ export function FileTile({
               draggable={false}
               // A photo fills the tile; a drawing's render shows whole, so
               // the sheet reads at a glance.
-              className={cn('h-full w-full', f.preview ? 'object-contain' : 'object-cover')}
+              className={cn('h-full w-full', ownPicture ? 'object-cover' : 'object-contain')}
               onError={(e) => {
                 // Swap to the icon fallback: hide the img, reveal the sibling icon span.
                 e.currentTarget.style.display = 'none';

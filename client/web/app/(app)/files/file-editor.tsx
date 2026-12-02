@@ -635,6 +635,7 @@ function FilePreviewBody({ file }: { file: FileRow }) {
               <Download /> Download {file.filename}
             </a>
           </Button>
+          {file.summary && <p className="line-clamp-2 w-full text-center italic">{file.summary}</p>}
         </div>
       </div>
     );
