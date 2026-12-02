@@ -7,8 +7,8 @@ import { EDITION } from './edition';
 
 /**
  * The edition slot (docs/editions.md). Base ships MantleOS's own values; a
- * public sample edition here proves the menu hook reads the slot. The name
- * hook is proven in client/web/lib/brand-edition.test.ts.
+ * public sample edition here proves the two menu hooks (groups and items)
+ * read the slot. The name hook is proven in client/web/lib/brand-edition.test.ts.
  */
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -21,6 +21,7 @@ const BASE = {
     stacked: '/brand/mantleos-logo-stacked.svg',
   },
   navGroups: [],
+  navItems: [],
 };
 
 describe('the edition slot', () => {
@@ -63,5 +64,44 @@ describe('the edition slot', () => {
     expect(labels).toContain('Sample edition');
     // After the client's own groups: an edition adds, it never reorders base.
     expect(labels.indexOf('Sample edition')).toBeGreaterThan(labels.indexOf('Settings'));
+  });
+
+  it("places a sample edition's menu item after the named href, and never replaces an item", async () => {
+    vi.resetModules();
+    const sample = { name: 'Sample board', href: '/sample-edition-board', icon: Bot };
+    vi.doMock('./edition', () => ({
+      EDITION: {
+        ...BASE,
+        navItems: [
+          // After Chats, an item the client itself adds to Workspace.
+          { group: 'Workspace', after: '/chats', item: sample },
+          // An href the menu has (here, one the client adds): skipped.
+          { group: 'Settings', after: '', item: { ...sample, name: 'Not Chats', href: '/chats' } },
+          // The edition's own href a second time: skipped.
+          { group: 'Settings', after: '', item: { ...sample, name: 'Twice' } },
+          // An href of a group the client adds (Admin): skipped.
+          {
+            group: 'Settings',
+            after: '',
+            item: { ...sample, name: 'Not Company sign-in', href: '/admin/company-sign-in' },
+          },
+        ],
+      },
+    }));
+    const { NAV_GROUPS, ALL_NAV_ITEMS } = await import('./layout/nav-items');
+    const workspace = NAV_GROUPS.find((g) => g.label === 'Workspace')!.items.map((i) => i.href);
+    expect(workspace[workspace.indexOf('/chats') + 1]).toBe('/sample-edition-board');
+    expect(ALL_NAV_ITEMS.filter((i) => i.href === '/sample-edition-board')).toEqual([sample]);
+    const chats = ALL_NAV_ITEMS.filter((i) => i.href === '/chats');
+    expect(chats.map((i) => i.name)).toEqual(['Chats']);
+    const signIn = ALL_NAV_ITEMS.filter((i) => i.href === '/admin/company-sign-in');
+    expect(signIn.map((i) => i.name)).toEqual(['Company sign-in']);
+    // The base menu is the same but for the one item.
+    vi.doUnmock('./edition');
+    vi.resetModules();
+    const base = await import('./layout/nav-items');
+    expect(ALL_NAV_ITEMS.filter((i) => i !== sample).map((i) => i.href)).toEqual(
+      base.ALL_NAV_ITEMS.map((i) => i.href),
+    );
   });
 });

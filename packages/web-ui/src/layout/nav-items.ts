@@ -217,14 +217,22 @@ export function withRenamed(
   }));
 }
 
-/** Pure, so the placement is unit-tested against any list. */
+/** Pure, so the placement is unit-tested against any list. An entry whose
+ *  href the list already has is skipped, and so is one whose href an
+ *  earlier entry has: an entry adds an item, it never replaces one. */
 export function withAdded(
   groups: readonly NavGroup[],
   added: typeof ADDED_NAV_ITEMS = ADDED_NAV_ITEMS,
 ): NavGroup[] {
   const known = new Set(groups.flatMap((g) => g.items.map((i) => i.href)));
+  // In the order of the list, so the first entry on an href keeps it.
+  const fresh = added.filter((a) => {
+    if (known.has(a.item.href)) return false;
+    known.add(a.item.href);
+    return true;
+  });
   return groups.map((g) => {
-    const mine = added.filter((a) => a.group === g.label && !known.has(a.item.href));
+    const mine = fresh.filter((a) => a.group === g.label);
     if (mine.length === 0) return g;
     const items = [...g.items];
     for (const a of mine) {
@@ -239,9 +247,15 @@ export function withAdded(
 // These three shadow the shared module's own exports of the same names (a
 // local export wins over `export *`), so every consumer gets the filtered list.
 export const NAV_GROUPS: NavGroup[] = withAddedGroups(
-  withRenamed(withAdded(withoutRetired(SHARED_NAV_GROUPS))),
-  // The edition's menu groups (edition.ts, docs/editions.md): none in base.
-  [...ADDED_NAV_GROUPS, ...EDITION.navGroups],
+  // The edition's menu items (edition.ts, docs/editions.md): none in base.
+  // Added to the client's whole menu (its own added items and groups are
+  // in), so an href any base screen has is skipped.
+  withAdded(
+    withAddedGroups(withRenamed(withAdded(withoutRetired(SHARED_NAV_GROUPS)))),
+    EDITION.navItems,
+  ),
+  // The edition's menu groups: none in base.
+  EDITION.navGroups,
 );
 
 /** Flat list of every nav item, in sidebar order. */
