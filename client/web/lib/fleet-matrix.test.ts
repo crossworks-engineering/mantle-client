@@ -10,9 +10,36 @@ import {
   healthLevel,
   modelsInUse,
   signInLabel,
+  sortByUse,
+  boxUse,
   type FleetFacts,
 } from './fleet-matrix';
-import type { BoxStatus } from './status';
+import type { BoxStatus, BoxUsage } from './status';
+
+const usage = (over: Partial<BoxUsage> = {}): BoxUsage => ({
+  ...({
+    state: 'quiet',
+    daysSinceActive: 2,
+    people: { total: 12, active1d: 0, active7d: 3, active30d: 5 },
+    members: { total: 10, active7d: 2, active30d: 4 },
+    week: { turns: [4, 30], connectorSessions: [40, 8], itemsAdded: [0, 0], appsOpened: [5, 5] },
+    itemsOpened7d: 6,
+    areas30d: {
+      chat: 2,
+      connector: 3,
+      files: 1,
+      pages: 1,
+      notes: 0,
+      tables: 0,
+      present: 0,
+      draw: 0,
+      apps: 1,
+      tasks: 0,
+      recall: 0,
+    },
+  } as BoxUsage),
+  ...over,
+});
 
 const status = (over: Partial<BoxStatus> = {}): BoxStatus => ({
   schema: 1,
@@ -152,5 +179,66 @@ describe('the fleet matrix (phase 3)', () => {
     expect(countText(1, 0, 'agent')).toBe('1 agent');
     expect(countText(3, 1, 'agent')).toBe('3 agents (1 off)');
     expect(countText(0, 0, 'worker')).toBe('0 workers');
+  });
+});
+
+describe("a box's use in the matrix", () => {
+  it('reads the state, the counted people and the days', () => {
+    expect(boxUse(status({ usage: usage() }))).toEqual({
+      state: 'quiet',
+      label: 'Quiet',
+      detail: '2 of 10 members · 2 days ago',
+    });
+    expect(boxUse(status({ usage: usage({ state: 'active', daysSinceActive: 0 }) })).detail).toBe(
+      '2 of 10 members · today',
+    );
+    expect(boxUse(status({ usage: usage({ state: 'stale', daysSinceActive: null }) })).detail).toBe(
+      '2 of 10 members · never active',
+    );
+  });
+
+  it('counts every person on a box with no members, and says so', () => {
+    const u = usage({ members: { total: 0, active7d: 0, active30d: 0 }, daysSinceActive: 1 });
+    expect(boxUse(status({ usage: u })).detail).toBe('3 of 12 people · 1 day ago');
+  });
+
+  it('a box that sends no use is "No data", never stale', () => {
+    const none = { state: 'none', label: 'No data', detail: null };
+    // An earlier release sends no part; a failed count sends null; no status.
+    expect(boxUse(status())).toEqual(none);
+    expect(boxUse(status({ usage: null }))).toEqual(none);
+    expect(boxUse(null)).toEqual(none);
+  });
+
+  it('sorts stale first, the longest without a person on top, no data last', () => {
+    const row = (id: string, s: BoxStatus | null) => ({
+      id,
+      facts: s ? ({ status: s } as FleetFacts) : null,
+    });
+    const rows = [
+      row('active', status({ usage: usage({ state: 'active', daysSinceActive: 0 }) })),
+      row('old', status()),
+      row('stale-20', status({ usage: usage({ state: 'stale', daysSinceActive: 20 }) })),
+      row('quiet', status({ usage: usage() })),
+      row('no-facts', null),
+      row('stale-never', status({ usage: usage({ state: 'stale', daysSinceActive: null }) })),
+      row('stale-60', status({ usage: usage({ state: 'stale', daysSinceActive: 60 }) })),
+    ];
+    expect(sortByUse(rows).map((r) => r.id)).toEqual([
+      'stale-never',
+      'stale-60',
+      'stale-20',
+      'quiet',
+      'active',
+      'old',
+      'no-facts',
+    ]);
+    // The given rows are not changed.
+    expect(rows[0]!.id).toBe('active');
+  });
+
+  it('a late use count is no health warning: use is not health', () => {
+    expect(healthLevel(status({ degraded: ['usage'] }))).toBe('ok');
+    expect(healthLevel(status({ degraded: ['usage', 'host.cpu'] }))).toBe('warn');
   });
 });

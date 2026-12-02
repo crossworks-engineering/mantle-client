@@ -14,7 +14,15 @@ import type { SystemHealth } from '@mantle/client-types';
 import type { StatusData, StatusParts } from '@/components/status/use-status';
 import { deriveStatus } from '@/components/status/use-status';
 import { toolReasonText } from './fleet-tool';
-import type { BoxContainerState, BoxStatus, BoxStatusView, Level } from './status';
+import {
+  healthProbes,
+  USAGE_AREAS,
+  type BoxContainerState,
+  type BoxStatus,
+  type BoxStatusView,
+  type BoxUsage,
+  type Level,
+} from './status';
 
 /** The tool each box is asked. */
 export const BOX_STATUS_TOOL = 'box_status';
@@ -43,6 +51,38 @@ const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]{5,15}Z$/;
 const VERSION = /^\d{1,5}\.\d{1,5}\.\d{1,5}(-(alpha|beta|rc)(\.\d{1,3})?)?$/;
 const SHA = /^[0-9a-f]{7,40}$/;
 const PROBE = /^[a-z][a-z.]{0,30}$/;
+
+const pair = (v: unknown): [number, number] => {
+  const a = Array.isArray(v) ? v : [];
+  return [num0(a[0]), num0(a[1])];
+};
+
+/** The `usage` part held to its shape, or null: none sent (a box of an
+ *  earlier release), or a state that is not one of the three words. */
+function parseUsage(value: unknown): BoxUsage | null {
+  const u = obj(value);
+  const state =
+    u && (u.state === 'active' || u.state === 'quiet' || u.state === 'stale') ? u.state : null;
+  if (!u || !state) return null;
+  const week = obj(u.week) ?? {};
+  return {
+    state,
+    daysSinceActive: num(u.daysSinceActive),
+    people: nums(obj(u.people) ?? {}, ['total', 'active1d', 'active7d', 'active30d'] as const)!,
+    members: nums(obj(u.members) ?? {}, ['total', 'active7d', 'active30d'] as const)!,
+    week: {
+      turns: pair(week.turns),
+      connectorSessions: pair(week.connectorSessions),
+      itemsAdded: pair(week.itemsAdded),
+      appsOpened: pair(week.appsOpened),
+    },
+    itemsOpened7d: num0(u.itemsOpened7d),
+    areas30d: nums(
+      obj(u.areas30d) ?? {},
+      USAGE_AREAS.map(([k]) => k),
+    )!,
+  };
+}
 
 /**
  * A box status held to schema 1's shape, or null when it is not one (no
@@ -134,6 +174,7 @@ export function parseBoxStatus(value: unknown): BoxStatus | null {
           total: num0(logins.total),
         }
       : null,
+    usage: parseUsage(v.usage),
     degraded: Array.isArray(v.degraded)
       ? [...new Set(v.degraded.filter((d): d is string => word(d, PROBE) !== null))].slice(0, 30)
       : [],
@@ -213,7 +254,7 @@ export function healthOfBox(b: BoxStatus): SystemHealth {
       ezdxfVersion: null,
     },
     network: { up: s.network, detail: null },
-    degraded: b.degraded,
+    degraded: healthProbes(b.degraded),
   } as SystemHealth;
 }
 

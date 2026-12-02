@@ -443,6 +443,51 @@ export function withMatrix(f: MockFleet): MockFleet {
   return f;
 }
 
+/** A box status's `usage` part: 4 people, 3 of them members. */
+function usageOf(state: 'active' | 'stale', daysSinceActive: number, active: number) {
+  return {
+    state,
+    daysSinceActive,
+    people: { total: 4, active1d: active, active7d: active, active30d: active },
+    members: { total: 3, active7d: active, active30d: active },
+    week: {
+      turns: [0, 0],
+      connectorSessions: [active * 40, 12],
+      itemsAdded: [0, 0],
+      appsOpened: [0, 0],
+    },
+    itemsOpened7d: active * 5,
+    areas30d: {
+      chat: 0,
+      connector: active,
+      files: active,
+      pages: 0,
+      notes: 0,
+      tables: 0,
+      present: 0,
+      draw: 0,
+      apps: 0,
+      tasks: 0,
+      recall: 0,
+    },
+  };
+}
+
+/** The matrix facts with each box's use: Box A active today, Box B stale
+ *  for 20 days. */
+export function withUse(f: MockFleet): MockFleet {
+  const use = {
+    [FLEET_BOX.id]: usageOf('active', 0, 2),
+    [FLEET_BOX_B.id]: usageOf('stale', 20, 0),
+  };
+  for (const [id, usage] of Object.entries(use)) {
+    const row = f.facts[id]!;
+    const facts = row.facts as Facts;
+    row.facts = { ...facts, status: { ...(facts.status as object), usage } };
+  }
+  return f;
+}
+
 type KeyResult = { service: string; ok: boolean; reason: string | null; by: string; at: string };
 
 export const newMockFleet = (): MockFleet => ({

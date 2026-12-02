@@ -85,6 +85,7 @@ test('the nav opens Fleet status: every box with its version and mark', async ({
   // The sections are the Status screen's own, in its order.
   await expect(sections(page).getByRole('listitem')).toHaveText([
     /Overview/,
+    /Use/,
     /Compute/,
     /Memory core/,
     /Spend/,

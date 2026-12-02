@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Grid3x3, Server } from 'lucide-react';
+import { ArrowDownUp, Grid3x3, Server } from 'lucide-react';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Badge } from '@mantle/web-ui/ui/badge';
 import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-card';
@@ -33,6 +33,8 @@ import {
   healthLevel,
   modelsInUse,
   signInLabel,
+  sortByUse,
+  boxUse,
   type FleetFacts,
   type FleetMatrixRow,
 } from '@/lib/fleet-matrix';
@@ -60,6 +62,23 @@ import {
 import { ModelCompare } from './model-compare';
 
 const ALL = 'all';
+
+/** A box's use: the state word, and the counts under it. A box that sends
+ *  none reads "No data". */
+function UseCell({ status }: { status: BoxStatus | null | undefined }) {
+  const use = boxUse(status);
+  const tone = { stale: 'warn', quiet: 'muted', active: 'ok', none: 'muted' } as const;
+  return (
+    <div className="flex flex-col items-start gap-0.5">
+      <Pill tone={tone[use.state]}>{use.label}</Pill>
+      {use.detail && (
+        <span className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
+          {use.detail}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function HealthPill({ row }: { row: FleetMatrixRow }) {
   if (!row.facts) return <Pill>No facts</Pill>;
@@ -124,6 +143,11 @@ function AllBoxes({
     withFacts.flatMap((r) => (r.facts!.status ? [r.facts!.status.build.version] : [])),
   );
   const backupsFailed = withFacts.filter((r) => backupTone(r.facts!.backup) === 'bad').length;
+  const staleBoxes = withFacts.filter((r) => boxUse(r.facts!.status).state === 'stale').length;
+  // In the address, so a link opens the matrix with the stale boxes first.
+  const [sort, setSort] = useParam('sort');
+  const byUse = sort === 'use';
+  const shown = byUse ? sortByUse(rows) : rows;
   return (
     <DetailPane
       icon={<Grid3x3 />}
@@ -149,6 +173,12 @@ function AllBoxes({
           value={backupsFailed}
           tone={backupsFailed > 0 ? 'bad' : 'ok'}
         />
+        <Tile
+          label="Stale"
+          value={staleBoxes}
+          sub={staleBoxes > 0 ? 'No one uses them' : undefined}
+          tone={staleBoxes > 0 ? 'warn' : 'ok'}
+        />
       </Tiles>
 
       <Part title="Side by side">
@@ -158,6 +188,22 @@ function AllBoxes({
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-3">Box</TableHead>
                 <TableHead>Health</TableHead>
+                <TableHead aria-sort={byUse ? 'ascending' : 'none'}>
+                  <RowButton
+                    className={cn(
+                      'inline-flex items-center gap-1 rounded-sm hover:text-foreground',
+                      byUse && 'text-foreground',
+                    )}
+                    aria-pressed={byUse}
+                    title={
+                      byUse ? 'Stale boxes are first. Select to undo.' : 'Put stale boxes first'
+                    }
+                    onClick={() => setSort(byUse ? null : 'use')}
+                  >
+                    Use
+                    <ArrowDownUp className="size-3" aria-hidden />
+                  </RowButton>
+                </TableHead>
                 <TableHead>Version</TableHead>
                 <TableHead className="text-right">Today</TableHead>
                 <TableHead className="text-right">30 days</TableHead>
@@ -169,7 +215,7 @@ function AllBoxes({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {rows.map((r) => {
+              {shown.map((r) => {
                 const f = r.facts;
                 const s = f?.status ?? null;
                 const stale = factsAge(r) === 'stale';
@@ -185,6 +231,9 @@ function AllBoxes({
                     </TableCell>
                     <TableCell>
                       <HealthPill row={r} />
+                    </TableCell>
+                    <TableCell>
+                      <UseCell status={s} />
                     </TableCell>
                     <TableCell className="font-mono text-[13px]">
                       {s ? `v${s.build.version}` : '–'}
@@ -330,6 +379,12 @@ function BoxFacts({ facts }: { facts: FleetFacts }) {
         label="Logins"
         value={s?.logins ? s.logins.total : '–'}
         sub={s?.logins && s.logins.disabled > 0 ? `${s.logins.disabled} off` : undefined}
+      />
+      <Tile
+        label="Use"
+        value={boxUse(s).label}
+        sub={boxUse(s).detail ?? undefined}
+        tone={boxUse(s).state === 'stale' ? 'warn' : undefined}
       />
       <Tile
         label="Workspaces"
