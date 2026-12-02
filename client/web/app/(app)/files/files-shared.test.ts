@@ -12,6 +12,7 @@ import {
   FOLDER_INDEXING_MANAGE_TEXT,
   dismissDialog,
   fileFolderHref,
+  pictureFileId,
   slugify,
   sumDerivedCounts,
 } from './files-shared';
@@ -341,5 +342,26 @@ describe('extractionBadge: a file not read whole says so (task 8d40932a)', () =>
       expect(extractionBadge({ state })).toBeNull();
     }
     expect(extractionBadge(undefined)).toBeNull();
+  });
+});
+
+describe('pictureFileId: the file whose bytes show a file', () => {
+  it('an image shows itself, also when the brain names a preview', () => {
+    expect(pictureFileId({ id: 'f1', mimeType: 'image/png' })).toBe('f1');
+    expect(pictureFileId({ id: 'f1', mimeType: 'image/svg+xml', preview: { fileId: 'p1' } })).toBe(
+      'f1',
+    );
+  });
+
+  it("a drawing shows its reader's render", () => {
+    expect(
+      pictureFileId({ id: 'f2', mimeType: 'application/acad', preview: { fileId: 'p2' } }),
+    ).toBe('p2');
+  });
+
+  it('no picture: another type with no preview (an older brain sends none)', () => {
+    expect(pictureFileId({ id: 'f3', mimeType: 'application/acad' })).toBeNull();
+    expect(pictureFileId({ id: 'f4', mimeType: 'application/pdf' })).toBeNull();
+    expect(pictureFileId({ id: 'f5', mimeType: '' })).toBeNull();
   });
 });

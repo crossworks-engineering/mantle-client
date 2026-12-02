@@ -35,7 +35,7 @@ import { itemAccess, readOnlyNote } from '@/lib/item-access';
 import { play } from '@/lib/sounds/play';
 import { FileDataView } from './file-data';
 import { ExtractionNote } from './extraction-badge';
-import type { FileExtraction } from './files-shared';
+import type { FileExtraction, FilePreview } from './files-shared';
 import { readDbView, withDbView } from './file-data-model';
 import { RunPipelineDialog } from './run-pipeline-dialog';
 import type { RunTarget } from '@/lib/pipeline-run';
@@ -74,6 +74,9 @@ type FileRow = {
   /** Kept earlier versions (file history); only the GET answers carry it. */
   versions?: number;
   replacedAt?: string;
+  /** The image file that shows it (a drawing's render by its reader); only
+   *  the GET answers carry it, and only a brain that knows the field. */
+  preview?: FilePreview;
 };
 
 type Mode = 'edit' | 'preview' | 'split';
@@ -554,11 +557,16 @@ export function FileEditor({
 /**
  * Inline preview for non-text files. Images (incl. SVG logos), PDFs, video, and
  * audio render from the raw asset route (served `content-disposition: inline`);
- * everything else falls back to a download card. SVG renders via `<img>`, which
- * never executes embedded scripts, so it's safe to show.
+ * a drawing shows the picture its reader drew (`file.preview`, an image file
+ * of its own); everything else falls back to a download card. SVG renders
+ * via `<img>`, which never executes embedded scripts, so it's safe to show.
  */
 function FilePreviewBody({ file }: { file: FileRow }) {
-  const src = useAssetUrl()(`/api/files/files/${file.id}?raw=1`);
+  const toAsset = useAssetUrl();
+  const src = toAsset(`/api/files/files/${file.id}?raw=1`);
+  // A picture that does not load (it was deleted since the file was read
+  // here) gives the download card back.
+  const [previewFailed, setPreviewFailed] = useState(false);
   const mime = file.mimeType || '';
   const isImage = mime.startsWith('image/');
   const isPdf = mime === 'application/pdf';
@@ -601,6 +609,33 @@ function FilePreviewBody({ file }: { file: FileRow }) {
             {file.summary}
           </p>
         )}
+      </div>
+    );
+  }
+
+  // A file the browser cannot show whose reader drew it (a DWG, DXF, DGN or
+  // DWF drawing): that picture, an image file of its own, with the file's
+  // download below it.
+  if (file.preview && !previewFailed) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto scrollbar-thin bg-muted/20 p-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={toAsset(`/api/files/files/${file.preview.fileId}?raw=1`)}
+            alt={`Preview of ${file.filename}`}
+            onError={() => setPreviewFailed(true)}
+            className="max-h-full max-w-full rounded-md border border-border object-contain"
+          />
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground">
+          <span>A picture of this drawing, made when it was read.</span>
+          <Button asChild size="sm" variant="outline">
+            <a href={src} download={file.filename}>
+              <Download /> Download {file.filename}
+            </a>
+          </Button>
+        </div>
       </div>
     );
   }

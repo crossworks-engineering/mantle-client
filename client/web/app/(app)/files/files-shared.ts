@@ -60,7 +60,22 @@ export type FileRow = {
   versions?: number;
   /** When new bytes last replaced the file (ISO); absent if never. */
   replacedAt?: string;
+  /** The image file that shows this file (the brain's FileRow.preview): a
+   *  drawing's render by its reader. Absent when there is none, the login
+   *  does not read it, or the brain is older than the field. */
+  preview?: FilePreview;
 };
+
+/** The image file that shows a file the browser cannot show by itself. */
+export type FilePreview = { fileId: string };
+
+/** The file whose bytes are this file's picture: the file itself for an
+ *  image, its preview (a drawing's render) for another type, null for none.
+ *  The viewer loads that file's `?raw=1`, a grid tile its `?thumb=1`. */
+export function pictureFileId(f: Pick<FileRow, 'id' | 'mimeType' | 'preview'>): string | null {
+  if ((f.mimeType || '').startsWith('image/')) return f.id;
+  return f.preview?.fileId ?? null;
+}
 
 /** The read state of a file's content. `indexingApplied` is the indexing
  *  MODE (stamped before the read), not this. */

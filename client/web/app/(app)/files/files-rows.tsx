@@ -45,8 +45,9 @@ const contextMenu = (onMenu: () => void) => (e: React.MouseEvent) => {
   onMenu();
 };
 
-/** A thumbnail tile. Images load ?thumb=1 (cached 512px JPEG server-side);
- *  a 404 (not an image, render failed) flips the tile to the type icon. The
+/** A thumbnail tile. A file with a picture (an image, or a drawing with its
+ *  reader's render: pictureFileId) loads ?thumb=1 (cached 512px JPEG
+ *  server-side); a 404 (render failed) flips the tile to the type icon. The
  *  box is top-left, the menu top-right, the status badge at the thumbnail's
  *  foot, so none of them cover another. */
 export function FileTile({
@@ -61,14 +62,15 @@ export function FileTile({
   thumbUrl,
   picking,
 }: FileItemProps & {
-  /** The thumbnail's URL (with the asset token). */
-  thumbUrl: string;
+  /** The thumbnail's URL (with the asset token), of the file's picture
+   *  (pictureFileId); null for a file with none. */
+  thumbUrl: string | null;
   /** A pick is on: every box shows. */
   picking: boolean;
 }) {
   const described = describeFile(f.mimeType, f.filename);
   const TypeIcon = described.icon;
-  const isImage = f.mimeType.startsWith('image/');
+  const hasPicture = thumbUrl !== null;
   return (
     <div className="group relative" onContextMenu={contextMenu(onMenu)}>
       <RowButton
@@ -92,14 +94,16 @@ export function FileTile({
             size="lg"
             className="top-auto bottom-1.5 right-1.5 z-10"
           />
-          {isImage ? (
+          {hasPicture ? (
             // eslint-disable-next-line @next/next/no-img-element -- authed same-origin thumbnail; next/image can't carry the asset token
             <img
               src={thumbUrl}
               alt=""
               loading="lazy"
               draggable={false}
-              className="h-full w-full object-cover"
+              // A photo fills the tile; a drawing's render shows whole, so
+              // the sheet reads at a glance.
+              className={cn('h-full w-full', f.preview ? 'object-contain' : 'object-cover')}
               onError={(e) => {
                 // Swap to the icon fallback: hide the img, reveal the sibling icon span.
                 e.currentTarget.style.display = 'none';
@@ -109,7 +113,7 @@ export function FileTile({
           ) : null}
           <span
             className={
-              isImage ? 'hidden items-center justify-center' : 'flex items-center justify-center'
+              hasPicture ? 'hidden items-center justify-center' : 'flex items-center justify-center'
             }
           >
             <TypeIcon aria-hidden className={`size-10 ${KIND_TINT[described.kind]}`} />

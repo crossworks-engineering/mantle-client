@@ -72,6 +72,7 @@ import {
   describeDerivedCounts,
   effectiveFolderIndexing,
   fmtRelative,
+  pictureFileId,
   sumDerivedCounts,
   dismissDialog,
   fileFolderHref,
@@ -616,6 +617,12 @@ function FilesView({
       .start(rows)
       .then((out) => out && rows.length > 1 && setSelectedFileIds(new Set(out.left)));
   // A file's one menu, the same in the list and the grid (files-selection.tsx).
+  /** The thumbnail of a file's picture (an image, or a drawing's render by
+   *  its reader), or null for a file with none. */
+  const thumbUrlOf = (f: FileRow) => {
+    const id = pictureFileId(f);
+    return id ? toAsset(`/api/files/files/${id}?thumb=1`) : null;
+  };
   const rowMenu = (f: FileRow, className?: string) => (
     <FileRowMenu
       file={f}
@@ -1445,9 +1452,10 @@ function FilesView({
                         <span className="font-medium text-foreground">New</span> to create one.
                       </div>
                     ) : view === 'grid' ? (
-                      /* Thumbnail tiles. Images load ?thumb=1 (cached 512px JPEG
-                       server-side); a 404 — not an image, render failed —
-                       flips the tile to the type icon via onError. A tile
+                      /* Thumbnail tiles. A file with a picture (an image, or a
+                       drawing with its reader's render) loads that picture's
+                       ?thumb=1 (cached 512px JPEG server-side); a 404, a
+                       failed render, flips the tile to the type icon. A tile
                        click opens; cmd/ctrl or shift picks, as in the list,
                        and its corner box picks too. */
                       <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3 p-4">
@@ -1455,7 +1463,7 @@ function FilesView({
                           <FileTile
                             key={f.id}
                             {...itemProps(f)}
-                            thumbUrl={toAsset(`/api/files/files/${f.id}?thumb=1`)}
+                            thumbUrl={thumbUrlOf(f)}
                             picking={selectedFileIds.size > 0}
                             menu={rowMenu(
                               f,
