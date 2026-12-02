@@ -11,7 +11,7 @@ An edition may replace one base file in this repo:
 list of such stubs is `scripts/edition-stubs.txt`. Every other file an
 edition brings must be new to the tree.
 
-The stub holds three things, and three hooks read them:
+The stub holds four things, and four hooks read them:
 
 - **Product name.** `FALLBACK_NAME` in `client/web/lib/brand.ts`: the name
   shown where a box has no site name of its own. MantleOS in base.
@@ -23,17 +23,29 @@ The stub holds three things, and three hooks read them:
   `after` names (`NAV_GROUPS` in `packages/web-ui/src/layout/nav-items.ts`).
   Base groups keep their order. A group whose label the list already has is
   skipped: an edition adds groups, it never replaces one. None in base.
+- **Menu items.** Each edition item is placed in the base group its `group`
+  names, right after the href its `after` names (an empty `after`: first; an
+  href the group lacks: last). The edition's items are added to the
+  client's whole menu: its own added items (`ADDED_NAV_ITEMS`) and groups
+  (`ADDED_NAV_GROUPS`) are in by then. An item whose href the menu already
+  has is skipped, in any group: an edition adds items, it never replaces or
+  moves one. `group` names a base group; an item for a group the menu lacks
+  is left out. An edition's own group (`navGroups`) brings its items itself.
+  None in base.
 
-**Who sees an edition's menu group.** An edition group has no gate of its own.
-Its screens fall under the settings area by default. An href not listed in
-`PATH_AREAS` (`client/web/lib/workspaces.ts`) counts as settings. So only
-logins with the settings area see it, under the Settings tab. A group that
-needs its own gate (as the Control Center group has, in `lib/fleet.ts` and
-`lib/nav-scope.ts`) brings that gate with its own files.
+**Who sees an edition's menu group or item.** An edition group or item has
+no gate of its own. Its screens fall under the settings area by default. An
+href no row of `PATH_AREAS` (`client/web/lib/workspaces.ts`) covers counts as
+settings. So only logins with the settings area see it: a group under the
+Settings tab, an item in the group it joins (an item in Workspace shows
+under the Work tab, to those logins only). The slot has no hook that adds
+an open row for an edition screen. A group that needs its own gate (as the
+Control Center group has, in `lib/fleet.ts` and `lib/nav-scope.ts`) brings
+that gate with its own files.
 
 **What the slot does not change.** The browser tab icons
 (`client/web/app/favicon.ico`, `icon.svg`, `apple-icon.png`) stay MantleOS.
-So do a few literal "MantleOS" strings outside the three hooks: the build
+So do a few literal "MantleOS" strings outside the hooks: the build
 card, the changelog link, desktop notifications and the system actor's label in
 history. An edition does not rename them in this version.
 
@@ -55,5 +67,6 @@ module under another extension, for example a `.js` beside a base `.ts` of the
 same name. The edition author is trusted: this is a rule for them, not a guard.
 
 `packages/web-ui/src/edition.test.ts` keeps the base values, checks that each
-listed stub exists, and proves the menu hook with a public sample edition.
+listed stub exists, and proves the two menu hooks (groups and items) with a
+public sample edition.
 `client/web/lib/brand-edition.test.ts` does the same for the product name.

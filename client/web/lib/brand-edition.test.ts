@@ -19,6 +19,7 @@ describe('FALLBACK_NAME from the edition slot', () => {
           stacked: '/brand/mantleos-logo-stacked.svg',
         },
         navGroups: [],
+        navItems: [],
       },
     }));
     const { FALLBACK_NAME, brandTitle } = await import('./brand');
