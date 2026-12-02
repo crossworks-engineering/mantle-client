@@ -91,6 +91,9 @@ describe('createStaticHost', () => {
     put('notes/_.txt', 'note data');
     put('404.html', 'not here');
     put('_next/static/chunks/a.js', 'js');
+    put('_next/static/media/hashed.woff2', 'wOF2 hashed');
+    put('fonts/library/face.woff2', 'wOF2 one');
+    put('brand/mark.svg', '<svg/>');
     writeFileSync(join(dirname(dir), 'secret.txt'), 'outside');
   });
   afterAll(() => {
@@ -125,6 +128,42 @@ describe('createStaticHost', () => {
   it('sends nosniff on every answer, env.js and a miss included', async () => {
     for (const path of ['/login', '/_next/static/chunks/a.js', '/env.js', '/no/such/page']) {
       expect((await get(path)).headers.get('x-content-type-options'), path).toBe('nosniff');
+    }
+  });
+
+  it('revalidates a font with a fixed URL by the hash of its bytes', async () => {
+    const path = '/fonts/library/face.woff2';
+    const first = await get(path);
+    expect(first.status).toBe(200);
+    expect(await first.text()).toBe('wOF2 one');
+    expect(first.headers.get('cache-control')).toBe('no-cache');
+    const etag = first.headers.get('etag');
+    expect(etag).toMatch(/^"[\w-]{27}"$/);
+
+    const h = host();
+    for (const asked of [etag!, `W/${etag}`]) {
+      const again = await h(
+        new Request(`${UI_ORIGIN}${path}`, { headers: { 'if-none-match': asked } }),
+      );
+      expect(again.status, asked).toBe(304);
+      expect(await again.text()).toBe('');
+      expect(again.headers.get('etag')).toBe(etag);
+      expect(again.headers.get('cache-control')).toBe('no-cache');
+      expect(again.headers.get('x-content-type-options')).toBe('nosniff');
+    }
+    const other = await h(
+      new Request(`${UI_ORIGIN}${path}`, { headers: { 'if-none-match': '"another"' } }),
+    );
+    expect(other.status).toBe(200);
+    expect(await other.text()).toBe('wOF2 one');
+  });
+
+  it('gives no validator to a hashed font, a page or another asset', async () => {
+    const hashed = await get('/_next/static/media/hashed.woff2');
+    expect(hashed.headers.get('cache-control')).toMatch(/immutable/);
+    expect(hashed.headers.get('etag')).toBeNull();
+    for (const path of ['/login', '/brand/mark.svg', '/notes/abc123.txt', '/no/such/page']) {
+      expect((await get(path)).headers.get('etag'), path).toBeNull();
     }
   });
 

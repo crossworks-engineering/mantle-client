@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 
@@ -14,7 +15,8 @@ import { extname, join, normalize, sep } from 'node:path';
  *  - answer `/env.js` with the brain: its origin and its public appearance,
  *    which the UI's boot script paints before the first frame;
  *  - send the CSP for that brain (the build's csp.txt) and Referrer-Policy on
- *    the link-code pages (the build's routes.json).
+ *    the link-code pages (the build's routes.json);
+ *  - give a font with a fixed URL a validator, and answer its own tag 304.
  *
  * Plain fetch types and node:fs, no Electron, no framework: tested under node,
  * bundled into the desktop main process and into the box's server.mjs.
@@ -260,7 +262,23 @@ export function createStaticHost(opts: StaticHostOptions): (request: Request) =>
     } else {
       headers['cache-control'] = 'no-cache';
     }
-    return new Response(await readFile(hit.file), { status: hit.status, headers });
+    const body = await readFile(hit.file);
+    // A font outside /_next/static keeps one URL for ever
+    // (`/fonts/library/<face>.woff2`), so it is revalidated, never immutable.
+    // Its validator is the hash of its bytes: the browser keeps the face and
+    // asks with the tag, and an unchanged face answers 304 with no body.
+    // Without a validator `no-cache` meant a full fetch on every load (the
+    // largest face is 1.9 MB). A hash, not the file's time: a build gives
+    // every file a new time, and an unchanged face must survive a release.
+    if (hit.status === 200 && type.startsWith('font/') && headers['cache-control'] === 'no-cache') {
+      const etag = `"${createHash('sha256').update(body).digest('base64url').slice(0, 27)}"`;
+      headers.etag = etag;
+      // A compressing proxy may hand the tag back as a weak one.
+      if (request.headers.get('if-none-match')?.replace(/^W\//, '') === etag) {
+        return new Response(null, { status: 304, headers });
+      }
+    }
+    return new Response(body, { status: hit.status, headers });
   };
 }
 

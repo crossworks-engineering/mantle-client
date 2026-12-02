@@ -69,10 +69,15 @@ const host = createStaticHost({
   tour: process.env.MANTLE_TOUR ?? '',
 });
 
-/** Node's request to a fetch Request. The host only reads the URL. */
+/** Node's request to a fetch Request. The host reads the URL, and the tag a
+ *  browser sends back for a font it already holds. */
 function toRequest(req: IncomingMessage): Request {
   const url = new URL(req.url ?? '/', 'http://client.internal');
-  return new Request(url, { method: req.method === 'HEAD' ? 'HEAD' : 'GET' });
+  const tag = req.headers['if-none-match'];
+  return new Request(url, {
+    method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+    headers: tag ? { 'if-none-match': tag } : undefined,
+  });
 }
 
 async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -84,7 +89,8 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const headers: Record<string, string> = {};
   answer.headers.forEach((value, key) => (headers[key] = value));
   const body = Buffer.from(await answer.arrayBuffer());
-  headers['content-length'] = String(body.length);
+  // A 304 has no body, and must not say the kept copy is 0 bytes long.
+  if (answer.status !== 304) headers['content-length'] = String(body.length);
   res.writeHead(answer.status, headers);
   res.end(req.method === 'HEAD' ? undefined : body);
 }
