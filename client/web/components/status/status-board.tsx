@@ -27,6 +27,11 @@ import {
   overallText,
   pctLevel,
   sidecarTally,
+  sinceActiveText,
+  USAGE_AREAS,
+  usageCounted,
+  usageLabel,
+  weekTrend,
   type Level,
   type ProcessState,
   type BoxStatus,
@@ -101,6 +106,7 @@ export function StatusBoard({
   return (
     <div className="@container/status space-y-10 p-6">
       {show('overview') && <Overview status={status} onJump={onJump} />}
+      {show('use') && <Use status={status} />}
       {show('compute') && <Compute status={status} />}
       {show('brain') && <Brain status={status} />}
       {show('spend') && <Spend status={status} />}
@@ -532,6 +538,134 @@ function Brain({ status }: { status: StatusData }) {
             entitiesByKind={d.brain.entitiesByKind}
           />
         </div>
+      )}
+    </StatusSection>
+  );
+}
+
+// ── Use ─────────────────────────────────────────────────────────────────
+
+/** One count of this week with the week before under it. */
+function WeekFigure({ label, pair }: { label: string; pair: readonly [number, number] }) {
+  return <Figure label={label} value={formatCount(pair[0])} hint={weekTrend(pair) ?? undefined} />;
+}
+
+/**
+ * How much people use the box: the state, the newest sign of a person, the
+ * people active of the total, this week against the week before, and the
+ * areas people use. Counts only, never who. A box that sends none (an
+ * earlier release, or a failed count) says so; it is never shown as stale.
+ */
+function Use({ status }: { status: StatusData }) {
+  const box = status.box.data?.box;
+  const usage = box?.usage ?? null;
+  const level = status.level('use');
+  const counted = usage ? usageCounted(usage) : null;
+  return (
+    <StatusSection
+      id="use"
+      title={title('use')}
+      description={description('use')}
+      level={level}
+      levelText={box ? usageLabel(usage) : levelWord('unknown')}
+    >
+      {!box ? (
+        status.box.isError ? (
+          <Unavailable text="The use of this memory core could not be read." />
+        ) : (
+          <Skeleton className="h-56 w-full rounded-xl" />
+        )
+      ) : !usage || !counted ? (
+        <Unavailable text="No data. This memory core does not report its use yet." />
+      ) : (
+        <Card className="bg-card/70">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Users className="size-4 text-muted-foreground" aria-hidden />
+              {usageLabel(usage)}
+            </CardTitle>
+            <CardDescription>
+              {usage.state === 'stale'
+                ? usage.daysSinceActive === null
+                  ? `${counted.members ? 'No member' : 'No one'} has been active yet.`
+                  : `${counted.members ? 'No member' : 'No one'} was active for ${usage.daysSinceActive} days.`
+                : usage.state === 'quiet'
+                  ? 'Few people were active, or none this week.'
+                  : 'People were active this week.'}{' '}
+              Only what a person did counts: a sign-in, a chat turn, a connector call, an opened
+              item or an opened app. An app left open and the work of the system are not counted.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5">
+            <div className="grid grid-cols-2 gap-4 @2xl/status:grid-cols-4">
+              <Figure
+                label="Last active"
+                value={
+                  usage.daysSinceActive === null
+                    ? 'Never'
+                    : usage.daysSinceActive <= 0
+                      ? 'Today'
+                      : `${sinceActiveText(usage.daysSinceActive)} ago`
+                }
+                hint={counted.members ? 'A member' : 'Any person'}
+              />
+              <Figure
+                label="Active today"
+                value={`${usage.people.active1d} of ${usage.people.total}`}
+                hint="People"
+              />
+              <Figure
+                label="Active in 7 days"
+                value={`${usage.people.active7d} of ${usage.people.total}`}
+                hint={
+                  counted.members
+                    ? `${usage.members.active7d} of ${usage.members.total} members`
+                    : 'People'
+                }
+              />
+              <Figure
+                label="Active in 30 days"
+                value={`${usage.people.active30d} of ${usage.people.total}`}
+                hint={
+                  counted.members
+                    ? `${usage.members.active30d} of ${usage.members.total} members`
+                    : 'People'
+                }
+              />
+            </div>
+            <div className="space-y-2 border-t border-border pt-4">
+              <div className="text-xs font-medium text-muted-foreground">The last 7 days</div>
+              <div className="grid grid-cols-2 gap-4 @2xl/status:grid-cols-5">
+                <WeekFigure label="Chat turns" pair={usage.week.turns} />
+                <WeekFigure label="Connector sessions" pair={usage.week.connectorSessions} />
+                <WeekFigure label="Items added" pair={usage.week.itemsAdded} />
+                <WeekFigure label="Apps opened" pair={usage.week.appsOpened} />
+                <Figure label="Items opened" value={formatCount(usage.itemsOpened7d)} />
+              </div>
+            </div>
+            <div className="space-y-2 border-t border-border pt-4">
+              <div className="text-xs font-medium text-muted-foreground">
+                People per area in 30 days
+              </div>
+              <ul className="flex flex-wrap gap-2">
+                {USAGE_AREAS.map(([key, name]) => {
+                  const n = usage.areas30d[key] ?? 0;
+                  return (
+                    <li
+                      key={key}
+                      className={cn(
+                        'rounded-full border border-border px-2.5 py-1 text-xs tabular-nums',
+                        n > 0 ? 'bg-background/60' : 'text-muted-foreground',
+                      )}
+                    >
+                      {name} <b className={cn(n > 0 && 'text-foreground')}>{n}</b>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
       )}
     </StatusSection>
   );

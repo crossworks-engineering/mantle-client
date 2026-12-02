@@ -213,3 +213,80 @@ describe('the reason words', () => {
     expect(boxReasonText('unreachable')).toBe('This box cannot reach the box over HTTPS.');
   });
 });
+
+describe('parseBoxStatus: the use part', () => {
+  const usage = {
+    state: 'quiet',
+    daysSinceActive: 2,
+    people: { total: 12, active1d: 0, active7d: 3, active30d: 5 },
+    members: { total: 10, active7d: 2, active30d: 4 },
+    week: { turns: [4, 30], connectorSessions: [40, 8], itemsAdded: [0, 0], appsOpened: [5, 5] },
+    itemsOpened7d: 6,
+    areas30d: {
+      chat: 2,
+      connector: 3,
+      files: 1,
+      pages: 1,
+      notes: 0,
+      tables: 0,
+      present: 0,
+      draw: 0,
+      apps: 1,
+      tasks: 0,
+      recall: 0,
+    },
+  };
+
+  it('keeps a use part as it is', () => {
+    expect(parseBoxStatus(healthyStatus({ usage }))!.usage).toEqual(usage);
+  });
+
+  it('none sent, null, or a state that is no word of ours: no data', () => {
+    expect(parseBoxStatus(healthyStatus())!.usage).toBeNull();
+    expect(parseBoxStatus(healthyStatus({ usage: null }))!.usage).toBeNull();
+    for (const state of ['dead', '', 3, null]) {
+      expect(parseBoxStatus(healthyStatus({ usage: { ...usage, state } }))!.usage).toBeNull();
+    }
+  });
+
+  it('holds every leaf to a number, and drops the rest', () => {
+    const out = parseBoxStatus(
+      healthyStatus({
+        usage: {
+          state: 'stale',
+          who: ['someone@example.com'],
+          lastActiveAt: '2026-11-08T09:00:00.000Z',
+          daysSinceActive: 'long',
+          people: { total: 'x', active1d: 1, active7d: 1, active30d: 1, names: ['a'] },
+          members: 'none',
+          week: { turns: ['x', 2, 3], connectorSessions: 'x', other: [1, 2] },
+          itemsOpened7d: {},
+          areas30d: { chat: 'x', files: 2, workspace: 'Plant team' },
+        },
+      }),
+    )!.usage!;
+    // No time of day is kept, whatever a box sends.
+    expect(JSON.stringify(out)).not.toMatch(/example|Plant|2026-11-08/);
+    expect(out).toEqual({
+      state: 'stale',
+      daysSinceActive: null,
+      people: { total: 0, active1d: 1, active7d: 1, active30d: 1 },
+      members: { total: 0, active7d: 0, active30d: 0 },
+      week: { turns: [0, 2], connectorSessions: [0, 0], itemsAdded: [0, 0], appsOpened: [0, 0] },
+      itemsOpened7d: 0,
+      areas30d: {
+        chat: 0,
+        connector: 0,
+        files: 2,
+        pages: 0,
+        notes: 0,
+        tables: 0,
+        present: 0,
+        draw: 0,
+        apps: 0,
+        tasks: 0,
+        recall: 0,
+      },
+    });
+  });
+});
