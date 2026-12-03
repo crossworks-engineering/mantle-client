@@ -131,6 +131,22 @@ describe('the box server on two names', () => {
       expect((await get(port, '/login', { host })).csp).toBe(fillCsp(cspTemplate, MAIN));
     }
   });
+
+  it('answers a host header that is no host with the main origin, and no error', async () => {
+    for (const sent of [
+      'evil.example.net; script-src *',
+      'alias.example.com evil.example.net',
+      'evil.example.net/"};alert(1);//',
+      '*',
+    ]) {
+      const headers = { host: 'alias.example.com', 'x-forwarded-host': sent };
+      const env = await get(port, '/env.js', headers);
+      expect(env.status, sent).toBe(200);
+      expect(env.body).not.toContain('evil');
+      expect(envOf(env.body)).toMatchObject({ apiBase: MAIN, serverOrigin: MAIN });
+      expect((await get(port, '/login', headers)).csp).toBe(fillCsp(cspTemplate, MAIN));
+    }
+  });
 });
 
 describe('a setting that is no bare origin', () => {
@@ -138,9 +154,11 @@ describe('a setting that is no bare origin', () => {
     spawnSync(process.execPath, [bundle], { env: envFor(env), encoding: 'utf8', timeout: 20_000 });
 
   it('stops the server for a bad MANTLE_SERVER_ORIGIN', () => {
-    const r = stops({ MANTLE_SERVER_ORIGIN: 'https://*.example.com' });
-    expect(r.status).toBe(1);
-    expect(r.stderr).toContain('MANTLE_SERVER_ORIGIN must be a bare http(s) origin');
+    for (const origin of ['https://*.example.com', 'https://brain.example.com /']) {
+      const r = stops({ MANTLE_SERVER_ORIGIN: origin });
+      expect(r.status, origin).toBe(1);
+      expect(r.stderr).toContain('MANTLE_SERVER_ORIGIN must be a bare http(s) origin');
+    }
   });
 
   it('stops the server the same way for one bad entry in the list of aliases', () => {
@@ -151,6 +169,7 @@ describe('a setting that is no bare origin', () => {
       `${ALIAS},https://other.example.com;script-src *`,
       `${ALIAS} https://other.example.com`,
       `${ALIAS},ftp://other.example.com`,
+      `${ALIAS} /`,
     ]) {
       const r = stops({ MANTLE_SERVER_ORIGIN: MAIN, MANTLE_SERVER_ORIGIN_ALIASES: list });
       expect(r.status, list).toBe(1);

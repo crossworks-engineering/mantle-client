@@ -127,6 +127,8 @@ MANTLE_SERVER_ORIGIN_ALIASES=https://alias.example.com
   is only looked up in the list. No origin is ever built from a header: a
   visitor can send any host, and an origin goes into the CSP as written.
 - One bad entry stops the server, as a bad `MANTLE_SERVER_ORIGIN` does.
+- List each host once. A name is matched by its host and port, so of two
+  entries for one host with different schemes, the last one is used.
 - The appearance fetch does not change: the host reads it from
   `MANTLE_APPEARANCE_ORIGIN` (or the main origin) for every name.
 

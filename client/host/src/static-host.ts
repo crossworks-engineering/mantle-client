@@ -51,11 +51,12 @@ export function plainHost(url: URL): boolean {
 
 /**
  * A bare http(s) origin, in its normal form, or null: no path, no query, no
- * login, no space, and a plain host. Every origin a setting names passes
- * through here before it goes into env.js or the CSP.
+ * login, no space anywhere, and a plain host. Trailing slashes are let go.
+ * Every origin a setting names passes through here before it goes into
+ * env.js or the CSP.
  */
 export function bareOrigin(raw: string): string | null {
-  const text = raw.trim().replace(/\/+$/, '');
+  const text = raw.replace(/\/+$/, '');
   const url = URL.canParse(text) ? new URL(text) : null;
   const bare =
     url &&

@@ -590,7 +590,7 @@ describe('plainHost', () => {
 describe('bareOrigin', () => {
   it('takes a bare http(s) origin, in its normal form', () => {
     expect(bareOrigin('https://brain.example.com')).toBe('https://brain.example.com');
-    expect(bareOrigin(' https://Brain.Example.com/ ')).toBe('https://brain.example.com');
+    expect(bareOrigin('https://Brain.Example.com/')).toBe('https://brain.example.com');
     expect(bareOrigin('http://127.0.0.1:3000')).toBe('http://127.0.0.1:3000');
     expect(bareOrigin('https://brain.example.com:443')).toBe('https://brain.example.com');
     expect(bareOrigin('http://[::1]:3000')).toBe('http://[::1]:3000');
@@ -609,6 +609,9 @@ describe('bareOrigin', () => {
       'https://*',
       "https://alias.example.com;script-src 'unsafe-eval'",
       'https://alias.example.com https://b.example.com',
+      ' https://alias.example.com',
+      'https://alias.example.com ',
+      'https://alias.example.com /',
       'https://a.example.com,https://b.example.com',
       'javascript:alert(1)',
     ]) {
