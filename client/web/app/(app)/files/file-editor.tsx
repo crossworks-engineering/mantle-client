@@ -44,6 +44,8 @@ import { useReindex } from './file-reindex-ui';
 import { FileStatusBadge } from './file-status-badge';
 import type { FileStatus } from './file-status';
 import { FileHistorySheet } from '@/components/file-history/file-history-sheet';
+import { ZoomImage } from '@/components/zoom-pan/zoom-image';
+import { wantsSmallFirst } from '@/lib/picture-swap';
 import {
   FILE_RESTORED_EVENT,
   hasHistory,
@@ -558,7 +560,9 @@ export function FileEditor({
  * Inline preview for non-text files. Images (incl. SVG logos), PDFs, video, and
  * audio render from the raw asset route (served `content-disposition: inline`);
  * a drawing shows the picture its reader drew (`file.preview`, an image file
- * of its own); everything else falls back to a download card. SVG renders
+ * of its own); everything else falls back to a download card. A picture
+ * zooms and pans (ZoomImage), and a large one shows its small copy
+ * (`?view=1`) until the original has loaded. SVG renders
  * via `<img>`, which never executes embedded scripts, so it's safe to show.
  */
 function FilePreviewBody({ file }: { file: FileRow }) {
@@ -575,15 +579,17 @@ function FilePreviewBody({ file }: { file: FileRow }) {
   const isVideo = mime.startsWith('video/');
   const isAudio = mime.startsWith('audio/');
 
-  if (isImage) {
+  if (isImage && failedPreview !== file.id) {
     return (
-      // Muted backdrop so transparent logos (PNG/SVG) read clearly.
-      <div className="flex flex-1 items-center justify-center overflow-auto scrollbar-thin bg-muted/20 p-6">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={src}
+      // Muted backdrop (ZoomImage's) so transparent logos (PNG/SVG) read
+      // clearly. A large image shows its small copy first.
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ZoomImage
+          key={file.id}
+          full={src}
+          small={wantsSmallFirst(file) ? toAsset(`/api/files/files/${file.id}?view=1`) : null}
           alt={file.filename}
-          className="max-h-full max-w-full rounded-md border border-border object-contain"
+          onError={() => setFailedPreview(file.id)}
         />
       </div>
     );
@@ -621,15 +627,14 @@ function FilePreviewBody({ file }: { file: FileRow }) {
   if (preview) {
     return (
       <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto scrollbar-thin bg-muted/20 p-6">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={toAsset(`/api/files/files/${preview.fileId}?raw=1`)}
-            alt={`Preview of ${file.filename}`}
-            onError={() => setFailedPreview(preview.fileId)}
-            className="max-h-full max-w-full rounded-md border border-border object-contain"
-          />
-        </div>
+        {/* The render is a PNG of several MB: its small copy shows first. */}
+        <ZoomImage
+          key={preview.fileId}
+          full={toAsset(`/api/files/files/${preview.fileId}?raw=1`)}
+          small={toAsset(`/api/files/files/${preview.fileId}?view=1`)}
+          alt={`Preview of ${file.filename}`}
+          onError={() => setFailedPreview(preview.fileId)}
+        />
         <div className="flex flex-wrap items-center justify-center gap-3 border-t border-border px-4 py-2 text-xs text-muted-foreground">
           <span>A picture of this drawing, made when it was read.</span>
           <Button asChild size="sm" variant="outline">

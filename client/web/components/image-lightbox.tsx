@@ -1,16 +1,19 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ExternalLink, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@mantle/web-ui/ui/dialog';
+import { ZoomControls } from '@/components/zoom-pan/zoom-controls';
+import { transformOf, useZoomPan } from '@/components/zoom-pan/use-zoom-pan';
 
 /**
  * Fullscreen image viewer for INLINE CONTENT images — chat replies, forum
- * posts, and page reading. Click an image → big-screen modal; zoom with the
- * wheel / trackpad pinch / touch pinch / the buttons; drag to pan;
- * double-click toggles zoom; Escape or the close button exits.
+ * posts, and page reading. Click an image → big-screen modal; zoom and pan
+ * as every picture viewer does (components/zoom-pan/use-zoom-pan.ts: the
+ * wheel, a trackpad or touch pinch, a drag, a double click, the keys and the
+ * zoom bar with Fit and 100%); Escape or the close button exits.
  *
  * `ZoomableImages` wraps a block of rendered content; `LightboxImages`
  * attaches to an existing scroller by ref. Both share ONE predicate
@@ -25,9 +28,6 @@ import { Dialog, DialogContent, DialogTitle } from '@mantle/web-ui/ui/dialog';
  * element's computed CSS filter and background ride along too — a drawing
  * embed shown dark-inverted must zoom dark-inverted.
  */
-
-const MIN_SCALE = 0.25;
-const MAX_SCALE = 8;
 
 type LightboxImage = {
   src: string;
@@ -135,24 +135,6 @@ export function ImageLightbox({
   image: LightboxImage | null;
   onClose: () => void;
 }) {
-  const viewportRef = useRef<HTMLDivElement>(null);
-  // One state object: scale + pan move together in every gesture.
-  const [view, setView] = useState({ scale: 1, tx: 0, ty: 0 });
-  // True while a gesture owns the transform — pointer drag/pinch AND wheel
-  // bursts. State, not a ref read during render: the transition choice must
-  // be deterministic per commit.
-  const [gesturing, setGesturing] = useState(false);
-  const wheelIdle = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Live pointers for drag/pinch — refs, not state: gestures must not
-  // re-render per event beyond the transform itself.
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const pinchStart = useRef<{ dist: number; scale: number } | null>(null);
-  // Drag bookkeeping: a release that actually MOVED must not count toward a
-  // double-click (two quick nudge-pans otherwise synthesize one and reset
-  // the user's zoom).
-  const downAt = useRef<{ x: number; y: number } | null>(null);
-  const lastDragEnd = useRef(0);
-
   // The viewer's own copy of a volatile source: blob: URLs are revoked by
   // whoever minted them (possibly while this dialog is open), so re-fetch
   // the bytes — still alive at click time — into an owned URL.
@@ -182,116 +164,13 @@ export function ImageLightbox({
     };
   }, [image]);
 
-  // Fresh gesture state every open/close — a drag interrupted by Escape
-  // unmounts the viewport before its pointerup, and a surviving entry makes
-  // hover pan (mouse) or one finger read as a pinch (touch) next time.
-  useEffect(() => {
-    setView({ scale: 1, tx: 0, ty: 0 });
-    setGesturing(false);
-    pointers.current.clear();
-    pinchStart.current = null;
-  }, [image]);
-
-  /** Zoom keeping the CONTENT under the viewport point (cx, cy) stationary.
-   *  `next` is absolute or a function of the previous scale (the wheel path). */
-  const zoomAt = useCallback(
-    (next: number | ((prev: number) => number), cx: number, cy: number) => {
-      setView((v) => {
-        const want = typeof next === 'function' ? next(v.scale) : next;
-        const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, want));
-        const k = scale / v.scale;
-        return { scale, tx: cx - (cx - v.tx) * k, ty: cy - (cy - v.ty) * k };
-      });
-    },
-    [],
-  );
-
-  const centerOf = (clientX: number, clientY: number) => {
-    const rect = viewportRef.current?.getBoundingClientRect();
-    if (!rect) return { cx: 0, cy: 0 };
-    return {
-      cx: clientX - rect.left - rect.width / 2,
-      cy: clientY - rect.top - rect.height / 2,
-    };
-  };
-
-  // Wheel zoom (covers trackpad pinch too — it arrives as ctrl+wheel). A
-  // native non-passive listener, because React's synthetic wheel handlers are
-  // passive and can't preventDefault the page scroll behind the dialog.
-  useEffect(() => {
-    const node = viewportRef.current;
-    if (!node) return;
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.006 : 0.0015));
-      const { cx, cy } = centerOf(e.clientX, e.clientY);
-      // A wheel burst is a gesture: the 120ms ease would restart per tick and
-      // drag the anchor visibly off the cursor.
-      setGesturing(true);
-      if (wheelIdle.current) clearTimeout(wheelIdle.current);
-      wheelIdle.current = setTimeout(() => setGesturing(false), 150);
-      zoomAt((s) => s * factor, cx, cy);
-    };
-    node.addEventListener('wheel', onWheel, { passive: false });
-    return () => {
-      node.removeEventListener('wheel', onWheel);
-      if (wheelIdle.current) clearTimeout(wheelIdle.current);
-    };
-    // Re-attach when the dialog (re)opens — the node only exists while open.
-  }, [image, zoomAt]);
-
-  const endPointer = (pointerId: number) => {
-    pointers.current.delete(pointerId);
-    if (pointers.current.size < 2) pinchStart.current = null;
-    if (pointers.current.size === 0) setGesturing(false);
-  };
-
-  const onPointerDown = (e: React.PointerEvent) => {
-    // Only the primary button drags — a right-click's pointerup is routinely
-    // swallowed by the context menu, which would leave a ghost entry.
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    viewportRef.current?.setPointerCapture(e.pointerId);
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    downAt.current = { x: e.clientX, y: e.clientY };
-    setGesturing(true);
-    if (pointers.current.size === 2) {
-      const [a, b] = [...pointers.current.values()];
-      pinchStart.current = { dist: Math.hypot(a!.x - b!.x, a!.y - b!.y), scale: view.scale };
-    }
-  };
-
-  const onPointerMove = (e: React.PointerEvent) => {
-    const prev = pointers.current.get(e.pointerId);
-    if (!prev) return;
-    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.current.size === 2 && pinchStart.current) {
-      // Touch pinch: scale by distance ratio, anchored at the midpoint.
-      const [a, b] = [...pointers.current.values()];
-      const dist = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-      const { cx, cy } = centerOf((a!.x + b!.x) / 2, (a!.y + b!.y) / 2);
-      zoomAt(pinchStart.current.scale * (dist / pinchStart.current.dist), cx, cy);
-    } else if (pointers.current.size === 1) {
-      setView((v) => ({ ...v, tx: v.tx + e.clientX - prev.x, ty: v.ty + e.clientY - prev.y }));
-    }
-  };
-
-  const onPointerUp = (e: React.PointerEvent) => {
-    if (downAt.current) {
-      const moved = Math.hypot(e.clientX - downAt.current.x, e.clientY - downAt.current.y);
-      if (moved > 8) lastDragEnd.current = Date.now();
-      downAt.current = null;
-    }
-    endPointer(e.pointerId);
-  };
-
-  const onDoubleClick = (e: React.MouseEvent) => {
-    // Two quick nudge-pans within the browser's dblclick slop synthesize a
-    // double-click; resetting the zoom the user just framed would be hostile.
-    if (Date.now() - lastDragEnd.current < 500) return;
-    const { cx, cy } = centerOf(e.clientX, e.clientY);
-    if (view.scale > 1.01) setView({ scale: 1, tx: 0, ty: 0 });
-    else zoomAt(2.5, cx, cy);
-  };
+  // The picture's own pixels, for 100%: known when it has loaded. It sits at
+  // most at its own size at fit (`max-h-full max-w-full`: scale-down).
+  const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
+  useEffect(() => setNatural(null), [image]);
+  // Zoom and pan: the one hook of the picture viewers. Fresh every open: a
+  // drag cut by Escape leaves no pointer behind.
+  const zoom = useZoomPan({ natural, mode: 'scale-down', resetKey: image });
 
   /** "Open original": data:/blob: sources can't be navigated to top-frame,
    *  so hand the browser an owned object URL instead. */
@@ -323,17 +202,12 @@ export function ImageLightbox({
       >
         <DialogTitle className="sr-only">{image?.alt || 'Image'}</DialogTitle>
         <div
-          ref={viewportRef}
+          ref={zoom.viewportRef}
           className={cn(
             'relative flex h-full w-full touch-none select-none items-center justify-center overflow-hidden',
-            view.scale > 1.01 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in',
+            zoom.view.scale > 1.01 ? 'cursor-grab active:cursor-grabbing' : 'cursor-zoom-in',
           )}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={(e) => endPointer(e.pointerId)}
-          onLostPointerCapture={(e) => endPointer(e.pointerId)}
-          onDoubleClick={onDoubleClick}
+          {...zoom.viewportProps}
         >
           {display && (
             // eslint-disable-next-line @next/next/no-img-element -- arbitrary content bytes; next/image can't optimize them
@@ -341,10 +215,15 @@ export function ImageLightbox({
               src={display.src}
               alt={display.alt}
               draggable={false}
+              onLoad={(e) =>
+                setNatural({
+                  width: e.currentTarget.naturalWidth,
+                  height: e.currentTarget.naturalHeight,
+                })
+              }
               className="max-h-full max-w-full object-contain"
               style={{
-                transform: `translate3d(${view.tx}px, ${view.ty}px, 0) scale(${view.scale})`,
-                transition: gesturing ? undefined : 'transform 120ms ease-out',
+                ...transformOf(zoom.view, zoom.gesturing),
                 // The source element's presentation travels with the bytes:
                 // a dark-inverted drawing embed must zoom dark-inverted, and
                 // a matted drawing keeps its mat.
@@ -354,47 +233,25 @@ export function ImageLightbox({
             />
           )}
         </div>
-        <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-lg border border-border bg-background/90 p-1 shadow-lg">
+        <ZoomControls
+          className="absolute bottom-4 left-1/2 -translate-x-1/2"
+          view={zoom.view}
+          zoomAt={(s) => zoom.zoomAt(s)}
+          fit={zoom.fit}
+          actualSize={zoom.actualSize}
+          oneToOne={zoom.oneToOne}
+        >
           <Button
             type="button"
             variant="ghost"
-            size="icon"
-            aria-label="Zoom out"
-            onClick={() => zoomAt(view.scale / 1.5, 0, 0)}
-          >
-            <ZoomOut aria-hidden />
-          </Button>
-          <span className="w-12 text-center text-xs tabular-nums text-muted-foreground">
-            {Math.round(view.scale * 100)}%
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Zoom in"
-            onClick={() => zoomAt(view.scale * 1.5, 0, 0)}
-          >
-            <ZoomIn aria-hidden />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Reset zoom"
-            onClick={() => setView({ scale: 1, tx: 0, ty: 0 })}
-          >
-            <Maximize aria-hidden />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label="Open original in a new tab"
+            title="Open original in a new tab"
             onClick={() => void openOriginal()}
           >
             <ExternalLink aria-hidden />
           </Button>
-        </div>
+        </ZoomControls>
       </DialogContent>
     </Dialog>
   );
