@@ -16,6 +16,8 @@ import { extname, join, normalize, sep } from 'node:path';
  *    which the UI's boot script paints before the first frame;
  *  - send the CSP for that brain (the build's csp.txt) and Referrer-Policy on
  *    the link-code pages (the build's routes.json);
+ *  - on a box with more than one name, give a page on a listed other name
+ *    that name as its brain origin, so it stays same-origin there;
  *  - give a font with a fixed URL a validator, and answer its own tag 304.
  *
  * Plain fetch types and node:fs, no Electron, no framework: tested under node,
@@ -45,6 +47,41 @@ export function originOf(url: string): string | null {
  */
 export function plainHost(url: URL): boolean {
   return /^[a-z0-9.-]+$/.test(url.hostname) || /^\[[0-9a-f:.]+\]$/.test(url.hostname);
+}
+
+/**
+ * A bare http(s) origin, in its normal form, or null: no path, no query, no
+ * login, no space, and a plain host. Every origin a setting names passes
+ * through here before it goes into env.js or the CSP.
+ */
+export function bareOrigin(raw: string): string | null {
+  const text = raw.trim().replace(/\/+$/, '');
+  const url = URL.canParse(text) ? new URL(text) : null;
+  const bare =
+    url &&
+    (url.protocol === 'http:' || url.protocol === 'https:') &&
+    plainHost(url) &&
+    !url.username &&
+    !url.password &&
+    url.pathname === '/' &&
+    !url.search &&
+    !url.hash &&
+    !/\s/.test(text);
+  return url && bare ? url.origin : null;
+}
+
+/**
+ * The host name a request says it came on, as `name` or `name:port`:
+ * X-Forwarded-Host, else Host, the first value, as the brain reads it (its
+ * `requestOrigin`), so both agree on which name a page is on. '' when there
+ * is none or it is no plain host. A visitor can send any value here, so it
+ * is only ever looked up in the list of the box's own names, never used as
+ * written.
+ */
+export function requestHost(forwardedHost?: string | null, host?: string | null): string {
+  const first = (v?: string | null) => v?.split(',')[0]?.trim().toLowerCase() || '';
+  const asked = first(forwardedHost) || first(host);
+  return /^[a-z0-9.:[\]-]+$/.test(asked) ? asked : '';
 }
 
 /** On every answer: a file is only ever the type the host names. */
@@ -177,6 +214,12 @@ export type StaticHostOptions = {
   uiDir: string;
   /** This window's brain. */
   brainOrigin: string;
+  /**
+   * The box's other names, as bare origins (the box host only). A request
+   * that came on one of them gets that origin in env.js and in the CSP, so
+   * the page is same-origin on that name. Any other host gets `brainOrigin`.
+   */
+  aliasOrigins?: readonly string[];
   /** The brain's public appearance, or null (cached by the caller). */
   appearance: () => Promise<unknown>;
   turnStreaming?: string;
@@ -185,14 +228,33 @@ export type StaticHostOptions = {
 
 /** A request handler for one brain window's session (`protocol.handle`). */
 export function createStaticHost(opts: StaticHostOptions): (request: Request) => Promise<Response> {
-  let manifest: Promise<{ routes: HostManifest; csp: string }> | null = null;
+  let manifest: Promise<{ routes: HostManifest; cspTemplate: string }> | null = null;
   const load = () =>
     (manifest ??= (async () => ({
       routes: JSON.parse(
         await readFile(join(opts.uiDir, '_mantle/routes.json'), 'utf8'),
       ) as HostManifest,
-      csp: fillCsp(await readFile(join(opts.uiDir, '_mantle/csp.txt'), 'utf8'), opts.brainOrigin),
+      cspTemplate: await readFile(join(opts.uiDir, '_mantle/csp.txt'), 'utf8'),
     }))());
+
+  // The box's other names, by host. The origin a page gets is always a value
+  // of this map or `brainOrigin`: the request's host only picks one of them.
+  const aliases = new Map<string, string>();
+  for (const listed of opts.aliasOrigins ?? []) {
+    const origin = bareOrigin(listed);
+    if (origin) aliases.set(new URL(origin).host, origin);
+  }
+  const brainFor = (request: Request) =>
+    aliases.get(
+      requestHost(request.headers.get('x-forwarded-host'), request.headers.get('host')),
+    ) ?? opts.brainOrigin;
+  // One filled policy per origin: the main one, and one per listed name.
+  const csps = new Map<string, string>();
+  const cspFor = (template: string, brain: string) => {
+    let csp = csps.get(brain);
+    if (csp === undefined) csps.set(brain, (csp = fillCsp(template, brain)));
+    return csp;
+  };
   const root = normalize(opts.uiDir + sep);
 
   // A font's tag: the hash of its bytes, read once per version of the file on
@@ -245,12 +307,13 @@ export function createStaticHost(opts: StaticHostOptions): (request: Request) =>
 
   return async (request) => {
     const url = new URL(request.url);
-    const { routes, csp } = await load();
+    const { routes, cspTemplate } = await load();
+    const brain = brainFor(request);
 
     if (url.pathname === '/env.js') {
       const env: HostEnv = {
-        apiBase: opts.brainOrigin,
-        serverOrigin: opts.brainOrigin,
+        apiBase: brain,
+        serverOrigin: brain,
         turnStreaming: opts.turnStreaming ?? '',
         tour: opts.tour ?? '',
         appearance: await opts.appearance().catch(() => null),
@@ -270,7 +333,7 @@ export function createStaticHost(opts: StaticHostOptions): (request: Request) =>
     const type = TYPES[extname(hit.file).toLowerCase()] ?? 'application/octet-stream';
     const headers: Record<string, string> = { 'content-type': type, ...NOSNIFF };
     if (type.startsWith('text/html')) {
-      headers['content-security-policy'] = csp;
+      headers['content-security-policy'] = cspFor(cspTemplate, brain);
       headers['cache-control'] = 'no-cache';
       // Matched on the path the file was found by (decoded, any case, with
       // or without .html), so `/%69nvite` or `/INVITE` is no way around it.

@@ -17,7 +17,8 @@ Hosts:
   same env (`MANTLE_SERVER_ORIGIN`, `MANTLE_TURN_STREAMING`, `MANTLE_TOUR`;
   optional `MANTLE_APPEARANCE_ORIGIN`, an internal address such as
   `http://web:3000` for the appearance fetch, so a box need not reach its own
-  public address),
+  public address; optional `MANTLE_SERVER_ORIGIN_ALIASES`, the box's other
+  names, section 4),
   and `/env.js` answering 200 for the compose healthcheck. About 13 MB on Bun (measured), where
   `next start` took about 170 MB.
 - e2e: `next dev` plays the host there (`app/env.js/route.ts` answers per
@@ -67,6 +68,9 @@ window.__MANTLE_ENV__ = {
 };
 ```
 
+On a box with more than one name, `apiBase` and `serverOrigin` are the name
+the page is on, when that name is listed (section 4).
+
 - `Cache-Control: no-store`.
 - `appearance` is the memory core's public `GET /api/appearance` body, unchanged.
   `boot.js` maps it onto `<html>` before the first paint. On a fetch failure
@@ -92,10 +96,50 @@ window.__MANTLE_ENV__ = {
 
 The CSP is a header, not a meta tag, so `frame-ancestors` works.
 The memory core origin goes into the CSP as written, so the box host refuses to
-start when `MANTLE_SERVER_ORIGIN` or `MANTLE_APPEARANCE_ORIGIN` is anything
-but a bare http(s) origin: no path, no space, and a host of only letters,
-digits, dots and dashes (or bracketed IPv6), so no `*` or `;`
-(`plainHost`). The desktop shell refuses such an address the same way.
+start when `MANTLE_SERVER_ORIGIN`, `MANTLE_APPEARANCE_ORIGIN` or an entry of
+`MANTLE_SERVER_ORIGIN_ALIASES` is anything but a bare http(s) origin: no path,
+no space, and a host of only letters, digits, dots and dashes (or bracketed
+IPv6), so no `*` or `;` (`bareOrigin`, `plainHost`). The desktop shell refuses
+such an address the same way.
+
+## 4. More than one name (the box host only)
+
+A box can answer on several site names: the front door routes and certifies
+every name in `MANTLE_SITE_ADDRESS`. The host hands a page one brain origin,
+so a page opened on a second name would call the brain on the main name. That
+is cross-origin: the browser sends no session cookie, and sign-in fails.
+
+List the other names on the client container, as bare origins in a comma
+list:
+
+```
+MANTLE_SERVER_ORIGIN=https://brain.example.com
+MANTLE_SERVER_ORIGIN_ALIASES=https://alias.example.com
+```
+
+- A request that came on a listed name gets that origin as `apiBase` and
+  `serverOrigin` in `/env.js`, and as `{brain}` in the CSP. The page is then
+  same-origin on that name, with its own session cookie there.
+- A request on any other host gets `MANTLE_SERVER_ORIGIN`, as before. With no
+  list, nothing changes.
+- The name a request came on is read from `X-Forwarded-Host`, else `Host`,
+  the first value: the rule of the brain's `requestOrigin`, so both agree. It
+  is only looked up in the list. No origin is ever built from a header: a
+  visitor can send any host, and an origin goes into the CSP as written.
+- One bad entry stops the server, as a bad `MANTLE_SERVER_ORIGIN` does.
+- The appearance fetch does not change: the host reads it from
+  `MANTLE_APPEARANCE_ORIGIN` (or the main origin) for every name.
+
+A second name is a second door, not a second address of the box. The links
+the brain builds itself keep the one main name in `MANTLE_PUBLIC_URL`: the
+links in emails and messages, the MCP connector address, the return address
+of the company sign-in, and calls. So a company sign-in started on a second
+name comes back on the main name. A link a person copies in the UI on a
+second name carries that second name, and the box answers it there.
+
+Each name has its own browser storage and its own session: a person signed
+in on one name signs in again on the other. The desktop shell names one
+memory core per window and has no such list.
 
 ## What the UI does itself
 

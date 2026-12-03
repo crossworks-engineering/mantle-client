@@ -4,11 +4,13 @@ import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   appearanceCache,
+  bareOrigin,
   createStaticHost,
   fillCsp,
   originOf,
   placeholderPath,
   plainHost,
+  requestHost,
   UI_ORIGIN,
   type HostManifest,
 } from './static-host';
@@ -203,6 +205,116 @@ describe('createStaticHost', () => {
       appearance: () => Promise.reject(new Error('down')),
     });
     expect(await (await get('/env.js', failing)).text()).toContain('"appearance":null');
+  });
+
+  describe('on a box with a second name', () => {
+    const MAIN = 'https://brain.example.com';
+    const ALIAS = 'https://alias.example.com';
+    const twoNames = () =>
+      createStaticHost({
+        uiDir: dir,
+        brainOrigin: MAIN,
+        aliasOrigins: [ALIAS, 'http://alias.example.com:8080'],
+        appearance: async () => ({ siteName: 'Acme' }),
+      });
+    const on = (headers: Record<string, string>, path: string, h = twoNames()) =>
+      h(new Request(`http://client.internal${path}`, { headers }));
+    const envOf = async (res: Response) =>
+      JSON.parse((await res.text()).replace(/^window\.__MANTLE_ENV__ = /, '').replace(/;$/, ''));
+    const CSP = (origin: string) =>
+      `default-src 'self'; connect-src 'self' ${origin} ${origin.replace(/^http/, 'ws')}`;
+
+    it('gives a page on a listed name that name, in env.js and in the CSP', async () => {
+      for (const headers of [
+        { host: 'alias.example.com' },
+        { 'x-forwarded-host': 'alias.example.com' },
+        // The proxy's word first, as the brain reads it.
+        { 'x-forwarded-host': 'alias.example.com', host: 'client-web:3000' },
+        { host: 'ALIAS.example.com' },
+        { 'x-forwarded-host': 'alias.example.com, inner.example.com' },
+      ] as Record<string, string>[]) {
+        const env = await envOf(await on(headers, '/env.js'));
+        expect(env).toMatchObject({ apiBase: ALIAS, serverOrigin: ALIAS });
+        expect((await on(headers, '/login')).headers.get('content-security-policy')).toBe(
+          CSP(ALIAS),
+        );
+      }
+    });
+
+    it('tells two listed names on one host apart by the port', async () => {
+      const env = await envOf(await on({ host: 'alias.example.com:8080' }, '/env.js'));
+      expect(env.apiBase).toBe('http://alias.example.com:8080');
+    });
+
+    it('gives every other host the main origin', async () => {
+      for (const headers of [
+        {},
+        { host: 'brain.example.com' },
+        { host: 'evil.example.net' },
+        { host: 'client-web:3000' },
+        { host: '127.0.0.1:3000' },
+        // Near a listed name, but not it.
+        { host: 'alias.example.com.' },
+        { host: 'alias.example.com:444' },
+        { host: 'x.alias.example.com' },
+        { host: 'alias.example.com.evil.example.net' },
+        { 'x-forwarded-host': 'evil.example.net', host: 'alias.example.com' },
+      ] as Record<string, string>[]) {
+        const env = await envOf(await on(headers, '/env.js'));
+        expect(env).toMatchObject({ apiBase: MAIN, serverOrigin: MAIN });
+        expect((await on(headers, '/login')).headers.get('content-security-policy')).toBe(
+          CSP(MAIN),
+        );
+      }
+    });
+
+    it('never puts a host header into env.js or the CSP as written', async () => {
+      for (const sent of [
+        'evil.example.net; script-src *',
+        'evil.example.net/"};alert(1);//',
+        '*',
+        "alias.example.com 'unsafe-eval'",
+        'alias.example.com@evil.example.net',
+      ]) {
+        const h = twoNames();
+        const headers = { 'x-forwarded-host': sent };
+        const env = await (await on(headers, '/env.js', h)).text();
+        expect(env).not.toContain('evil');
+        expect(env).not.toContain('alert');
+        expect(await envOf(await on(headers, '/env.js', h))).toMatchObject({ apiBase: MAIN });
+        expect((await on(headers, '/login', h)).headers.get('content-security-policy')).toBe(
+          CSP(MAIN),
+        );
+      }
+    });
+
+    it('hands every name the same appearance', async () => {
+      const h = twoNames();
+      const main = await envOf(await on({ host: 'brain.example.com' }, '/env.js', h));
+      const alias = await envOf(await on({ host: 'alias.example.com' }, '/env.js', h));
+      expect(main.appearance).toEqual({ siteName: 'Acme' });
+      expect(alias.appearance).toEqual({ siteName: 'Acme' });
+    });
+
+    it('with no list, answers every host as before', async () => {
+      const env = await envOf(await get('/env.js', host()));
+      expect(env.apiBase).toBe('https://b.example');
+      const res = await host()(
+        new Request('http://client.internal/env.js', { headers: { host: 'alias.example.com' } }),
+      );
+      expect((await envOf(res)).apiBase).toBe('https://b.example');
+    });
+
+    it('drops a listed entry that is no bare origin', async () => {
+      const h = createStaticHost({
+        uiDir: dir,
+        brainOrigin: MAIN,
+        aliasOrigins: ['https://*.example.com', 'https://alias.example.com/path', 'alias'],
+        appearance: async () => null,
+      });
+      const env = await envOf(await on({ host: 'alias.example.com' }, '/env.js', h));
+      expect(env.apiBase).toBe(MAIN);
+    });
   });
 
   it('gives a missing page the 404 page, and a missing asset a bare 404', async () => {
@@ -471,6 +583,55 @@ describe('plainHost', () => {
   it('refuses a wildcard, a semicolon or a comma in the host', () => {
     for (const u of ['https://*', 'https://*.x.com', 'https://a;b.com', 'https://a,b.com']) {
       expect(plainHost(new URL(u)), u).toBe(false);
+    }
+  });
+});
+
+describe('bareOrigin', () => {
+  it('takes a bare http(s) origin, in its normal form', () => {
+    expect(bareOrigin('https://brain.example.com')).toBe('https://brain.example.com');
+    expect(bareOrigin(' https://Brain.Example.com/ ')).toBe('https://brain.example.com');
+    expect(bareOrigin('http://127.0.0.1:3000')).toBe('http://127.0.0.1:3000');
+    expect(bareOrigin('https://brain.example.com:443')).toBe('https://brain.example.com');
+    expect(bareOrigin('http://[::1]:3000')).toBe('http://[::1]:3000');
+  });
+
+  it('refuses anything else', () => {
+    for (const bad of [
+      '',
+      'alias.example.com',
+      'ftp://alias.example.com',
+      'https://alias.example.com/path',
+      'https://alias.example.com?x=1',
+      'https://alias.example.com#x',
+      'https://user:pw@alias.example.com',
+      'https://*.example.com',
+      'https://*',
+      "https://alias.example.com;script-src 'unsafe-eval'",
+      'https://alias.example.com https://b.example.com',
+      'https://a.example.com,https://b.example.com',
+      'javascript:alert(1)',
+    ]) {
+      expect(bareOrigin(bad), bad).toBeNull();
+    }
+  });
+});
+
+describe('requestHost', () => {
+  it('reads the forwarded host first, then the host, lower-cased', () => {
+    expect(requestHost(null, 'Alias.Example.com')).toBe('alias.example.com');
+    expect(requestHost('alias.example.com', 'client-web:3000')).toBe('alias.example.com');
+    expect(requestHost('a.example.com, b.example.com', null)).toBe('a.example.com');
+    expect(requestHost(undefined, 'alias.example.com:8443')).toBe('alias.example.com:8443');
+    expect(requestHost('', '[::1]:3000')).toBe('[::1]:3000');
+  });
+
+  it('gives nothing for no host, or one that is no plain host', () => {
+    expect(requestHost(null, null)).toBe('');
+    expect(requestHost(undefined, undefined)).toBe('');
+    for (const bad of ['a b', 'a.example.com/x', 'a;b', '*', 'a@b', '"a"', "a'b", 'a\\b']) {
+      expect(requestHost(bad, null), bad).toBe('');
+      expect(requestHost(null, bad), bad).toBe('');
     }
   });
 });

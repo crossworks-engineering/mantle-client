@@ -35,6 +35,20 @@ stack's `.env`. The container runs no Next server: it serves the owner UI as
 static files from one small host (`client/host`) on Bun, which fills in the
 brain's origin and appearance (`docs/static-ui-host.md`).
 
+A box that answers on more than one site name lists the other names in
+`MANTLE_SERVER_ORIGIN_ALIASES`, a comma list of bare origins:
+
+```
+MANTLE_SERVER_ORIGIN=https://brain.example.com
+MANTLE_SERVER_ORIGIN_ALIASES=https://alias.example.com
+```
+
+A page opened on a listed name then talks to the brain on that same name, so
+sign-in works there. A second name is a second door: the links the brain
+builds itself (in emails and messages, the MCP connector address, the company
+sign-in return address, calls) keep the main name. The rule and its limits
+are in `docs/static-ui-host.md`, "More than one name".
+
 ```sh
 # from the mantle stack directory, next to the server's .env
 docker compose -f docker-compose.client.yml up -d

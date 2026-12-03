@@ -38,6 +38,11 @@ services:
       # The server stack's public origin — the ONLY config this app needs.
       # Empty ⇒ same-origin (a reverse proxy serving both apps on one host).
       MANTLE_SERVER_ORIGIN: ${MANTLE_SERVER_ORIGIN:-}
+      # Optional: the box's other site names, a comma list of bare origins
+      # (https://alias.example.com). A page opened on one of them gets that
+      # origin, so sign-in works there too. Links the brain itself builds
+      # keep the main name (docs/static-ui-host.md, "More than one name").
+      MANTLE_SERVER_ORIGIN_ALIASES: ${MANTLE_SERVER_ORIGIN_ALIASES:-}
       # Mirrors the server's live-turn-streaming gate for the UI feature flag.
       MANTLE_TURN_STREAMING: ${MANTLE_TURN_STREAMING:-}
       NODE_ENV: production
