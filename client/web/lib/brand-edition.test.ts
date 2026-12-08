@@ -20,6 +20,7 @@ describe('FALLBACK_NAME from the edition slot', () => {
         },
         navGroups: [],
         navItems: [],
+        openPaths: [],
       },
     }));
     const { FALLBACK_NAME, brandTitle } = await import('./brand');

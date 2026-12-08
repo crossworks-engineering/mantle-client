@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { isEditionPath } from '@mantle/web-ui/edition-added';
 import {
   APP_SHELL_ROUTES,
   cutText,
@@ -92,11 +93,14 @@ describe('safeAgentRoute', () => {
 });
 
 describe('the app shell routes', () => {
-  it('are the folders of client/web/app/(app)', () => {
+  it("are the folders of client/web/app/(app), an edition's own left out", () => {
+    // An edition's screens are its own (docs/editions.md, "Base tests count
+    // base"): the agent does not open them in this version.
     const dir = new URL('../../app/(app)/', import.meta.url);
     const folders = readdirSync(dir, { withFileTypes: true })
       .filter((d) => d.isDirectory() && !d.name.startsWith('(') && !d.name.startsWith('_'))
       .map((d) => d.name)
+      .filter((name) => !isEditionPath(`/${name}`))
       .sort();
     expect([...APP_SHELL_ROUTES].sort()).toEqual(folders);
   });

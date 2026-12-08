@@ -2,7 +2,7 @@
  * The pure rules of the workspaces screens (W5a): areas, who may change
  * what, the words, the lists and the switcher's choice.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@mantle/web-ui/api-fetch';
 import {
   ALL_WORKSPACES,
@@ -960,5 +960,28 @@ describe('the System workspace', () => {
     expect(systemWorkspaceId([{ id: 'y', isSystem: true }], listed)).toBe('y');
     expect(systemWorkspaceId(shell, undefined)).toBeNull();
     expect(systemWorkspaceId(undefined, null)).toBeNull();
+  });
+});
+
+describe("an edition's open paths (the edition slot's openPaths)", () => {
+  afterEach(() => {
+    vi.doUnmock('@mantle/web-ui/edition');
+    vi.resetModules();
+  });
+
+  it('open a screen to every login, after the base rows', async () => {
+    vi.resetModules();
+    const { EDITION } = await import('@mantle/web-ui/edition');
+    vi.doMock('@mantle/web-ui/edition', () => ({
+      EDITION: { ...EDITION, openPaths: ['/sample-edition-board', '/models'] },
+    }));
+    const w = await import('./workspaces');
+    expect(w.areaForPath('/sample-edition-board')).toBeNull();
+    expect(w.areaForPath('/sample-edition-board/item')).toBeNull();
+    expect(w.mayOpenPath([], '/sample-edition-board')).toBe(true);
+    // A base row wins: an edition never opens a base settings screen.
+    expect(w.areaForPath('/models')).toBe('settings');
+    // A prefix is a whole segment.
+    expect(w.areaForPath('/sample-edition-boardx')).toBe('settings');
   });
 });

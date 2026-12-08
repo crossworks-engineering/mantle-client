@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { Bot } from 'lucide-react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EDITION } from './edition';
+import { EDITION_PATHS } from './edition-added';
 
 /**
- * The edition slot (docs/editions.md). Base ships MantleOS's own values; a
- * public sample edition here proves the two menu hooks (groups and items)
- * read the slot. The name hook is proven in client/web/lib/brand-edition.test.ts.
+ * The edition slot (docs/editions.md). Base ships MantleOS's own values; an
+ * edition build replaces them, so the slot is held to its shape. A public
+ * sample edition here proves the two menu hooks (groups and items) read the
+ * slot. The name hook is proven in client/web/lib/brand-edition.test.ts, the
+ * open paths in client/web/lib/workspaces.test.ts.
  */
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -22,6 +25,7 @@ const BASE = {
   },
   navGroups: [],
   navItems: [],
+  openPaths: [],
 };
 
 describe('the edition slot', () => {
@@ -30,8 +34,13 @@ describe('the edition slot', () => {
     vi.resetModules();
   });
 
-  it('is MantleOS in base', () => {
-    expect(EDITION).toEqual(BASE);
+  it('holds its shape (MantleOS in base)', () => {
+    expect(typeof EDITION.productName).toBe('string');
+    for (const mark of Object.values(EDITION.marks)) expect(mark).toMatch(/^\//);
+    expect(Object.keys(EDITION.marks).sort()).toEqual(Object.keys(BASE.marks).sort());
+    expect(Array.isArray(EDITION.navGroups)).toBe(true);
+    expect(Array.isArray(EDITION.navItems)).toBe(true);
+    for (const p of EDITION_PATHS) expect(p).toMatch(/^\/[a-z0-9-]/);
   });
 
   it('names stubs that exist', () => {
@@ -96,12 +105,13 @@ describe('the edition slot', () => {
     expect(chats.map((i) => i.name)).toEqual(['Chats']);
     const signIn = ALL_NAV_ITEMS.filter((i) => i.href === '/admin/company-sign-in');
     expect(signIn.map((i) => i.name)).toEqual(['Company sign-in']);
-    // The base menu is the same but for the one item.
+    // The base menu is the same but for the one item (an edition build's
+    // own items left out: the sample replaced them).
     vi.doUnmock('./edition');
     vi.resetModules();
     const base = await import('./layout/nav-items');
     expect(ALL_NAV_ITEMS.filter((i) => i !== sample).map((i) => i.href)).toEqual(
-      base.ALL_NAV_ITEMS.map((i) => i.href),
+      base.ALL_NAV_ITEMS.map((i) => i.href).filter((h) => !EDITION_PATHS.has(h)),
     );
   });
 });

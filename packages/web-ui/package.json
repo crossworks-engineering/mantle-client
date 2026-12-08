@@ -33,6 +33,7 @@
     "./docs-labels": "./src/docs-labels.ts",
     "./drift-backdrop": "./src/drift-backdrop.tsx",
     "./edition": "./src/edition.ts",
+    "./edition-added": "./src/edition-added.ts",
     "./font-dialog": "./src/font-dialog.tsx",
     "./font-provider": "./src/font-provider.tsx",
     "./generated-avatar": "./src/generated-avatar.tsx",

@@ -9,6 +9,7 @@
  * 69a2ccd15). Replace the copy by hand when the brain's file changes.
  */
 import { ApiError } from '@mantle/web-ui/api-fetch';
+import { EDITION_OPEN_PATHS } from '@mantle/web-ui/edition-added';
 import { formatDate } from '@mantle/web-ui/lib/format-datetime';
 
 import type {
@@ -174,11 +175,16 @@ function underPrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-/** The area a path needs (PATH_AREAS), or null when every login may open it. */
+/** The area a path needs (PATH_AREAS), or null when every login may open it.
+ *  An edition's open paths (the edition slot's openPaths) are open, after
+ *  the base rows: a path a base row holds keeps its area. */
 export function areaForPath(pathname: string): Area | null {
   const path = pathname.split(/[?#]/)[0] || '/';
   for (const [prefix, area] of PATH_AREAS) {
     if (underPrefix(path, prefix)) return area;
+  }
+  for (const prefix of EDITION_OPEN_PATHS) {
+    if (underPrefix(path, prefix)) return null;
   }
   return 'settings';
 }

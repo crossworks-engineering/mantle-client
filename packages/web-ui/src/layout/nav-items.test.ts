@@ -14,16 +14,19 @@ import {
   withoutRetired,
   type NavGroup,
 } from './nav-items';
+import { EDITION_PATHS } from '../edition-added';
 
 /** A retired screen (the team portal, Team admin, the Sync M4 linked-account
  *  screens) must not be a sidebar row, a palette entry or a usage-ranking
  *  target while the shared list still names it. */
 const icon = Bot as LucideIcon;
 const hrefs = (groups: NavGroup[]) => groups.flatMap((g) => g.items).map((i) => i.href);
-/** The hrefs this client adds itself (ADDED_NAV_ITEMS). */
+/** The hrefs this client adds itself (ADDED_NAV_ITEMS), and an edition
+ *  build's own (docs/editions.md, "Base tests count base"). */
 const ADDED = new Set([
   ...ADDED_NAV_ITEMS.map((a) => a.item.href),
   ...ADDED_NAV_GROUPS.flatMap((a) => a.group.items.map((i) => i.href)),
+  ...EDITION_PATHS,
 ]);
 /** Only the Services entry, for the placement tests below. */
 const SERVICES_ONLY = ADDED_NAV_ITEMS.filter((a) => a.item.href === '/settings/services');

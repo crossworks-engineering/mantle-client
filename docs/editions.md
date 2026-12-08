@@ -11,7 +11,7 @@ An edition may replace one base file in this repo:
 list of such stubs is `scripts/edition-stubs.txt`. Every other file an
 edition brings must be new to the tree.
 
-The stub holds four things, and four hooks read them:
+The stub holds five things, and five hooks read them:
 
 - **Product name.** `FALLBACK_NAME` in `client/web/lib/brand.ts`: the name
   shown where a box has no site name of its own. MantleOS in base.
@@ -38,10 +38,22 @@ no gate of its own. Its screens fall under the settings area by default. An
 href no row of `PATH_AREAS` (`client/web/lib/workspaces.ts`) covers counts as
 settings. So only logins with the settings area see it: a group under the
 Settings tab, an item in the group it joins (an item in Workspace shows
-under the Work tab, to those logins only). The slot has no hook that adds
-an open row for an edition screen. A group that needs its own gate (as the
-Control Center group has, in `lib/fleet.ts` and `lib/nav-scope.ts`) brings
-that gate with its own files.
+under the Work tab, to those logins only).
+
+- **Open paths.** The stub's `openPaths` names the edition screens every
+  login may open (for example `['/bulletin']`). `areaForPath` reads them
+  after the base rows and before its settings fallback, so a path a base
+  row holds keeps that row's area. None in base. A stub written before the
+  field has none (`EDITION_OPEN_PATHS` in `edition-added.ts` reads it).
+
+A group that needs its own gate (as the Control Center group has, in
+`lib/fleet.ts` and `lib/nav-scope.ts`) brings that gate with its own files.
+
+**Base tests count base.** A base test that pins the menu or the app's
+screens leaves the edition's own paths out (`EDITION_PATHS` and
+`isEditionPath` in `packages/web-ui/src/edition-added.ts`: its menu hrefs
+and open paths), so a merged tree passes it. The stub's test checks its
+shape, not base's values. The edition brings its own tests.
 
 **What the slot does not change.** The browser tab icons
 (`client/web/app/favicon.ico`, `icon.svg`, `apple-icon.png`) stay MantleOS.
@@ -66,7 +78,8 @@ The check works by path. So an edition must not add a file that shadows a base
 module under another extension, for example a `.js` beside a base `.ts` of the
 same name. The edition author is trusted: this is a rule for them, not a guard.
 
-`packages/web-ui/src/edition.test.ts` keeps the base values, checks that each
-listed stub exists, and proves the two menu hooks (groups and items) with a
-public sample edition.
+`packages/web-ui/src/edition.test.ts` holds the stub to its shape, checks
+that each listed stub exists, and proves the two menu hooks (groups and
+items) with a public sample edition. `client/web/lib/workspaces.test.ts`
+proves the open paths.
 `client/web/lib/brand-edition.test.ts` does the same for the product name.
