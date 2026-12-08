@@ -183,9 +183,9 @@ describe("the settings pack's product name", () => {
 
 describe("the settings pack's logo version", () => {
   it("tells the pack's logo (p + 8 hex) from an upload (8 hex)", () => {
-    expect(isPackLogoVersion('p0badc0d')).toBe(true);
+    expect(isPackLogoVersion('p0badc0de')).toBe(true);
     expect(isPackLogoVersion('0badc0de')).toBe(false);
     expect(isPackLogoVersion(null)).toBe(false);
-    expect(isPackLogoVersion('p0badc0dex')).toBe(false);
+    expect(isPackLogoVersion('p0badc0de1')).toBe(false);
   });
 });
