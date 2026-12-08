@@ -38,6 +38,11 @@ export type BrandFields = {
   logoVersion: string | null;
   /** The dark upload. Either variant may exist alone — a supported state. */
   logoDarkVersion: string | null;
+  /** The box's settings pack product name (mantle docs/editions.md, "The
+   *  settings pack"): the name where the box has none of its own, before
+   *  the edition's. The pack's logos need nothing here: the brain serves
+   *  them as `logoVersion` / `logoDarkVersion` when the box has no upload. */
+  productName: string | null;
 };
 
 /** Trimmed non-empty string, or null. Anything else (number, object, '') is
@@ -59,6 +64,7 @@ export function readBrandFields(a: BrainAppearance | null | undefined): BrandFie
     peerName: str(raw.peerName),
     logoVersion: str(raw.logoVersion),
     logoDarkVersion: str(raw.logoDarkVersion),
+    productName: str(raw.productName)?.slice(0, SITE_NAME_MAX) ?? null,
   };
 }
 
@@ -93,10 +99,10 @@ export type LoginBrand = {
 };
 
 export function resolveLoginBrand(fields: BrandFields): LoginBrand {
-  const { siteName, peerName, logoVersion, logoDarkVersion } = fields;
+  const { siteName, peerName, logoVersion, logoDarkVersion, productName } = fields;
   return {
     kind: logoVersion || logoDarkVersion ? 'logo' : siteName ? 'name' : 'product',
-    name: siteName ?? FALLBACK_NAME,
+    name: siteName ?? productName ?? FALLBACK_NAME,
     named: Boolean(siteName),
     logoVersion,
     logoDarkVersion,
@@ -126,5 +132,5 @@ export function resolveLoginBrand(fields: BrandFields): LoginBrand {
  * must not end up with a blank tab.
  */
 export function brandTitle(fields: BrandFields): string {
-  return fields.siteName ?? fields.peerName ?? FALLBACK_NAME;
+  return fields.siteName ?? fields.peerName ?? fields.productName ?? FALLBACK_NAME;
 }

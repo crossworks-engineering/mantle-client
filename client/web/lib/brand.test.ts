@@ -25,6 +25,7 @@ const NONE: BrandFields = {
   peerName: null,
   logoVersion: null,
   logoDarkVersion: null,
+  productName: null,
 };
 
 describe('readBrandFields', () => {
@@ -43,6 +44,7 @@ describe('readBrandFields', () => {
       peerName: 'westmill',
       logoVersion: 'a1b2c3d4',
       logoDarkVersion: 'e5f6a7b8',
+      productName: null,
     });
   });
 
@@ -156,5 +158,24 @@ describe('the mark and the tab disagree on purpose', () => {
     expect(brand.kind).toBe('product');
     expect(brand.name).toBe(FALLBACK_NAME);
     expect(brand.peerName).toBe('westmill');
+  });
+});
+
+describe("the settings pack's product name", () => {
+  it('is read off the payload', () => {
+    expect(readBrandFields({ productName: '  Sample OS ' } as never).productName).toBe('Sample OS');
+  });
+
+  it("stands where the box has no name of its own, before the edition's", () => {
+    const fields = { ...NONE, productName: 'Sample OS' };
+    expect(resolveLoginBrand(fields)).toMatchObject({ kind: 'product', name: 'Sample OS' });
+    expect(brandTitle(fields)).toBe('Sample OS');
+  });
+
+  it("never wins over the box's site name or peer name", () => {
+    const fields = { ...NONE, productName: 'Sample OS' };
+    expect(resolveLoginBrand({ ...fields, siteName: 'Northwind' }).name).toBe('Northwind');
+    expect(brandTitle({ ...fields, siteName: 'Northwind' })).toBe('Northwind');
+    expect(brandTitle({ ...fields, peerName: 'westmill' })).toBe('westmill');
   });
 });

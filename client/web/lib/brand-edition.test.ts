@@ -25,7 +25,13 @@ describe('FALLBACK_NAME from the edition slot', () => {
     const { FALLBACK_NAME, brandTitle } = await import('./brand');
     expect(FALLBACK_NAME).toBe('Sample Edition');
     expect(
-      brandTitle({ siteName: null, peerName: null, logoVersion: null, logoDarkVersion: null }),
+      brandTitle({
+        siteName: null,
+        peerName: null,
+        logoVersion: null,
+        logoDarkVersion: null,
+        productName: null,
+      }),
     ).toBe('Sample Edition');
   });
 });
