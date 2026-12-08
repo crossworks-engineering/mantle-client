@@ -45,6 +45,13 @@ export type BrandFields = {
   productName: string | null;
 };
 
+/** The logo version is the settings pack's, not an upload: the brain gives a
+ *  pack logo the version `p` + 8 hex (an upload's is 8 hex alone). The
+ *  appearance screen shows it as the pack's, with no Remove. */
+export function isPackLogoVersion(version: string | null | undefined): boolean {
+  return typeof version === 'string' && /^p[0-9a-f]{8}$/.test(version);
+}
+
 /** Trimmed non-empty string, or null. Anything else (number, object, '') is
  *  treated as absent rather than coerced — a half-typed payload must not put
  *  `[object Object]` on the login screen. */

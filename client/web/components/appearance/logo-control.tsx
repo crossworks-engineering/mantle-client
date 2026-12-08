@@ -8,6 +8,7 @@ import type { Shell } from '@mantle/client-types';
 import { serverUrl } from '@mantle/web-ui/runtime-env';
 import { Button } from '@mantle/web-ui/ui/button';
 import { useToast } from '@mantle/web-ui/ui/toast';
+import { isPackLogoVersion } from '@/lib/brand';
 
 /**
  * Brand logo upload (Settings → Appearance), one strip per THEME VARIANT.
@@ -50,6 +51,9 @@ export function LogoControl() {
   const wordmark = shell.data?.siteName || 'mantle';
   const base = shell.data?.logoVersion ?? null;
   const dark = shell.data?.logoDarkVersion ?? null;
+  // The box's settings pack gives these logos when the box has no upload of
+  // its own: shown as the pack's, replaced by an upload, never removed here.
+  const packHint = 'from the settings pack: upload to replace it';
 
   return (
     <div className="space-y-4">
@@ -59,7 +63,13 @@ export function LogoControl() {
         version={base}
         // No dark logo ⇒ the base serves dark mode too; say so where the
         // user is looking instead of making them discover the fallback.
-        hint={base && !dark ? 'also used in dark mode until a dark logo is set' : null}
+        hint={
+          isPackLogoVersion(base)
+            ? packHint
+            : base && !dark
+              ? 'also used in dark mode until a dark logo is set'
+              : null
+        }
         wordmark={wordmark}
       />
       <VariantControl
@@ -67,7 +77,13 @@ export function LogoControl() {
         label="Dark mode"
         version={dark}
         fallbackVersion={base}
-        hint={!dark && base ? 'showing the light logo — upload to override' : null}
+        hint={
+          isPackLogoVersion(dark)
+            ? packHint
+            : !dark && base
+              ? 'showing the light logo — upload to override'
+              : null
+        }
         wordmark={wordmark}
       />
       <p className="text-xs text-muted-foreground">
@@ -201,9 +217,9 @@ function VariantControl({
           onClick={() => inputRef.current?.click()}
         >
           {busy === 'upload' ? <Loader2 className="animate-spin" /> : <ImageUp />}
-          {version ? 'Replace' : 'Upload'}
+          {version && !isPackLogoVersion(version) ? 'Replace' : 'Upload'}
         </Button>
-        {version && (
+        {version && !isPackLogoVersion(version) && (
           <Button
             variant="ghost"
             size="sm"

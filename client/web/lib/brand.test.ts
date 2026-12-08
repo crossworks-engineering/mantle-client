@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isPackLogoVersion,
   brandTitle,
   FALLBACK_NAME,
   readBrandFields,
@@ -177,5 +178,14 @@ describe("the settings pack's product name", () => {
     expect(resolveLoginBrand({ ...fields, siteName: 'Northwind' }).name).toBe('Northwind');
     expect(brandTitle({ ...fields, siteName: 'Northwind' })).toBe('Northwind');
     expect(brandTitle({ ...fields, peerName: 'westmill' })).toBe('westmill');
+  });
+});
+
+describe("the settings pack's logo version", () => {
+  it("tells the pack's logo (p + 8 hex) from an upload (8 hex)", () => {
+    expect(isPackLogoVersion('p0badc0d')).toBe(true);
+    expect(isPackLogoVersion('0badc0de')).toBe(false);
+    expect(isPackLogoVersion(null)).toBe(false);
+    expect(isPackLogoVersion('p0badc0dex')).toBe(false);
   });
 });
