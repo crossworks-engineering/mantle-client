@@ -144,7 +144,10 @@ export function MarkdownEditor({
         </ToggleGroup>
       </div>
 
-      {/* Body */}
+      {/* Body. The panes take their height by flex stretch, not h-full:
+          h-full turns stretch off, and when the body's height comes from
+          flex-1 + min-h (no fixed height) the 100% cannot resolve, so the
+          textarea fell back to its content height (three rows). */}
       <div className={cn('flex overflow-hidden rounded-md border border-input', height)}>
         {showEditor && (
           <Textarea
@@ -155,7 +158,7 @@ export function MarkdownEditor({
             placeholder={placeholder}
             spellCheck
             className={cn(
-              'h-full min-h-0 resize-none rounded-none border-0 bg-transparent p-3 font-mono text-sm focus-visible:ring-inset focus-visible:ring-offset-0',
+              'min-h-0 resize-none rounded-none border-0 bg-transparent p-3 font-mono text-sm focus-visible:ring-inset focus-visible:ring-offset-0',
               mode === 'split' ? 'w-1/2 border-r border-border' : 'flex-1',
             )}
           />
@@ -163,7 +166,7 @@ export function MarkdownEditor({
         {showPreview && (
           <article
             className={cn(
-              'prose prose-sm dark:prose-invert h-full max-w-none overflow-y-auto scrollbar-thin p-4',
+              'prose prose-sm dark:prose-invert max-w-none overflow-y-auto scrollbar-thin p-4',
               mode === 'split' ? 'w-1/2' : 'flex-1',
             )}
           >
