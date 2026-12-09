@@ -5,7 +5,7 @@
  * the shared notes' agent-ui-phase3-contract.md; plan page 596dbe4d.
  *
  *  - A turn names this window (`windowId`, fresh on every page load) only
- *    when the login turned on "Let agents use this window"
+ *    when the login turned on "Agent control"
  *    (`/api/profile/agent-ui`, off by default).
  *  - The first call in a page's life asks the user (a host prompt). Until
  *    they allow it, every call is answered `needs_consent` at once, so the

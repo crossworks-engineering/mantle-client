@@ -298,7 +298,7 @@ export type MockWorkspaceApi = {
   /** A page's stored document by page id (GET /api/pages/:id `doc`). A
    *  page with none answers no `doc`, as before. */
   pageDocs: Record<string, unknown>;
-  /** Each login's "Let agents use this window" (GET/PUT /api/profile/agent-ui). */
+  /** Each login's "Agent control" (GET/PUT /api/profile/agent-ui). */
   agentUi: Partial<Record<Role, boolean>>;
   /** The answers windows sent to in-app agent calls
    *  (POST /api/assistant/turn/:turnId/ui/:callId). */
@@ -1308,7 +1308,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
         });
         return json(res, 200, { ok: true });
       }
-      // "Let agents use this window" (agent UI phase 3): the login's own.
+      // "Agent control" (agent UI phase 3): the login's own.
       if (path === '/api/profile/agent-ui') {
         if (method === 'GET') return json(res, 200, { enabled: state.agentUi[role] === true });
         if (method === 'PUT') {

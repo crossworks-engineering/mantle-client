@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
+  Bot,
   Building2,
   ChevronsUpDown,
   Dices,
@@ -38,7 +39,6 @@ import { cn } from '@mantle/web-ui/lib/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuPortal,
@@ -483,7 +483,13 @@ export function ProfileMenu({
   );
 }
 
-/** "Let agents use this window": the login's own opt-in, off by default. */
+/**
+ * "Agent control": the login's own opt-in, off by default. When on, in-app
+ * agents may click and type in this window. A plain item with the checkbox
+ * role, not DropdownMenuCheckboxItem: that one keeps a blank left gutter for
+ * its tick, so the row had no icon and sat out of line with the rest. The
+ * state shows on the right in words, like the Theme row's value.
+ */
 function AgentUiToggle() {
   const loginId = useViewerLogin()?.loginId;
   const [on, setOn] = useState(agentUiEnabled());
@@ -491,17 +497,24 @@ function AgentUiToggle() {
     void loadAgentUiSetting().then(setOn);
   }, []);
   return (
-    <DropdownMenuCheckboxItem
-      checked={on}
+    <DropdownMenuItem
+      role="menuitemcheckbox"
+      aria-checked={on}
+      aria-label="Agent control"
+      title="Let your agents click and type in this window"
       disabled={!loginId}
-      onSelect={(e) => e.preventDefault()}
-      onCheckedChange={(next) => {
+      onSelect={(e) => {
+        e.preventDefault();
         if (!loginId) return;
-        void setAgentUiSetting(next === true, loginId).then(setOn, () => undefined);
+        void setAgentUiSetting(!on, loginId).then(setOn, () => undefined);
       }}
       className="cursor-pointer"
     >
-      Let agents use this window
-    </DropdownMenuCheckboxItem>
+      <Bot className="size-4" />
+      <span className="flex-1">Agent control</span>
+      <span className={cn('ml-2 text-xs', on ? 'text-foreground' : 'text-muted-foreground')}>
+        {on ? 'On' : 'Off'}
+      </span>
+    </DropdownMenuItem>
   );
 }

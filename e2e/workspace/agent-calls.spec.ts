@@ -103,7 +103,7 @@ test('the profile menu turns it on for the login', async ({ page }) => {
     .getByRole('button', { name: /Ada Admin/ })
     .first()
     .click();
-  await page.getByRole('menuitemcheckbox', { name: 'Let agents use this window' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Agent control' }).click();
   await expect.poll(() => api.agentUi.admin).toBe(true);
 });
 
@@ -198,7 +198,7 @@ test('a member turns it on, and its own window answers its agent', async ({ page
     .getByRole('button', { name: /Mo Member/ })
     .first()
     .click();
-  await page.getByRole('menuitemcheckbox', { name: 'Let agents use this window' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Agent control' }).click();
   await expect.poll(() => api.agentUi.member).toBe(true);
   await page.keyboard.press('Escape');
 
