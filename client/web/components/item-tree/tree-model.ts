@@ -169,6 +169,8 @@ export type TreeRow =
       text: string;
       /** A failed list: a Retry beside the words. */
       retry?: () => void;
+      /** A link-style button beside the words (search found no name: search inside). */
+      action?: { label: string; run: () => void };
     }
   | {
       type: 'status';

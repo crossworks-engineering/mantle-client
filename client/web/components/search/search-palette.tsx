@@ -27,6 +27,7 @@ import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces
 import { nodeTypeIcon } from '@/components/search/node-type-icons';
 import { useWorkspaceJump, WorkspaceHitTag } from '@/components/workspaces/workspace-hit-tag';
 import { guardedNavigate } from '@/lib/nav-guard';
+import { takeSearchQuery } from '@/components/search/open-search';
 import {
   displayTitle,
   filterNavItems,
@@ -77,6 +78,13 @@ export function SearchPalette({
   const [settled, setSettled] = useState(false);
   const seqRef = useRef(0);
   const { current, target, switchTo } = useWorkspaceJump();
+
+  // A list's "Search inside" button opens the palette with its words typed in.
+  useEffect(() => {
+    if (!open) return;
+    const q = takeSearchQuery();
+    if (q) setQuery(q);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

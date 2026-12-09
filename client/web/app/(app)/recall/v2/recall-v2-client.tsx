@@ -355,7 +355,7 @@ function RecallV2View({
           selectedItemId={selectedId}
           query={treeQuery}
           onQueryChange={setTreeQuery}
-          searchPlaceholder="Search maps and folders…"
+          searchPlaceholder="Find maps and folders by name…"
           actions={newMapButton}
           newItemInFolder={{ label: 'map', icon: MapIcon, onCreate: (f) => startCreate(f) }}
           onOpenItem={(item) => openMap(item.id)}

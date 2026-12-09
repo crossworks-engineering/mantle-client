@@ -385,7 +385,7 @@ export function EventsClient() {
               selectedItemId={sel?.mode === 'view' ? sel.id : null}
               query={treeQuery}
               onQueryChange={setTreeQuery}
-              searchPlaceholder="Search events and folders…"
+              searchPlaceholder="Find events and folders by name…"
               newItemInFolder={{
                 label: 'event',
                 onCreate: (f) => setSel({ mode: 'create', in: f }),

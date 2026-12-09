@@ -289,7 +289,7 @@ export function TablesShell() {
               selectedItemId={pendingId ?? selectedId}
               query={treeQuery}
               onQueryChange={setTreeQuery}
-              searchPlaceholder="Search tables and folders…"
+              searchPlaceholder="Find tables and folders by name…"
               newItemInFolder={{
                 label: 'table',
                 icon: Table2,

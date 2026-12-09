@@ -575,6 +575,11 @@ export function FolderTreeRow({
               Retry
             </Button>
           )}
+          {row.action && (
+            <Button variant="link" size="2xs" className="h-auto p-0" onClick={row.action.run}>
+              {row.action.label}
+            </Button>
+          )}
         </p>
       );
     case 'divider':

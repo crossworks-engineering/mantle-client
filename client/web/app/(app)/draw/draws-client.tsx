@@ -190,7 +190,7 @@ export function DrawsClient() {
               selectedItemId={selectedId}
               query={treeQuery}
               onQueryChange={setTreeQuery}
-              searchPlaceholder="Search drawings and folders…"
+              searchPlaceholder="Find drawings and folders by name…"
               newItemInFolder={{ label: 'drawing', onCreate: (f) => openCreate(f) }}
               actions={<NewButton onClick={() => openCreate()} busy={creating} />}
               onOpenItem={(item) => {

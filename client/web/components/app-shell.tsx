@@ -79,6 +79,7 @@ import { ShellGate } from '@/components/layout/shell-screens';
 import { clearOldRescues, loginKeyFor } from '@/lib/login-key';
 import { noteRoute } from '@/lib/last-opened';
 import { LastOpenedLoginProvider } from '@/components/last-opened/last-opened';
+import { OPEN_SEARCH_EVENT } from '@/components/search/open-search';
 
 // The search palette is for an Admin user who presses ⌘K or the magnifier.
 // Its code loads at the first open, not with the first load of each screen.
@@ -588,6 +589,14 @@ function ShellFrame({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
+  }, [adminSeat, setSearchOpen]);
+
+  // A list's "Search inside" button (components/search/open-search.ts).
+  useEffect(() => {
+    if (!adminSeat) return; // no palette: brain search is an Admin user's
+    const onOpen = () => setSearchOpen(true);
+    window.addEventListener(OPEN_SEARCH_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SEARCH_EVENT, onOpen);
   }, [adminSeat, setSearchOpen]);
 
   // Who the profile row names. Undefined until /api/shell lands, at which point

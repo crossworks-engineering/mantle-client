@@ -219,7 +219,7 @@ export function AppsClient() {
                   selectedItemId={selectedId}
                   query={treeQuery}
                   onQueryChange={setTreeQuery}
-                  searchPlaceholder="Search apps and folders…"
+                  searchPlaceholder="Find apps and folders by name…"
                   actions={newButton}
                   newItemInFolder={{ label: 'app', icon: AppWindow, onCreate: openCreate }}
                   onOpenItem={(item) => {

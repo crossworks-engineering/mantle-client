@@ -108,7 +108,7 @@ export function PresentClient() {
               selectedItemId={selectedId}
               query={treeQuery}
               onQueryChange={setTreeQuery}
-              searchPlaceholder="Search canvases and folders…"
+              searchPlaceholder="Find canvases and folders by name…"
               onOpenItem={(item) => {
                 setOpenedRow(item);
                 select(item.id);
