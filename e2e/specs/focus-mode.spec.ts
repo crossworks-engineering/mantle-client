@@ -58,7 +58,7 @@ const openFixture: NonNullable<Screen['reveal']> = (page, title) =>
 const SCREENS: Screen[] = [
   {
     path: '/notes',
-    search: 'Search notes and folders…',
+    search: 'Find notes and folders by name…',
     fixture: creates('notes'),
     // Notes puts the toggle in the EDITOR header rather than the preview's, so
     // the mode only exists once something is being written.
@@ -69,13 +69,13 @@ const SCREENS: Screen[] = [
   },
   {
     path: '/draw',
-    search: 'Search drawings and folders…',
+    search: 'Find drawings and folders by name…',
     fixture: creates('draws'),
     reveal: openFixture,
   },
   {
     path: '/pages',
-    search: 'Search pages and folders…',
+    search: 'Find pages and folders by name…',
     fixture: creates('pages'),
     reveal: openFixture,
   },

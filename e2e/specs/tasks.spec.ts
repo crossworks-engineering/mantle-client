@@ -224,7 +224,7 @@ test.describe('tasks', () => {
       // Typed until the answer shows: a fill a beat before hydration is reset.
       await expect(async () => {
         await list.getByRole('textbox', { name: 'Search tasks' }).fill(marker);
-        await expect(list.getByText(/^Nothing matches/)).toBeVisible({ timeout: 2_000 });
+        await expect(list.getByText(/^No name matches/)).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 20_000 });
       await list.getByRole('button', { name: 'Archived', exact: true }).click();
       await expect(ownerPage).toHaveURL(/status=archived/);

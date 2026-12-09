@@ -16,7 +16,7 @@ test.describe('list views', () => {
   }) => {
     await ownerPage.goto('/events');
     const list = ownerPage.locator('[data-testid="list"]');
-    await expect(list.getByPlaceholder('Search events and folders…')).toBeVisible();
+    await expect(list.getByPlaceholder('Find events and folders by name…')).toBeVisible();
     await expect(list.getByRole('combobox', { name: 'Filter events' })).toHaveCount(0);
 
     await list.getByRole('radio', { name: 'List view' }).click();
@@ -25,7 +25,7 @@ test.describe('list views', () => {
     await expect(list.getByRole('combobox', { name: 'Filter events' })).toBeVisible();
 
     await list.getByRole('radio', { name: 'Folder view' }).click();
-    await expect(list.getByPlaceholder('Search events and folders…')).toBeVisible();
+    await expect(list.getByPlaceholder('Find events and folders by name…')).toBeVisible();
   });
 
   test('formulas: List shows the search and the standard filter', async ({ ownerPage }) => {
