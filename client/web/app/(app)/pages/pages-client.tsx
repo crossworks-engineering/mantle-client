@@ -245,7 +245,7 @@ export function PagesClient() {
               selectedItemId={selected?.id ?? null}
               query={treeQuery}
               onQueryChange={setTreeQuery}
-              searchPlaceholder="Search pages and folders…"
+              searchPlaceholder="Find pages and folders by name…"
               // The root row: New back at the top level.
               rootLabel="All pages"
               actions={

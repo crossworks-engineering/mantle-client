@@ -620,7 +620,7 @@ export function TasksClient() {
                 selectedItemId={sel?.mode === 'view' ? sel.id : null}
                 query={treeQuery}
                 onQueryChange={setTreeQuery}
-                searchPlaceholder="Search tasks and folders…"
+                searchPlaceholder="Find tasks and folders by name…"
                 newItemInFolder={{
                   label: 'task',
                   onCreate: (f) => setSel({ mode: 'create', in: f }),

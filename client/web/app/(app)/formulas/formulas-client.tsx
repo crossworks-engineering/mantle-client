@@ -351,7 +351,7 @@ export function FormulasClient() {
                 selectedItemId={activeId}
                 query={treeQuery}
                 onQueryChange={setTreeQuery}
-                searchPlaceholder="Search formulas and folders…"
+                searchPlaceholder="Find formulas and folders by name…"
                 actions={newButton}
                 newItemInFolder={{ label: 'formula', onCreate: (f) => startNew(f) }}
                 onOpenItem={(item) => {

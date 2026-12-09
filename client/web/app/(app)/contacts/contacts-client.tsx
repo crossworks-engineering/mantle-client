@@ -180,7 +180,7 @@ export function ContactsClient() {
               selectedItemId={selectedId}
               query={treeQuery}
               onQueryChange={setTreeQuery}
-              searchPlaceholder="Search contacts and folders…"
+              searchPlaceholder="Find contacts and folders by name…"
               actions={newButton}
               newItemInFolder={{ label: 'contact', onCreate: (f) => newContact.create(f) }}
               onOpenItem={(item) => address.open(item.id)}

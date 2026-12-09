@@ -208,7 +208,7 @@ export function NotesClient() {
               selectedItemId={creating ? null : (selected?.id ?? null)}
               query={treeQuery}
               onQueryChange={setTreeQuery}
-              searchPlaceholder="Search notes and folders…"
+              searchPlaceholder="Find notes and folders by name…"
               newItemInFolder={{ label: 'note', onCreate: (f) => startCreate(f) }}
               actions={<NewButton onClick={() => startCreate()} />}
               onOpenItem={(item) => {

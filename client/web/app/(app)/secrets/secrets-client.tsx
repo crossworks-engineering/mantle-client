@@ -178,7 +178,7 @@ export function SecretsClient() {
             selectedItemId={viewId}
             query={treeQuery}
             onQueryChange={setTreeQuery}
-            searchPlaceholder="Search secrets and folders…"
+            searchPlaceholder="Find secrets and folders by name…"
             newItemInFolder={{
               label: 'secret',
               icon: KeyRound,

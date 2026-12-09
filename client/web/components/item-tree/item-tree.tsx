@@ -88,7 +88,9 @@ import { AppLookPicker } from '@/components/app-nav/app-look-picker';
 import { DeleteFolderDialog, FolderNameDialog } from '@/components/app-nav/folder-dialogs';
 import { useRealtime } from '@/components/realtime/use-realtime';
 import { parseFlag, serialiseFlag, usePersistedState } from '@/lib/use-persisted-state';
-import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces';
+import { useShellWorkspaces, useViewerAreas } from '@/components/workspaces/use-shell-workspaces';
+import { holdsAdminSeat } from '@/lib/workspaces';
+import { openSearch } from '@/components/search/open-search';
 import type { TreeKindAdapter } from './kinds/types';
 import { newInsideEntry, type NewItemInFolder } from './new-inside';
 import { nodeTypeIcon } from '@/components/search/node-type-icons';
@@ -369,6 +371,8 @@ export function ItemTree({
   // per login, kept in this browser. Hidden by default: each workspace's icon
   // beside the name, so names keep their width.
   const login = useShellWorkspaces()?.login;
+  // The ⌘K palette is an Admin seat's (the shell's rule); only then offer it.
+  const searchInside = holdsAdminSeat(useViewerAreas());
   const [showShares, setShowShares] = usePersistedState<boolean>(
     sharesPrefKey(login),
     false,
@@ -1130,10 +1134,14 @@ export function ItemTree({
                   type: 'note',
                   key: 'note',
                   text: searching
-                    ? `Nothing matches “${query.trim()}”${filtering ? ' with this filter' : ''}.`
+                    ? `No name matches “${query.trim()}”${filtering ? ' with this filter' : ''}.`
                     : filtering
                       ? `No ${adapter.noun.many} match this filter.`
                       : `No ${adapter.noun.many} yet.`,
+                  // This box matches names only; the palette searches inside.
+                  ...(searching && searchInside
+                    ? { action: { label: 'Search inside (⌘K)', run: () => openSearch(query) } }
+                    : {}),
                 },
               ]
             : [
@@ -1371,7 +1379,7 @@ export function ItemTree({
                 value={query}
                 onChange={(e) => onQueryChange(e.target.value)}
                 onKeyDown={(e) => e.key === 'Escape' && onQueryChange('')}
-                placeholder={searchPlaceholder ?? `Search ${adapter.noun.many} and folders`}
+                placeholder={searchPlaceholder ?? `Find ${adapter.noun.many} and folders by name`}
                 aria-label={`Search ${adapter.noun.many}`}
                 className="h-9 pl-8 pr-8"
               />
