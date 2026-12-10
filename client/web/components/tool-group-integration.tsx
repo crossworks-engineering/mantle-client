@@ -39,6 +39,7 @@ import {
 } from '@mantle/web-ui/ui/select';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { Switch } from '@mantle/web-ui/ui/switch';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { play } from '@/lib/sounds/play';
@@ -159,15 +160,10 @@ export function ToolGroupIntegrationSection({
     patch({ auth: value.auth.map((r) => (r.id === id ? { ...r, ...p } : r)) });
 
   return (
-    <div className="space-y-3 rounded-lg border border-border bg-card/40 p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-medium">Integration</h3>
-          <p className="text-xs text-muted-foreground">
-            Bind this group to one external API. Tools authored into it inherit the base URL and
-            credential — and its stored docs and usage skill travel with the grant.
-          </p>
-        </div>
+    <SectionCard
+      title="Integration"
+      description="Binds this group to one external API."
+      actions={
         <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs">
           <Switch
             checked={value.enabled}
@@ -176,9 +172,9 @@ export function ToolGroupIntegrationSection({
           />
           API integration
         </label>
-      </div>
-
-      {value.enabled && (
+      }
+    >
+      {value.enabled ? (
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <Field data-invalid={!!serviceError || undefined}>
@@ -225,12 +221,10 @@ export function ToolGroupIntegrationSection({
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              From the encrypted vault —{' '}
+              Only a pointer is stored.{' '}
               <Link href="/settings/keys" className="underline underline-offset-2">
-                Settings → Provider keys
-              </Link>{' '}
-              is where keys are added. Only the <code className="font-mono">service/label</code>{' '}
-              pointer is stored here; the key itself is decrypted inside the dispatcher.
+                Add keys
+              </Link>
             </p>
           </div>
 
@@ -238,7 +232,7 @@ export function ToolGroupIntegrationSection({
             <Label>Where the credential goes</Label>
             {value.auth.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                Nothing set — tools authored into this group will inherit no credential.
+                Nothing set: its tools get no credential.
               </p>
             )}
             {value.auth.map((row) => (
@@ -322,9 +316,7 @@ export function ToolGroupIntegrationSection({
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">
-              Merged UNDER each authored tool&apos;s own headers/query — a tool that sets the same
-              key keeps its own value. Write the credential as{' '}
-              <code className="font-mono">{'{{secret:service/label}}'}</code>, never the key itself.
+              Write <code className="font-mono">{'{{secret:service/label}}'}</code>, never the key.
             </p>
           </div>
 
@@ -366,8 +358,7 @@ export function ToolGroupIntegrationSection({
                 </div>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  None stored. Toolsmith writes it when it builds the integration, so a later pass
-                  reads the captured copy instead of re-fetching the vendor&apos;s site.
+                  None stored. Toolsmith saves them when it builds the integration.
                 </p>
               )}
             </div>
@@ -380,8 +371,8 @@ export function ToolGroupIntegrationSection({
                     className="font-mono underline underline-offset-2"
                   >
                     {value.skillSlug}
-                  </Link>{' '}
-                  — every agent granted this group carries it in context, so keep it short.
+                  </Link>
+                  : every agent with this group carries it, so keep it short.
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
@@ -390,18 +381,17 @@ export function ToolGroupIntegrationSection({
               )}
             </div>
           </div>
+          {value.docsNodeId && (
+            <DocsDialog
+              open={docsOpen}
+              onOpenChange={setDocsOpen}
+              nodeId={value.docsNodeId}
+              service={value.service}
+            />
+          )}
         </div>
-      )}
-
-      {value.docsNodeId && (
-        <DocsDialog
-          open={docsOpen}
-          onOpenChange={setDocsOpen}
-          nodeId={value.docsNodeId}
-          service={value.service}
-        />
-      )}
-    </div>
+      ) : null}
+    </SectionCard>
   );
 }
 

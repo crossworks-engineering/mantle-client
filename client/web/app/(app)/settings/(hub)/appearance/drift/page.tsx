@@ -8,16 +8,9 @@ import { DriftLab } from '@/components/appearance/drift-lab';
  */
 export default function DriftLabPage() {
   return (
-    <>
+    <div className="p-4 md:p-6">
       <SetPageTitle title="Drift lab" />
-      <div className="space-y-2 pb-2">
-        <p className="text-xs text-muted-foreground">
-          Every option of the animated background. Every colour comes from the current theme; switch
-          themes or light/dark and the preview follows without rebuilding. Save it and it becomes
-          the memory core&apos;s background on every surface.
-        </p>
-      </div>
       <DriftLab />
-    </>
+    </div>
   );
 }

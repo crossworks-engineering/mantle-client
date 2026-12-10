@@ -134,8 +134,7 @@ export function AddPersonDialog({
         <DialogHeader>
           <DialogTitle>{fixedEmail ? 'Add to a box' : 'Add a person'}</DialogTitle>
           <DialogDescription>
-            The box makes a member invite. The person opens the link and sets their own password.
-            Add workspaces once they have joined.
+            The person opens the invite link and sets their own password.
           </DialogDescription>
         </DialogHeader>
         {done ? (

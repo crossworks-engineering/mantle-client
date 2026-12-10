@@ -22,6 +22,9 @@ export interface SectionCardProps extends Omit<React.HTMLAttributes<HTMLElement>
   labelledBy?: string;
   /** Classes for the body under the header row. */
   bodyClassName?: string;
+  /** The heading's level. `h3` under a screen's header; `h1` when the card
+   *  is the page's main box (onboarding steps). */
+  heading?: 'h1' | 'h2' | 'h3';
 }
 
 export function SectionCard({
@@ -31,6 +34,7 @@ export function SectionCard({
   labelledBy,
   className,
   bodyClassName,
+  heading: Heading = 'h3',
   children,
   ...props
 }: SectionCardProps) {
@@ -45,9 +49,9 @@ export function SectionCard({
     >
       <div className="flex min-w-0 items-start gap-3 border-b border-border px-4 py-3 md:px-5">
         <div className="min-w-0 flex-1">
-          <h3 id={headingId} className="text-sm font-semibold">
+          <Heading id={headingId} className="text-sm font-semibold">
             {title}
-          </h3>
+          </Heading>
           {description ? (
             <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
           ) : null}

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Dices, Loader2, Save, X } from 'lucide-react';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Skeleton } from '@mantle/web-ui/ui/skeleton';
@@ -131,23 +132,17 @@ export function BackgroundGenerator() {
   const dirty = isDirty(draft);
 
   return (
-    <section className="space-y-3">
-      <div className="space-y-1">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Background generator
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          An animated background drawn from the current colour theme. It follows every theme and
-          light/dark mode. Roll until one lands, then save it for the whole memory core: it paints
-          the area behind every screen&apos;s content, the sign-in and invite screens, and public
-          share pages.{' '}
+    <SectionCard
+      title="Background generator"
+      description={
+        <>
+          An animated background behind every screen.{' '}
           <Link href="/settings/appearance/drift" className="underline underline-offset-2">
-            Every option is in the Drift lab
+            All options
           </Link>
-          .
-        </p>
-      </div>
-
+        </>
+      }
+    >
       {draft === null ? (
         <Skeleton className="aspect-[21/9] w-full rounded-xl" />
       ) : (
@@ -158,7 +153,7 @@ export function BackgroundGenerator() {
           <div className="relative aspect-[21/9] w-full overflow-hidden rounded-xl border border-border bg-background">
             <DriftThemeBackdrop spec={draft} surface="app" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-64 max-w-[80%] rounded-xl border border-border bg-card/80 p-4 backdrop-blur-sm">
+              <div className="w-64 max-w-[80%] rounded-xl border border-border bg-card p-4">
                 <p className="text-sm font-medium text-card-foreground">Text stays readable</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   This panel sits on the background the way content will.
@@ -173,8 +168,7 @@ export function BackgroundGenerator() {
               the public screens paint the same spec in full colour, so say
               so rather than let the preview promise one look for both. */}
           <p className="text-xs text-muted-foreground">
-            This is the in-app look, kept close to the page so text on it reads. The sign-in, invite
-            and shared pages show it in full colour, with their text on a solid card.
+            The in-app look. Sign-in and shared pages show it in full colour.
           </p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -255,6 +249,6 @@ export function BackgroundGenerator() {
           </div>
         </>
       )}
-    </section>
+    </SectionCard>
   );
 }

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { Input } from '@mantle/web-ui/ui/input';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { RadioGroup, RadioGroupCard } from '@mantle/web-ui/ui/radio-group';
 import {
   AVATAR_PICKER_STYLES,
@@ -52,17 +53,11 @@ const fold = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 export function AvatarStyleControls() {
   const { avatarTint, setAvatarTint } = useAvatarStyle();
   return (
-    <section className="space-y-2">
-      <h2
-        id="avatar-style-heading"
-        className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-      >
-        Avatar style
-      </h2>
-      <p className="text-xs text-muted-foreground">
-        Every generated avatar in this memory core (yours and each agent&rsquo;s) is drawn in one
-        style; the seed is what makes each one different. Pick the style below.
-      </p>
+    <SectionCard
+      title="Avatar style"
+      labelledBy="avatar-style-heading"
+      description="One style for every avatar here. Pick it below."
+    >
       <RadioGroup
         value={avatarTint}
         onValueChange={(v) => setAvatarTint(v as (typeof AVATAR_TINTS)[number]['id'])}
@@ -84,7 +79,7 @@ export function AvatarStyleControls() {
           </RadioGroupCard>
         ))}
       </RadioGroup>
-    </section>
+    </SectionCard>
   );
 }
 
@@ -157,7 +152,7 @@ export function AvatarStyleList() {
   );
 
   return (
-    <section className="space-y-3">
+    <SectionCard title="Avatar styles" description="Each card shows four sample avatars.">
       {/* The count belongs with the filter that changes it, not up with the
           setting's heading — which lives in the other column entirely. */}
       <div className="flex items-center gap-3">
@@ -201,6 +196,6 @@ export function AvatarStyleList() {
           </div>
         </RadioGroup>
       )}
-    </section>
+    </SectionCard>
   );
 }

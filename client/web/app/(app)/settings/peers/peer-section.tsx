@@ -33,20 +33,23 @@ export function PeerSection({
   className?: string;
 }) {
   return (
-    <section aria-labelledby={id} className={cn('rounded-lg border border-border', className)}>
-      <div className="flex items-start gap-3 border-b border-border px-4 py-3">
+    <section
+      aria-labelledby={id}
+      className={cn('rounded-xl border border-border bg-card', className)}
+    >
+      <div className="flex items-start gap-3 border-b border-border px-4 py-3 md:px-5">
         <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
           <h3 id={id} className="text-sm font-semibold">
             {title}
           </h3>
           {description ? (
-            <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
           ) : null}
         </div>
         {control ? <div className="flex shrink-0 items-center gap-2">{control}</div> : null}
       </div>
-      <div className="p-4">{children}</div>
+      <div className="p-4 md:p-5">{children}</div>
     </section>
   );
 }

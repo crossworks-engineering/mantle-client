@@ -1,5 +1,6 @@
 'use client';
 
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { FontRows } from '@/components/appearance/font-rows';
 import { LogoControl } from '@/components/appearance/logo-control';
 import { AvatarStyleControls, AvatarStyleList } from '@/components/appearance/avatar-style-gallery';
@@ -31,22 +32,19 @@ import { ColorPalette } from '@/components/theme-preview/color-palette';
  */
 export function AppearanceContent() {
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       {/* First: one Fonts section, the four cards as a 2×2 grid — typography is
           the setting reached for most, so it opens the page. */}
       <FontRows />
 
-      <div className="grid items-start gap-6 md:grid-cols-2">
+      <div className="grid items-start gap-4 md:grid-cols-2">
         {/* Column 1: the avatar controls (their 50-card gallery is below). */}
         <AvatarStyleControls />
 
         {/* Column 2: the logo. */}
-        <section className="space-y-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Logo
-          </h2>
+        <SectionCard title="Logo" description="Your logo in the header, for light and dark mode.">
           <LogoControl />
-        </section>
+        </SectionCard>
       </div>
 
       {/* Full-width: 50 style cards, each carrying four live previews, is the one

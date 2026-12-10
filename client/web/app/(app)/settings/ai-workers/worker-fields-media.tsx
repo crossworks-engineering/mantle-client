@@ -42,8 +42,7 @@ export function VisionFields({
           className="min-h-[80px]"
         />
         <p className="text-xs text-muted-foreground">
-          Optional. Use to nudge the model's behaviour across all calls (e.g. &quot;preserve
-          mathematical notation as LaTeX&quot;). Leave blank for plain transcription.
+          Optional. Blank gives a plain transcription.
         </p>
       </Field>
       <Field>
@@ -57,8 +56,7 @@ export function VisionFields({
           className="min-h-[80px]"
         />
         <p className="text-xs text-muted-foreground">
-          Sent alongside each image. The default is verbatim transcription — change it for
-          structured-markdown output, summarisation, action-item extraction, etc.
+          Sent with each image. The default transcribes it word for word.
         </p>
       </Field>
       <Field>
@@ -72,7 +70,7 @@ export function VisionFields({
           aria-describedby={hintId('max_tokens')}
         />
         <FieldHint id="max_tokens" warn="Set it short and a dense page stops half-read.">
-          Caps cost on long transcripts. 2000 covers ~3 pages of dense handwriting.
+          2000 covers about 3 pages of dense handwriting.
         </FieldHint>
       </Field>
     </div>
@@ -93,11 +91,8 @@ export function DocumentFields({
     'Transcribe this document in full, verbatim and complete — never summarize, condense, or skip anything. Preserve reading order and line breaks; mark anything illegible as [unclear]. If the content is tabular (an invoice, statement, receipt, or table), reproduce it row by row with columns aligned so every label stays with its value: list every line item, description, quantity, rate, and amount, and include all subtotals, taxes, and totals. A simple aligned-column layout or a basic markdown table is fine.';
   return (
     <div className="space-y-4">
-      <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-        PDFs are sent <strong>natively</strong> to the model (whole document, real tables) on
-        providers that support it — <strong>Anthropic (Claude)</strong> today, Google next. Other
-        providers fall back to page-by-page image OCR. If no document worker is set, PDFs use the
-        Vision worker.
+      <p className="text-xs text-muted-foreground">
+        Sent whole on providers that read PDFs; others read page by page.
       </p>
       <Field>
         <FieldLabel htmlFor="systemPrompt">System prompt</FieldLabel>
@@ -110,7 +105,7 @@ export function DocumentFields({
           className="min-h-[80px]"
         />
         <p className="text-xs text-muted-foreground">
-          Optional. Steers behaviour across all calls. Leave blank for plain transcription.
+          Optional. Blank gives a plain transcription.
         </p>
       </Field>
       <Field>
@@ -124,8 +119,7 @@ export function DocumentFields({
           className="min-h-[80px]"
         />
         <p className="text-xs text-muted-foreground">
-          Sent alongside the PDF. The default is a faithful, table-aware transcription — ideal for
-          invoices and statements.
+          Sent with the PDF. The default keeps tables row by row.
         </p>
       </Field>
       <Field>
@@ -138,10 +132,7 @@ export function DocumentFields({
           className="w-32"
           aria-describedby={hintId('max_tokens')}
         />
-        <FieldHint id="max_tokens">
-          The whole document transcribes in one call, so keep this generous — 8000 covers a
-          multi-page invoice. Long docs need more than the per-image vision default.
-        </FieldHint>
+        <FieldHint id="max_tokens">One call reads the whole document: keep it generous.</FieldHint>
       </Field>
       {/* Was a raw `<input type="checkbox">`: no focus ring and none of the
           theme's states. Radix's own hidden bubble input keeps it submitting
@@ -156,9 +147,7 @@ export function DocumentFields({
         <FieldLabel htmlFor="prefer_native" className="cursor-pointer flex-col items-start gap-0">
           <span className="font-medium">Always read PDFs natively</span>
           <span className="block text-xs font-normal text-muted-foreground">
-            Send every PDF to the model, even when it has a text layer — best for tabular docs
-            (invoices/statements) whose text layer scrambles columns. Off by default: PDFs with
-            clean text use the cheap text path and skip the model.
+            Even with a text layer. Costs more; helps tables.
           </span>
         </FieldLabel>
       </Field>
@@ -180,7 +169,7 @@ export function ImageGenFields({ params }: { params: Record<string, unknown> }) 
             aria-describedby={hintId('size')}
           />
           <FieldHint id="size" warn="Larger sizes cost more per image and take longer.">
-            Output dimensions. Must be a size the chosen model accepts.
+            A size the model accepts.
           </FieldHint>
         </Field>
         <Field>
@@ -210,11 +199,7 @@ export function ImageGenFields({ params }: { params: Record<string, unknown> }) 
           <SelectItem value="natural">natural</SelectItem>
           <SelectItem value="vivid">vivid</SelectItem>
         </FormSelect>
-        <FieldHint id="style">
-          <code className="font-mono">vivid</code> pushes for dramatic, saturated images;{' '}
-          <code className="font-mono">natural</code> stays closer to the prompt. Ignored by
-          non-DALL-E models.
-        </FieldHint>
+        <FieldHint id="style">Vivid is bolder; natural stays closer to the prompt.</FieldHint>
       </Field>
     </div>
   );

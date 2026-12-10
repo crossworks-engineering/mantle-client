@@ -21,10 +21,10 @@ export function ToolGroupsOfTool({
 }) {
   return (
     <section
-      className="space-y-2 rounded-lg border border-border p-3"
+      className="space-y-2 rounded-xl border border-border bg-card p-4 md:p-5"
       aria-labelledby="tool-groups"
     >
-      <p id="tool-groups" className="text-sm font-medium">
+      <p id="tool-groups" className="text-sm font-semibold">
         Tool groups
       </p>
       {pending ? (
@@ -33,7 +33,7 @@ export function ToolGroupsOfTool({
         <p className="text-xs text-muted-foreground">Couldn’t load the tool groups: {error}</p>
       ) : groups.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          In no tool group. No agent or app can use it until a group holds it.{' '}
+          In no group, so no agent or app can use it.{' '}
           <Link href="/settings/tool-groups" className="underline underline-offset-2">
             Open tool groups
           </Link>

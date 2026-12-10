@@ -8,6 +8,7 @@ import { Button } from '@mantle/web-ui/ui/button';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Label } from '@mantle/web-ui/ui/label';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
 import { Switch } from '@mantle/web-ui/ui/switch';
 import {
@@ -318,28 +319,14 @@ function EmbeddingForm({
   const failoverDate = config?.lastFailoverAt ? new Date(config.lastFailoverAt) : null;
 
   return (
-    <div className="w-full space-y-6 p-6">
-      <header className="space-y-1">
-        <p className="text-sm text-muted-foreground">
-          The <strong>one</strong> place the memory core&apos;s embedder is configured. Every embed
-          (ingest, retrieval, recall, MCP search) resolves from here; agents and workers can&apos;t
-          override it. The memory core is <strong>vector-space-locked</strong>: there is a single
-          model at <code className="font-mono">{columnDims}</code> dims, and the backup is the{' '}
-          <strong>same model on a different route</strong> (for availability), never a different
-          model.
-        </p>
-      </header>
-
+    <div className="w-full space-y-4 p-4 md:p-6">
       {/* Embeddings failing now (no credits, a refused key): the reason,
           the fix and "Try again". Nothing while all works. */}
       <ProviderAlertCard subject="embedding" />
 
-      <form onSubmit={handleSave} className="space-y-6">
+      <form onSubmit={handleSave} className="space-y-4">
         {/* ── Model identity ─────────────────────────────────────────── */}
-        <fieldset className="space-y-3 rounded-md border border-border p-4">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Model
-          </legend>
+        <SectionCard title="Model" description="One model for every embed in this memory core.">
           <div className="space-y-1.5">
             <Label htmlFor="model">Embedding model</Label>
             <Input
@@ -350,10 +337,8 @@ function EmbeddingForm({
               placeholder="embeddinggemma:latest"
             />
             <p className="text-xs text-muted-foreground">
-              The served model id (Ollama: <code>embeddinggemma:latest</code>). Both routes must
-              serve <em>this</em> model. Column dimension:{' '}
-              <code className="font-mono">vector({columnDims})</code> — changing to a model with a
-              different native dim needs a schema migration + full re-embed (not a button).
+              Both routes serve this model, at{' '}
+              <code className="font-mono">vector({columnDims})</code>. A new size needs a re-embed.
             </p>
           </div>
           {failoverDate && (
@@ -361,7 +346,7 @@ function EmbeddingForm({
               ⚠ Last failed over to the backup route on {formatDateTime(failoverDate)}.
             </p>
           )}
-        </fieldset>
+        </SectionCard>
 
         {/* ── Primary route ──────────────────────────────────────────── */}
         <RouteFields
@@ -378,32 +363,26 @@ function EmbeddingForm({
         />
 
         {/* ── Backup route ───────────────────────────────────────────── */}
-        <fieldset className="space-y-3 rounded-md border border-border p-4">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Backup route (same model)
-          </legend>
-          <div className="flex items-center justify-between">
-            <Label htmlFor="backup_enabled" className="cursor-pointer">
-              Enable failover
-            </Label>
+        <SectionCard
+          title="Backup route"
+          description="Used when the primary fails. It must serve the same model."
+          actions={
             <Switch
               id="backup_enabled"
+              aria-label="Enable failover"
               checked={backupEnabled}
               onCheckedChange={setBackupEnabled}
             />
-          </div>
+          }
+        >
           <input type="hidden" name="backup_enabled" value={backupEnabled ? 'on' : 'off'} />
-          <p className="text-xs text-muted-foreground">
-            When the primary route is unreachable (connection refused, timeout, 5xx) or its account
-            fails (no credits, a refused key), embeds fail over here. Must serve the same model{' '}
-            <code className="font-mono">{model || 'embeddinggemma:latest'}</code> — a different
-            model lands vectors in a different space and silently breaks retrieval.
-          </p>
+          {!backupEnabled && !suggestBackup ? (
+            <p className="text-xs text-muted-foreground">Failover is off.</p>
+          ) : null}
           {!backupEnabled && suggestBackup ? (
             <div className="space-y-2 rounded-md bg-warning/15 px-3 py-2 text-xs text-warning-ink">
               <p>
-                <strong>No backup route.</strong> If the primary provider fails (for example the
-                account runs out of credits), new files are not indexed until someone fixes it.
+                <strong>No backup route.</strong> If the primary fails, new files wait unindexed.
               </p>
               <p>
                 Suggested: <strong>{suggestBackup.label}</strong>. {suggestBackup.why}
@@ -442,13 +421,13 @@ function EmbeddingForm({
               bare
             />
           )}
-        </fieldset>
+        </SectionCard>
 
         {/* ── Performance & throughput ──────────────────────────────── */}
-        <fieldset className="space-y-3 rounded-md border border-border p-4">
-          <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Performance &amp; throughput
-          </legend>
+        <SectionCard
+          title="Performance"
+          description="Applies without a restart, within 30 seconds."
+        >
           <div className="space-y-1.5">
             <Label htmlFor="perf_preset">Hardware profile</Label>
             {/* No `name`: this one never submits. It is a shortcut that fills the
@@ -467,9 +446,7 @@ function EmbeddingForm({
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              A one-click starting point — it just fills the fields below; tweak any of them and
-              Save. A blank field uses the built-in default. On a small CPU-only VPS, pick{' '}
-              <strong>Small CPU VPS</strong>.
+              Fills the fields below. A blank field uses the default.
             </p>
           </div>
 
@@ -491,8 +468,7 @@ function EmbeddingForm({
                 id="extraction_concurrency"
                 warn="Past what the box has cores for, everything slows down together."
               >
-                How many files index at once, 1 to 16. Drop to <code>1</code> on a CPU-only box so
-                jobs don&apos;t fight for the same cores.
+                Files that index at once, 1 to 16.
               </FieldHint>
               <ExtractorQueueStatus status={extractionStatus.data} />
             </div>
@@ -515,9 +491,7 @@ function EmbeddingForm({
                   id="extraction_book_concurrency"
                   warn="Each book holds the reader for hours; more helps only a box with room."
                 >
-                  How many books (a PDF of 10 MB or more, or more than 200 pages) read at once,{' '}
-                  {books.min ?? 1} to {books.max}, beside the count above. Blank uses the box&apos;s
-                  value. Running with {books.effective}.
+                  Big PDFs read at once, {books.min ?? 1} to {books.max}. Now {books.effective}.
                 </FieldHint>
               </div>
             ) : null}
@@ -538,8 +512,7 @@ function EmbeddingForm({
                 id="extraction_time_budget_minutes"
                 warn="Too short and big files retry forever without finishing."
               >
-                How long one file may index before it&apos;s retried. Big documents on a slow
-                embedder need the room.
+                How long one file may index before a retry.
               </FieldHint>
             </div>
             <div className="space-y-1.5">
@@ -559,8 +532,7 @@ function EmbeddingForm({
                 id="local_embed_batch_size"
                 warn="Large batches on a weak CPU hit the timeout below."
               >
-                Texts per request to the local embedder. Smaller (<code>8</code>) clears the timeout
-                on a slow vCPU; larger suits a GPU. Only affects the <code>local</code> provider.
+                Texts per request to the <code>local</code> embedder.
               </FieldHint>
             </div>
             <div className="space-y-1.5">
@@ -578,32 +550,20 @@ function EmbeddingForm({
                 aria-describedby={hintId('local_embed_request_timeout_ms')}
               />
               <FieldHint id="local_embed_request_timeout_ms">
-                How long one local embed request may run before it&apos;s aborted. Raise on very
-                slow hardware.
+                How long one local request may run. Raise on slow hardware.
               </FieldHint>
             </div>
           </div>
-
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-            ℹ All apply without a restart: batch size and timeout at once, concurrency, books at
-            once and the time budget within 30 seconds. You can also set concurrency on Settings, AI
-            workers, Extractor.
-          </p>
-        </fieldset>
+        </SectionCard>
 
         <SubmitButton pending={pending}>Save embedding config</SubmitButton>
       </form>
 
       {/* ── Reindex tools ────────────────────────────────────────────── */}
-      <fieldset className="space-y-3 rounded-md border border-border p-4">
-        <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Reindex
-        </legend>
-        <p className="text-xs text-muted-foreground">
-          Re-embed the corpus against the saved model. Run after changing the model. While a
-          re-embed is in flight, semantic search is degraded (mixed spaces) — do it in a quiet
-          window. Idempotent under the embedding cache.
-        </p>
+      <SectionCard
+        title="Reindex"
+        description="Re-embed with the saved model. Search is weaker while it runs."
+      >
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -623,11 +583,9 @@ function EmbeddingForm({
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">
-          <strong>Repopulate</strong> also embeds rows whose vector is currently null — use it after
-          a dimension migration that nulled the column. <strong>Rebuild</strong> refreshes
-          already-embedded rows.
+          Repopulate also fills rows that have no vector yet.
         </p>
-      </fieldset>
+      </SectionCard>
     </div>
   );
 }
@@ -759,9 +717,7 @@ function RouteFields({
             ))}
           </SelectContent>
         </Select>
-        <FieldHint id={`${prefix}_api_key_id`}>
-          Leave on None for a self-hosted embedder — it needs no key.
-        </FieldHint>
+        <FieldHint id={`${prefix}_api_key_id`}>Leave on None for a self-hosted embedder.</FieldHint>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" size="sm" disabled={testing} onClick={onTest}>
@@ -786,11 +742,8 @@ function RouteFields({
 
   if (bare) return <div className="space-y-3 border-t border-border pt-3">{body}</div>;
   return (
-    <fieldset className="space-y-3 rounded-md border border-border p-4">
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-      </legend>
+    <SectionCard title={title} description="Where the model runs.">
       {body}
-    </fieldset>
+    </SectionCard>
   );
 }

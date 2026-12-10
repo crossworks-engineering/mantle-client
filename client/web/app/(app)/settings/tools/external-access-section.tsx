@@ -99,7 +99,7 @@ export function ExternalAccessSection({
 
   return (
     <section
-      className="space-y-2 rounded-lg border border-border p-3"
+      className="space-y-2 rounded-xl border border-border bg-card p-4 md:p-5"
       aria-labelledby="external-access"
     >
       <div className="flex items-start justify-between gap-3">
@@ -107,7 +107,7 @@ export function ExternalAccessSection({
           <Label
             id="external-access"
             htmlFor="external-access-switch"
-            className="text-sm font-medium"
+            className="text-sm font-semibold"
           >
             {copy.label}
           </Label>

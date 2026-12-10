@@ -181,7 +181,7 @@ export function PipelinesScreen({ list }: { list: PipelineList }) {
           )}
           <div className="space-y-2 p-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
             {list.pipelines.length === 0 ? (
-              <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
+              <p className="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                 No pipelines on this box.
               </p>
             ) : shown.length === 0 ? (
@@ -222,7 +222,7 @@ export function PipelinesScreen({ list }: { list: PipelineList }) {
                 </>
               }
             />
-            <div className="space-y-6 p-6">
+            <div className="space-y-4 p-4 md:p-6">
               {problemOf(open) && <ProblemLine key={`problem:${open.id}`} p={open} />}
               <PipelineDetail key={`${open.id}@${open.version}`} row={open} />
             </div>

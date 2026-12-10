@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { useColorTheme } from '@mantle/web-ui/color-theme-provider';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 
 /**
  * Every token themes.css ships, as swatches with their resolved value. The
@@ -115,19 +116,15 @@ export function ColorPalette() {
   }, [colorTheme, resolvedTheme]);
 
   return (
-    <div className="space-y-6 p-4">
+    <div className="space-y-4">
       {GROUPS.map((group) => (
-        <div key={group.label} className="space-y-2">
-          <div className="space-y-0.5">
-            <h3 className="text-sm font-semibold">{group.label}</h3>
-            {group.hint && <p className="text-xs text-muted-foreground">{group.hint}</p>}
-          </div>
+        <SectionCard key={group.label} title={group.label} description={group.hint}>
           <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
             {group.tokens.map((name) => (
               <Swatch key={name} name={name} value={values[name] ?? ''} />
             ))}
           </div>
-        </div>
+        </SectionCard>
       ))}
     </div>
   );

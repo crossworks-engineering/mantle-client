@@ -14,7 +14,7 @@ import { BackupsClient } from './backups-client';
  */
 export default async function BackupsPage() {
   return (
-    <div className="space-y-6 px-6 py-8">
+    <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Backups" />
       <BackupsClient />
     </div>

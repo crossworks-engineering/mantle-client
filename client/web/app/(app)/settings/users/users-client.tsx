@@ -47,6 +47,7 @@ import { Input } from '@mantle/web-ui/ui/input';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { Switch } from '@mantle/web-ui/ui/switch';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { SecretInput } from '@mantle/web-ui/ui/secret-input';
 import {
   Select,
@@ -528,61 +529,63 @@ function UserDetail({
         }
       />
 
-      <div className="space-y-6 p-6">
-        <div className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Email</div>
-            <div className="mt-0.5 break-all">{user.email}</div>
-          </div>
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Created</div>
-            <div className="mt-0.5">{formatDateTime(user.createdAt)}</div>
-          </div>
-          <LoginWorkspaces loginId={user.id} />
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Last login</div>
-            <div className="mt-0.5">
-              {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never signed in'}
+      <div className="space-y-4 p-4 md:p-6">
+        <SectionCard title="Person" description="How this login appears to the team.">
+          <div className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">Email</div>
+              <div className="mt-0.5 break-all">{user.email}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">Created</div>
+              <div className="mt-0.5">{formatDateTime(user.createdAt)}</div>
+            </div>
+            <LoginWorkspaces loginId={user.id} />
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                Last login
+              </div>
+              <div className="mt-0.5">
+                {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Never signed in'}
+              </div>
             </div>
           </div>
-        </div>
 
-        <form onSubmit={saveDisplayName} noValidate className="space-y-3">
-          <Field>
-            <FieldLabel htmlFor="display-name">Display name</FieldLabel>
-            <Input
-              id="display-name"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Their full name"
-              aria-describedby={hintId('display-name')}
-            />
-            <FieldHint id="display-name">
-              How this person appears in the app. Changing it doesn&apos;t affect their login.
-            </FieldHint>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="person-description">Description</FieldLabel>
-            <Textarea
-              id="person-description"
-              value={description}
-              rows={2}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Developer, Project manager, Jason's wife"
-              aria-describedby={hintId('person-description')}
-              aria-invalid={descriptionOver || undefined}
-            />
-            <FieldHint id="person-description">
-              Who this person is to the team: a job title, a role or a relationship. Everyone on
-              this memory core reads it on their card, agents included, so they know whom to
-              message.{' '}
-              <span className={cn('tabular-nums', descriptionOver && 'text-destructive-ink')}>
-                {descriptionLength}/{PERSON_DESCRIPTION_MAX}
-              </span>
-            </FieldHint>
-          </Field>
-          <SubmitButton pending={saving}>Save user</SubmitButton>
-        </form>
+          <form onSubmit={saveDisplayName} noValidate className="space-y-3">
+            <Field>
+              <FieldLabel htmlFor="display-name">Display name</FieldLabel>
+              <Input
+                id="display-name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Their full name"
+                aria-describedby={hintId('display-name')}
+              />
+              <FieldHint id="display-name">
+                How they appear in the app. Their login stays the same.
+              </FieldHint>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="person-description">Description</FieldLabel>
+              <Textarea
+                id="person-description"
+                value={description}
+                rows={2}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="e.g. Developer, Project manager, Jason's wife"
+                aria-describedby={hintId('person-description')}
+                aria-invalid={descriptionOver || undefined}
+              />
+              <FieldHint id="person-description">
+                Their role on the team. Everyone reads it, agents too.{' '}
+                <span className={cn('tabular-nums', descriptionOver && 'text-destructive-ink')}>
+                  {descriptionLength}/{PERSON_DESCRIPTION_MAX}
+                </span>
+              </FieldHint>
+            </Field>
+            <SubmitButton pending={saving}>Save user</SubmitButton>
+          </form>
+        </SectionCard>
 
         {!user.isOwner && !isSelf && <AccessCard user={user} onChanged={onChanged} />}
 
@@ -591,21 +594,19 @@ function UserDetail({
         {/* Only a password login (admin, member) has one: a role this app
             does not know gets nothing. */}
         {canResetPassword(user.role) && (
-          <div className="rounded-md border border-border p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <KeyRound className="size-4 text-muted-foreground" /> Password
-                </div>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Set a new password for this login. The reset is recorded in the audit log.
-                </p>
-              </div>
+          <SectionCard
+            title={
+              <span className="flex items-center gap-2">
+                <KeyRound className="size-4 text-muted-foreground" /> Password
+              </span>
+            }
+            description="Set a new password. The reset is recorded in the audit log."
+            actions={
               <Button type="button" variant="outline" size="sm" onClick={onRequestReset}>
                 Reset password
               </Button>
-            </div>
-          </div>
+            }
+          />
         )}
 
         <DevicesCard user={user} isSelf={isSelf} />
@@ -651,43 +652,43 @@ function AccessCard({ user, onChanged }: { user: UserRow; onChanged: () => void 
   };
 
   return (
-    <div className="rounded-md border border-border p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-sm font-medium">Disabled</div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {archived
-              ? `Archived ${formatDateTime(user.archivedAt!)}: a permanent disable. It stays off until you enable it here.`
-              : 'Stops this login at once: it cannot sign in, and every session it holds ends.'}
-          </p>
-        </div>
-        <Switch
-          checked={!!user.disabledAt}
-          disabled={saving}
-          onCheckedChange={(v) => {
-            if (!v && archived) setConfirmArchived(true);
-            else void setDisabled(v);
-          }}
-          aria-label="Disable this login"
-        />
-      </div>
-      {user.disabledAt && !archived && (
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-          <p className="min-w-0 text-xs text-muted-foreground">
-            Disabled by a Control Center? Disable it again here, and a lift of that ban does not
-            enable it.
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
+    <>
+      <SectionCard
+        title="Disabled"
+        description={
+          archived
+            ? `Archived ${formatDateTime(user.archivedAt!)}. Off until you enable it here.`
+            : 'Stops this login at once and ends every session.'
+        }
+        actions={
+          <Switch
+            checked={!!user.disabledAt}
             disabled={saving}
-            onClick={() => void setDisabled(true, true)}
-          >
-            Disable again
-          </Button>
-        </div>
-      )}
+            onCheckedChange={(v) => {
+              if (!v && archived) setConfirmArchived(true);
+              else void setDisabled(v);
+            }}
+            aria-label="Disable this login"
+          />
+        }
+      >
+        {user.disabledAt && !archived && (
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 text-xs text-muted-foreground">
+              Disabled by a Control Center? Disable it again so a lift keeps it off.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() => void setDisabled(true, true)}
+            >
+              Disable again
+            </Button>
+          </div>
+        )}
+      </SectionCard>
       <AlertDialog
         open={confirmArchived}
         onOpenChange={(o) => !o && !saving && setConfirmArchived(false)}
@@ -715,7 +716,7 @@ function AccessCard({ user, onChanged }: { user: UserRow; onChanged: () => void 
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }
 
@@ -758,20 +759,15 @@ function DevicesCard({ user, isSelf }: { user: UserRow; isSelf: boolean }) {
   const devices = devicesQuery.data?.devices ?? [];
 
   return (
-    <div className="space-y-3 rounded-md border border-border p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <MonitorSmartphone className="size-4 text-muted-foreground" /> Devices
-          </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Live sessions signed in as {isSelf ? 'you' : user.email}. Signing one out revokes its
-            token at once: the next request from it fails.
-          </p>
-        </div>
-        <SignOutEverywhereButton user={user} isSelf={isSelf} />
-      </div>
-
+    <SectionCard
+      title={
+        <span className="flex items-center gap-2">
+          <MonitorSmartphone className="size-4 text-muted-foreground" /> Devices
+        </span>
+      }
+      description={`Signed in as ${isSelf ? 'you' : user.email}. Revoke ends one at once.`}
+      actions={<SignOutEverywhereButton user={user} isSelf={isSelf} />}
+    >
       {devicesQuery.isPending ? (
         <p className="text-sm text-muted-foreground">Loading devices…</p>
       ) : devicesQuery.isError ? (
@@ -783,14 +779,14 @@ function DevicesCard({ user, isSelf }: { user: UserRow; isSelf: boolean }) {
         </div>
       ) : devices.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No signed-in devices. Sessions from the mobile companion or a detached client appear here.
+          No signed-in devices. The phone app and detached clients show here.
         </p>
       ) : (
         <div className="space-y-2">
           {devices.map((d) => (
             <div
               key={d.id}
-              className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2"
+              className="flex items-center gap-3 rounded-md border border-border px-3 py-2"
             >
               {/Web client/i.test(d.label) ? (
                 <Monitor className="size-4 shrink-0 text-muted-foreground" />
@@ -843,7 +839,7 @@ function DevicesCard({ user, isSelf }: { user: UserRow; isSelf: boolean }) {
           ))}
         </div>
       )}
-    </div>
+    </SectionCard>
   );
 }
 
@@ -984,65 +980,64 @@ function AssistantCard({ user, onChanged }: { user: UserRow; onChanged: () => vo
   };
 
   return (
-    <div className="space-y-3 rounded-md border border-border p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm font-medium">
+    <>
+      <SectionCard
+        title={
+          <span className="flex items-center gap-2">
             <Bot className="size-4 text-muted-foreground" /> Assistant
-          </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {user.agent ? (
-              <>
-                Chats open on{' '}
-                <a
-                  href={`/settings/agents?selected=${user.agent.id}`}
-                  className="underline underline-offset-2 hover:text-foreground"
-                >
-                  {user.agent.name}
-                </a>{' '}
-                for this login, on its own thread.
-              </>
-            ) : (
-              'Shares the memory core’s default assistant. Each user’s chat with it is their own.'
-            )}
-          </p>
-        </div>
-        {user.agent && (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="shrink-0"
-            onClick={() => setReleaseOpen(true)}
-          >
-            Release
-          </Button>
-        )}
-      </div>
-      <form onSubmit={save} noValidate className="space-y-3">
-        <AssistantFields
-          idPrefix={`user-${user.id}`}
-          name={name}
-          nameError={nameError}
-          onNameChange={(v) => {
-            setName(v);
-            if (nameError) setNameError(undefined);
-          }}
-          sourceAgentId={sourceAgentId}
-          onSourceAgentIdChange={setSourceAgentId}
-          sources={sources.data ?? []}
-          nameLabel="Assistant name"
-          showSource={!user.agent}
-          nameHint={
-            user.agent
-              ? 'Renaming keeps the same assistant and its chat history. To copy from a different agent, release this one and create a new one.'
-              : undefined
-          }
-        />
-        <SubmitButton pending={pending}>
-          {user.agent ? 'Rename assistant' : 'Create assistant'}
-        </SubmitButton>
-      </form>
+          </span>
+        }
+        description={
+          user.agent ? (
+            <>
+              Chats open on{' '}
+              <a
+                href={`/settings/agents?selected=${user.agent.id}`}
+                className="underline underline-offset-2 hover:text-foreground"
+              >
+                {user.agent.name}
+              </a>{' '}
+              for this login, on its own thread.
+            </>
+          ) : (
+            'Shares the default assistant. Each chat is their own.'
+          )
+        }
+        actions={
+          user.agent && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="shrink-0"
+              onClick={() => setReleaseOpen(true)}
+            >
+              Release
+            </Button>
+          )
+        }
+      >
+        <form onSubmit={save} noValidate className="space-y-3">
+          <AssistantFields
+            idPrefix={`user-${user.id}`}
+            name={name}
+            nameError={nameError}
+            onNameChange={(v) => {
+              setName(v);
+              if (nameError) setNameError(undefined);
+            }}
+            sourceAgentId={sourceAgentId}
+            onSourceAgentIdChange={setSourceAgentId}
+            sources={sources.data ?? []}
+            nameLabel="Assistant name"
+            showSource={!user.agent}
+            nameHint={user.agent ? 'Renaming keeps the assistant and its chat history.' : undefined}
+          />
+          <SubmitButton pending={pending}>
+            {user.agent ? 'Rename assistant' : 'Create assistant'}
+          </SubmitButton>
+        </form>
+      </SectionCard>
 
       <AlertDialog open={releaseOpen} onOpenChange={setReleaseOpen}>
         <AlertDialogContent>
@@ -1070,7 +1065,7 @@ function AssistantCard({ user, onChanged }: { user: UserRow; onChanged: () => vo
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }
 
@@ -1127,16 +1122,8 @@ function AssistantFields({
           aria-invalid={!!nameError || undefined}
           aria-describedby={nameError ? `${nameId}-error ${hintId(nameId)}` : hintId(nameId)}
         />
-        <FieldHint
-          id={nameId}
-          warn="Not exclusive: other Admin users can chat with this assistant too, each in their own chat."
-        >
-          {nameHint ?? (
-            <>
-              Gives this login its own copy of an assistant. Leave blank to share the memory
-              core&apos;s default assistant. Each user&apos;s chat is their own either way.
-            </>
-          )}
+        <FieldHint id={nameId} warn="Not exclusive: other Admin users can chat with it too.">
+          {nameHint ?? <>Their own copy of an assistant. Blank shares the default.</>}
         </FieldHint>
         <FieldError id={`${nameId}-error`}>{nameError}</FieldError>
       </Field>
@@ -1159,9 +1146,7 @@ function AssistantFields({
             </SelectContent>
           </Select>
           <FieldHint id={sourceId}>
-            The copy keeps its source&apos;s model, prompt, skills and tools, but answers to the
-            name you give it here. It just gets its own chat history. Telegram bots and the rules it
-            learned (in the Journal) aren&apos;t copied.
+            Copies model, prompt, skills and tools. Not bots or Journal rules.
           </FieldHint>
         </Field>
       )}

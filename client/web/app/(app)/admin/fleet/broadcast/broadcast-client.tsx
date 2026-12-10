@@ -32,7 +32,6 @@ import {
   type FleetBroadcastsAnswer,
 } from '@/lib/fleet-broadcast';
 import {
-  Callout,
   DetailPane,
   FleetScreen,
   Part,
@@ -140,48 +139,49 @@ function Broadcast({ data, refresh }: { data: FleetOverview; refresh: () => void
         }
         detail={
           <DetailPane icon={<RadioTower />} title="Broadcast">
-            <Callout title="Every person on each box picked reads it">
-              It shows in the Announcements chat on each box, with a push to each person. No one can
-              reply there: to answer, a person messages you.
-            </Callout>
-            <form
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!issue && pick.chosen.length > 0) setConfirming(true);
-              }}
+            <Part
+              title="Message"
+              description="Every person on each box gets it in Announcements, with a push."
             >
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="fleet-broadcast-title">Title (optional)</FieldLabel>
-                  <Input
-                    id="fleet-broadcast-title"
-                    autoComplete="off"
-                    maxLength={BROADCAST_TITLE_MAX}
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="fleet-broadcast-text">Message</FieldLabel>
-                  <Textarea
-                    id="fleet-broadcast-text"
-                    rows={6}
-                    maxLength={BROADCAST_TEXT_MAX}
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                  />
-                  <FieldDescription>
-                    {text.trim().length} of {broadcastTextMax(title)} characters. Text only.
-                  </FieldDescription>
-                </Field>
-                <SendBar count={pick.chosen.length}>
-                  <SubmitButton pending={false} disabled={pick.chosen.length === 0 || !!issue}>
-                    {pick.chosen.length > 0 ? `Send to ${pick.count}` : 'Send'}
-                  </SubmitButton>
-                </SendBar>
-              </FieldGroup>
-            </form>
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!issue && pick.chosen.length > 0) setConfirming(true);
+                }}
+              >
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="fleet-broadcast-title">Title (optional)</FieldLabel>
+                    <Input
+                      id="fleet-broadcast-title"
+                      autoComplete="off"
+                      maxLength={BROADCAST_TITLE_MAX}
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                    />
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="fleet-broadcast-text">Message</FieldLabel>
+                    <Textarea
+                      id="fleet-broadcast-text"
+                      rows={6}
+                      maxLength={BROADCAST_TEXT_MAX}
+                      value={text}
+                      onChange={(e) => setText(e.target.value)}
+                    />
+                    <FieldDescription>
+                      {text.trim().length} of {broadcastTextMax(title)} characters. Text only.
+                    </FieldDescription>
+                  </Field>
+                  <SendBar count={pick.chosen.length}>
+                    <SubmitButton pending={false} disabled={pick.chosen.length === 0 || !!issue}>
+                      {pick.chosen.length > 0 ? `Send to ${pick.count}` : 'Send'}
+                    </SubmitButton>
+                  </SendBar>
+                </FieldGroup>
+              </form>
+            </Part>
             <Part title="Sent">
               {list.isLoading ? (
                 <div className="flex items-center gap-3 text-sm text-muted-foreground">

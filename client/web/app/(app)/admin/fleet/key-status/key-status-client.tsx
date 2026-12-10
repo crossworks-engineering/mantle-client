@@ -372,27 +372,29 @@ function OneBox({
           {fail}
         </Callout>
       )}
-      <Facts
-        rows={[
-          ...(box.url ? [{ label: 'Address', value: box.url }] : []),
-          { label: 'Read', value: <Age iso={box.at} now={now} /> },
-          ...(lastSet && box.lastSet
-            ? [
-                {
-                  label: 'Last key set here',
-                  value: (
-                    <span className={TONE_TEXT[lastSet.tone]}>
-                      {box.lastSet.service}: {lastSet.text}{' '}
-                      <span className="text-muted-foreground">
-                        ({ageText(box.lastSet.at, now)})
+      <Part title="Box">
+        <Facts
+          rows={[
+            ...(box.url ? [{ label: 'Address', value: box.url }] : []),
+            { label: 'Read', value: <Age iso={box.at} now={now} /> },
+            ...(lastSet && box.lastSet
+              ? [
+                  {
+                    label: 'Last key set here',
+                    value: (
+                      <span className={TONE_TEXT[lastSet.tone]}>
+                        {box.lastSet.service}: {lastSet.text}{' '}
+                        <span className="text-muted-foreground">
+                          ({ageText(box.lastSet.at, now)})
+                        </span>
                       </span>
-                    </span>
-                  ),
-                },
-              ]
-            : []),
-        ]}
-      />
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      </Part>
       <Part title="Keys" action={<BusyLine busy={busy} />}>
         <KeyTable
           label={`Keys on ${keyBoxName(box)}`}
@@ -427,13 +429,12 @@ function AllBoxes({
       pill={<Pill>{boxes.length === 1 ? '1 box' : `${boxes.length} boxes`}</Pill>}
       actions={<ScreenLink href={ccHref('keys')}>Set a key</ScreenLink>}
     >
-      <Callout>
-        Each line is the key a box uses for that service. Compare the set time and the print down a
-        column: a line marked different key holds another key than the one set last for that
-        service. That can be on purpose, a key of its own for each box.
-      </Callout>
       <CallFail text={callFail} />
-      <Part title="Side by side" action={<BusyLine busy={busy} />}>
+      <Part
+        title="Side by side"
+        description="A different key can be on purpose: a box's own key."
+        action={<BusyLine busy={busy} />}
+      >
         <KeyTable
           label="Provider key status"
           boxes={boxes}

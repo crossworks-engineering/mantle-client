@@ -6,6 +6,7 @@ import { QrCode, Smartphone } from 'lucide-react';
 import QRCode from 'qrcode';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { serverUrl } from '@mantle/web-ui/runtime-env';
 import { countdownParts } from '@mantle/client-types/lib/event-time';
@@ -110,19 +111,19 @@ export function PairPhoneCard({ userId }: { userId: string }) {
   const pad = (n: number) => String(n).padStart(2, '0');
 
   return (
-    <div className="space-y-3 rounded-md border border-border p-4">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 text-sm font-medium">
+    <SectionCard
+      title={
+        <span className="flex items-center gap-2">
           <QrCode className="size-4 text-muted-foreground" /> Sign in on your phone
-        </div>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Open MantleOS on the phone, tap{' '}
-          <span className="text-foreground">Scan a sign-in code</span>, and point it here. No server
-          address, email or password to type. The code works once and expires in a minute and a
-          half.
-        </p>
-      </div>
-
+        </span>
+      }
+      description={
+        <>
+          In the app, tap <span className="text-foreground">Scan a sign-in code</span>. Works once,
+          for 90 seconds.
+        </>
+      }
+    >
       {claimedAs !== null && (
         <p className="flex items-center gap-2 text-sm text-success-ink">
           <Smartphone className="size-4" /> Signed in “{claimedAs}”. It is listed under Devices.
@@ -176,6 +177,6 @@ export function PairPhoneCard({ userId }: { userId: string }) {
           </Button>
         </div>
       )}
-    </div>
+    </SectionCard>
   );
 }

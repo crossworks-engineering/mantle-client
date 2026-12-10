@@ -36,6 +36,8 @@ import { Slider } from '@mantle/web-ui/ui/slider';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { ListCard, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderIconButton, ItemHeader } from '@/components/layout/item-header';
 import { getProvider, isProviderWired, providersForCapability } from '@mantle/voice-client';
 import type { AiWorkerDTO, SkillDTO, ToolGroupWithRefs } from '@mantle/client-types';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
@@ -520,8 +522,9 @@ export function AgentsClient() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Agents (master-detail editor) | Models (bulk model matrix) */}
-      <div className="shrink-0 border-b border-border px-4 py-2">
+      {/* One bar: Agents (master-detail editor) | Models (bulk model matrix),
+          with the active Telegram responder at the right on the Agents tab. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-4 py-2">
         <Tabs value={tab} onValueChange={onTabChange}>
           <TabsList>
             <TabsTrigger value="agents" disabled={modelsBusy}>
@@ -530,28 +533,24 @@ export function AgentsClient() {
             <TabsTrigger value="models">Models</TabsTrigger>
           </TabsList>
         </Tabs>
+        {tab !== 'models' &&
+          (activeResponder ? (
+            <p className="min-w-0 truncate text-xs text-muted-foreground">
+              Telegram responder:{' '}
+              <strong className="text-foreground">{activeResponder.name}</strong> (
+              {activeResponder.model}, priority {activeResponder.priority})
+            </p>
+          ) : (
+            <p className="text-xs text-warning-ink">
+              No enabled responder: Telegram messages go unanswered.
+            </p>
+          ))}
       </div>
 
       {tab === 'models' ? (
         <ModelsTab agents={agents} apiKeys={apiKeys} onBusyChange={setModelsBusy} />
       ) : (
         <>
-          {/* Active responder banner */}
-          <div className="shrink-0 border-b border-border px-4 py-2 text-xs">
-            {activeResponder ? (
-              <p className="text-muted-foreground">
-                Active Telegram responder:{' '}
-                <strong className="text-foreground">{activeResponder.name}</strong> (
-                {activeResponder.model}, priority {activeResponder.priority})
-              </p>
-            ) : (
-              <p className="text-warning-ink">
-                No enabled <code>responder</code> agent — Telegram messages go unanswered until you
-                create one.
-              </p>
-            )}
-          </div>
-
           <MasterDetail
             id="settings-agents"
             // The tab strip and the responder banner stay full width above, so
@@ -574,8 +573,7 @@ export function AgentsClient() {
                 <div className="space-y-2 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
                   {agents.length === 0 ? (
                     <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
-                      No agents yet. Click <strong>New</strong> to create one — you&apos;ll need an
-                      API key saved at <code>/settings/keys</code> first.
+                      No agents yet. Save an API key, then click <strong>New</strong>.
                     </p>
                   ) : (
                     agents.map((a) => {
@@ -648,19 +646,11 @@ export function AgentsClient() {
                     Select an agent to edit, or create a new one.
                   </div>
                 ) : (
-                  <div className="space-y-4 p-4 md:p-6">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <h2 className="text-lg font-semibold">
-                          {editing.mode === 'create' ? 'New agent' : `Edit ${editing.agent.name}`}
-                        </h2>
-                        <p className="text-xs text-muted-foreground">
-                          {editing.mode === 'create'
-                            ? 'A new AI agent. Pick a stored API key, model, and persona.'
-                            : 'Update the agent. Slug is immutable.'}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3">
+                  <div>
+                    <ItemHeader
+                      sticky
+                      title={editing.mode === 'create' ? 'New agent' : `Edit ${editing.agent.name}`}
+                      textActions={
                         <label className="flex cursor-pointer items-center gap-2 text-sm">
                           <Switch
                             checked={form.enabled}
@@ -668,831 +658,792 @@ export function AgentsClient() {
                           />
                           Enabled
                         </label>
-                        {editing.mode === 'edit' && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openClone(editing.agent)}
-                          >
-                            <Copy /> Duplicate
-                          </Button>
-                        )}
-                        {editing.mode === 'edit' && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="text-muted-foreground hover:text-destructive-ink"
-                            onClick={() => openDelete(editing.agent)}
-                          >
-                            <Trash2 /> Delete
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                    {/* Sub-tabs of the editor. `TabsContent` is `forceMount` +
+                      }
+                      iconActions={
+                        editing.mode === 'edit' ? (
+                          <>
+                            <HeaderIconButton
+                              label="Duplicate"
+                              onClick={() => openClone(editing.agent)}
+                            >
+                              <Copy />
+                            </HeaderIconButton>
+                            <HeaderIconButton
+                              label="Delete"
+                              className="text-muted-foreground hover:text-destructive-ink"
+                              onClick={() => openDelete(editing.agent)}
+                            >
+                              <Trash2 />
+                            </HeaderIconButton>
+                          </>
+                        ) : null
+                      }
+                    />
+                    <div className="space-y-4 p-4 md:p-6">
+                      {/* Sub-tabs of the editor. `TabsContent` is `forceMount` +
                   CSS-hidden so (a) all fields stay in the DOM for
                   checkValidity() across tabs and (b) self-persisting children
                   (TelegramBotSection) keep their local state across tab
                   switches. */}
-                    <Tabs value={section} onValueChange={(v) => setSection(v as AgentSection)}>
-                      <TabsList className="h-auto flex-wrap justify-start">
-                        <TabsTrigger value="general">General</TabsTrigger>
-                        <TabsTrigger value="model">Model & routing</TabsTrigger>
-                        <TabsTrigger value="tools">Tool groups</TabsTrigger>
-                        <TabsTrigger value="skills">Skills</TabsTrigger>
-                        <TabsTrigger value="delegation">Delegation</TabsTrigger>
-                        <TabsTrigger value="memory">Memory</TabsTrigger>
-                      </TabsList>
-                      {/* noValidate: see submitForm — the browser can't focus an
+                      <Tabs value={section} onValueChange={(v) => setSection(v as AgentSection)}>
+                        <TabsList className="h-auto flex-wrap justify-start">
+                          <TabsTrigger value="general">General</TabsTrigger>
+                          <TabsTrigger value="model">Model & routing</TabsTrigger>
+                          <TabsTrigger value="tools">Tool groups</TabsTrigger>
+                          <TabsTrigger value="skills">Skills</TabsTrigger>
+                          <TabsTrigger value="delegation">Delegation</TabsTrigger>
+                          <TabsTrigger value="memory">Memory</TabsTrigger>
+                        </TabsList>
+                        {/* noValidate: see submitForm — the browser can't focus an
                     invalid field on a hidden tab, so constraints are re-run
                     there with a jump to the offending tab. */}
-                      <form
-                        onSubmit={submitForm}
-                        noValidate
-                        className="mt-4 space-y-4 rounded-xl border border-border bg-card p-4 md:p-5"
-                      >
-                        <TabsContent
-                          forceMount
-                          value="general"
-                          data-agent-section="general"
-                          className="mt-0 space-y-4 data-[state=inactive]:hidden"
-                        >
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <Field data-invalid={!!errors.name || undefined}>
-                              <FieldLabel htmlFor="name">Name</FieldLabel>
-                              <Input
-                                id="name"
-                                value={form.name}
-                                onChange={(e) => onNameChange(e.target.value)}
-                                placeholder="Telegram responder"
-                                required
-                                autoFocus
-                                aria-invalid={!!errors.name || undefined}
-                                aria-describedby={
-                                  errors.name ? `name-error ${hintId('name')}` : hintId('name')
-                                }
-                              />
-                              <FieldHint id="name">Shown in the list and on its replies.</FieldHint>
-                              <FieldError id="name-error">{errors.name}</FieldError>
-                            </Field>
-                            <Field data-invalid={!!errors.slug || undefined}>
-                              <FieldLabel htmlFor="slug">Slug</FieldLabel>
-                              <Input
-                                id="slug"
-                                value={form.slug}
-                                onChange={(e) => {
-                                  setSlugTouched(true);
-                                  setForm((f) => ({ ...f, slug: e.target.value }));
-                                }}
-                                pattern="[a-z0-9_\-]+"
-                                required
-                                disabled={editing?.mode === 'edit'}
-                                aria-invalid={!!errors.slug || undefined}
-                                aria-describedby={
-                                  errors.slug ? `slug-error ${hintId('slug')}` : hintId('slug')
-                                }
-                              />
-                              <FieldHint id="slug">Fixed once saved.</FieldHint>
-                              <FieldError id="slug-error">{errors.slug}</FieldError>
-                            </Field>
-                          </div>
+                        <form onSubmit={submitForm} noValidate className="mt-4 space-y-4">
+                          <TabsContent
+                            forceMount
+                            value="general"
+                            data-agent-section="general"
+                            className="mt-0 space-y-4 data-[state=inactive]:hidden"
+                          >
+                            <SectionCard title="Identity" description="Who it is and what it does.">
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                <Field data-invalid={!!errors.name || undefined}>
+                                  <FieldLabel htmlFor="name">Name</FieldLabel>
+                                  <Input
+                                    id="name"
+                                    value={form.name}
+                                    onChange={(e) => onNameChange(e.target.value)}
+                                    placeholder="Telegram responder"
+                                    required
+                                    autoFocus
+                                    aria-invalid={!!errors.name || undefined}
+                                    aria-describedby={
+                                      errors.name ? `name-error ${hintId('name')}` : hintId('name')
+                                    }
+                                  />
+                                  <FieldHint id="name">
+                                    Shown in the list and on its replies.
+                                  </FieldHint>
+                                  <FieldError id="name-error">{errors.name}</FieldError>
+                                </Field>
+                                <Field data-invalid={!!errors.slug || undefined}>
+                                  <FieldLabel htmlFor="slug">Slug</FieldLabel>
+                                  <Input
+                                    id="slug"
+                                    value={form.slug}
+                                    onChange={(e) => {
+                                      setSlugTouched(true);
+                                      setForm((f) => ({ ...f, slug: e.target.value }));
+                                    }}
+                                    pattern="[a-z0-9_\-]+"
+                                    required
+                                    disabled={editing?.mode === 'edit'}
+                                    aria-invalid={!!errors.slug || undefined}
+                                    aria-describedby={
+                                      errors.slug ? `slug-error ${hintId('slug')}` : hintId('slug')
+                                    }
+                                  />
+                                  <FieldHint id="slug">Fixed once saved.</FieldHint>
+                                  <FieldError id="slug-error">{errors.slug}</FieldError>
+                                </Field>
+                              </div>
 
-                          <Field>
-                            <FieldLabel htmlFor="description">Description</FieldLabel>
-                            <Input
-                              id="description"
-                              value={form.description}
-                              onChange={(e) =>
-                                setForm((f) => ({ ...f, description: e.target.value }))
-                              }
-                              placeholder="Default Telegram responder, with memory"
-                              aria-describedby={hintId('description')}
-                            />
-                            <FieldHint id="description">
-                              Other agents read it to decide what to hand over.
-                            </FieldHint>
-                          </Field>
+                              <Field>
+                                <FieldLabel htmlFor="description">Description</FieldLabel>
+                                <Input
+                                  id="description"
+                                  value={form.description}
+                                  onChange={(e) =>
+                                    setForm((f) => ({ ...f, description: e.target.value }))
+                                  }
+                                  placeholder="Default Telegram responder, with memory"
+                                  aria-describedby={hintId('description')}
+                                />
+                                <FieldHint id="description">
+                                  Other agents read it to decide what to hand over.
+                                </FieldHint>
+                              </Field>
 
-                          <Field>
-                            <FieldLabel>Avatar</FieldLabel>
-                            <AvatarPicker
-                              value={form.avatar}
-                              onChange={(v) =>
-                                // The stored shape still carries a style for API
-                                // compatibility, but rendering ignores it — the
-                                // brain's style (Appearance) is what every avatar
-                                // is drawn in. Stamp the current one so the row
-                                // stays coherent rather than storing a stale id.
-                                setForm((f) => ({
-                                  ...f,
-                                  // parts: send the pins; when the form HAD pins
-                                  // and the builder cleared them, send {} — the
-                                  // server treats an ABSENT parts key as "keep
-                                  // what's stored" (so parts-unaware clients
-                                  // can't wipe pins), so a clear must be said
-                                  // out loud.
-                                  avatar: v
-                                    ? {
-                                        style: avatarStyle,
-                                        seed: v.seed,
-                                        ...(v.parts
-                                          ? { parts: v.parts }
-                                          : f.avatar?.parts
-                                            ? { parts: {} }
-                                            : {}),
-                                      }
-                                    : null,
-                                }))
-                              }
-                              fallbackSeed={form.slug || form.name || 'agent'}
-                              clearLabel="Reset to default"
-                            />
-                            <FieldHint>Shown beside its replies.</FieldHint>
-                          </Field>
+                              <Field>
+                                <FieldLabel>Avatar</FieldLabel>
+                                <AvatarPicker
+                                  value={form.avatar}
+                                  onChange={(v) =>
+                                    // The stored shape still carries a style for API
+                                    // compatibility, but rendering ignores it — the
+                                    // brain's style (Appearance) is what every avatar
+                                    // is drawn in. Stamp the current one so the row
+                                    // stays coherent rather than storing a stale id.
+                                    setForm((f) => ({
+                                      ...f,
+                                      // parts: send the pins; when the form HAD pins
+                                      // and the builder cleared them, send {} — the
+                                      // server treats an ABSENT parts key as "keep
+                                      // what's stored" (so parts-unaware clients
+                                      // can't wipe pins), so a clear must be said
+                                      // out loud.
+                                      avatar: v
+                                        ? {
+                                            style: avatarStyle,
+                                            seed: v.seed,
+                                            ...(v.parts
+                                              ? { parts: v.parts }
+                                              : f.avatar?.parts
+                                                ? { parts: {} }
+                                                : {}),
+                                          }
+                                        : null,
+                                    }))
+                                  }
+                                  fallbackSeed={form.slug || form.name || 'agent'}
+                                  clearLabel="Reset to default"
+                                />
+                                <FieldHint>Shown beside its replies.</FieldHint>
+                              </Field>
 
-                          {/*
+                              {/*
               Two rows of paired fields. Row 1: Role + Priority (short
               controls, fit naturally side-by-side). Row 2: Model + API key
               50/50 — the model combobox needs the extra width so its
               selected-summary (name + context + pricing badges) doesn't
               get truncated on long Anthropic/Google slugs.
             */}
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <Field>
-                              <FieldLabel htmlFor="role">Role</FieldLabel>
-                              <Select
-                                value={form.role}
-                                onValueChange={(v) => onRoleChange(v as Role)}
-                              >
-                                <SelectTrigger id="role" aria-describedby={hintId('role')}>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {ROLES.map((r) => (
-                                    <SelectItem key={r.value} value={r.value}>
-                                      {r.label}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              <FieldHint id="role">What this agent does.</FieldHint>
-                            </Field>
-                            <Field>
-                              <FieldLabel htmlFor="priority">Priority</FieldLabel>
-                              <Input
-                                id="priority"
-                                type="number"
-                                value={form.priority}
-                                onChange={(e) =>
-                                  setForm((f) => ({ ...f, priority: e.target.value }))
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                <Field>
+                                  <FieldLabel htmlFor="role">Role</FieldLabel>
+                                  <Select
+                                    value={form.role}
+                                    onValueChange={(v) => onRoleChange(v as Role)}
+                                  >
+                                    <SelectTrigger id="role" aria-describedby={hintId('role')}>
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {ROLES.map((r) => (
+                                        <SelectItem key={r.value} value={r.value}>
+                                          {r.label}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                  <FieldHint id="role">What this agent does.</FieldHint>
+                                </Field>
+                                <Field>
+                                  <FieldLabel htmlFor="priority">Priority</FieldLabel>
+                                  <Input
+                                    id="priority"
+                                    type="number"
+                                    value={form.priority}
+                                    onChange={(e) =>
+                                      setForm((f) => ({ ...f, priority: e.target.value }))
+                                    }
+                                    min={0}
+                                    step={1}
+                                    aria-describedby={hintId('priority')}
+                                  />
+                                  <FieldHint id="priority">Highest comes first.</FieldHint>
+                                </Field>
+                              </div>
+                            </SectionCard>
+
+                            {form.role === 'responder' && (
+                              <SectionCard
+                                title="Telegram bot"
+                                description={
+                                  <>
+                                    Make a bot with{' '}
+                                    <a
+                                      href="https://t.me/BotFather"
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      className="underline"
+                                    >
+                                      @BotFather
+                                    </a>{' '}
+                                    and paste its token.
+                                  </>
                                 }
-                                min={0}
-                                step={1}
-                                aria-describedby={hintId('priority')}
-                              />
-                              <FieldHint id="priority">Highest comes first.</FieldHint>
-                            </Field>
-                          </div>
+                              >
+                                {editing.mode === 'edit' ? (
+                                  <TelegramBotSection agentId={editing.agent.id} />
+                                ) : (
+                                  <p className="text-xs text-muted-foreground">
+                                    Save this responder first, then link its Telegram bot here.
+                                  </p>
+                                )}
+                              </SectionCard>
+                            )}
 
-                          {form.role === 'responder' && (
-                            <fieldset className="space-y-3 rounded-lg border border-border bg-muted/40 p-3">
-                              <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                                Telegram bot
-                              </legend>
-                              {editing.mode === 'edit' ? (
-                                <TelegramBotSection agentId={editing.agent.id} />
-                              ) : (
-                                <p className="text-xs text-muted-foreground">
-                                  Save this responder first, then link its Telegram bot here.
-                                </p>
-                              )}
-                              <p className="text-xs text-muted-foreground">
-                                Make a bot with{' '}
-                                <a
-                                  href="https://t.me/BotFather"
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="underline"
-                                >
-                                  @BotFather
-                                </a>{' '}
-                                and paste its token.
-                              </p>
-                            </fieldset>
-                          )}
+                            <SectionCard title="System prompt" description="Sent with every turn.">
+                              <Field data-invalid={!!errors.systemPrompt || undefined}>
+                                <FieldLabel htmlFor="systemPrompt" className="sr-only">
+                                  System prompt
+                                </FieldLabel>
+                                <Textarea
+                                  id="systemPrompt"
+                                  value={form.systemPrompt}
+                                  onChange={(e) =>
+                                    setForm((f) => ({ ...f, systemPrompt: e.target.value }))
+                                  }
+                                  rows={6}
+                                  required
+                                  className="font-mono"
+                                  aria-invalid={!!errors.systemPrompt || undefined}
+                                  aria-describedby={
+                                    errors.systemPrompt ? 'systemPrompt-error' : undefined
+                                  }
+                                />
+                                <FieldError id="systemPrompt-error">
+                                  {errors.systemPrompt}
+                                </FieldError>
+                              </Field>
+                            </SectionCard>
+                          </TabsContent>
 
-                          <Field data-invalid={!!errors.systemPrompt || undefined}>
-                            <FieldLabel htmlFor="systemPrompt">System prompt</FieldLabel>
-                            <Textarea
-                              id="systemPrompt"
-                              value={form.systemPrompt}
-                              onChange={(e) =>
-                                setForm((f) => ({ ...f, systemPrompt: e.target.value }))
-                              }
-                              rows={6}
-                              required
-                              className="font-mono"
-                              aria-invalid={!!errors.systemPrompt || undefined}
-                              aria-describedby={
-                                errors.systemPrompt ? 'systemPrompt-error' : undefined
-                              }
-                            />
-                            <FieldError id="systemPrompt-error">{errors.systemPrompt}</FieldError>
-                          </Field>
-                        </TabsContent>
-
-                        <TabsContent
-                          forceMount
-                          value="model"
-                          data-agent-section="model"
-                          className="mt-0 space-y-4 data-[state=inactive]:hidden"
-                        >
-                          {/* Provider + key side by side; the model picker gets its own
+                          <TabsContent
+                            forceMount
+                            value="model"
+                            data-agent-section="model"
+                            className="mt-0 space-y-4 data-[state=inactive]:hidden"
+                          >
+                            {/* Provider + key side by side; the model picker gets its own
                 full-width row below (three dropdowns abreast was too
                 cramped). Post-Phase-3 the provider field on the agent row
                 actually controls runtime dispatch —
                 `getChatAdapter(agent.provider)` resolves the adapter the
                 responder / assistant / heartbeat loop runs through, and
                 the API key filter narrows accordingly. */}
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <Field>
-                              <FieldLabel htmlFor="provider">Provider</FieldLabel>
-                              {(() => {
-                                const chatProviders = providersForCapability('chat');
-                                return (
-                                  <>
-                                    <Select
-                                      value={form.provider}
-                                      onValueChange={(v) => setForm((f) => ({ ...f, provider: v }))}
-                                    >
-                                      <SelectTrigger
-                                        id="provider"
-                                        aria-describedby={hintId('provider')}
-                                      >
-                                        <SelectValue />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {chatProviders.map((p) => {
-                                          const wired = isProviderWired(p.id, 'chat');
-                                          return (
-                                            <SelectItem key={p.id} value={p.id}>
-                                              {p.label}
-                                              {wired ? '' : ' · not yet wired'}
-                                            </SelectItem>
-                                          );
-                                        })}
-                                      </SelectContent>
-                                    </Select>
-                                    <FieldHint id="provider">
-                                      Which service runs this agent&apos;s turns. It picks the
-                                      adapter and narrows the key and model lists below.
-                                    </FieldHint>
-                                    {!isProviderWired(form.provider, 'chat') && (
-                                      <p className="text-xs text-warning-ink">
-                                        No chat adapter registered for <code>{form.provider}</code>.
-                                        Saves will succeed but the responder/assistant will fail at
-                                        first turn until a chat adapter ships for this provider.
-                                      </p>
-                                    )}
-                                  </>
-                                );
-                              })()}
-                            </Field>
-                            <Field data-invalid={!!errors.apiKey || undefined}>
-                              <FieldLabel htmlFor="apiKey">API key</FieldLabel>
-                              {(() => {
-                                // Filter keys to those whose service matches the selected
-                                // provider. Direct-provider workers need a same-provider
-                                // key; OR workers need an `openrouter` key. The runtime
-                                // refuses cross-provider keys via getApiKeyById +
-                                // adapter.chat()'s auth check.
-                                const eligibleAgentKeys = apiKeys.filter(
-                                  (k) => k.service === form.provider,
-                                );
-                                return (
-                                  <>
-                                    <Select
-                                      value={form.apiKeyId || undefined}
-                                      onValueChange={(v) => setForm((f) => ({ ...f, apiKeyId: v }))}
-                                    >
-                                      <SelectTrigger
-                                        id="apiKey"
-                                        aria-invalid={!!errors.apiKey || undefined}
-                                        aria-describedby={
-                                          errors.apiKey
-                                            ? `apiKey-error ${hintId('apiKey')}`
-                                            : hintId('apiKey')
-                                        }
-                                      >
-                                        {/* No empty `SelectItem` to fall back on — Radix
+                            <SectionCard
+                              title="Model"
+                              description="Who runs its turns and which key pays."
+                            >
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                <Field>
+                                  <FieldLabel htmlFor="provider">Provider</FieldLabel>
+                                  {(() => {
+                                    const chatProviders = providersForCapability('chat');
+                                    return (
+                                      <>
+                                        <Select
+                                          value={form.provider}
+                                          onValueChange={(v) =>
+                                            setForm((f) => ({ ...f, provider: v }))
+                                          }
+                                        >
+                                          <SelectTrigger
+                                            id="provider"
+                                            aria-describedby={hintId('provider')}
+                                          >
+                                            <SelectValue />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            {chatProviders.map((p) => {
+                                              const wired = isProviderWired(p.id, 'chat');
+                                              return (
+                                                <SelectItem key={p.id} value={p.id}>
+                                                  {p.label}
+                                                  {wired ? '' : ' · not yet wired'}
+                                                </SelectItem>
+                                              );
+                                            })}
+                                          </SelectContent>
+                                        </Select>
+                                        <FieldHint id="provider">
+                                          Narrows the keys and models below.
+                                        </FieldHint>
+                                        {!isProviderWired(form.provider, 'chat') && (
+                                          <p className="text-xs text-warning-ink">
+                                            No chat adapter for <code>{form.provider}</code> yet:
+                                            its turns will fail.
+                                          </p>
+                                        )}
+                                      </>
+                                    );
+                                  })()}
+                                </Field>
+                                <Field data-invalid={!!errors.apiKey || undefined}>
+                                  <FieldLabel htmlFor="apiKey">API key</FieldLabel>
+                                  {(() => {
+                                    // Filter keys to those whose service matches the selected
+                                    // provider. Direct-provider workers need a same-provider
+                                    // key; OR workers need an `openrouter` key. The runtime
+                                    // refuses cross-provider keys via getApiKeyById +
+                                    // adapter.chat()'s auth check.
+                                    const eligibleAgentKeys = apiKeys.filter(
+                                      (k) => k.service === form.provider,
+                                    );
+                                    return (
+                                      <>
+                                        <Select
+                                          value={form.apiKeyId || undefined}
+                                          onValueChange={(v) =>
+                                            setForm((f) => ({ ...f, apiKeyId: v }))
+                                          }
+                                        >
+                                          <SelectTrigger
+                                            id="apiKey"
+                                            aria-invalid={!!errors.apiKey || undefined}
+                                            aria-describedby={
+                                              errors.apiKey
+                                                ? `apiKey-error ${hintId('apiKey')}`
+                                                : hintId('apiKey')
+                                            }
+                                          >
+                                            {/* No empty `SelectItem` to fall back on — Radix
                                             forbids one — so "nothing picked yet" is the
                                             trigger's placeholder. */}
-                                        <SelectValue placeholder="— select a key —" />
-                                      </SelectTrigger>
-                                      <SelectContent>
-                                        {eligibleAgentKeys.map((k) => (
-                                          <SelectItem key={k.id} value={k.id}>
-                                            {k.service} / {k.label} ({k.masked})
-                                          </SelectItem>
-                                        ))}
-                                      </SelectContent>
-                                    </Select>
-                                    {apiKeys.length > 0 && eligibleAgentKeys.length === 0 && (
-                                      <p className="text-xs text-warning-ink">
-                                        None of your saved keys are for <code>{form.provider}</code>
-                                        . Add one at{' '}
-                                        <a href="/settings/keys" className="underline">
-                                          /settings/keys
-                                        </a>{' '}
-                                        or pick a different provider.
-                                      </p>
-                                    )}
-                                    {apiKeys.length === 0 ? (
-                                      <FieldHint>
-                                        No keys saved.{' '}
-                                        <a href="/settings/keys" className="underline">
-                                          Add one
-                                        </a>{' '}
-                                        first.
-                                      </FieldHint>
-                                    ) : (
-                                      <FieldHint id="apiKey">
-                                        Which saved key pays for this agent. It must belong to the
-                                        provider above — the runtime refuses a mismatch.
-                                      </FieldHint>
-                                    )}
-                                    <FieldError id="apiKey-error">{errors.apiKey}</FieldError>
-                                  </>
-                                );
-                              })()}
-                            </Field>
-                          </div>
+                                            <SelectValue placeholder="— select a key —" />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                            {eligibleAgentKeys.map((k) => (
+                                              <SelectItem key={k.id} value={k.id}>
+                                                {k.service} / {k.label} ({k.masked})
+                                              </SelectItem>
+                                            ))}
+                                          </SelectContent>
+                                        </Select>
+                                        {apiKeys.length > 0 && eligibleAgentKeys.length === 0 && (
+                                          <p className="text-xs text-warning-ink">
+                                            No saved key for <code>{form.provider}</code>.{' '}
+                                            <a href="/settings/keys" className="underline">
+                                              Add one
+                                            </a>
+                                            .
+                                          </p>
+                                        )}
+                                        {apiKeys.length === 0 ? (
+                                          <FieldHint>
+                                            No keys saved.{' '}
+                                            <a href="/settings/keys" className="underline">
+                                              Add one
+                                            </a>{' '}
+                                            first.
+                                          </FieldHint>
+                                        ) : (
+                                          <FieldHint id="apiKey">
+                                            Must belong to the provider above.
+                                          </FieldHint>
+                                        )}
+                                        <FieldError id="apiKey-error">{errors.apiKey}</FieldError>
+                                      </>
+                                    );
+                                  })()}
+                                </Field>
+                              </div>
 
-                          <Field data-invalid={!!errors.model || undefined}>
-                            <FieldLabel htmlFor="model">Model</FieldLabel>
-                            <ModelSelect
-                              id="model"
-                              value={form.model}
-                              onValueChange={(next) => setForm((f) => ({ ...f, model: next }))}
-                              models={catalog.models}
-                              loading={catalog.loading}
-                              error={catalog.error}
-                              placeholder="— pick a model —"
-                              emptyMessage="No matching models in the catalog."
-                              required
-                              aria-invalid={!!errors.model || undefined}
-                              aria-describedby={errors.model ? 'model-error' : undefined}
-                            />
-                            <FieldError id="model-error">{errors.model}</FieldError>
-                            <ContextWindowHint
-                              provider={form.provider}
-                              model={form.model}
-                              limits={contextLimits}
-                              catalog={catalog.models}
-                            />
-                            {editing.mode === 'edit' && editing.agent.manifestManaged && (
-                              <p className="text-xs text-muted-foreground">
-                                System agent — your provider, model and prompt choices are permanent
-                                across upgrades; only tuning params re-sync to the system default.
-                                Studio&apos;s reset-to-default pulls the shipped configuration back
-                                if you want it.
-                              </p>
-                            )}
-                            {(() => {
-                              // Subtle hint when the typed slug doesn't appear in the
-                              // current provider's catalog AND discovery has settled.
-                              // Catches the "switched provider mid-edit and forgot the
-                              // slug shape differs" case (OR's `anthropic/claude-haiku-
-                              // 4.5` vs direct Anthropic's `claude-haiku-4-5`). Custom
-                              // slugs are still allowed — the save commits whatever's
-                              // typed — so this is informational, not blocking.
-                              if (catalog.loading) return null;
-                              if (!form.model.trim()) return null;
-                              if (catalog.models.some((m) => m.id === form.model)) return null;
-                              return (
-                                <p className="text-xs text-warning-ink">
-                                  <code>{form.model}</code> isn&apos;t in{' '}
-                                  <code>{form.provider}</code>
-                                  &apos;s catalog. Save will succeed but the call will fail if the
-                                  slug is wrong — direct providers use bare ids (e.g.{' '}
-                                  <code>claude-haiku-4-5</code>) where OpenRouter uses prefixed
-                                  slugs (e.g. <code>anthropic/claude-haiku-4.5</code>
-                                  ).
-                                </p>
-                              );
-                            })()}
-                          </Field>
+                              <Field data-invalid={!!errors.model || undefined}>
+                                <FieldLabel htmlFor="model">Model</FieldLabel>
+                                <ModelSelect
+                                  id="model"
+                                  value={form.model}
+                                  onValueChange={(next) => setForm((f) => ({ ...f, model: next }))}
+                                  models={catalog.models}
+                                  loading={catalog.loading}
+                                  error={catalog.error}
+                                  placeholder="— pick a model —"
+                                  emptyMessage="No matching models in the catalog."
+                                  required
+                                  aria-invalid={!!errors.model || undefined}
+                                  aria-describedby={errors.model ? 'model-error' : undefined}
+                                />
+                                <FieldError id="model-error">{errors.model}</FieldError>
+                                <ContextWindowHint
+                                  provider={form.provider}
+                                  model={form.model}
+                                  limits={contextLimits}
+                                  catalog={catalog.models}
+                                />
+                                {editing.mode === 'edit' && editing.agent.manifestManaged && (
+                                  <p className="text-xs text-muted-foreground">
+                                    System agent: your model and prompt stay across upgrades.
+                                  </p>
+                                )}
+                                {(() => {
+                                  // Subtle hint when the typed slug doesn't appear in the
+                                  // current provider's catalog AND discovery has settled.
+                                  // Catches the "switched provider mid-edit and forgot the
+                                  // slug shape differs" case (OR's `anthropic/claude-haiku-
+                                  // 4.5` vs direct Anthropic's `claude-haiku-4-5`). Custom
+                                  // slugs are still allowed — the save commits whatever's
+                                  // typed — so this is informational, not blocking.
+                                  if (catalog.loading) return null;
+                                  if (!form.model.trim()) return null;
+                                  if (catalog.models.some((m) => m.id === form.model)) return null;
+                                  return (
+                                    <p className="text-xs text-warning-ink">
+                                      Not in <code>{form.provider}</code>&apos;s catalog: check the
+                                      id.
+                                    </p>
+                                  );
+                                })()}
+                              </Field>
 
-                          {/* Per-agent voice (migration 0066). The chosen TTS worker owns
+                              {/* Per-agent voice (migration 0066). The chosen TTS worker owns
                 provider + voice + model + key; the agent only references it.
                 "Default" = the owner's default TTS worker, resolved at speak
                 time (so it tracks whatever you mark default in AI workers). */}
-                          <Field>
-                            <FieldLabel htmlFor="ttsWorker">Voice (TTS)</FieldLabel>
-                            <Select
-                              // "Default voice" is a real choice here rather than
-                              // an empty state, so it rides the NONE sentinel:
-                              // Radix forbids an empty-string item value.
-                              value={form.ttsWorkerId || NONE}
-                              onValueChange={(v) =>
-                                setForm((f) => ({ ...f, ttsWorkerId: v === NONE ? '' : v }))
-                              }
-                            >
-                              <SelectTrigger id="ttsWorker">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {(() => {
-                                  const def =
-                                    ttsWorkers.find((w) => w.enabled && w.isDefault) ??
-                                    ttsWorkers.find((w) => w.enabled);
-                                  return (
-                                    <SelectItem value={NONE}>
-                                      {def ? `Default voice (${def.name})` : 'Default voice'}
-                                    </SelectItem>
-                                  );
-                                })()}
-                                {ttsWorkers.map((w) => (
-                                  <SelectItem key={w.id} value={w.id}>
-                                    {w.name} — {w.provider}/{w.model}
-                                    {w.enabled ? '' : ' (disabled)'}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            {ttsWorkers.length === 0 ? (
-                              <p className="text-xs text-muted-foreground">
-                                No voice (TTS) workers yet — replies use the default voice. Add one
-                                at{' '}
-                                <a href="/settings/ai-workers" className="underline">
-                                  /settings/ai-workers
-                                </a>
-                                .
-                              </p>
-                            ) : (
-                              <p className="text-xs text-muted-foreground">
-                                Which voice this agent speaks with. Leave on <em>Default</em> to
-                                track the default TTS worker; manage voices at{' '}
-                                <a href="/settings/ai-workers" className="underline">
-                                  /settings/ai-workers
-                                </a>
-                                .
-                              </p>
-                            )}
-                          </Field>
+                              <Field>
+                                <FieldLabel htmlFor="ttsWorker">Voice (TTS)</FieldLabel>
+                                <Select
+                                  // "Default voice" is a real choice here rather than
+                                  // an empty state, so it rides the NONE sentinel:
+                                  // Radix forbids an empty-string item value.
+                                  value={form.ttsWorkerId || NONE}
+                                  onValueChange={(v) =>
+                                    setForm((f) => ({ ...f, ttsWorkerId: v === NONE ? '' : v }))
+                                  }
+                                >
+                                  <SelectTrigger id="ttsWorker">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {(() => {
+                                      const def =
+                                        ttsWorkers.find((w) => w.enabled && w.isDefault) ??
+                                        ttsWorkers.find((w) => w.enabled);
+                                      return (
+                                        <SelectItem value={NONE}>
+                                          {def ? `Default voice (${def.name})` : 'Default voice'}
+                                        </SelectItem>
+                                      );
+                                    })()}
+                                    {ttsWorkers.map((w) => (
+                                      <SelectItem key={w.id} value={w.id}>
+                                        {w.name} — {w.provider}/{w.model}
+                                        {w.enabled ? '' : ' (disabled)'}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                {ttsWorkers.length === 0 ? (
+                                  <p className="text-xs text-muted-foreground">
+                                    No voice workers yet.{' '}
+                                    <a href="/settings/ai-workers" className="underline">
+                                      Add one
+                                    </a>
+                                    .
+                                  </p>
+                                ) : (
+                                  <p className="text-xs text-muted-foreground">
+                                    Default follows the default voice worker.
+                                  </p>
+                                )}
+                              </Field>
 
-                          {/* Primary route host (migration 0063). The `local` adapter (self-
+                              {/* Primary route host (migration 0063). The `local` adapter (self-
                 hosted/LAN/tailnet box) and the `custom` adapter (cloud OpenAI-
                 compatible endpoint) both need a per-route Base URL. */}
-                          {(form.provider === 'local' || form.provider === 'custom') && (
-                            <RouteHostFields
-                              idPrefix="primary"
-                              provider={form.provider}
-                              baseUrl={form.baseUrl}
-                              viaTailnet={form.viaTailnet}
-                              peers={tailnetPeers}
-                              onBaseUrl={(v) => setForm((f) => ({ ...f, baseUrl: v }))}
-                              onViaTailnet={(v) => setForm((f) => ({ ...f, viaTailnet: v }))}
+                              {(form.provider === 'local' || form.provider === 'custom') && (
+                                <RouteHostFields
+                                  idPrefix="primary"
+                                  provider={form.provider}
+                                  baseUrl={form.baseUrl}
+                                  viaTailnet={form.viaTailnet}
+                                  peers={tailnetPeers}
+                                  onBaseUrl={(v) => setForm((f) => ({ ...f, baseUrl: v }))}
+                                  onViaTailnet={(v) => setForm((f) => ({ ...f, viaTailnet: v }))}
+                                />
+                              )}
+                            </SectionCard>
+
+                            <BackupRouteSection
+                              form={form}
+                              setForm={setForm}
+                              apiKeys={apiKeys}
+                              tailnetPeers={tailnetPeers}
+                              catalog={backupCatalog}
                             />
-                          )}
 
-                          <BackupRouteSection
-                            form={form}
-                            setForm={setForm}
-                            apiKeys={apiKeys}
-                            tailnetPeers={tailnetPeers}
-                            catalog={backupCatalog}
-                          />
-
-                          <fieldset className="space-y-3 rounded-md border border-border p-3">
-                            <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                              Model params
-                            </legend>
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <SectionCard
+                              title="Model params"
+                              description="How it writes and reasons."
+                            >
+                              <div className="grid gap-3 sm:grid-cols-2">
+                                <Field>
+                                  <div className="flex items-baseline justify-between gap-2">
+                                    <FieldLabel>Temperature</FieldLabel>
+                                    <span className="text-xs">
+                                      <span className="font-medium text-foreground">
+                                        {tempDescriptor(temp).word}
+                                      </span>
+                                      <span className="ml-1.5 tabular-nums text-muted-foreground">
+                                        {temp.toFixed(1)}
+                                      </span>
+                                    </span>
+                                  </div>
+                                  <Slider
+                                    min={0}
+                                    max={2}
+                                    step={0.1}
+                                    value={[temp]}
+                                    onValueChange={([v]) =>
+                                      setForm((f) => ({ ...f, temperature: String(v ?? 0) }))
+                                    }
+                                    className="py-1.5"
+                                    aria-label="Temperature"
+                                  />
+                                  <FieldHint
+                                    warn={
+                                      temp > 1.2 ? 'This high, replies start to wander.' : undefined
+                                    }
+                                  >
+                                    {tempDescriptor(temp).hint}
+                                  </FieldHint>
+                                </Field>
+                                <Field>
+                                  <FieldLabel htmlFor="maxTokens">Max tokens</FieldLabel>
+                                  <Input
+                                    id="maxTokens"
+                                    type="number"
+                                    step={1}
+                                    min={1}
+                                    value={form.maxTokens}
+                                    onChange={(e) =>
+                                      setForm((f) => ({ ...f, maxTokens: e.target.value }))
+                                    }
+                                    placeholder="(provider default)"
+                                    aria-describedby={hintId('maxTokens')}
+                                  />
+                                  <FieldHint id="maxTokens" warn="Too low cuts long answers off.">
+                                    Longest reply. Blank leaves it to the provider.
+                                  </FieldHint>
+                                </Field>
+                              </div>
                               <Field>
-                                <div className="flex items-baseline justify-between gap-2">
-                                  <FieldLabel>Temperature</FieldLabel>
-                                  <span className="text-xs">
-                                    <span className="font-medium text-foreground">
-                                      {tempDescriptor(temp).word}
-                                    </span>
-                                    <span className="ml-1.5 tabular-nums text-muted-foreground">
-                                      {temp.toFixed(1)}
-                                    </span>
-                                  </span>
-                                </div>
-                                <Slider
-                                  min={0}
-                                  max={2}
-                                  step={0.1}
-                                  value={[temp]}
-                                  onValueChange={([v]) =>
-                                    setForm((f) => ({ ...f, temperature: String(v ?? 0) }))
-                                  }
-                                  className="py-1.5"
-                                  aria-label="Temperature"
-                                />
-                                <FieldHint
-                                  warn={
-                                    temp > 1.2 ? 'This high, replies start to wander.' : undefined
-                                  }
+                                <FieldLabel
+                                  htmlFor="suggestFollowUp"
+                                  className="cursor-pointer items-center gap-2"
                                 >
-                                  {tempDescriptor(temp).hint}
+                                  <Switch
+                                    id="suggestFollowUp"
+                                    checked={form.suggestFollowUp}
+                                    onCheckedChange={(v) =>
+                                      setForm((f) => ({ ...f, suggestFollowUp: v }))
+                                    }
+                                  />
+                                  Suggest follow-ups
+                                </FieldLabel>
+                                <FieldHint>
+                                  Offers a next question after each reply. Costs a little per turn.
                                 </FieldHint>
                               </Field>
-                              <Field>
-                                <FieldLabel htmlFor="maxTokens">Max tokens</FieldLabel>
-                                <Input
-                                  id="maxTokens"
-                                  type="number"
-                                  step={1}
-                                  min={1}
-                                  value={form.maxTokens}
-                                  onChange={(e) =>
-                                    setForm((f) => ({ ...f, maxTokens: e.target.value }))
-                                  }
-                                  placeholder="(provider default)"
-                                  aria-describedby={hintId('maxTokens')}
-                                />
-                                <FieldHint
-                                  id="maxTokens"
-                                  warn="Set it too low and long answers get cut off mid-sentence."
-                                >
-                                  Ceiling on a single reply. Blank leaves it to the provider.
-                                </FieldHint>
-                              </Field>
-                            </div>
-                            <Field>
-                              <FieldLabel
-                                htmlFor="suggestFollowUp"
-                                className="cursor-pointer items-center gap-2"
+                              <ToolLoadingField form={form} setForm={setForm} />
+                              <ThinkingEffortField form={form} setForm={setForm} />
+                            </SectionCard>
+
+                            {editing.mode === 'edit' && (
+                              <SectionCard
+                                title="Test chat"
+                                description="Send one prompt through the saved setup."
                               >
-                                <Switch
-                                  id="suggestFollowUp"
-                                  checked={form.suggestFollowUp}
-                                  onCheckedChange={(v) =>
-                                    setForm((f) => ({ ...f, suggestFollowUp: v }))
+                                <ChatTestButton
+                                  endpoint={`/api/agents/${editing.agent.id}/test/chat`}
+                                />
+                              </SectionCard>
+                            )}
+                          </TabsContent>
+
+                          <TabsContent
+                            forceMount
+                            value="tools"
+                            data-agent-section="tools"
+                            className="mt-0 space-y-4 data-[state=inactive]:hidden"
+                          >
+                            <SectionCard
+                              title="Tool groups"
+                              description={
+                                <>
+                                  Each group adds its tools.{' '}
+                                  <a href="/settings/tool-groups" className="underline">
+                                    Manage groups
+                                  </a>
+                                </>
+                              }
+                            >
+                              {availableToolGroups.length === 0 ? (
+                                <p className="text-xs text-muted-foreground">No tool groups yet.</p>
+                              ) : (
+                                <ToolGroupPicker
+                                  available={availableToolGroups}
+                                  selected={form.toolGroupSlugs}
+                                  onChange={(next) =>
+                                    setForm((f) => ({ ...f, toolGroupSlugs: next }))
                                   }
                                 />
-                                Suggest follow-ups
-                              </FieldLabel>
-                              <FieldHint>
-                                After each reply, propose the next question as an accept-with-Enter
-                                chip in the chat composer. Runs the Follow-up suggester worker once
-                                per turn (a cheap model, off the reply&apos;s critical path), so it
-                                costs a little per message. Off by default.
-                              </FieldHint>
-                            </Field>
-                            <ToolLoadingField form={form} setForm={setForm} />
-                            <ThinkingEffortField form={form} setForm={setForm} />
-                          </fieldset>
-
-                          {editing.mode === 'edit' && (
-                            <section className="space-y-2 border-t border-border pt-6">
-                              <h3 className="text-sm font-semibold">Test chat</h3>
-                              <p className="text-xs text-muted-foreground">
-                                Send a one-shot prompt through this agent&apos;s adapter (
-                                <code>{editing.agent.provider}</code>) and see what comes back. Uses
-                                the saved system prompt, model, and params — same path as the
-                                production responder. Useful for validating a new direct- provider
-                                key (Anthropic / Google / xAI) without sending a real Telegram
-                                message.
-                              </p>
-                              <ChatTestButton
-                                endpoint={`/api/agents/${editing.agent.id}/test/chat`}
-                              />
-                            </section>
-                          )}
-                        </TabsContent>
-
-                        <TabsContent
-                          forceMount
-                          value="tools"
-                          data-agent-section="tools"
-                          className="mt-0 space-y-4 data-[state=inactive]:hidden"
-                        >
-                          <fieldset className="space-y-3 rounded-md border border-border p-3">
-                            <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                              Tool groups
-                            </legend>
-                            {availableToolGroups.length === 0 ? (
-                              <p className="text-xs text-muted-foreground">
-                                No tool groups yet. Create capability bundles at{' '}
-                                <a href="/settings/tool-groups" className="underline">
-                                  /settings/tool-groups
-                                </a>
-                                .
-                              </p>
-                            ) : (
-                              <ToolGroupPicker
-                                available={availableToolGroups}
-                                selected={form.toolGroupSlugs}
-                                onChange={(next) =>
-                                  setForm((f) => ({ ...f, toolGroupSlugs: next }))
-                                }
-                              />
-                            )}
-                            <p className="text-xs text-muted-foreground">
-                              The primary way to grant capability — each group joins all its tools
-                              into the agent&apos;s effective set. Curate bundles at{' '}
-                              <a href="/settings/tool-groups" className="underline">
-                                /settings/tool-groups
-                              </a>
-                              .
-                            </p>
-                            {/* Effective set — what the runtime actually resolves (the union of
+                              )}
+                              {/* Effective set — what the runtime actually resolves (the union of
                   the granted groups' tools; P6 — groups are the sole grant). */}
-                            <div className="rounded-md bg-muted/40 p-2">
-                              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                Effective tools · {effectiveTools.length}
-                              </p>
-                              {effectiveTools.length === 0 ? (
+                              <div className="border-t border-border pt-3">
+                                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                  Effective tools · {effectiveTools.length}
+                                </p>
+                                {effectiveTools.length === 0 ? (
+                                  <p className="text-xs text-muted-foreground">
+                                    None: the agent gets no tools.
+                                  </p>
+                                ) : (
+                                  <p className="font-mono text-[11px] leading-relaxed text-muted-foreground">
+                                    {effectiveTools.join(', ')}
+                                  </p>
+                                )}
+                              </div>
+                            </SectionCard>
+
+                            <SectionCard
+                              title="Large outputs"
+                              description="Big tool results are stored for it to read in parts."
+                            >
+                              <div className="grid grid-cols-2 gap-3">
+                                <Field>
+                                  <FieldLabel htmlFor="result-inline">Inline max (KB)</FieldLabel>
+                                  <Input
+                                    id="result-inline"
+                                    type="number"
+                                    min={1}
+                                    value={form.resultInlineMaxKb}
+                                    onChange={(e) =>
+                                      setForm((f) => ({ ...f, resultInlineMaxKb: e.target.value }))
+                                    }
+                                    placeholder="32 (default)"
+                                    aria-describedby={hintId('result-inline')}
+                                  />
+                                  <FieldHint
+                                    id="result-inline"
+                                    warn="Raise it and big results land straight in the prompt."
+                                  >
+                                    Results larger than this spill to the store.
+                                  </FieldHint>
+                                </Field>
+                                <Field>
+                                  <FieldLabel htmlFor="result-embed">Semantic-tier (KB)</FieldLabel>
+                                  <Input
+                                    id="result-embed"
+                                    type="number"
+                                    min={1}
+                                    value={form.resultEmbedMinKb}
+                                    onChange={(e) =>
+                                      setForm((f) => ({ ...f, resultEmbedMinKb: e.target.value }))
+                                    }
+                                    placeholder="100 (default)"
+                                    aria-describedby={hintId('result-embed')}
+                                  />
+                                  <FieldHint id="result-embed">
+                                    At/over this, the agent is steered to semantic{' '}
+                                    <code>query</code>.
+                                  </FieldHint>
+                                </Field>
+                                <Field>
+                                  <FieldLabel htmlFor="result-spill">Hard ceiling (KB)</FieldLabel>
+                                  <Input
+                                    id="result-spill"
+                                    type="number"
+                                    min={1}
+                                    value={form.resultSpillMaxKb}
+                                    onChange={(e) =>
+                                      setForm((f) => ({ ...f, resultSpillMaxKb: e.target.value }))
+                                    }
+                                    placeholder="1024 (default)"
+                                    aria-describedby={hintId('result-spill')}
+                                  />
+                                  <FieldHint
+                                    id="result-spill"
+                                    warn="Raising it grows both the DB and the embedding bill."
+                                  >
+                                    Bigger results are head-truncated before storing.
+                                  </FieldHint>
+                                </Field>
+                              </div>
+                            </SectionCard>
+                          </TabsContent>
+
+                          <TabsContent
+                            forceMount
+                            value="skills"
+                            data-agent-section="skills"
+                            className="mt-0 space-y-4 data-[state=inactive]:hidden"
+                          >
+                            <SectionCard
+                              title="Skills"
+                              description={
+                                <>
+                                  Each skill adds its instructions to the prompt.{' '}
+                                  <a href="/settings/skills" className="underline">
+                                    Manage skills
+                                  </a>
+                                </>
+                              }
+                            >
+                              {availableSkills.length === 0 ? (
+                                <p className="text-xs text-muted-foreground">No skills yet.</p>
+                              ) : (
+                                <SkillPicker
+                                  available={availableSkills}
+                                  selected={form.skillSlugs}
+                                  onChange={(next) => setForm((f) => ({ ...f, skillSlugs: next }))}
+                                />
+                              )}
+                            </SectionCard>
+                          </TabsContent>
+
+                          <TabsContent
+                            forceMount
+                            value="delegation"
+                            data-agent-section="delegation"
+                            className="mt-0 space-y-4 data-[state=inactive]:hidden"
+                          >
+                            <SectionCard
+                              title="Delegates to"
+                              description="Agents it may hand a sub-task to. None turns it off."
+                            >
+                              {agents.filter((a) => a.slug !== form.slug).length === 0 ? (
                                 <p className="text-xs text-muted-foreground">
-                                  None — the agent never sees a <code>tools</code> parameter.
+                                  No other agents to delegate to yet.
                                 </p>
                               ) : (
-                                <p className="font-mono text-[11px] leading-relaxed text-muted-foreground">
-                                  {effectiveTools.join(', ')}
-                                </p>
+                                <DelegatePicker
+                                  available={agents
+                                    .filter((a) => a.slug !== form.slug)
+                                    .map((a) => ({
+                                      slug: a.slug,
+                                      name: a.name,
+                                      enabled: a.enabled,
+                                    }))}
+                                  selected={form.delegateTo}
+                                  onChange={(next) => setForm((f) => ({ ...f, delegateTo: next }))}
+                                />
                               )}
-                            </div>
-                          </fieldset>
-
-                          <fieldset className="space-y-3 rounded-md border border-border p-3">
-                            <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                              Tool results
-                            </legend>
-                            <p className="text-xs text-muted-foreground">
-                              Large tool outputs (a delegated agent&apos;s full answer, a big file
-                              read, a wide search) are stored and handed to the agent as a handle it
-                              reads via <code>read_result</code> (page / grep / semantic query) —
-                              instead of being truncated. Tune when that spill kicks in. Blank =
-                              system default.
-                            </p>
-                            <div className="grid grid-cols-2 gap-3">
-                              <Field>
-                                <FieldLabel htmlFor="result-inline">Inline max (KB)</FieldLabel>
-                                <Input
-                                  id="result-inline"
-                                  type="number"
-                                  min={1}
-                                  value={form.resultInlineMaxKb}
-                                  onChange={(e) =>
-                                    setForm((f) => ({ ...f, resultInlineMaxKb: e.target.value }))
-                                  }
-                                  placeholder="32 (default)"
-                                  aria-describedby={hintId('result-inline')}
-                                />
-                                <FieldHint
-                                  id="result-inline"
-                                  warn="Raise it and big results land straight in the prompt."
-                                >
-                                  Results larger than this spill to the store.
-                                </FieldHint>
-                              </Field>
-                              <Field>
-                                <FieldLabel htmlFor="result-embed">Semantic-tier (KB)</FieldLabel>
-                                <Input
-                                  id="result-embed"
-                                  type="number"
-                                  min={1}
-                                  value={form.resultEmbedMinKb}
-                                  onChange={(e) =>
-                                    setForm((f) => ({ ...f, resultEmbedMinKb: e.target.value }))
-                                  }
-                                  placeholder="100 (default)"
-                                  aria-describedby={hintId('result-embed')}
-                                />
-                                <FieldHint id="result-embed">
-                                  At/over this, the agent is steered to semantic <code>query</code>.
-                                </FieldHint>
-                              </Field>
-                              <Field>
-                                <FieldLabel htmlFor="result-spill">Hard ceiling (KB)</FieldLabel>
-                                <Input
-                                  id="result-spill"
-                                  type="number"
-                                  min={1}
-                                  value={form.resultSpillMaxKb}
-                                  onChange={(e) =>
-                                    setForm((f) => ({ ...f, resultSpillMaxKb: e.target.value }))
-                                  }
-                                  placeholder="1024 (default)"
-                                  aria-describedby={hintId('result-spill')}
-                                />
-                                <FieldHint
-                                  id="result-spill"
-                                  warn="Raising it grows both the DB and the embedding bill."
-                                >
-                                  Bigger results are head-truncated before storing.
-                                </FieldHint>
-                              </Field>
-                            </div>
-                            <p className="text-xs text-muted-foreground">
-                              Max embedding chunks and retention (TTL) are system-wide — set via{' '}
-                              <code>TOOL_RESULT_MAX_CHUNKS</code> /{' '}
-                              <code>TOOL_RESULT_TTL_DAYS</code> env vars.
-                            </p>
-                          </fieldset>
-                        </TabsContent>
-
-                        <TabsContent
-                          forceMount
-                          value="skills"
-                          data-agent-section="skills"
-                          className="mt-0 space-y-4 data-[state=inactive]:hidden"
-                        >
-                          <fieldset className="space-y-3 rounded-md border border-border p-3">
-                            <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                              Skills
-                            </legend>
-                            {availableSkills.length === 0 ? (
-                              <p className="text-xs text-muted-foreground">
-                                No skills yet. Author one at{' '}
-                                <a href="/settings/skills" className="underline">
-                                  /settings/skills
-                                </a>
-                                .
-                              </p>
-                            ) : (
-                              <SkillPicker
-                                available={availableSkills}
-                                selected={form.skillSlugs}
-                                onChange={(next) => setForm((f) => ({ ...f, skillSlugs: next }))}
-                              />
-                            )}
-                            <p className="text-xs text-muted-foreground">
-                              Each attached skill appends its instructions to the agent&apos;s
-                              system prompt (always-loaded). Skills are pure teaching: capability
-                              comes from the Tool groups tab.
-                            </p>
-                          </fieldset>
-                        </TabsContent>
-
-                        <TabsContent
-                          forceMount
-                          value="delegation"
-                          data-agent-section="delegation"
-                          className="mt-0 space-y-4 data-[state=inactive]:hidden"
-                        >
-                          <fieldset className="space-y-3 rounded-md border border-border p-3">
-                            <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                              Delegates to
-                            </legend>
-                            {agents.filter((a) => a.slug !== form.slug).length === 0 ? (
-                              <p className="text-xs text-muted-foreground">
-                                No other agents to delegate to. Create another agent (e.g. a
-                                research or recall agent) first.
-                              </p>
-                            ) : (
-                              <DelegatePicker
-                                available={agents
-                                  .filter((a) => a.slug !== form.slug)
-                                  .map((a) => ({ slug: a.slug, name: a.name, enabled: a.enabled }))}
-                                selected={form.delegateTo}
-                                onChange={(next) => setForm((f) => ({ ...f, delegateTo: next }))}
-                              />
-                            )}
-                            <p className="text-xs text-muted-foreground">
-                              Agents this one may hand a sub-task to via the{' '}
-                              <code>invoke_agent</code> tool. Empty = delegation disabled (the
-                              runtime fails closed).
                               {form.delegateTo.length > 0 &&
                                 !effectiveTools.includes('invoke_agent') && (
-                                  <span className="mt-1 block text-warning-ink">
-                                    Grant the <code>delegation</code> group (or{' '}
-                                    <code>invoke_agent</code> directly), or these delegates
-                                    can&apos;t actually be reached.
-                                  </span>
+                                  <p className="text-xs text-warning-ink">
+                                    Grant the <code>delegation</code> group, or it can&apos;t reach
+                                    them.
+                                  </p>
                                 )}
-                            </p>
-                          </fieldset>
-                        </TabsContent>
+                            </SectionCard>
+                          </TabsContent>
 
-                        <TabsContent
-                          forceMount
-                          value="memory"
-                          data-agent-section="memory"
-                          className="mt-0 space-y-4 data-[state=inactive]:hidden"
-                        >
-                          <MemorySection form={form} setForm={setForm} errors={errors} />
-                          {editing.mode === 'edit' && (
-                            <LearnedInJournal slug={editing.agent.slug} />
-                          )}
-                        </TabsContent>
+                          <TabsContent
+                            forceMount
+                            value="memory"
+                            data-agent-section="memory"
+                            className="mt-0 space-y-4 data-[state=inactive]:hidden"
+                          >
+                            <MemorySection form={form} setForm={setForm} errors={errors} />
+                            {editing.mode === 'edit' && (
+                              <LearnedInJournal slug={editing.agent.slug} />
+                            )}
+                          </TabsContent>
 
-                        <div className="flex justify-end gap-2 border-t border-border pt-3">
-                          <Button type="button" variant="outline" onClick={closeDialog}>
-                            Cancel
-                          </Button>
-                          <SubmitButton pending={saving}>
-                            {editing.mode === 'create' ? 'Create agent' : 'Save agent'}
-                          </SubmitButton>
-                        </div>
-                      </form>
-                    </Tabs>
+                          <div className="flex justify-end gap-2">
+                            <Button type="button" variant="outline" onClick={closeDialog}>
+                              Cancel
+                            </Button>
+                            <SubmitButton pending={saving}>
+                              {editing.mode === 'create' ? 'Create agent' : 'Save agent'}
+                            </SubmitButton>
+                          </div>
+                        </form>
+                      </Tabs>
+                    </div>
                   </div>
                 )}
               </>
@@ -1560,20 +1511,18 @@ function LearnedInJournal({ slug }: { slug: string }) {
       apiFetch<{ total: number }>(`/api/journal?learned_by=${encodeURIComponent(slug)}`),
   });
   return (
-    <fieldset className="space-y-2 rounded-md border border-border p-3">
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        Learned
-      </legend>
-      <p className="text-sm text-muted-foreground">
-        What this agent learns about working for you is kept in the Journal
-        {data ? ` (${data.total} rule${data.total === 1 ? '' : 's'})` : ''}. Edit or retire a rule
-        there.
-      </p>
-      <Button asChild variant="outline" size="sm">
-        <Link href={`/journal?learned_by=${encodeURIComponent(slug)}`}>
-          <BookOpen /> Open in Journal
-        </Link>
-      </Button>
-    </fieldset>
+    <SectionCard
+      title="Learned"
+      description={`What it learns is kept in the Journal${
+        data ? ` (${data.total} rule${data.total === 1 ? '' : 's'})` : ''
+      }.`}
+      actions={
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/journal?learned_by=${encodeURIComponent(slug)}`}>
+            <BookOpen /> Open in Journal
+          </Link>
+        </Button>
+      }
+    />
   );
 }

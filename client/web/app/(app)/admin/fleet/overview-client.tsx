@@ -118,7 +118,10 @@ function Summary({ data, issues }: { data: FleetOverview; issues: FleetIssue[] }
         )}
       </Tiles>
 
-      <Part title="Control service">
+      <Part
+        title="Control service"
+        description={service ? 'Match the key to the mantle_worker_control log.' : undefined}
+      >
         {!service ? (
           <Callout tone="warn" title="The control service has not made its key yet">
             Add control to COMPOSE_PROFILES in the .env of this box, then run docker compose up -d.
@@ -152,22 +155,14 @@ function Summary({ data, issues }: { data: FleetOverview; issues: FleetIssue[] }
             ]}
           />
         )}
-        {service && (
-          <p className="text-xs text-muted-foreground">
-            Check it against the control key fingerprint line in the mantle_worker_control log.
-          </p>
-        )}
       </Part>
 
       {data.envLines && (
         <Part
           title="To link a box"
+          description="Add both lines to each box's .env, then docker compose up -d."
           action={<ScreenLink href={ccHref('boxes', 'new')}>Link a memory core</ScreenLink>}
         >
-          <p className="text-sm">
-            Add these two lines to the .env of each box this Control Center manages, then run docker
-            compose up -d on that box.
-          </p>
           <CopyBlock code={data.envLines.join('\n')} />
         </Part>
       )}

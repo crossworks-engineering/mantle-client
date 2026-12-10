@@ -53,7 +53,7 @@ export function SyncFrame() {
           src={src}
           sandbox="allow-forms allow-popups allow-popups-to-escape-sandbox"
           referrerPolicy="no-referrer"
-          className="h-[calc(100vh-12rem)] min-h-[32rem] w-full rounded-md border bg-background"
+          className="h-[calc(100vh-12rem)] min-h-[32rem] w-full rounded-xl border bg-background"
         />
       ) : (
         <div className="flex justify-center py-16">

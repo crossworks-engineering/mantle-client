@@ -322,7 +322,7 @@ const PERSON_CONTROLS: readonly (readonly [string, string, string])[] = [
   // POST /api/network/deactivate
   [
     `${APP}/settings/(hub)/network/network-client.tsx`,
-    "onClick={() =>\n                  run(() => apiSend<NetworkResult>('/api/network/deactivate'",
+    "onClick={() =>\n                run(() => apiSend<NetworkResult>('/api/network/deactivate'",
     MARK,
   ],
   // POST /api/messenger/c/:id/history/delete

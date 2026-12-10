@@ -36,7 +36,8 @@ import {
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { ListCard, ListCardSnippet } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
-import { cn } from '@mantle/web-ui/lib/utils';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderIconButton, HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
 import { slugify } from '@mantle/web-ui/slugify';
 import { ListSearchBar, ListSearchEmpty, useListQuery } from '@/components/list-search';
 import { filterTools } from '@/lib/tool-search';
@@ -564,7 +565,7 @@ export function ToolsClient() {
                 </p>
               )}
 
-              <section className="rounded-lg border border-border p-3">
+              <section className="rounded-lg border border-border bg-card p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Label htmlFor="require-approval" className="text-xs font-medium">
@@ -573,11 +574,9 @@ export function ToolsClient() {
                     <FieldHint
                       id="require-approval"
                       className="mt-1 leading-relaxed"
-                      warn="Off, a tool the agent wrote itself runs unseen on its first call."
+                      warn="Off, a tool an agent wrote runs unseen on its first call."
                     >
-                      When on, a tool an agent builds (via Toolsmith) parks each call for your
-                      approval until you clear <span className="font-medium">requires confirm</span>{' '}
-                      for it. Turn on if an agent that reads email or the web can author tools.
+                      Each call waits for you until you clear its confirm.
                     </FieldHint>
                   </div>
                   <Switch
@@ -592,7 +591,7 @@ export function ToolsClient() {
                 </div>
               </section>
 
-              <section className="rounded-lg border border-border p-3">
+              <section className="rounded-lg border border-border bg-card p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <Label htmlFor="egress-gate" className="text-xs font-medium">
@@ -601,12 +600,9 @@ export function ToolsClient() {
                     <FieldHint
                       id="egress-gate"
                       className="mt-1 leading-relaxed"
-                      warn="Off, an unattended heartbeat can send mail or fetch the web with nobody watching."
+                      warn="Off, a heartbeat can send mail or fetch the web unwatched."
                     >
-                      When on, a heartbeat that fires while you&apos;re away parks any{' '}
-                      <span className="font-medium">email or web</span> call for your approval
-                      instead of running it inline. You can clear it from the Telegram card on your
-                      phone. The heartbeat&apos;s own message reply is unaffected.
+                      Its email and web calls wait for you.
                     </FieldHint>
                   </div>
                   <Switch
@@ -630,25 +626,11 @@ export function ToolsClient() {
               Select a tool to view or edit, or create a new one.
             </div>
           ) : (
-            <div className="space-y-4 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="truncate text-lg font-semibold">
-                    {editing.mode === 'create' ? 'New tool' : editing.tool.slug}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {isBuiltin
-                      ? 'Built-in (code-backed). Name, description, and schema are defined in code (read-only) — toggle Enabled and Requires-confirm here.'
-                      : isRecipe
-                        ? 'Recipe (a chain of existing tools, authored by the Toolsmith). Read-only here — delete and recreate to change the steps; toggle Enabled and Requires-confirm.'
-                        : isMcp
-                          ? "Connector tool (mirrored from an MCP connector's remote server). Read-only here; its sync owns the definition. Toggle Enabled and Requires-confirm."
-                          : editing.mode === 'create'
-                            ? 'A new HTTP or shell tool. Slug is immutable after creation.'
-                            : 'Update the tool. Slug + kind are immutable.'}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
+            <div>
+              <ItemHeader
+                sticky
+                title={editing.mode === 'create' ? 'New tool' : editing.tool.slug}
+                textActions={
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     {/* data-agent-risk: only on the press that loosens (lib/agent-ui). */}
                     <Switch
@@ -658,391 +640,419 @@ export function ToolsClient() {
                     />
                     Enabled
                   </label>
-                  {editing.mode === 'edit' && canDelete && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground hover:text-destructive-ink"
-                      onClick={() => setDeleteTarget(editing.tool)}
-                      aria-label={`Delete ${editing.tool.slug}`}
-                      title="Delete tool"
-                    >
-                      <Trash2 />
-                    </Button>
-                  )}
-                </div>
-              </div>
+                }
+                iconActions={
+                  <>
+                    <HeaderInfoButton label="About this tool">
+                      <p>
+                        {isBuiltin
+                          ? 'Built in: name, description and schema are set in code.'
+                          : isRecipe
+                            ? 'A recipe: a chain of tools. Recreate it to change the steps.'
+                            : isMcp
+                              ? 'Mirrored from a connector; its sync owns the definition.'
+                              : 'An HTTP or shell tool. The slug is fixed once saved.'}
+                      </p>
+                    </HeaderInfoButton>
+                    {editing.mode === 'edit' && canDelete && (
+                      <HeaderIconButton
+                        label={`Delete ${editing.tool.slug}`}
+                        tooltip="Delete tool"
+                        className="text-muted-foreground hover:text-destructive-ink"
+                        onClick={() => setDeleteTarget(editing.tool)}
+                      >
+                        <Trash2 />
+                      </HeaderIconButton>
+                    )}
+                  </>
+                }
+              />
+              <div className="space-y-4 p-4 md:p-6">
+                <form onSubmit={submit} noValidate className="space-y-4">
+                  <SectionCard title="Tool" description="What the model sees.">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Field data-invalid={!!errors.name || undefined}>
+                        <FieldLabel htmlFor="name">Name</FieldLabel>
+                        <Input
+                          id="name"
+                          value={form.name}
+                          onChange={(e) =>
+                            setForm((f) => ({
+                              ...f,
+                              name: e.target.value,
+                              slug: slugTouched
+                                ? f.slug
+                                : slugify(e.target.value, { allowUnderscore: true, maxLength: 64 }),
+                            }))
+                          }
+                          required
+                          autoFocus
+                          disabled={isReadOnly}
+                          aria-invalid={!!errors.name || undefined}
+                          aria-describedby={errors.name ? 'name-error name-hint' : 'name-hint'}
+                        />
+                        <FieldHint id="name">Shown in this list.</FieldHint>
+                        <FieldError id="name-error">{errors.name}</FieldError>
+                      </Field>
+                      <Field data-invalid={!!errors.slug || undefined}>
+                        <FieldLabel htmlFor="slug">Slug</FieldLabel>
+                        <Input
+                          id="slug"
+                          value={form.slug}
+                          onChange={(e) => {
+                            setSlugTouched(true);
+                            setForm((f) => ({ ...f, slug: e.target.value }));
+                          }}
+                          pattern="[a-z0-9_\-]+"
+                          required
+                          disabled={editing.mode === 'edit'}
+                          aria-invalid={!!errors.slug || undefined}
+                          aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
+                        />
+                        <FieldHint id="slug">
+                          The model calls it by this. Fixed once saved.
+                        </FieldHint>
+                        <FieldError id="slug-error">{errors.slug}</FieldError>
+                      </Field>
+                    </div>
 
-              <form onSubmit={submit} noValidate className="space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field data-invalid={!!errors.name || undefined}>
-                    <FieldLabel htmlFor="name">Name</FieldLabel>
-                    <Input
-                      id="name"
-                      value={form.name}
-                      onChange={(e) =>
-                        setForm((f) => ({
-                          ...f,
-                          name: e.target.value,
-                          slug: slugTouched
-                            ? f.slug
-                            : slugify(e.target.value, { allowUnderscore: true, maxLength: 64 }),
-                        }))
-                      }
-                      required
-                      autoFocus
-                      disabled={isReadOnly}
-                      aria-invalid={!!errors.name || undefined}
-                      aria-describedby={errors.name ? 'name-error name-hint' : 'name-hint'}
-                    />
-                    <FieldHint id="name">Human-readable label for this list.</FieldHint>
-                    <FieldError id="name-error">{errors.name}</FieldError>
-                  </Field>
-                  <Field data-invalid={!!errors.slug || undefined}>
-                    <FieldLabel htmlFor="slug">Slug</FieldLabel>
-                    <Input
-                      id="slug"
-                      value={form.slug}
-                      onChange={(e) => {
-                        setSlugTouched(true);
-                        setForm((f) => ({ ...f, slug: e.target.value }));
-                      }}
-                      pattern="[a-z0-9_\-]+"
-                      required
-                      disabled={editing.mode === 'edit'}
-                      aria-invalid={!!errors.slug || undefined}
-                      aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
-                    />
-                    <FieldHint id="slug">
-                      The name the model calls this tool by. Fixed once created.
-                    </FieldHint>
-                    <FieldError id="slug-error">{errors.slug}</FieldError>
-                  </Field>
-                </div>
+                    <Field data-invalid={!!errors.description || undefined}>
+                      <FieldLabel htmlFor="description">
+                        Description (the model reads this)
+                      </FieldLabel>
+                      <Input
+                        id="description"
+                        value={form.description}
+                        onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                        placeholder="What this tool does, when to use it"
+                        required
+                        disabled={isReadOnly}
+                        aria-invalid={!!errors.description || undefined}
+                        aria-describedby={
+                          errors.description
+                            ? 'description-error description-hint'
+                            : 'description-hint'
+                        }
+                      />
+                      <FieldHint
+                        id="description"
+                        warn="Vague wording is why a tool never gets picked."
+                      >
+                        How the model decides when to use it.
+                      </FieldHint>
+                      <FieldError id="description-error">{errors.description}</FieldError>
+                    </Field>
 
-                <Field data-invalid={!!errors.description || undefined}>
-                  <FieldLabel htmlFor="description">Description (the model reads this)</FieldLabel>
-                  <Input
-                    id="description"
-                    value={form.description}
-                    onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                    placeholder="What this tool does, when to use it"
-                    required
-                    disabled={isReadOnly}
-                    aria-invalid={!!errors.description || undefined}
-                    aria-describedby={
-                      errors.description ? 'description-error description-hint' : 'description-hint'
-                    }
-                  />
-                  <FieldHint
-                    id="description"
-                    warn="Vague wording here is the usual reason a tool never gets picked."
-                  >
-                    This is how the model decides when to reach for this tool.
-                  </FieldHint>
-                  <FieldError id="description-error">{errors.description}</FieldError>
-                </Field>
+                    <label className="flex items-center gap-2 text-sm">
+                      <Switch
+                        data-agent-risk={form.requiresConfirm ? 'person' : undefined}
+                        checked={form.requiresConfirm}
+                        onCheckedChange={(v) => setForm((f) => ({ ...f, requiresConfirm: v }))}
+                      />
+                      Requires operator confirm
+                    </label>
+                  </SectionCard>
 
-                {isReadOnly && editTool ? (
-                  <Field>
-                    <FieldLabel>Handler</FieldLabel>
-                    {editTool.handler.kind === 'recipe' ? (
-                      <>
-                        <div className="space-y-1 rounded-md border border-input bg-muted/40 px-3 py-2 font-mono text-xs">
-                          {editTool.handler.steps.map((s, i) => (
-                            <div key={i} className="truncate">
-                              <span className="text-muted-foreground">{i}.</span> {s.tool}
-                              {s.as ? (
-                                <span className="text-muted-foreground"> → ${s.as}</span>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          A chain of {editTool.handler.steps.length} existing tools; data flows
-                          between steps server-side. Delete and recreate via the Toolsmith to change
-                          it.
-                        </p>
-                      </>
-                    ) : editTool.handler.kind === 'mcp' ? (
-                      <>
-                        <div className="rounded-md border border-input bg-muted/40 px-3 py-2 font-mono text-xs">
-                          mcp · {editTool.handler.group} · {editTool.handler.toolName}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          {editTool.handler.vanishedAt
-                            ? 'The remote server no longer lists this tool; its sync disabled it. '
-                            : ''}
-                          Mirrored from the connector&apos;s remote server. Change the connector and
-                          re-run its sync to change it; delete the connector to remove it.
-                        </p>
-                      </>
+                  <SectionCard title="Handler" description="How it does its work.">
+                    {isReadOnly && editTool ? (
+                      <Field>
+                        <FieldLabel htmlFor="handler" className="sr-only">
+                          Handler
+                        </FieldLabel>
+                        {editTool.handler.kind === 'recipe' ? (
+                          <>
+                            <Textarea
+                              id="handler"
+                              readOnly
+                              rows={Math.min(editTool.handler.steps.length, 8)}
+                              className="font-mono text-xs"
+                              value={editTool.handler.steps
+                                .map((s, i) => `${i}. ${s.tool}${s.as ? ` → $${s.as}` : ''}`)
+                                .join('\n')}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              A chain of {editTool.handler.steps.length} tools. Recreate it to
+                              change it.
+                            </p>
+                          </>
+                        ) : editTool.handler.kind === 'mcp' ? (
+                          <>
+                            <Input
+                              id="handler"
+                              readOnly
+                              className="font-mono text-xs"
+                              value={`mcp · ${editTool.handler.group} · ${editTool.handler.toolName}`}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              {editTool.handler.vanishedAt
+                                ? 'The server no longer lists it; its sync turned it off.'
+                                : 'Change the connector and sync it to change this.'}
+                            </p>
+                          </>
+                        ) : (
+                          <>
+                            <Input
+                              id="handler"
+                              readOnly
+                              className="font-mono text-xs"
+                              value={`builtin · ${
+                                editTool.handler.kind === 'builtin' ? editTool.handler.ref : ''
+                              }`}
+                            />
+                            <p className="text-xs text-muted-foreground">Built in; set in code.</p>
+                          </>
+                        )}
+                      </Field>
                     ) : (
                       <>
-                        <div className="rounded-md border border-input bg-muted/40 px-3 py-2 font-mono text-xs">
-                          builtin ·{' '}
-                          {editTool.handler.kind === 'builtin' ? editTool.handler.ref : ''}
-                        </div>
-                        <p className="text-xs text-muted-foreground">
-                          Code-backed; the implementation is fixed. Edit it in{' '}
-                          <code>packages/tools/src/builtins*.ts</code>.
-                        </p>
-                      </>
-                    )}
-                  </Field>
-                ) : (
-                  <>
-                    <Field>
-                      <FieldLabel htmlFor="kind">Kind</FieldLabel>
-                      {/* Was a raw `<select>` carrying hand-copied input
+                        <Field>
+                          <FieldLabel htmlFor="kind">Kind</FieldLabel>
+                          {/* Was a raw `<select>` carrying hand-copied input
                           classes: no focus ring, no invalid state, and it
                           drifts from every other control the moment a token
                           changes (§6d). */}
-                      <Select
-                        value={form.kind}
-                        onValueChange={(v) => setForm((f) => ({ ...f, kind: v as FormKind }))}
-                        disabled={editing.mode === 'edit'}
-                      >
-                        <SelectTrigger id="kind">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="http">HTTP — fire a request</SelectItem>
-                          <SelectItem value="shell">
-                            Shell — run a command (auto-confirms required)
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FieldHint
-                        id="kind"
-                        warn="Shell runs on the memory core itself, so it always asks before firing."
-                      >
-                        How this tool does its work. Fixed once created.
-                      </FieldHint>
-                    </Field>
-
-                    {form.kind === 'http' ? (
-                      <>
-                        <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
-                          <Field data-invalid={!!errors.url || undefined}>
-                            <FieldLabel htmlFor="url">URL template</FieldLabel>
-                            <Input
-                              id="url"
-                              value={form.url}
-                              onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
-                              placeholder="https://api.example.com/route/{origin}/{destination}"
-                              required
-                              aria-invalid={!!errors.url || undefined}
-                              aria-describedby={errors.url ? 'url-error url-hint' : 'url-hint'}
-                            />
-                            <FieldHint id="url">
-                              Where the request goes. <code>{'{param}'}</code> slots fill from the
-                              model&apos;s input.
-                            </FieldHint>
-                            <FieldError id="url-error">{errors.url}</FieldError>
-                          </Field>
-                          <Field>
-                            <FieldLabel htmlFor="method">Method</FieldLabel>
-                            <Select
-                              value={form.method}
-                              onValueChange={(v) =>
-                                setForm((f) => ({ ...f, method: v as FormState['method'] }))
-                              }
-                            >
-                              <SelectTrigger id="method">
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const).map((m) => (
-                                  <SelectItem key={m} value={m}>
-                                    {m}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FieldHint id="method">HTTP verb for the call.</FieldHint>
-                          </Field>
-                        </div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          <Field data-invalid={!!errors['http-headers'] || undefined}>
-                            <FieldLabel htmlFor="http-headers">
-                              Headers (JSON object, optional)
-                            </FieldLabel>
-                            <Textarea
-                              id="http-headers"
-                              value={form.headersJson}
-                              onChange={(e) =>
-                                setForm((f) => ({ ...f, headersJson: e.target.value }))
-                              }
-                              rows={3}
-                              className="font-mono"
-                              placeholder={
-                                '{\n  "authorization": "Bearer {{secret:mapbox/default}}"\n}'
-                              }
-                              aria-invalid={!!errors['http-headers'] || undefined}
-                              aria-describedby={
-                                errors['http-headers']
-                                  ? 'http-headers-error http-headers-hint'
-                                  : 'http-headers-hint'
-                              }
-                            />
-                            <FieldHint
-                              id="http-headers"
-                              warn="Never paste a raw key here — use a secret reference."
-                            >
-                              Sent with every call.
-                            </FieldHint>
-                            <FieldError id="http-headers-error">
-                              {errors['http-headers']}
-                            </FieldError>
-                          </Field>
-                          <Field data-invalid={!!errors['http-query'] || undefined}>
-                            <FieldLabel htmlFor="http-query">
-                              Query params (JSON object, optional)
-                            </FieldLabel>
-                            <Textarea
-                              id="http-query"
-                              value={form.queryJson}
-                              onChange={(e) =>
-                                setForm((f) => ({ ...f, queryJson: e.target.value }))
-                              }
-                              rows={3}
-                              className="font-mono"
-                              placeholder={'{\n  "access_token": "{{secret:mapbox/default}}"\n}'}
-                              aria-invalid={!!errors['http-query'] || undefined}
-                              aria-describedby={
-                                errors['http-query']
-                                  ? 'http-query-error http-query-hint'
-                                  : 'http-query-hint'
-                              }
-                            />
-                            <FieldHint id="http-query">
-                              Appended to the URL as <code>?key=value</code>.
-                            </FieldHint>
-                            <FieldError id="http-query-error">{errors['http-query']}</FieldError>
-                          </Field>
-                        </div>
-                        <Field>
-                          <FieldLabel htmlFor="http-body">Body template (optional)</FieldLabel>
-                          <Textarea
-                            id="http-body"
-                            value={form.bodyTemplate}
-                            onChange={(e) =>
-                              setForm((f) => ({ ...f, bodyTemplate: e.target.value }))
-                            }
-                            rows={3}
-                            className="font-mono"
-                            placeholder={'{"query": {q}, "limit": {limit}}'}
-                          />
-                          <FieldHint id="http-body">
-                            <code>{'{param}'}</code> placeholders fill from the model&apos;s input
-                            (URL-encoded in the URL, JSON-encoded in the body);{' '}
-                            <code>{'{{secret:service/label}}'}</code> pulls from the API-key vault
-                            at call time. No body template → non-GET calls send the whole input as
-                            JSON. Tip: the API Console (System → API Console) builds these visually.
+                          <Select
+                            value={form.kind}
+                            onValueChange={(v) => setForm((f) => ({ ...f, kind: v as FormKind }))}
+                            disabled={editing.mode === 'edit'}
+                          >
+                            <SelectTrigger id="kind">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="http">HTTP — fire a request</SelectItem>
+                              <SelectItem value="shell">
+                                Shell — run a command (auto-confirms required)
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FieldHint
+                            id="kind"
+                            warn="Shell runs on the memory core, so it always asks first."
+                          >
+                            Fixed once saved.
                           </FieldHint>
                         </Field>
-                      </>
-                    ) : (
-                      <Field data-invalid={!!errors.cmd || undefined}>
-                        <FieldLabel htmlFor="cmd">Command template</FieldLabel>
-                        <Textarea
-                          id="cmd"
-                          aria-invalid={!!errors.cmd || undefined}
-                          aria-describedby={errors.cmd ? 'cmd-error' : undefined}
-                          value={form.cmd}
-                          onChange={(e) => setForm((f) => ({ ...f, cmd: e.target.value }))}
-                          rows={3}
-                          required
-                          className="font-mono"
-                          placeholder={'echo "hello ${input.name}"'}
-                        />
-                        <FieldHint
-                          id="cmd"
-                          aria-invalid={!!errors.cmd || undefined}
-                          aria-describedby={errors.cmd ? 'cmd-error' : undefined}
-                          warn="This runs on the memory core itself: keep it to something you'd type yourself."
-                        >
-                          Use <code>{'${input.<field>}'}</code> placeholders. Values are
-                          shell-escaped before substitution. 30s timeout, 10KB output cap.
-                        </FieldHint>
-                        <FieldError id="cmd-error">{errors.cmd}</FieldError>
-                      </Field>
-                    )}
-                  </>
-                )}
 
-                <Field data-invalid={!!errors.schema || undefined}>
-                  <FieldLabel htmlFor="schema">Input schema (JSON Schema)</FieldLabel>
-                  <Textarea
-                    id="schema"
-                    aria-invalid={!!errors.schema || undefined}
-                    aria-describedby={errors.schema ? 'schema-error' : undefined}
-                    value={form.inputSchemaJson}
-                    onChange={(e) => setForm((f) => ({ ...f, inputSchemaJson: e.target.value }))}
-                    rows={isReadOnly ? 10 : 6}
-                    readOnly={isReadOnly}
-                    className={cn('font-mono', isReadOnly && 'text-muted-foreground')}
-                  />
-                  <FieldHint id="schema">
-                    {isReadOnly
-                      ? 'What the model passes to this tool (read-only).'
-                      : 'Sent verbatim to the model so it knows what to pass.'}
-                  </FieldHint>
-                  <FieldError id="schema-error">{errors.schema}</FieldError>
-                </Field>
-
-                <label className="flex items-center gap-2 text-sm">
-                  <Switch
-                    data-agent-risk={form.requiresConfirm ? 'person' : undefined}
-                    checked={form.requiresConfirm}
-                    onCheckedChange={(v) => setForm((f) => ({ ...f, requiresConfirm: v }))}
-                  />
-                  Requires operator confirm
-                </label>
-
-                <div className="flex justify-end gap-2 border-t border-border pt-3">
-                  <Button type="button" variant="outline" onClick={close}>
-                    Cancel
-                  </Button>
-                  <SubmitButton
-                    data-agent-risk={settings.requireApproval ? 'person' : undefined}
-                    pending={saveMutation.isPending}
-                  >
-                    {editing.mode === 'create' ? 'Create tool' : 'Save tool'}
-                  </SubmitButton>
-                </div>
-              </form>
-
-              {editing.mode === 'edit' &&
-                (() => {
-                  const allGroups = groupsQuery.data ?? [];
-                  const holding = groupsHolding(allGroups, editing.tool.slug);
-                  return (
-                    <>
-                      <ExternalAccessSection
-                        tool={editing.tool}
-                        onChanged={(t) => {
-                          queryClient.invalidateQueries({ queryKey: ['tools'] });
-                          setEditing({ mode: 'edit', tool: t });
-                        }}
-                        note={
-                          groupsQuery.isSuccess ? (
-                            <ConnectorOffNote
-                              group={connectorOff(allGroups, editing.tool.handler)}
+                        {form.kind === 'http' ? (
+                          <>
+                            <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+                              <Field data-invalid={!!errors.url || undefined}>
+                                <FieldLabel htmlFor="url">URL template</FieldLabel>
+                                <Input
+                                  id="url"
+                                  value={form.url}
+                                  onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
+                                  placeholder="https://api.example.com/route/{origin}/{destination}"
+                                  required
+                                  aria-invalid={!!errors.url || undefined}
+                                  aria-describedby={errors.url ? 'url-error url-hint' : 'url-hint'}
+                                />
+                                <FieldHint id="url">
+                                  <code>{'{param}'}</code> slots fill from the model&apos;s input.
+                                </FieldHint>
+                                <FieldError id="url-error">{errors.url}</FieldError>
+                              </Field>
+                              <Field>
+                                <FieldLabel htmlFor="method">Method</FieldLabel>
+                                <Select
+                                  value={form.method}
+                                  onValueChange={(v) =>
+                                    setForm((f) => ({ ...f, method: v as FormState['method'] }))
+                                  }
+                                >
+                                  <SelectTrigger id="method">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const).map(
+                                      (m) => (
+                                        <SelectItem key={m} value={m}>
+                                          {m}
+                                        </SelectItem>
+                                      ),
+                                    )}
+                                  </SelectContent>
+                                </Select>
+                                <FieldHint id="method">HTTP verb for the call.</FieldHint>
+                              </Field>
+                            </div>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <Field data-invalid={!!errors['http-headers'] || undefined}>
+                                <FieldLabel htmlFor="http-headers">
+                                  Headers (JSON object, optional)
+                                </FieldLabel>
+                                <Textarea
+                                  id="http-headers"
+                                  value={form.headersJson}
+                                  onChange={(e) =>
+                                    setForm((f) => ({ ...f, headersJson: e.target.value }))
+                                  }
+                                  rows={3}
+                                  className="font-mono"
+                                  placeholder={
+                                    '{\n  "authorization": "Bearer {{secret:mapbox/default}}"\n}'
+                                  }
+                                  aria-invalid={!!errors['http-headers'] || undefined}
+                                  aria-describedby={
+                                    errors['http-headers']
+                                      ? 'http-headers-error http-headers-hint'
+                                      : 'http-headers-hint'
+                                  }
+                                />
+                                <FieldHint
+                                  id="http-headers"
+                                  warn="Never paste a raw key: use a secret reference."
+                                >
+                                  Sent with every call.
+                                </FieldHint>
+                                <FieldError id="http-headers-error">
+                                  {errors['http-headers']}
+                                </FieldError>
+                              </Field>
+                              <Field data-invalid={!!errors['http-query'] || undefined}>
+                                <FieldLabel htmlFor="http-query">
+                                  Query params (JSON object, optional)
+                                </FieldLabel>
+                                <Textarea
+                                  id="http-query"
+                                  value={form.queryJson}
+                                  onChange={(e) =>
+                                    setForm((f) => ({ ...f, queryJson: e.target.value }))
+                                  }
+                                  rows={3}
+                                  className="font-mono"
+                                  placeholder={
+                                    '{\n  "access_token": "{{secret:mapbox/default}}"\n}'
+                                  }
+                                  aria-invalid={!!errors['http-query'] || undefined}
+                                  aria-describedby={
+                                    errors['http-query']
+                                      ? 'http-query-error http-query-hint'
+                                      : 'http-query-hint'
+                                  }
+                                />
+                                <FieldHint id="http-query">
+                                  Appended to the URL as <code>?key=value</code>.
+                                </FieldHint>
+                                <FieldError id="http-query-error">
+                                  {errors['http-query']}
+                                </FieldError>
+                              </Field>
+                            </div>
+                            <Field>
+                              <FieldLabel htmlFor="http-body">Body template (optional)</FieldLabel>
+                              <Textarea
+                                id="http-body"
+                                value={form.bodyTemplate}
+                                onChange={(e) =>
+                                  setForm((f) => ({ ...f, bodyTemplate: e.target.value }))
+                                }
+                                rows={3}
+                                className="font-mono"
+                                placeholder={'{"query": {q}, "limit": {limit}}'}
+                              />
+                              <FieldHint id="http-body">
+                                <code>{'{param}'}</code> fills from the input;{' '}
+                                <code>{'{{secret:service/label}}'}</code> from the key vault.
+                              </FieldHint>
+                            </Field>
+                          </>
+                        ) : (
+                          <Field data-invalid={!!errors.cmd || undefined}>
+                            <FieldLabel htmlFor="cmd">Command template</FieldLabel>
+                            <Textarea
+                              id="cmd"
+                              aria-invalid={!!errors.cmd || undefined}
+                              aria-describedby={errors.cmd ? 'cmd-error' : undefined}
+                              value={form.cmd}
+                              onChange={(e) => setForm((f) => ({ ...f, cmd: e.target.value }))}
+                              rows={3}
+                              required
+                              className="font-mono"
+                              placeholder={'echo "hello ${input.name}"'}
                             />
-                          ) : null
+                            <FieldHint
+                              id="cmd"
+                              aria-invalid={!!errors.cmd || undefined}
+                              aria-describedby={errors.cmd ? 'cmd-error' : undefined}
+                              warn="It runs on the memory core: only what you would type yourself."
+                            >
+                              <code>{'${input.<field>}'}</code> fills in, escaped. 30 s, 10 KB out.
+                            </FieldHint>
+                            <FieldError id="cmd-error">{errors.cmd}</FieldError>
+                          </Field>
+                        )}
+                      </>
+                    )}
+                  </SectionCard>
+
+                  <SectionCard
+                    title="Input schema"
+                    description="What the model passes to it (JSON Schema)."
+                  >
+                    <Field data-invalid={!!errors.schema || undefined}>
+                      <FieldLabel htmlFor="schema" className="sr-only">
+                        Input schema (JSON Schema)
+                      </FieldLabel>
+                      <Textarea
+                        id="schema"
+                        aria-invalid={!!errors.schema || undefined}
+                        aria-describedby={errors.schema ? 'schema-error' : undefined}
+                        value={form.inputSchemaJson}
+                        onChange={(e) =>
+                          setForm((f) => ({ ...f, inputSchemaJson: e.target.value }))
                         }
+                        rows={isReadOnly ? 10 : 6}
+                        readOnly={isReadOnly}
+                        className="font-mono"
                       />
-                      <ToolGroupsOfTool
-                        groups={holding}
-                        pending={groupsQuery.isPending}
-                        error={groupsQuery.isError ? groupsQuery.error.message : null}
-                      />
-                    </>
-                  );
-                })()}
+                      <FieldError id="schema-error">{errors.schema}</FieldError>
+                    </Field>
+                  </SectionCard>
+
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={close}>
+                      Cancel
+                    </Button>
+                    <SubmitButton
+                      data-agent-risk={settings.requireApproval ? 'person' : undefined}
+                      pending={saveMutation.isPending}
+                    >
+                      {editing.mode === 'create' ? 'Create tool' : 'Save tool'}
+                    </SubmitButton>
+                  </div>
+                </form>
+
+                {editing.mode === 'edit' &&
+                  (() => {
+                    const allGroups = groupsQuery.data ?? [];
+                    const holding = groupsHolding(allGroups, editing.tool.slug);
+                    return (
+                      <>
+                        <ExternalAccessSection
+                          tool={editing.tool}
+                          onChanged={(t) => {
+                            queryClient.invalidateQueries({ queryKey: ['tools'] });
+                            setEditing({ mode: 'edit', tool: t });
+                          }}
+                          note={
+                            groupsQuery.isSuccess ? (
+                              <ConnectorOffNote
+                                group={connectorOff(allGroups, editing.tool.handler)}
+                              />
+                            ) : null
+                          }
+                        />
+                        <ToolGroupsOfTool
+                          groups={holding}
+                          pending={groupsQuery.isPending}
+                          error={groupsQuery.isError ? groupsQuery.error.message : null}
+                        />
+                      </>
+                    );
+                  })()}
+              </div>
             </div>
           )
         }

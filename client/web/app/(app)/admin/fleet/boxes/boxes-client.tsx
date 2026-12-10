@@ -15,7 +15,7 @@ import {
 } from '@mantle/web-ui/ui/alert-dialog';
 import { Button } from '@mantle/web-ui/ui/button';
 import { CopyBlock, CopyButton } from '@mantle/web-ui/ui/copy-button';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@mantle/web-ui/ui/field';
+import { Field, FieldGroup, FieldLabel } from '@mantle/web-ui/ui/field';
 import { Input } from '@mantle/web-ui/ui/input';
 import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
@@ -128,22 +128,21 @@ function LinkBox({
 
   return (
     <DetailPane icon={<Plus />} title="Link a memory core">
-      <Part title="Step 1: on the box">
+      <Part
+        title="Step 1: on the box"
+        description={
+          data.envLines ? "Add both lines to the box's .env, then docker compose up -d." : undefined
+        }
+      >
         {data.envLines ? (
-          <>
-            <p className="text-sm">
-              Add these two lines to the .env of the box, then run docker compose up -d on that box.
-            </p>
-            <CopyBlock code={data.envLines.join('\n')} />
-          </>
+          <CopyBlock code={data.envLines.join('\n')} />
         ) : (
           <Callout tone="warn" title="The control service has not made its key yet">
-            Add control to COMPOSE_PROFILES in the .env of this box, then run docker compose up -d.
-            The two lines show here after that.
+            Add control to COMPOSE_PROFILES in this box&apos;s .env, then docker compose up -d.
           </Callout>
         )}
       </Part>
-      <Part title="Step 2: here">
+      <Part title="Step 2: here" description="HTTPS and the host only. This box must reach it.">
         <form onSubmit={submit} noValidate>
           <FieldGroup>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -168,9 +167,6 @@ function LinkBox({
                 />
               </Field>
             </div>
-            <FieldDescription>
-              HTTPS and the host only, no path. This box must reach it over HTTPS.
-            </FieldDescription>
             <div className="flex justify-end gap-2 border-t border-border pt-4">
               {onCancel && (
                 <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>

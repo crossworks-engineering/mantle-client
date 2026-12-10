@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import type { Shell } from '@mantle/client-types';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { FontDialog } from '@mantle/web-ui/font-dialog';
 import { useFonts, type FontSlot } from '@mantle/web-ui/font-provider';
@@ -78,10 +79,7 @@ export function FontRows() {
   };
 
   return (
-    <section className="space-y-2">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        Fonts
-      </h2>
+    <SectionCard title="Fonts" description="Pick a row to change its face and size.">
       {/* One section, two columns: grid rows keep the left and right cards
           height-aligned, which two separately stacked columns could not. */}
       <div className="grid gap-2 sm:grid-cols-2">
@@ -141,6 +139,6 @@ export function FontRows() {
           />
         );
       })()}
-    </section>
+    </SectionCard>
   );
 }

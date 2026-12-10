@@ -168,9 +168,8 @@ function PeersView({ initialPeers }: { initialPeers: Peer[] }) {
           </div>
           <div className="space-y-2 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
             {peers.length === 0 ? (
-              <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
-                No linked memory cores yet. Link another MantleOS memory core to share content with
-                it, or to let it call this memory core&apos;s tools.
+              <p className="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                No linked memory cores yet. Link one to share content or tools.
               </p>
             ) : (
               peers.map((p) => {
@@ -258,15 +257,15 @@ function PeersView({ initialPeers }: { initialPeers: Peer[] }) {
 const LINK_STEPS = [
   {
     title: 'Add their memory core here',
-    body: 'Give it a name and its address. This memory core makes a token for them and shows it once.',
+    body: 'Name it and add its address. You get a token for them, shown once.',
   },
   {
     title: 'Swap tokens',
-    body: 'Send them that token. Their owner links this memory core on their side (with the address below) and pastes it there; their memory core then shows a token for you.',
+    body: 'Send them that token. They link this core and get a token for you.',
   },
   {
     title: 'Paste their token',
-    body: 'Paste it here now or later, on this memory core’s page. Then both memory cores can call each other. Neither side has to go first.',
+    body: 'Paste it here, now or later. Neither side has to go first.',
   },
 ] as const;
 
@@ -324,7 +323,7 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
         // Nothing to act on yet: no Focus or More slots.
         iconActions={null}
       />
-      <div className="space-y-5 p-6">
+      <div className="space-y-4 p-4 md:p-6">
         <PeerSection
           id="peer-how"
           icon={Link2}
@@ -388,8 +387,7 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
                   aria-describedby={errors.url ? 'peer-url-error peer-url-hint' : 'peer-url-hint'}
                 />
                 <FieldDescription id="peer-url-hint">
-                  The address their memory core answers on (https://…), as their owner sees it on
-                  their own Linked memory cores screen. It must be reachable from this memory core.
+                  Their https address, as their Linked memory cores screen shows it.
                 </FieldDescription>
                 <FieldError id="peer-url-error">{errors.url}</FieldError>
               </Field>
@@ -405,12 +403,10 @@ function CreatePeer({ onCreated }: { onCreated: (peer: Peer, inboundToken: strin
                   aria-describedby="peer-token-hint"
                 />
                 <FieldDescription id="peer-token-hint">
-                  The token their memory core showed when they linked this one. Leave it empty if
-                  they have not yet: they can already call this memory core, and you paste theirs
-                  later.
+                  Empty if they have not linked yet. You can paste it later.
                 </FieldDescription>
               </Field>
-              <div className="flex justify-end border-t border-border pt-3">
+              <div className="flex justify-end">
                 <SubmitButton pending={pending}>Link memory core</SubmitButton>
               </div>
             </FieldGroup>
@@ -597,7 +593,7 @@ function PeerDetail({
         }
       />
 
-      <div className="space-y-5 p-6">
+      <div className="space-y-4 p-4 md:p-6">
         {/* Connection: both directions at a glance, and the on/off switch. */}
         <PeerSection
           id={`peer-connection-${peer.id}`}
@@ -646,7 +642,7 @@ function PeerDetail({
               ]}
             />
           </div>
-          <div className="mt-3 flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-1.5">
+          <div className="mt-3 flex items-center gap-2 rounded-md border border-border bg-field px-3 py-1.5">
             <span className="shrink-0 text-xs text-muted-foreground">Their address</span>
             <code className="min-w-0 flex-1 truncate font-mono text-xs">{peer.baseUrl}</code>
             <CopyButton value={peer.baseUrl} ariaLabel="Copy their address" />
@@ -745,7 +741,7 @@ function PeerDetail({
                     </ul>
                   ) : null}
                   {shares.length === 0 ? (
-                    <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-4 text-center text-xs text-muted-foreground">
+                    <p className="rounded-md border border-dashed border-border px-4 py-4 text-center text-xs text-muted-foreground">
                       {typeShares.length > 0
                         ? 'No single items: it reads the categories above.'
                         : 'Nothing shared yet: it can read nothing here.'}

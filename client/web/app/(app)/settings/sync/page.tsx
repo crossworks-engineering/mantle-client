@@ -8,7 +8,7 @@ import { SyncFrame } from './sync-frame';
  */
 export default function SyncAccountsPage() {
   return (
-    <div className="space-y-4 px-6 py-8">
+    <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Accounts" />
       <SyncFrame />
     </div>

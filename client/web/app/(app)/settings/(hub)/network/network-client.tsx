@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { Radio, CircleDot, ArrowRight, Power, PowerOff, Loader2 } from 'lucide-react';
+import { CircleDot, ArrowRight, Power, PowerOff, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +16,7 @@ import {
 } from '@mantle/web-ui/ui/alert-dialog';
 import { Badge } from '@mantle/web-ui/ui/badge';
 import { Button } from '@mantle/web-ui/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@mantle/web-ui/ui/card';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { CopyButton } from '@mantle/web-ui/ui/copy-button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Label } from '@mantle/web-ui/ui/label';
@@ -68,108 +68,93 @@ function NetworkView({
   const sidecarUp = status.available; // tailscaled reachable (socket present)
 
   return (
-    <div className="w-full space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="flex items-center gap-2 text-lg font-semibold">
-          <Radio className="size-5 text-muted-foreground" />
-          Local network (Tailscale)
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Reach a box you own — a home GPU or LAN server behind NAT — by name, with no
-          port-forwarding or public IPs. Once it&apos;s on your tailnet, point a chat or vision
-          route&apos;s <strong>Base URL</strong> at its MagicDNS name and flip{' '}
-          <strong>Reach via Tailscale</strong> on (Agents / AI workers pages).
-        </p>
-      </header>
+    <div className="w-full space-y-4 p-4 md:p-6">
+      <p className="text-sm text-muted-foreground">
+        Reach a box you own by name over Tailscale, with no port forwarding.
+      </p>
 
       {/* ── Status ───────────────────────────────────────────────────── */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Connection</CardTitle>
-            {status.available ? (
-              <Badge variant={connected ? 'default' : 'secondary'}>{status.backendState}</Badge>
-            ) : (
-              <Badge variant="outline">Not running</Badge>
+      <SectionCard
+        title="Connection"
+        description={
+          connected
+            ? 'MantleOS is on your tailnet. The peers below are reachable by name.'
+            : status.available
+              ? `Not connected (${status.backendState}). Save an auth key, then Activate.`
+              : status.reason
+        }
+        actions={
+          status.available ? (
+            <Badge variant={connected ? 'default' : 'secondary'}>{status.backendState}</Badge>
+          ) : (
+            <Badge variant="outline">Not running</Badge>
+          )
+        }
+      >
+        {status.available && status.self && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted-foreground">This node:</span>
+            <code className="font-mono">{status.self.dnsName || status.self.hostName}</code>
+            {status.magicDNSSuffix && (
+              <Badge variant="outline" className="font-mono text-xs">
+                {status.magicDNSSuffix}
+              </Badge>
             )}
           </div>
-          <CardDescription>
-            {connected
-              ? 'MantleOS is on your tailnet. The peers below are reachable by name.'
-              : status.available
-                ? `Sidecar reachable but not connected (${status.backendState}). Save an auth key below and click Activate.`
-                : status.reason}
-          </CardDescription>
-        </CardHeader>
-        {status.available && status.self && (
-          <CardContent className="space-y-1 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-muted-foreground">This node:</span>
-              <code className="font-mono">{status.self.dnsName || status.self.hostName}</code>
-              {status.magicDNSSuffix && (
-                <Badge variant="outline" className="font-mono text-xs">
-                  {status.magicDNSSuffix}
-                </Badge>
-              )}
-            </div>
-          </CardContent>
         )}
-      </Card>
+      </SectionCard>
 
       {/* ── Activate from the UI ─────────────────────────────────────── */}
-      <ActivateCard status={status} config={config} connected={connected} sidecarUp={sidecarUp} />
+      <ActivateCard config={config} connected={connected} sidecarUp={sidecarUp} />
 
       {/* ── Peers (reachable boxes) ──────────────────────────────────── */}
       {status.available && status.peers.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Reachable devices</CardTitle>
-            <CardDescription>
-              Use a device&apos;s name as the route Base URL host, e.g.{' '}
-              <code className="font-mono">http://&lt;name&gt;:11434/v1</code> (Ollama) or{' '}
-              <code className="font-mono">:1234/v1</code> (LM Studio).
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {status.peers.map((p) => (
-              <div
-                key={p.dnsName || p.hostName}
-                className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <CircleDot
-                    className={
-                      p.online
-                        ? 'size-3.5 shrink-0 text-success-ink'
-                        : 'size-3.5 shrink-0 text-muted-foreground/40'
-                    }
-                  />
-                  <div className="min-w-0">
-                    <div className="truncate font-mono text-sm">{p.dnsName || p.hostName}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {p.online ? 'online' : 'offline'}
-                      {p.os ? ` · ${p.os}` : ''}
-                      {p.ips[0] ? ` · ${p.ips[0]}` : ''}
-                    </div>
+        <SectionCard
+          title="Reachable devices"
+          description={
+            <>
+              Use a name as a route&apos;s host:{' '}
+              <code className="font-mono">http://&lt;name&gt;:11434/v1</code>
+            </>
+          }
+          bodyClassName="space-y-2"
+        >
+          {status.peers.map((p) => (
+            <div
+              key={p.dnsName || p.hostName}
+              className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2"
+            >
+              <div className="flex min-w-0 items-center gap-2">
+                <CircleDot
+                  className={
+                    p.online
+                      ? 'size-3.5 shrink-0 text-success-ink'
+                      : 'size-3.5 shrink-0 text-muted-foreground/40'
+                  }
+                />
+                <div className="min-w-0">
+                  <div className="truncate font-mono text-sm">{p.dnsName || p.hostName}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {p.online ? 'online' : 'offline'}
+                    {p.os ? ` · ${p.os}` : ''}
+                    {p.ips[0] ? ` · ${p.ips[0]}` : ''}
                   </div>
                 </div>
-                {p.dnsName && <CopyButton value={p.dnsName} label="Copy name" />}
               </div>
-            ))}
-          </CardContent>
-        </Card>
+              {p.dnsName && <CopyButton value={p.dnsName} label="Copy name" />}
+            </div>
+          ))}
+        </SectionCard>
       )}
     </div>
   );
 }
 
 function ActivateCard({
-  status,
   config,
   connected,
   sidecarUp,
 }: {
-  status: TailnetResult;
   config: TailscaleConfigSummary | null;
   connected: boolean;
   sidecarUp: boolean;
@@ -209,198 +194,180 @@ function ActivateCard({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Activate Tailscale</CardTitle>
-        <CardDescription>
-          Paste an auth key once: it&apos;s sealed in the vault (AES-256-GCM) like your provider
-          keys, then activate or deactivate the tailnet right here. No SSH, no editing{' '}
-          <code className="font-mono">.env</code>.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {!editing && config && (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="text-muted-foreground">Saved key</span>
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">
-              {config.masked}
-            </code>
-            <span className="text-muted-foreground">· device</span>
-            <code className="font-mono text-xs">{config.hostname}</code>
-          </div>
-        )}
+    <SectionCard
+      title="Activate Tailscale"
+      description="Paste an auth key once. It is sealed in the vault."
+      bodyClassName="space-y-4"
+    >
+      {!editing && config && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="text-muted-foreground">Saved key</span>
+          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">{config.masked}</code>
+          <span className="text-muted-foreground">· device</span>
+          <code className="font-mono text-xs">{config.hostname}</code>
+        </div>
+      )}
 
-        {editing && (
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="ts-authkey">Auth key</Label>
-              <Input
-                id="ts-authkey"
-                type="text"
-                autoComplete="off"
-                placeholder="tskey-auth-xxxxxxxxxxxx"
-                value={authKey}
-                onChange={(e) => setAuthKey(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Generate one in the{' '}
-                <a
-                  href="https://login.tailscale.com/admin/settings/keys"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline"
-                >
-                  Tailscale admin console
-                </a>
-                . Shown once, then stored masked.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ts-hostname">Device name</Label>
-              <Input
-                id="ts-hostname"
-                placeholder="mantle"
-                value={hostname}
-                onChange={(e) => setHostname(e.target.value)}
-                aria-describedby={hintId('ts-hostname')}
-              />
-              <FieldHint id="ts-hostname">
-                What this memory core is called on your tailnet: other devices reach it by this
-                name.
-              </FieldHint>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                disabled={pending || !authKey.trim()}
-                onClick={() =>
-                  run(
-                    async () => {
-                      const r = await apiSend<NetworkResult>('/api/network/key', 'POST', {
-                        authKey,
-                        hostname,
-                      });
-                      if (r.ok) {
-                        setAuthKey('');
-                        setEditing(false);
-                      }
-                      return r;
-                    },
-                    { saves: true },
-                  )
-                }
+      {editing && (
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="ts-authkey">Auth key</Label>
+            <Input
+              id="ts-authkey"
+              type="text"
+              autoComplete="off"
+              placeholder="tskey-auth-xxxxxxxxxxxx"
+              value={authKey}
+              onChange={(e) => setAuthKey(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              Generate one in the{' '}
+              <a
+                href="https://login.tailscale.com/admin/settings/keys"
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
               >
-                {pending ? <Loader2 className="animate-spin" /> : null}
-                Save key
-              </Button>
-              {config && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={pending}
-                  onClick={() => setEditing(false)}
-                >
-                  Cancel
-                </Button>
-              )}
-            </div>
+                Tailscale admin console
+              </a>
+              . Shown once, then stored masked.
+            </p>
           </div>
-        )}
-
-        {!editing && config && (
-          <div className="flex flex-wrap gap-2">
-            {connected ? (
+          <div className="space-y-1.5">
+            <Label htmlFor="ts-hostname">Device name</Label>
+            <Input
+              id="ts-hostname"
+              placeholder="mantle"
+              value={hostname}
+              onChange={(e) => setHostname(e.target.value)}
+              aria-describedby={hintId('ts-hostname')}
+            />
+            <FieldHint id="ts-hostname">This memory core&apos;s name on your tailnet.</FieldHint>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              disabled={pending || !authKey.trim()}
+              onClick={() =>
+                run(
+                  async () => {
+                    const r = await apiSend<NetworkResult>('/api/network/key', 'POST', {
+                      authKey,
+                      hostname,
+                    });
+                    if (r.ok) {
+                      setAuthKey('');
+                      setEditing(false);
+                    }
+                    return r;
+                  },
+                  { saves: true },
+                )
+              }
+            >
+              {pending ? <Loader2 className="animate-spin" /> : null}
+              Save key
+            </Button>
+            {config && (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 disabled={pending}
-                // The box can go dark: a person's act (lib/agent-ui).
-                data-agent-risk="person"
-                onClick={() =>
-                  run(() => apiSend<NetworkResult>('/api/network/deactivate', 'POST'), {
-                    poll: true,
-                  })
-                }
+                onClick={() => setEditing(false)}
               >
-                {pending ? <Loader2 className="animate-spin" /> : <PowerOff />}
-                Deactivate
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                disabled={pending || !sidecarUp}
-                title={
-                  sidecarUp
-                    ? undefined
-                    : 'The tailscale sidecar is not running (normal on a dev stack; on a server, check docker compose ps tailscale)'
-                }
-                onClick={() =>
-                  run(() => apiSend<NetworkResult>('/api/network/activate', 'POST'), { poll: true })
-                }
-              >
-                {pending ? <Loader2 className="animate-spin" /> : <Power />}
-                Activate
+                Cancel
               </Button>
             )}
-            <Button variant="ghost" size="sm" disabled={pending} onClick={() => setEditing(true)}>
-              Replace key
-            </Button>
+          </div>
+        </div>
+      )}
+
+      {!editing && config && (
+        <div className="flex flex-wrap gap-2">
+          {connected ? (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               disabled={pending}
-              onClick={() => setRemoveOpen(true)}
+              // The box can go dark: a person's act (lib/agent-ui).
+              data-agent-risk="person"
+              onClick={() =>
+                run(() => apiSend<NetworkResult>('/api/network/deactivate', 'POST'), {
+                  poll: true,
+                })
+              }
             >
-              Remove
+              {pending ? <Loader2 className="animate-spin" /> : <PowerOff />}
+              Deactivate
             </Button>
-          </div>
-        )}
-
-        <AlertDialog open={removeOpen} onOpenChange={setRemoveOpen}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Remove the network key?</AlertDialogTitle>
-              <AlertDialogDescription>
-                The stored auth key is deleted. It cannot be read back: to connect this memory core
-                to the tailnet again you enter a new key.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                onClick={() => {
-                  setRemoveOpen(false);
-                  run(async () => {
-                    const r = await apiSend<NetworkResult>('/api/network/key', 'DELETE');
-                    if (r.ok) setEditing(true);
-                    return r;
-                  });
-                }}
-              >
-                Remove
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-
-        {!sidecarUp && (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-            The tailscale sidecar isn&apos;t running here
-            {!status.available ? ` (${status.reason})` : ''}. Saving a key still works; Activate
-            takes effect on the deployed VPS, where the sidecar runs alongside the app.
-          </p>
-        )}
-
-        <div className="pt-1">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/settings/network/connect">
-              Connect a device — step-by-step
-              <ArrowRight className="size-4" />
-            </Link>
+          ) : (
+            <Button
+              size="sm"
+              disabled={pending || !sidecarUp}
+              title={
+                sidecarUp
+                  ? undefined
+                  : 'The tailscale sidecar is not running (normal on a dev stack; on a server, check docker compose ps tailscale)'
+              }
+              onClick={() =>
+                run(() => apiSend<NetworkResult>('/api/network/activate', 'POST'), { poll: true })
+              }
+            >
+              {pending ? <Loader2 className="animate-spin" /> : <Power />}
+              Activate
+            </Button>
+          )}
+          <Button variant="ghost" size="sm" disabled={pending} onClick={() => setEditing(true)}>
+            Replace key
+          </Button>
+          <Button variant="ghost" size="sm" disabled={pending} onClick={() => setRemoveOpen(true)}>
+            Remove
           </Button>
         </div>
-      </CardContent>
-    </Card>
+      )}
+
+      <AlertDialog open={removeOpen} onOpenChange={setRemoveOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove the network key?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The stored auth key is deleted. It cannot be read back: to connect this memory core to
+              the tailnet again you enter a new key.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                setRemoveOpen(false);
+                run(async () => {
+                  const r = await apiSend<NetworkResult>('/api/network/key', 'DELETE');
+                  if (r.ok) setEditing(true);
+                  return r;
+                });
+              }}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {!sidecarUp && (
+        <p className="text-xs text-muted-foreground">
+          The Tailscale sidecar is not running here. A saved key activates on the server.
+        </p>
+      )}
+
+      <div className="pt-1">
+        <Button asChild variant="outline" size="sm">
+          <Link href="/settings/network/connect">
+            Connect a device — step-by-step
+            <ArrowRight className="size-4" />
+          </Link>
+        </Button>
+      </div>
+    </SectionCard>
   );
 }

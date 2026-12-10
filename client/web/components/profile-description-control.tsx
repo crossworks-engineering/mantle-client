@@ -69,7 +69,7 @@ export function ProfileDescriptionControl({ initial }: { initial: string }) {
   };
 
   return (
-    <section className="space-y-2">
+    <div className="space-y-2">
       <Label htmlFor="person-description">Description</Label>
       <Textarea
         id="person-description"
@@ -82,9 +82,7 @@ export function ProfileDescriptionControl({ initial }: { initial: string }) {
       />
       <div className="flex items-start justify-between gap-3">
         <p id="person-description-help" className="text-xs text-muted-foreground">
-          Who you are to the team: a job title, a role or a relationship. It shows on your card next
-          to your name and status, and everyone on this memory core can read it, agents included, so
-          they know whom to message.
+          Your role on the team. Everyone here can read it, agents too.
         </p>
         <span
           className={cn(
@@ -105,6 +103,6 @@ export function ProfileDescriptionControl({ initial }: { initial: string }) {
       >
         {pending ? 'Saving…' : 'Save description'}
       </Button>
-    </section>
+    </div>
   );
 }

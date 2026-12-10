@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { Label } from '@mantle/web-ui/ui/label';
 import { Skeleton } from '@mantle/web-ui/ui/skeleton';
@@ -94,20 +95,10 @@ export function ShareModeControl() {
   };
 
   return (
-    <section className="space-y-3">
-      <div className="space-y-1">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Shared surfaces
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          How share links and the team workspace present themselves. The mode sets where a visitor
-          starts; they keep their own light/dark toggle on the page. The Mode card in the sidebar
-          stays yours and only changes this browser. Turning the background off keeps shared
-          surfaces on the plain themed fill, the printable rendering, while the app keeps its
-          gradient.
-        </p>
-      </div>
-
+    <SectionCard
+      title="Shared surfaces"
+      description="How share links open. Visitors can still switch light and dark."
+    >
       {appearance.isSuccess ? (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <ToggleGroup
@@ -147,6 +138,6 @@ export function ShareModeControl() {
       ) : (
         <Skeleton className="h-9 w-64 rounded-md" />
       )}
-    </section>
+    </SectionCard>
   );
 }

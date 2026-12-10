@@ -1,6 +1,7 @@
 'use client';
 
 import { Ban, Check } from 'lucide-react';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { BACKGROUND_STYLES, requiresAttribution } from '@mantle/web-ui/avatar';
@@ -131,20 +132,12 @@ function AreaRow({ area, label, hint }: { area: BackgroundAreaId; label: string;
 
 export function BackgroundGallery() {
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <h2
-          id="backgrounds-heading"
-          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-        >
-          Backgrounds
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          A generated backdrop for each area of the app, drawn from the current colour theme. Each
-          preview is the artwork that area will actually get. Pick <strong>Off</strong> to leave an
-          area plain.
-        </p>
-      </div>
+    <SectionCard
+      title="Backgrounds"
+      labelledBy="backgrounds-heading"
+      description="A backdrop for each area of the app. Off leaves it plain."
+      bodyClassName="space-y-4"
+    >
       {/* Two columns, so the four areas read as a 2x2 block rather than four
           full-width bands:
               menu | header
@@ -161,6 +154,6 @@ export function BackgroundGallery() {
           <AreaRow key={a.id} area={a.id} label={a.label} hint={a.hint} />
         ))}
       </div>
-    </section>
+    </SectionCard>
   );
 }

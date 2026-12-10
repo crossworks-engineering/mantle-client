@@ -9,7 +9,7 @@ import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { Switch } from '@mantle/web-ui/ui/switch';
 import type { FleetOverview } from '@/lib/fleet';
 import { LABEL, MAX_MEMBERS, parseSlugs, SLUG } from '@/lib/fleet-writes';
-import { Callout, DetailPane, FleetScreen, SendBar, TargetList } from '../cc-kit';
+import { DetailPane, FleetScreen, Part, SendBar, TargetList } from '../cc-kit';
 import { ConfirmSend } from '../fleet-writes';
 import { kindLine, useSettingsSend } from '../settings-send';
 
@@ -73,75 +73,78 @@ function Groups({ data, refresh }: { data: FleetOverview; refresh: () => void })
               </label>
             }
           >
-            <Callout>
-              Each box makes the group, or updates its members, name and switch when the slug is
-              there. A box where a member is not an enabled worker changes nothing.
-            </Callout>
-            <form
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (valid) s.setConfirming(true);
-              }}
+            <Part
+              title="Worker group"
+              description="Made, or updated by its slug. A box missing a worker changes nothing."
             >
-              <FieldGroup>
-                <div className="grid gap-4 sm:grid-cols-2">
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (valid) s.setConfirming(true);
+                }}
+              >
+                <FieldGroup>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel htmlFor="fleet-group-slug">Slug</FieldLabel>
+                      <Input
+                        id="fleet-group-slug"
+                        className="font-mono"
+                        placeholder="review-panel"
+                        autoComplete="off"
+                        spellCheck={false}
+                        maxLength={64}
+                        value={slug}
+                        aria-invalid={groupSlug !== '' && !slugOk}
+                        onChange={(e) => setSlug(e.target.value)}
+                      />
+                      <FieldDescription>
+                        {groupSlug !== '' && !slugOk
+                          ? 'A slug has small letters, digits, - and _ only.'
+                          : 'A group with this slug is updated.'}
+                      </FieldDescription>
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="fleet-group-name">Name (optional)</FieldLabel>
+                      <Input
+                        id="fleet-group-name"
+                        autoComplete="off"
+                        maxLength={120}
+                        value={name}
+                        aria-invalid={!nameOk}
+                        onChange={(e) => setName(e.target.value)}
+                      />
+                    </Field>
+                  </div>
                   <Field>
-                    <FieldLabel htmlFor="fleet-group-slug">Slug</FieldLabel>
+                    <FieldLabel htmlFor="fleet-group-members">Members</FieldLabel>
                     <Input
-                      id="fleet-group-slug"
+                      id="fleet-group-members"
                       className="font-mono"
-                      placeholder="review-panel"
+                      placeholder="extractor, summarizer"
                       autoComplete="off"
                       spellCheck={false}
-                      maxLength={64}
-                      value={slug}
-                      aria-invalid={groupSlug !== '' && !slugOk}
-                      onChange={(e) => setSlug(e.target.value)}
+                      value={members}
+                      aria-invalid={members.trim() !== '' && !membersOk}
+                      onChange={(e) => setMembers(e.target.value)}
                     />
                     <FieldDescription>
-                      {groupSlug !== '' && !slugOk
-                        ? 'A slug has small letters, digits, - and _ only.'
-                        : 'A group with this slug is updated.'}
+                      {members.trim() !== '' && !membersOk
+                        ? `Give 1 to ${MAX_MEMBERS} worker slugs, with small letters, digits, - and _ only.`
+                        : `1 to ${MAX_MEMBERS} worker slugs, with commas between them.`}
                     </FieldDescription>
                   </Field>
-                  <Field>
-                    <FieldLabel htmlFor="fleet-group-name">Name (optional)</FieldLabel>
-                    <Input
-                      id="fleet-group-name"
-                      autoComplete="off"
-                      maxLength={120}
-                      value={name}
-                      aria-invalid={!nameOk}
-                      onChange={(e) => setName(e.target.value)}
-                    />
-                  </Field>
-                </div>
-                <Field>
-                  <FieldLabel htmlFor="fleet-group-members">Members</FieldLabel>
-                  <Input
-                    id="fleet-group-members"
-                    className="font-mono"
-                    placeholder="extractor, summarizer"
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={members}
-                    aria-invalid={members.trim() !== '' && !membersOk}
-                    onChange={(e) => setMembers(e.target.value)}
-                  />
-                  <FieldDescription>
-                    {members.trim() !== '' && !membersOk
-                      ? `Give 1 to ${MAX_MEMBERS} worker slugs, with small letters, digits, - and _ only.`
-                      : `1 to ${MAX_MEMBERS} worker slugs, with commas between them.`}
-                  </FieldDescription>
-                </Field>
-                <SendBar count={s.chosen.length}>
-                  <SubmitButton pending={false} disabled={!valid}>
-                    {s.chosen.length > 0 ? `Send worker group to ${s.count}` : 'Send worker group'}
-                  </SubmitButton>
-                </SendBar>
-              </FieldGroup>
-            </form>
+                  <SendBar count={s.chosen.length}>
+                    <SubmitButton pending={false} disabled={!valid}>
+                      {s.chosen.length > 0
+                        ? `Send worker group to ${s.count}`
+                        : 'Send worker group'}
+                    </SubmitButton>
+                  </SendBar>
+                </FieldGroup>
+              </form>
+            </Part>
           </DetailPane>
         }
       />

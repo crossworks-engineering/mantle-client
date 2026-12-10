@@ -51,7 +51,9 @@ import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { SUPPORTED_PROVIDERS, wiredCapabilitiesFor } from '@mantle/voice-client';
 import { copyText } from '@mantle/web-ui/lib/secure-context-fallbacks';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { play } from '@/lib/sounds/play';
+import { HeaderIconButton, ItemHeader } from '@/components/layout/item-header';
 
 type KeyRow = {
   id: string;
@@ -761,31 +763,31 @@ function KeyDetail({
 }) {
   const provider = SUPPORTED_PROVIDERS.find((p) => p.id === row.service);
   return (
-    <div className="p-4 md:p-6">
-      <section className="rounded-xl border border-border bg-card">
-        <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3 md:px-5">
-          <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold">
-              {row.service} <span className="text-muted-foreground">/ {row.label}</span>
-            </h2>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Last used {formatDateTime(row.lastUsed)} · updated {formatDateTime(row.updatedAt)}
-            </p>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="shrink-0 text-muted-foreground hover:text-destructive-ink"
+    <div>
+      <ItemHeader
+        sticky
+        title={
+          <>
+            {row.service} <span className="text-muted-foreground">/ {row.label}</span>
+          </>
+        }
+        iconActions={
+          <HeaderIconButton
+            label={`Delete ${row.service} / ${row.label}`}
+            tooltip="Delete key"
+            className="text-muted-foreground hover:text-destructive-ink"
             onClick={onDelete}
-            aria-label={`Delete ${row.service} / ${row.label}`}
-            title="Delete key"
           >
             <Trash2 />
-          </Button>
-        </div>
-
-        <div className="space-y-4 p-4 md:p-5">
+          </HeaderIconButton>
+        }
+      />
+      <div className="p-4 md:p-6">
+        <SectionCard
+          title="Key"
+          description={`Last used ${formatDateTime(row.lastUsed)} · updated ${formatDateTime(row.updatedAt)}`}
+          bodyClassName="space-y-4"
+        >
           <Field>
             {/* Labels a read-only `<code>`, not a control, so there is no `htmlFor`
             to give — `asChild` keeps the type without minting a label that
@@ -850,8 +852,8 @@ function KeyDetail({
               </div>
             </div>
           )}
-        </div>
-      </section>
+        </SectionCard>
+      </div>
     </div>
   );
 }

@@ -104,7 +104,7 @@ export function TelegramPairForm({ onPaired }: { onPaired?: () => void }) {
     return (
       <div className="space-y-3">
         <dl
-          className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-border bg-muted/30 p-3 text-sm"
+          className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-border p-3 text-sm"
           data-testid="telegram-pair-preview"
         >
           <dt className="text-muted-foreground">Chat</dt>
@@ -157,8 +157,7 @@ export function TelegramPairForm({ onPaired }: { onPaired?: () => void }) {
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground">
-        Send the bot a message on Telegram. It answers with a pairing code. Enter it here to pair
-        that chat to you.
+        Message the bot on Telegram, then enter the code it sends.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <Input

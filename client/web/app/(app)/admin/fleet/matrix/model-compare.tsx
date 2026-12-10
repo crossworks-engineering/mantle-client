@@ -508,12 +508,10 @@ export function ModelCompare({
   return (
     <Part
       title="Models, two boxes"
+      description="Pick a box in each column. An arrow copies a model across."
       action={<ScreenLink href={ccHref('models')}>Set a model</ScreenLink>}
     >
       <div className="flex items-center gap-2">
-        <p className="text-sm text-muted-foreground">
-          Pick a box in each column. An arrow puts that model on the other box.
-        </p>
         <div className="ml-auto flex items-center gap-2">
           <Switch id="matrix-only-differ" checked={onlyDiffer} onCheckedChange={setOnlyDiffer} />
           <Label htmlFor="matrix-only-differ" className="text-xs font-normal">

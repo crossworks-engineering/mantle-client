@@ -27,6 +27,8 @@ import {
   switchSession,
 } from '@mantle/web-ui/session-switch';
 import { useSessions, type HeldSession } from '@mantle/web-ui/use-sessions';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
 
 const ADD_LOGIN_PATH = '/login?add=1&next=%2Fsettings%2Fsessions';
 
@@ -131,14 +133,13 @@ export function SessionsClient() {
             </div>
             <div className="space-y-2 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
               {!canHoldSeveral && (
-                <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                <p className="px-1 text-xs text-muted-foreground">
                   This desktop shell holds one login per memory core.
                 </p>
               )}
               {sessions.length === 0 ? (
-                <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
-                  The login you are using was signed in before this device could hold more than one,
-                  so it is not listed. Sign out and in again once and it will be.
+                <p className="rounded-md border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                  Your login predates this list. Sign out and in again to add it.
                 </p>
               ) : (
                 sessions.map((s) => (
@@ -166,84 +167,90 @@ export function SessionsClient() {
         }
         detail={
           selected ? (
-            <div className="space-y-6 p-6">
-              <div className="flex items-start gap-3">
-                <h2 className="flex min-w-0 flex-1 items-center gap-2 text-xl font-semibold">
-                  <KeyRound className="size-5 shrink-0 text-muted-foreground" />
-                  <span className="truncate">{nameOf(selected)}</span>
-                  {selected.active && <span className={ACTIVE_PILL}>Active</span>}
-                </h2>
-                <div className="flex shrink-0 gap-2">
-                  {!selected.active && selected.hasToken && selected.origin === here && (
+            <div>
+              <ItemHeader
+                sticky
+                visual={<KeyRound className="size-4" />}
+                title={nameOf(selected)}
+                badges={selected.active && <span className={ACTIVE_PILL}>Active</span>}
+                textActions={
+                  <>
+                    {!selected.active && selected.hasToken && selected.origin === here && (
+                      <Button
+                        size="sm"
+                        disabled={busy !== null}
+                        onClick={() => onSwitch(selected)}
+                        data-agent-risk="session"
+                      >
+                        <Repeat /> Switch
+                      </Button>
+                    )}
+                    {!selected.hasToken && (
+                      <Button asChild size="sm" data-agent-risk="session">
+                        <a href={signInAgainPath(selected.id)}>Sign in again</a>
+                      </Button>
+                    )}
+                  </>
+                }
+                iconActions={
+                  <HeaderInfoButton label="About logins on this device">
+                    <p>
+                      A login that is used stays signed in: the app renews every login held here
+                      each time it opens. To see every device a login is signed in on, open{' '}
+                      <Link href="/settings/users" className="underline underline-offset-2">
+                        Logins
+                      </Link>{' '}
+                      on its memory core.
+                    </p>
+                  </HeaderInfoButton>
+                }
+              />
+              <div className="p-4 md:p-6">
+                <SectionCard title="This login" description="The app renews it each time it opens.">
+                  <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-sm">
+                    <dt className="text-muted-foreground">Login</dt>
+                    <dd className="min-w-0 truncate">{selected.email || 'Not known yet'}</dd>
+                    {selected.displayName && (
+                      <>
+                        <dt className="text-muted-foreground">Name</dt>
+                        <dd className="min-w-0 truncate">{selected.displayName}</dd>
+                      </>
+                    )}
+                    <dt className="text-muted-foreground">Address</dt>
+                    <dd className="min-w-0 truncate">{selected.origin}</dd>
+                    <dt className="text-muted-foreground">Added</dt>
+                    <dd>{formatDateTime(new Date(selected.addedAt).toISOString())}</dd>
+                    <dt className="text-muted-foreground">Last used</dt>
+                    <dd>{formatDateTime(new Date(selected.lastUsedAt).toISOString())}</dd>
+                    <dt className="text-muted-foreground">Stays signed in until</dt>
+                    <dd>{expiryOf(selected)}</dd>
+                  </dl>
+                  <div className="flex flex-wrap gap-2 pt-1">
                     <Button
+                      variant="outline"
                       size="sm"
                       disabled={busy !== null}
-                      onClick={() => onSwitch(selected)}
+                      onClick={() => setConfirm({ kind: 'signout', session: selected })}
                       data-agent-risk="session"
                     >
-                      <Repeat /> Switch
+                      <LogOut /> Sign out
                     </Button>
-                  )}
-                  {!selected.hasToken && (
-                    <Button asChild size="sm" data-agent-risk="session">
-                      <a href={signInAgainPath(selected.id)}>Sign in again</a>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy !== null}
+                      className="text-destructive-ink hover:text-destructive-ink"
+                      onClick={() => setConfirm({ kind: 'forget', session: selected })}
+                      data-agent-risk="session"
+                    >
+                      <Trash2 /> Forget
                     </Button>
-                  )}
-                </div>
-              </div>
-
-              <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">Login</dt>
-                <dd className="min-w-0 truncate">{selected.email || 'Not known yet'}</dd>
-                {selected.displayName && (
-                  <>
-                    <dt className="text-muted-foreground">Name</dt>
-                    <dd className="min-w-0 truncate">{selected.displayName}</dd>
-                  </>
-                )}
-                <dt className="text-muted-foreground">Address</dt>
-                <dd className="min-w-0 truncate">{selected.origin}</dd>
-                <dt className="text-muted-foreground">Added</dt>
-                <dd>{formatDateTime(new Date(selected.addedAt).toISOString())}</dd>
-                <dt className="text-muted-foreground">Last used</dt>
-                <dd>{formatDateTime(new Date(selected.lastUsedAt).toISOString())}</dd>
-                <dt className="text-muted-foreground">Stays signed in until</dt>
-                <dd>{expiryOf(selected)}</dd>
-              </dl>
-
-              <p className="text-xs text-muted-foreground">
-                A login that is used stays signed in: the app renews every login held here each time
-                it opens. To see every device a login is signed in on, open{' '}
-                <Link href="/settings/users" className="underline underline-offset-2">
-                  Logins
-                </Link>{' '}
-                on its memory core.
-              </p>
-
-              <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy !== null}
-                  onClick={() => setConfirm({ kind: 'signout', session: selected })}
-                  data-agent-risk="session"
-                >
-                  <LogOut /> Sign out
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={busy !== null}
-                  className="text-destructive-ink hover:text-destructive-ink"
-                  onClick={() => setConfirm({ kind: 'forget', session: selected })}
-                  data-agent-risk="session"
-                >
-                  <Trash2 /> Forget
-                </Button>
+                  </div>
+                </SectionCard>
               </div>
             </div>
           ) : (
-            <div className="p-6 text-sm text-muted-foreground">
+            <div className="p-4 text-sm text-muted-foreground md:p-6">
               Add a login to hold it on this device and switch to it without signing in again.
             </div>
           )

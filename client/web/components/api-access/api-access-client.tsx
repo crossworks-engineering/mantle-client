@@ -169,7 +169,7 @@ export function ApiAccessClient() {
   const showOwner = new Set(keys.map((k) => k.login.id)).size > 1;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 p-4 md:p-6">
       <section className="rounded-xl border border-border bg-card">
         <div className="flex items-start justify-between gap-3 border-b border-border p-4 md:p-5">
           <div className="flex items-start gap-3">
@@ -179,10 +179,7 @@ export function ApiAccessClient() {
             <div>
               <h2 className="text-sm font-semibold">Keys for scripts and MCP</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                A key lets a script or an MCP client use this memory core as you, with fewer rights
-                if you choose: read only, or only some areas. It works on the public API (
-                <code>/api/v1</code>) and on MCP. A plain sign-out does not end a key; a password
-                change or Sign out everywhere ends all of them. Revoke a key here.
+                A script or MCP client acts as you. A password change ends every key.
               </p>
             </div>
           </div>
@@ -625,9 +622,7 @@ function CreateKeyDialog({
                   </div>
                 )}
                 <FieldDescription>
-                  Off: the key reaches only the areas you tick. Search finds every kind of item,
-                  email and journal included. Some routes and tools belong to no area; they need All
-                  areas.
+                  Off: only the areas you tick. Search still finds every kind of item.
                 </FieldDescription>
                 <FieldError>{error?.field === 'areas' ? error.message : null}</FieldError>
               </Field>
@@ -644,8 +639,7 @@ function CreateKeyDialog({
                     aria-describedby="key-risky-description"
                   />
                   <FieldDescription id="key-risky-description">
-                    Tools that send, spend or publish stay blocked for a key until you name them
-                    here. Leave it empty if you are not sure.
+                    Tools that send, spend or publish stay blocked unless named here.
                   </FieldDescription>
                   <FieldError>{error?.field === 'riskyTools' ? error.message : null}</FieldError>
                 </Field>

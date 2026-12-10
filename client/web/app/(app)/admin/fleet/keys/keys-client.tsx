@@ -19,9 +19,9 @@ import { SUPPORTED_PROVIDERS } from '@mantle/voice-client';
 import { FLEET_KEYS_PATH, fleetKeyProviders, keyBoxText, type FleetOverview } from '@/lib/fleet';
 import { ccHref } from '@/lib/fleet-view';
 import {
-  Callout,
   DetailPane,
   FleetScreen,
+  Part,
   ScreenLink,
   SendBar,
   TargetList,
@@ -94,59 +94,60 @@ function Keys({ data, refresh }: { data: FleetOverview; refresh: () => void }) {
             title="Set a provider key"
             actions={<ScreenLink href={ccHref('key-status')}>Provider key status</ScreenLink>}
           >
-            <Callout>
-              Each box seals the key in its own vault and tests it. A box whose test fails keeps the
-              key it had. This box keeps no key.
-            </Callout>
-            <form
-              noValidate
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (value.trim() && chosen.length > 0) setConfirming(true);
-              }}
+            <Part
+              title="Provider key"
+              description="Each box seals and tests it. A failed test keeps the old key."
             >
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="fleet-key-provider">Provider</FieldLabel>
-                  <Select value={service} onValueChange={setService}>
-                    <SelectTrigger id="fleet-key-provider">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {KEY_PROVIDERS.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="fleet-key-value">Key</FieldLabel>
-                  <SecretInput
-                    id="fleet-key-value"
-                    noun="key"
-                    // Not `off`: a browser may fill the Admin's own password here.
-                    autoComplete="new-password"
-                    data-1p-ignore
-                    data-lpignore="true"
-                    data-bwignore
-                    key={fieldKey}
-                    value={value}
-                    maxLength={8192}
-                    onChange={(e) => setValue(e.target.value)}
-                  />
-                  <FieldDescription>
-                    Typed once. It is never shown again, here or on a box.
-                  </FieldDescription>
-                </Field>
-                <SendBar count={chosen.length}>
-                  <SubmitButton pending={false} disabled={!value.trim() || chosen.length === 0}>
-                    {chosen.length > 0 ? `Set key on ${count}` : 'Set key'}
-                  </SubmitButton>
-                </SendBar>
-              </FieldGroup>
-            </form>
+              <form
+                noValidate
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (value.trim() && chosen.length > 0) setConfirming(true);
+                }}
+              >
+                <FieldGroup>
+                  <Field>
+                    <FieldLabel htmlFor="fleet-key-provider">Provider</FieldLabel>
+                    <Select value={service} onValueChange={setService}>
+                      <SelectTrigger id="fleet-key-provider">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {KEY_PROVIDERS.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor="fleet-key-value">Key</FieldLabel>
+                    <SecretInput
+                      id="fleet-key-value"
+                      noun="key"
+                      // Not `off`: a browser may fill the Admin's own password here.
+                      autoComplete="new-password"
+                      data-1p-ignore
+                      data-lpignore="true"
+                      data-bwignore
+                      key={fieldKey}
+                      value={value}
+                      maxLength={8192}
+                      onChange={(e) => setValue(e.target.value)}
+                    />
+                    <FieldDescription>
+                      Typed once. It is never shown again, here or on a box.
+                    </FieldDescription>
+                  </Field>
+                  <SendBar count={chosen.length}>
+                    <SubmitButton pending={false} disabled={!value.trim() || chosen.length === 0}>
+                      {chosen.length > 0 ? `Set key on ${count}` : 'Set key'}
+                    </SubmitButton>
+                  </SendBar>
+                </FieldGroup>
+              </form>
+            </Part>
           </DetailPane>
         }
       />

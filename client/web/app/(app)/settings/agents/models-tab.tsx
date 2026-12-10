@@ -212,7 +212,7 @@ export function ModelsTab({
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
         {rows.length === 0 && (
           <p className="m-4 rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
-            No agents yet — create one on the <strong>Agents</strong> tab first.
+            No agents yet. Create one on the <strong>Agents</strong> tab.
           </p>
         )}
         <Table>
@@ -552,28 +552,19 @@ function ModelSetPicker({
                 ))}
               </SelectContent>
             </Select>
-            <FieldHint id="picker-provider">
-              Which service runs this agent&apos;s turns — it narrows the model and key lists below.
-            </FieldHint>
+            <FieldHint id="picker-provider">Narrows the models and keys below.</FieldHint>
             {!isProviderWired(provider, 'chat') && (
               <p className="text-xs text-warning-ink">
-                No chat adapter registered for <code>{provider}</code> — the agent will fail at
-                first turn until one ships.
+                No chat adapter for <code>{provider}</code> yet: its turns will fail.
               </p>
             )}
             {needsRouteHost && (
               <p className="text-xs text-warning-ink">
-                <code>{provider}</code> routes need a Base URL
-                {provider === 'local' ? ' (and possibly the tailnet flag)' : ''}, which this picker
-                can&apos;t set —{' '}
-                {provider === 'custom'
-                  ? 'the route won’t run without one'
-                  : 'it would fall back to the localhost default'}
-                . Configure it in the{' '}
+                <code>{provider}</code> needs a Base URL: set it in the{' '}
                 <a href={`/settings/agents?selected=${agent.id}`} className="underline">
-                  full agent editor
-                </a>{' '}
-                instead.
+                  agent editor
+                </a>
+                .
               </p>
             )}
           </Field>
@@ -612,9 +603,7 @@ function ModelSetPicker({
             <FieldError id="picker-model-error">{errors['picker-model']}</FieldError>
             {!catalogQuery.isPending && model.trim() && !catalog.some((m) => m.id === model) && (
               <p className="text-xs text-warning-ink">
-                <code>{model}</code> isn&apos;t in <code>{provider}</code>&apos;s catalog — direct
-                providers use bare ids (<code>claude-haiku-4-5</code>) where OpenRouter uses
-                prefixed slugs (<code>anthropic/claude-haiku-4.5</code>).
+                Not in <code>{provider}</code>&apos;s catalog: check the id.
               </p>
             )}
           </Field>

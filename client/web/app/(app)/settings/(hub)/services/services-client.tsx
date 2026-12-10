@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { Button } from '@mantle/web-ui/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@mantle/web-ui/ui/card';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { Switch } from '@mantle/web-ui/ui/switch';
 import { useToast } from '@mantle/web-ui/ui/toast';
@@ -155,35 +155,39 @@ function ServicesScreen({ view }: { view: ServicesView }) {
   const lastError = !busy && run && run.phase === 'error' ? run : null;
 
   return (
-    <div className="space-y-6">
-      {!view.switching.available && (
-        <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-          {view.switching.reason}
-        </p>
-      )}
-      {view.services.map((svc) => {
-        const on = svc.state !== 'off';
-        const warning = !on ? memoryWarning(view, svc) : null;
-        const working = progress && progress.service === svc.name ? progress : null;
-        return (
-          <Card
-            key={svc.name}
-            id={serviceAnchor(svc.name)}
-            className={cn(
-              'scroll-mt-6',
-              target === svc.name && 'border-primary ring-1 ring-primary',
-            )}
-          >
-            <CardHeader>
+    <div className="space-y-4">
+      <SectionCard
+        title="Services"
+        description={
+          view.switching.available
+            ? 'Optional parts of this box. Off deletes nothing.'
+            : view.switching.reason
+        }
+        className="overflow-hidden"
+        bodyClassName="space-y-0 divide-y divide-border p-0 md:p-0"
+      >
+        {view.services.map((svc) => {
+          const on = svc.state !== 'off';
+          const warning = !on ? memoryWarning(view, svc) : null;
+          const working = progress && progress.service === svc.name ? progress : null;
+          return (
+            <div
+              key={svc.name}
+              id={serviceAnchor(svc.name)}
+              className={cn(
+                'scroll-mt-6 space-y-3 px-4 py-3 md:px-5',
+                target === svc.name && 'ring-1 ring-inset ring-primary',
+              )}
+            >
               <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5">
-                  <CardTitle className="flex items-center gap-2">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="flex items-center gap-2 text-sm font-medium">
                     {svc.description.title}
                     <StatePill state={svc.state} />
-                  </CardTitle>
-                  <CardDescription>
+                  </p>
+                  <p className="text-sm text-muted-foreground">
                     {SERVICE_ENABLES[svc.name] ?? svc.description.what}
-                  </CardDescription>
+                  </p>
                 </div>
                 <Switch
                   checked={on}
@@ -192,42 +196,35 @@ function ServicesScreen({ view }: { view: ServicesView }) {
                   aria-label={`${on ? 'Switch off' : 'Switch on'} ${svc.description.title}`}
                 />
               </div>
-            </CardHeader>
-            {(warning || working) && (
-              <CardContent className="space-y-3">
-                {warning && <Warning text={warning} />}
-                {working && (
-                  <p
-                    className="flex items-center gap-2 text-sm text-muted-foreground"
-                    role="status"
-                  >
-                    <Spinner size={14} label="Working" />
-                    {runLabel(working)}
-                  </p>
-                )}
-              </CardContent>
-            )}
-          </Card>
-        );
-      })}
+              {warning && <Warning text={warning} />}
+              {working && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+                  <Spinner size={14} label="Working" />
+                  {runLabel(working)}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </SectionCard>
       {lastError && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-destructive-ink">The last switch did not work</CardTitle>
-            <CardDescription>
+        <SectionCard
+          title={<span className="text-destructive-ink">The last switch did not work</span>}
+          description={
+            <>
               {lastError.service
                 ? `${view.services.find((x) => x.name === lastError.service)?.description.title ?? lastError.service}: `
                 : ''}
               {runLabel(lastError)}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <Button variant="outline" size="sm" onClick={() => setShowLog((v) => !v)}>
-              {showLog ? 'Hide the log' : 'Show the log'}
-            </Button>
-            {showLog && <RunLog />}
-          </CardContent>
-        </Card>
+            </>
+          }
+          bodyClassName="space-y-2"
+        >
+          <Button variant="outline" size="sm" onClick={() => setShowLog((v) => !v)}>
+            {showLog ? 'Hide the log' : 'Show the log'}
+          </Button>
+          {showLog && <RunLog />}
+        </SectionCard>
       )}
       <ConfirmSwitch
         view={view}

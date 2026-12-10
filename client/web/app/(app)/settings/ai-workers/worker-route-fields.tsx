@@ -44,7 +44,7 @@ export function RouteHostFields({
   const isCustom = provider === 'custom';
   const listId = `${idPrefix}-worker-tailnet-peers`;
   return (
-    <div className="space-y-3 rounded-md border border-dashed border-border p-3">
+    <div className="space-y-3">
       <Field data-invalid={!!error || undefined}>
         <FieldLabel htmlFor={`${idPrefix}_base_url_input`}>
           Base URL{isCustom && <span className="text-muted-foreground"> (required)</span>}
@@ -71,18 +71,11 @@ export function RouteHostFields({
         )}
         {isCustom ? (
           <p className="text-xs text-muted-foreground">
-            The provider&apos;s OpenAI-compatible root — e.g.{' '}
-            <code>https://api.z.ai/api/paas/v4</code> (Z.ai/GLM) or{' '}
-            <code>https://api.deepinfra.com/v1/openai</code>. We append{' '}
-            <code>/chat/completions</code>, so include any version segment.
+            The OpenAI-compatible root, with its version path.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Where this <code>local</code> route&apos;s server lives — e.g.{' '}
-            <code>http://gemma-box:11434/v1</code> (Ollama) or{' '}
-            <code>http://192.168.0.50:1234/v1</code> (LM Studio). Blank uses the{' '}
-            <code>MANTLE_LOCAL_CHAT_URL</code> env / localhost default.
-            {peers.length > 0 && ' Tailnet devices are suggested as you type.'}
+            Where the local server lives. Blank uses localhost.
           </p>
         )}
         <FieldError id={`${idPrefix}_base_url_input-error`}>{error}</FieldError>
@@ -94,8 +87,7 @@ export function RouteHostFields({
               Reach via Tailscale
             </FieldLabel>
             <p className="text-xs text-muted-foreground">
-              Route through the bundled Tailscale proxy so the Base URL (a MagicDNS name) reaches a
-              box behind NAT. Inert until Tailscale is activated under Settings &gt; Local network.
+              Needs Tailscale on, in Settings &gt; Local network.
             </p>
           </div>
           <Switch
@@ -137,8 +129,7 @@ export function KeyValidityHint({
   if (kind === 'embedding') {
     return (
       <p className="text-xs text-muted-foreground">
-        Pick your OpenRouter key — embedding requests at runtime route through it. Discovery itself
-        is keyless.
+        Pick your OpenRouter key: embedding calls go through it.
       </p>
     );
   }
@@ -146,12 +137,11 @@ export function KeyValidityHint({
   if (keysAvailable && !eligibleKeysAvailable) {
     return (
       <p className="text-xs text-warning-ink">
-        None of your saved keys can do <code>{capability}</code>. Add one for:{' '}
-        {eligibleProviderLabels.join(' · ')} at{' '}
+        No saved key can do <code>{capability}</code>.{' '}
         <a href="/settings/keys" className="underline">
-          /settings/keys
-        </a>
-        .
+          Add one
+        </a>{' '}
+        for {eligibleProviderLabels.join(' · ')}.
       </p>
     );
   }
@@ -160,8 +150,8 @@ export function KeyValidityHint({
     return (
       <p className="text-xs text-muted-foreground">
         {supportsDiscovery
-          ? 'Picking a key auto-selects its provider and queries it to show only models this key can use.'
-          : 'Picking a key auto-selects its provider.'}
+          ? 'A key sets its provider and lists the models it can use.'
+          : 'A key sets its provider.'}
       </p>
     );
   }
@@ -169,7 +159,7 @@ export function KeyValidityHint({
   if (!supportsDiscovery) {
     return (
       <p className="text-xs text-muted-foreground">
-        Provider doesn't expose a model-list endpoint — type the model id by hand below.
+        This provider lists no models: type the model id below.
       </p>
     );
   }
@@ -181,8 +171,7 @@ export function KeyValidityHint({
   if (discovery.filtered && discovery.available.length === 0) {
     return (
       <p className="text-xs text-destructive-ink">
-        ⚠ This key has no access to any <code>{capability}</code> models. Check the key's
-        scope/project at the provider.
+        This key can use no <code>{capability}</code> models. Check its scope.
       </p>
     );
   }
@@ -190,15 +179,14 @@ export function KeyValidityHint({
   if (discovery.error) {
     return (
       <p className="text-xs text-warning-ink">
-        ⚠ Couldn't verify key with provider ({discovery.error}). Showing the provider's full static
-        catalogue — model calls may still fail if the key doesn't have access.
+        Could not check the key ({discovery.error}). Showing the full catalogue.
       </p>
     );
   }
 
   return (
     <p className="text-xs text-success-ink">
-      ✓ Key valid · {discovery.available.length} model
+      Key works · {discovery.available.length} model
       {discovery.available.length === 1 ? '' : 's'} discovered for <code>{capability}</code>.
     </p>
   );

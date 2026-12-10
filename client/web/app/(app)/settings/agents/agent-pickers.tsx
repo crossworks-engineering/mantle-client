@@ -131,7 +131,7 @@ export function ContextWindowHint({
   if (window.kind === 'unknown') {
     return window.openRouterSlug ? (
       <p className="text-xs text-muted-foreground">
-        Context window: <span className="text-warning-ink">unknown for this slug</span> — check the
+        Context window: <span className="text-warning-ink">unknown for this slug</span>: check the
         exact id at openrouter.ai/models.
       </p>
     ) : (

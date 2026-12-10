@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check, GitMerge, Network, X } from 'lucide-react';
+import { ArrowRight, Check, GitMerge, X } from 'lucide-react';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useToast } from '@mantle/web-ui/ui/toast';
 
@@ -115,51 +116,42 @@ function EntitiesView({ initial }: { initial: Candidate[] }) {
 
   const Section = ({ title, hint, list }: { title: string; hint: string; list: Candidate[] }) =>
     list.length === 0 ? null : (
-      <section className="space-y-2">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            {title}
-          </h2>
-          <span className="text-xs text-muted-foreground">{list.length}</span>
-        </div>
-        <p className="text-xs text-muted-foreground">{hint}</p>
-        <ul className="divide-y divide-border rounded-md border border-border">
+      <SectionCard
+        title={title}
+        description={hint}
+        actions={<span className="text-xs text-muted-foreground">{list.length}</span>}
+        bodyClassName="p-0 md:p-0"
+      >
+        <ul className="divide-y divide-border">
           {list.map((c) => (
             <Row key={c.dupId} c={c} />
           ))}
         </ul>
-      </section>
+      </SectionCard>
     );
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-2">
-          <Network className="size-5 text-primary-ink" aria-hidden />
-          <h2 className="text-lg font-semibold">Duplicate entities</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Possible same-thing entities split across name variants. Merging re-points every relation
-          and fact to the kept entity and folds the other in as an alias (so future mentions resolve
-          there). Dismiss a pair to stop suggesting it.
-        </p>
-      </div>
+    <div className="space-y-4 p-4 md:p-6">
+      <p className="text-sm text-muted-foreground">
+        Merge moves every link and fact to the kept entity.
+      </p>
 
       {rows.length === 0 ? (
-        <div className="flex items-center gap-2 rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-sm text-muted-foreground">
-          <Check className="size-4 text-primary-ink" /> No duplicate candidates — your entity graph
-          is clean.
-        </div>
+        <SectionCard title="Duplicate entities">
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Check className="size-4 text-primary-ink" /> No duplicates. Your entities are clean.
+          </p>
+        </SectionCard>
       ) : (
         <>
           <Section
             title="High confidence"
-            hint="Evidence-backed (legal-suffix variants, identifiers matched to a contact). Safe to merge."
+            hint="Clear evidence, such as a matched contact. Safe to merge."
             list={auto}
           />
           <Section
             title="Needs your eye"
-            hint="Name-variant matches — only you know if these are the same person. Merge the right ones, dismiss the rest."
+            hint="Similar names. Merge the right ones, dismiss the rest."
             list={review}
           />
         </>

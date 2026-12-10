@@ -149,12 +149,8 @@ export function EmbeddingFields({
   };
 
   return (
-    <div className="space-y-3 rounded-md border border-border bg-card/40 p-3 text-sm">
-      <p className="text-muted-foreground">
-        Embedding is a single text→vector transformation. No temperature, no max-tokens. Picking a
-        model here applies it to every embedding call in the stack — extractor writes, agent
-        semantic-memory reads, recall, MCP search, and the tool-result spill query.
-      </p>
+    <div className="space-y-3 text-sm">
+      <p className="text-muted-foreground">This model serves every embedding call.</p>
       <dl className="grid grid-cols-[max-content_1fr] items-center gap-x-4 gap-y-1 text-xs">
         <dt className="text-muted-foreground">Column shape</dt>
         <dd className="font-mono tabular-nums">vector({COLUMN_DIMS})</dd>
@@ -226,16 +222,13 @@ export function EmbeddingFields({
       )}
       {!mismatched && dim === null && slug && (
         <p className="text-xs text-muted-foreground">
-          Unverified. Click <strong>Test dimensions</strong> to confirm — if the model emits
-          anything other than {COLUMN_DIMS}-dim vectors, saving will succeed but ingest will fail on
-          first call.
+          Unverified: click <strong>Test dimensions</strong>. Only {COLUMN_DIMS}-dim vectors fit.
         </p>
       )}
       {savedModel && modelDirty && !mismatched && (
         <p className="text-xs text-warning-ink">
-          Model changed from <code className="font-mono">{savedModel}</code>. Save first, then click{' '}
-          <strong>Rebuild Index</strong> below — existing vectors were embedded with the previous
-          model and cosine similarity across different models is meaningless.
+          Model changed from <code className="font-mono">{savedModel}</code>. Save, then{' '}
+          <strong>Rebuild Index</strong>: old vectors do not match the new model.
         </p>
       )}
       {savedModel && !mismatched && (
@@ -243,8 +236,7 @@ export function EmbeddingFields({
           <div className="space-y-0.5 text-xs">
             <p className="font-medium text-foreground">Rebuild Index</p>
             <p className="text-muted-foreground">
-              Re-embed every stored vector (nodes · entities · facts) against the currently saved
-              model. Cache-aware — re-running against the same model is free.
+              Re-embed every stored vector with the saved model.
             </p>
           </div>
           <Button

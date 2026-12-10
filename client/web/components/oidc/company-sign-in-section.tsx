@@ -19,6 +19,7 @@ import { unlinkSelf } from '@/lib/oidc/actions';
 import { forgetCompanySignIn } from '@/lib/oidc/linked-browser';
 import { useOidcStatus } from '@/lib/oidc/use-oidc';
 import { signInErrorMessage } from '@/lib/sign-in-error';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { LinkForm } from './link-form';
 
 /**
@@ -29,8 +30,11 @@ import { LinkForm } from './link-form';
  * password then is the only way in (corporate plan section 17.4). A login with
  * no password has to get one first, or it would have no way back in: the brain
  * refuses that unlink, and the screen says what to do.
+ *
+ * `card`: on the Profile screen it is a section card like the rest of the
+ * screen. In the account menu's dialog it stays bare: the dialog is the card.
  */
-export function CompanySignInSection() {
+export function CompanySignInSection({ card = false }: { card?: boolean }) {
   const status = useOidcStatus();
   const toast = useToast();
   const [confirming, setConfirming] = useState(false);
@@ -59,12 +63,9 @@ export function CompanySignInSection() {
     }
   }
 
-  return (
-    <section aria-label="Company sign-in" className="space-y-2">
-      <div className="flex items-center gap-2">
-        <h2 className="text-sm font-medium">Company sign-in</h2>
-        {status.linked && <Badge variant="secondary">Linked</Badge>}
-      </div>
+  const badge = status.linked ? <Badge variant="secondary">Linked</Badge> : null;
+  const body = (
+    <>
       {status.linked ? (
         <>
           <p className="text-xs text-muted-foreground">
@@ -124,6 +125,22 @@ export function CompanySignInSection() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </>
+  );
+  if (card) {
+    return (
+      <SectionCard title="Company sign-in" actions={badge} bodyClassName="space-y-2">
+        {body}
+      </SectionCard>
+    );
+  }
+  return (
+    <section aria-label="Company sign-in" className="space-y-2">
+      <div className="flex items-center gap-2">
+        <h2 className="text-sm font-medium">Company sign-in</h2>
+        {badge}
+      </div>
+      {body}
     </section>
   );
 }

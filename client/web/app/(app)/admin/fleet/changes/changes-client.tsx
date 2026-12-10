@@ -19,6 +19,7 @@ import {
   FleetScreen,
   ListEmpty,
   ListPane,
+  Part,
   Pill,
   Tile,
   Tiles,
@@ -153,7 +154,9 @@ function Changes({ data }: { data: FleetOverview }) {
             <Tile label="Done" value={total.done - total.refused} />
             <Tile label="Refused" value={total.refused} tone={total.refused > 0 ? 'bad' : 'ok'} />
           </Tiles>
-          <ChangeTable rows={rows} withBox={!selected} />
+          <Part title="Changes" description="What waits first, then the answers, newest first.">
+            <ChangeTable rows={rows} withBox={!selected} />
+          </Part>
         </DetailPane>
       }
     />

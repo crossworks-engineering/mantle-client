@@ -174,10 +174,7 @@ export function PeerToolAccess({
       <PeerColumnHeading
         title="Tools (MCP)"
         description={
-          <>
-            Lets {peerName} call this memory core&apos;s tools as one login, with exactly that
-            login&apos;s rights. Needs Remote MCP on (Settings, MCP).
-          </>
+          <>{peerName} calls tools here as one login, with its rights. Needs Remote MCP on.</>
         }
       />
       <Field>
@@ -361,8 +358,8 @@ function RiskyTools({
         }
         description={
           enabled
-            ? `Usually not needed: most links need none of these. Each stays blocked unless switched on here, even with Write on. A peer can have at most ${MAX_RISKY_TOOLS} of the ${RISKY_COUNT}.`
-            : `Only for a peer that acts as the owner: set Acts as to Owner to choose from the ${RISKY_COUNT} risky tools. Usually not needed.`
+            ? 'Most links need none. Each is blocked unless switched on here.'
+            : `Only when Acts as is Owner: ${RISKY_COUNT} tools. Usually not needed.`
         }
       />
       {enabled && full ? (

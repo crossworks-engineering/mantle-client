@@ -13,10 +13,10 @@ import { CompanySignInSection } from '@/components/oidc/company-sign-in-section'
  */
 export default async function ProfilePage() {
   return (
-    <div className="space-y-6 px-6 py-8">
+    <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Profile" />
       <ProfileClient />
-      <CompanySignInSection />
+      <CompanySignInSection card />
       <SoundSettings />
     </div>
   );

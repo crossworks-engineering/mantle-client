@@ -39,6 +39,8 @@ import {
   ListCardTitle,
 } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderIconButton, ItemHeader } from '@/components/layout/item-header';
 import { slugify } from '@mantle/web-ui/slugify';
 import { play } from '@/lib/sounds/play';
 
@@ -342,19 +344,11 @@ export function SkillsClient() {
         // now — it owns the classes that used to be copied onto every screen.
         detail={
           editing ? (
-            <div className="space-y-4 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold">
-                    {editing.mode === 'create' ? 'New skill' : `Edit ${editing.skill.name}`}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {editing.mode === 'create'
-                      ? 'A new skill. Slug is immutable after creation.'
-                      : 'Update the skill. Slug is immutable.'}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
+            <div>
+              <ItemHeader
+                sticky
+                title={editing.mode === 'create' ? 'New skill' : `Edit ${editing.skill.name}`}
+                textActions={
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <Switch
                       checked={form.enabled}
@@ -362,164 +356,170 @@ export function SkillsClient() {
                     />
                     Enabled
                   </label>
-                  {editing.mode === 'edit' && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
+                }
+                iconActions={
+                  editing.mode === 'edit' ? (
+                    <HeaderIconButton
+                      label={`Delete ${editing.skill.name}`}
+                      tooltip="Delete skill"
                       className="text-muted-foreground hover:text-destructive-ink"
                       onClick={() => setDeleteTarget(editing.skill)}
-                      aria-label={`Delete ${editing.skill.name}`}
-                      title="Delete skill"
                     >
                       <Trash2 />
-                    </Button>
-                  )}
-                </div>
-              </div>
-              <form onSubmit={submit} noValidate>
-                <FieldGroup>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field data-invalid={!!errors.name || undefined}>
-                      <FieldLabel htmlFor="name">Name</FieldLabel>
-                      <Input
-                        id="name"
-                        value={form.name}
-                        onChange={(e) => {
-                          onName(e.target.value);
-                          clearError('name');
-                        }}
-                        autoFocus
-                        aria-invalid={!!errors.name || undefined}
-                        aria-describedby={errors.name ? 'name-error name-hint' : 'name-hint'}
-                      />
-                      <FieldDescription id="name-hint">
-                        What this skill is called in the list.
-                      </FieldDescription>
-                      <FieldError id="name-error">{errors.name}</FieldError>
-                    </Field>
-                    <Field data-invalid={!!errors.slug || undefined}>
-                      <FieldLabel htmlFor="slug">Slug</FieldLabel>
-                      <Input
-                        id="slug"
-                        value={form.slug}
-                        onChange={(e) => {
-                          setSlugTouched(true);
-                          setForm((f) => ({ ...f, slug: e.target.value }));
-                          clearError('slug');
-                        }}
-                        // Documentation of the rule; `noValidate` means it no
-                        // longer raises the browser's own bubble. See submit().
-                        pattern="[a-z0-9_\-]+"
-                        disabled={editing?.mode === 'edit'}
-                        aria-invalid={!!errors.slug || undefined}
-                        aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
-                      />
-                      <FieldDescription id="slug-hint">
-                        How agents and heartbeats reference it. Fixed once saved.
-                      </FieldDescription>
-                      <FieldError id="slug-error">{errors.slug}</FieldError>
-                    </Field>
-                  </div>
+                    </HeaderIconButton>
+                  ) : null
+                }
+              />
+              <div className="space-y-4 p-4 md:p-6">
+                <form onSubmit={submit} noValidate>
+                  <FieldGroup>
+                    <SectionCard title="Skill" description="Instructions an agent can carry.">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Field data-invalid={!!errors.name || undefined}>
+                          <FieldLabel htmlFor="name">Name</FieldLabel>
+                          <Input
+                            id="name"
+                            value={form.name}
+                            onChange={(e) => {
+                              onName(e.target.value);
+                              clearError('name');
+                            }}
+                            autoFocus
+                            aria-invalid={!!errors.name || undefined}
+                            aria-describedby={errors.name ? 'name-error name-hint' : 'name-hint'}
+                          />
+                          <FieldDescription id="name-hint">Shown in the list.</FieldDescription>
+                          <FieldError id="name-error">{errors.name}</FieldError>
+                        </Field>
+                        <Field data-invalid={!!errors.slug || undefined}>
+                          <FieldLabel htmlFor="slug">Slug</FieldLabel>
+                          <Input
+                            id="slug"
+                            value={form.slug}
+                            onChange={(e) => {
+                              setSlugTouched(true);
+                              setForm((f) => ({ ...f, slug: e.target.value }));
+                              clearError('slug');
+                            }}
+                            // Documentation of the rule; `noValidate` means it no
+                            // longer raises the browser's own bubble. See submit().
+                            pattern="[a-z0-9_\-]+"
+                            disabled={editing?.mode === 'edit'}
+                            aria-invalid={!!errors.slug || undefined}
+                            aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
+                          />
+                          <FieldDescription id="slug-hint">Fixed once saved.</FieldDescription>
+                          <FieldError id="slug-error">{errors.slug}</FieldError>
+                        </Field>
+                      </div>
 
-                  <Field data-invalid={!!errors.description || undefined}>
-                    <FieldLabel htmlFor="description">
-                      Description (1 sentence — when to use this skill)
-                    </FieldLabel>
-                    <Input
-                      id="description"
-                      value={form.description}
-                      onChange={(e) => {
-                        setForm((f) => ({ ...f, description: e.target.value }));
-                        clearError('description');
-                      }}
-                      placeholder="Triage an inbox: classify each email + draft a brief reply"
-                      aria-invalid={!!errors.description || undefined}
-                      aria-describedby={
-                        errors.description
-                          ? 'description-error description-hint'
-                          : 'description-hint'
-                      }
-                    />
-                    <FieldDescription id="description-hint">
-                      How an agent decides this skill is the right one to apply.
-                    </FieldDescription>
-                    <FieldError id="description-error">{errors.description}</FieldError>
-                  </Field>
+                      <Field data-invalid={!!errors.description || undefined}>
+                        <FieldLabel htmlFor="description">
+                          Description (one sentence: when to use it)
+                        </FieldLabel>
+                        <Input
+                          id="description"
+                          value={form.description}
+                          onChange={(e) => {
+                            setForm((f) => ({ ...f, description: e.target.value }));
+                            clearError('description');
+                          }}
+                          placeholder="Triage an inbox: classify each email + draft a brief reply"
+                          aria-invalid={!!errors.description || undefined}
+                          aria-describedby={
+                            errors.description
+                              ? 'description-error description-hint'
+                              : 'description-hint'
+                          }
+                        />
+                        <FieldDescription id="description-hint">
+                          How an agent picks the right skill.
+                        </FieldDescription>
+                        <FieldError id="description-error">{errors.description}</FieldError>
+                      </Field>
+                    </SectionCard>
 
-                  <Field>
-                    <FieldLabel htmlFor="instructions">Instructions (markdown)</FieldLabel>
-                    {/* Was a raw `<textarea>` carrying hand-copied input classes:
+                    <SectionCard
+                      title="Instructions"
+                      description="Added to the prompt of every agent that has it."
+                    >
+                      <Field>
+                        <FieldLabel htmlFor="instructions" className="sr-only">
+                          Instructions (markdown)
+                        </FieldLabel>
+                        {/* Was a raw `<textarea>` carrying hand-copied input classes:
                       no focus ring, no invalid state, drifts from every other
                       control the moment the token changes (§6d). */}
-                    <Textarea
-                      id="instructions"
-                      value={form.instructions}
-                      onChange={(e) => setForm((f) => ({ ...f, instructions: e.target.value }))}
-                      rows={10}
-                      className="font-mono"
-                      placeholder={
-                        'Step 1: list pending emails with email_list.\nStep 2: for each, draft a reply with file_create under files/drafts/.\n...'
-                      }
-                    />
-                    <FieldHint
-                      id="instructions"
-                      warn="It rides along on every turn of every agent that has it — keep it tight."
+                        <Textarea
+                          id="instructions"
+                          value={form.instructions}
+                          onChange={(e) => setForm((f) => ({ ...f, instructions: e.target.value }))}
+                          rows={10}
+                          className="font-mono"
+                          placeholder={
+                            'Step 1: list pending emails with email_list.\nStep 2: for each, draft a reply with file_create under files/drafts/.\n...'
+                          }
+                        />
+                        <FieldHint
+                          id="instructions"
+                          warn="It is sent on every turn: keep it tight."
+                        >
+                          Markdown. Name tools by their slug.
+                        </FieldHint>
+                      </Field>
+                    </SectionCard>
+
+                    <SectionCard
+                      title="Default state"
+                      description="The first state of a heartbeat made with it."
                     >
-                      Appended verbatim to the system prompt of any agent this skill is attached to.
-                      Reference tools by their slug; the agent will see them in its tool list.
-                    </FieldHint>
-                  </Field>
+                      <Field data-invalid={!!errors.defaultState || undefined}>
+                        <FieldLabel htmlFor="defaultState" className="sr-only">
+                          Default state (JSON)
+                        </FieldLabel>
+                        <Textarea
+                          id="defaultState"
+                          value={form.defaultStateText}
+                          onChange={(e) => {
+                            setForm((f) => ({ ...f, defaultStateText: e.target.value }));
+                            clearError('defaultState');
+                          }}
+                          rows={5}
+                          className="font-mono"
+                          placeholder={'{\n  "answered": [],\n  "expecting_reply": false\n}'}
+                          aria-invalid={!!errors.defaultState || undefined}
+                          aria-describedby={
+                            errors.defaultState
+                              ? 'defaultState-error defaultState-hint'
+                              : 'defaultState-hint'
+                          }
+                        />
+                        <FieldHint id="defaultState">
+                          Edits do not reach heartbeats already made.{' '}
+                          <a
+                            href="https://docs.mantle-ai.tech/help/heartbeats/#technical"
+                            className="underline"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            How state works
+                          </a>
+                        </FieldHint>
+                        <FieldError id="defaultState-error">{errors.defaultState}</FieldError>
+                      </Field>
+                    </SectionCard>
 
-                  <Field data-invalid={!!errors.defaultState || undefined}>
-                    <FieldLabel htmlFor="defaultState">
-                      Default state (JSON template for heartbeats using this skill)
-                    </FieldLabel>
-                    <Textarea
-                      id="defaultState"
-                      value={form.defaultStateText}
-                      onChange={(e) => {
-                        setForm((f) => ({ ...f, defaultStateText: e.target.value }));
-                        clearError('defaultState');
-                      }}
-                      rows={5}
-                      className="font-mono"
-                      placeholder={'{\n  "answered": [],\n  "expecting_reply": false\n}'}
-                      aria-invalid={!!errors.defaultState || undefined}
-                      aria-describedby={
-                        errors.defaultState
-                          ? 'defaultState-error defaultState-hint'
-                          : 'defaultState-hint'
-                      }
-                    />
-                    <FieldHint id="defaultState">
-                      Heartbeats created against this skill copy this as their initial{' '}
-                      <code>state</code>. Once a heartbeat exists, its own state is the source of
-                      truth — edits here don&apos;t propagate. Leave empty for <code>{'{}'}</code>.
-                      See how state works in{' '}
-                      <a
-                        href="https://docs.mantle-ai.tech/help/heartbeats/#technical"
-                        className="underline"
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        the heartbeat docs
-                      </a>
-                      .
-                    </FieldHint>
-                    <FieldError id="defaultState-error">{errors.defaultState}</FieldError>
-                  </Field>
-
-                  <div className="flex justify-end gap-2 border-t border-border pt-3">
-                    <Button type="button" variant="outline" onClick={close}>
-                      Cancel
-                    </Button>
-                    <SubmitButton pending={saveMutation.isPending}>
-                      {editing.mode === 'create' ? 'Create skill' : 'Save skill'}
-                    </SubmitButton>
-                  </div>
-                </FieldGroup>
-              </form>
+                    <div className="flex justify-end gap-2">
+                      <Button type="button" variant="outline" onClick={close}>
+                        Cancel
+                      </Button>
+                      <SubmitButton pending={saveMutation.isPending}>
+                        {editing.mode === 'create' ? 'Create skill' : 'Save skill'}
+                      </SubmitButton>
+                    </div>
+                  </FieldGroup>
+                </form>
+              </div>
             </div>
           ) : (
             <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">

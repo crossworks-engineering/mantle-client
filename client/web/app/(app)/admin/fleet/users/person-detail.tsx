@@ -394,6 +394,7 @@ export function PersonDetail({
             ? `Logins (${person.logins.length === 1 ? '1 box' : `${person.logins.length} boxes`})`
             : `Workspaces (${grid.rows.length})`
         }
+        description="Pick roles, then send them together. Admin and owner change on the box."
         action={
           stagedList.length > 0 ? (
             <div className="flex items-center gap-2">
@@ -511,7 +512,7 @@ export function PersonDetail({
                               <ul
                                 id={`${uid}box${i}`}
                                 aria-label={`Workspaces on ${column.label}`}
-                                className="divide-y divide-border bg-muted/20"
+                                className="divide-y divide-border"
                               >
                                 {lines.map(({ row, cell }) => (
                                   <Line key={row.key} name={<RowName row={row} />}>
@@ -586,7 +587,7 @@ export function PersonDetail({
                             <ul
                               id={`${uid}ws${i}`}
                               aria-label={`Boxes with ${row.label}`}
-                              className="divide-y divide-border bg-muted/20"
+                              className="divide-y divide-border"
                             >
                               {lines.map(({ column, cell }) => (
                                 <Line key={column.key} name={column.label}>
@@ -629,18 +630,13 @@ export function PersonDetail({
             {l.box}: {why}
           </p>
         ))}
-        <p className="text-xs text-muted-foreground">
-          Open a {view === 'box' ? 'box' : 'workspace'} and pick a role, then send the changes
-          together. The Admin workspace and the box owner are changed on the box itself.
-        </p>
       </Part>
 
       {sources.length >= 2 && targets.length >= 1 && (
-        <Part title="Copy workspaces from one box to another">
-          <p className="text-sm text-muted-foreground">
-            Set this person up on one box, then copy: the same workspaces, by name, with the same
-            role. A copy adds and sets roles only; it never removes.
-          </p>
+        <Part
+          title="Copy workspaces from one box to another"
+          description="Same workspaces and roles, by name. A copy never removes."
+        >
           <div className="flex flex-wrap items-center gap-2">
             <Select value={from} onValueChange={setFrom}>
               <SelectTrigger size="sm" className="w-48" aria-label="Copy from box">

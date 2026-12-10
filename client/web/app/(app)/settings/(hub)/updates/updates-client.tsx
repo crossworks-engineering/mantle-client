@@ -22,6 +22,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import {
   AlertDialog,
@@ -203,10 +204,10 @@ function InterfaceSection({
   const latest = client.latest;
   const updateAvailable = !!latest && compareTags(latest.tag, APP_VERSION) > 0;
   return (
-    <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Interface
-      </h2>
+    <SectionCard
+      title="Interface"
+      description={`Released on its own${client.pairedTag ? `; tested pair ${client.pairedTag}` : ''}.`}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <p className="text-sm">
@@ -247,12 +248,7 @@ function InterfaceSection({
           </span>
         ) : null}
       </div>
-      <p className="text-xs text-muted-foreground">
-        The interface releases separately from the memory core. A normal update installs the pair
-        the release was tested with{client.pairedTag ? ` (currently ${client.pairedTag})` : ''};
-        this button moves the interface alone and takes a few seconds.
-      </p>
-    </section>
+    </SectionCard>
   );
 }
 
@@ -455,13 +451,10 @@ function UpdatesView({
   const latest = check.latest;
 
   return (
-    <div className="w-full space-y-6 p-6">
+    <div className="w-full space-y-4 p-4 md:p-6">
       {/* ── Current build ── */}
-      <section className="rounded-lg border border-border bg-card p-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          This install
-        </h2>
-        <div className="mt-2 flex items-baseline gap-3">
+      <SectionCard title="This install" bodyClassName="space-y-0">
+        <div className="flex items-baseline gap-3">
           <span className="text-2xl font-semibold">v{build.version}</span>
           <span className="text-xs text-muted-foreground">
             {[build.sha, build.time ? build.time.slice(0, 10) : ''].filter(Boolean).join(' · ')}
@@ -469,20 +462,19 @@ function UpdatesView({
         </div>
         <ComposeLine compose={compose} />
         <UpdaterScriptLine compose={compose} />
-      </section>
+      </SectionCard>
 
       {/* ── Latest release ── */}
-      <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Latest release
-          </h2>
+      <SectionCard
+        title="Latest release"
+        description={`Checked ${check.checkedAt.slice(0, 16).replace('T', ' ')} UTC on GitHub.`}
+        actions={
           <Button variant="outline" size="sm" onClick={onCheckNow} disabled={checking || busy}>
             {checking ? <Loader2 className="animate-spin" /> : <RefreshCw />}
             Check now
           </Button>
-        </div>
-
+        }
+      >
         {check.error ? (
           <p className="text-sm text-muted-foreground">{check.error}</p>
         ) : latest ? (
@@ -520,11 +512,7 @@ function UpdatesView({
         ) : (
           <p className="text-sm text-muted-foreground">No release information yet.</p>
         )}
-        <p className="text-xs text-muted-foreground">
-          Checked {check.checkedAt.slice(0, 16).replace('T', ' ')} UTC against the GitHub releases
-          of <code>crossworks-engineering/mantle</code> and <code>jackdaw</code>.
-        </p>
-      </section>
+      </SectionCard>
 
       {/* ── Interface (owner UI) — its own release stream since the split ── */}
       <InterfaceSection
@@ -535,22 +523,15 @@ function UpdatesView({
       />
 
       {/* ── Updater / progress ── */}
-      <section className="space-y-3 rounded-lg border border-border bg-card p-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          Updater
-        </h2>
+      <SectionCard title="Updater">
         {!updaterAvailable ? (
           <div className="space-y-2 text-sm text-muted-foreground">
-            <p>
-              The updater sidecar isn&apos;t available on this deployment, so one-click updates are
-              off. Update from the stack directory instead:
-            </p>
+            <p>One-click updates are off here. Update from the stack folder:</p>
             <pre className="rounded-md bg-muted px-3 py-2 font-mono text-xs">
               docker compose pull && docker compose up -d --wait
             </pre>
             <p>
-              The sidecar ships with the compose stack — it needs <code>MANTLE_STACK_DIR</code> set
-              in <code>.env</code> (see docs/self-hosting.md).
+              To turn them on, set <code>MANTLE_STACK_DIR</code> in <code>.env</code>.
             </p>
           </div>
         ) : busy ? (
@@ -570,10 +551,7 @@ function UpdatesView({
           </div>
         ) : (
           <div className="space-y-2 text-sm text-muted-foreground">
-            <p>
-              Ready. Updating pulls the new image and rolls every service; database migrations apply
-              automatically before the app restarts. Expect about a minute of downtime.
-            </p>
+            <p>Ready. An update means about a minute of downtime.</p>
             {status?.phase === 'error' && status.error && (
               <p className="text-destructive-ink">Last update failed: {status.error}</p>
             )}
@@ -593,7 +571,7 @@ function UpdatesView({
             )}
           </div>
         )}
-      </section>
+      </SectionCard>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>

@@ -46,7 +46,9 @@ import {
 } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { play } from '@/lib/sounds/play';
+import { HeaderIconButton, HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
 
 /** Connector shapes come from the contract package (pins ≥ 0.232.73). */
 type McpBinding = NonNullable<ToolGroupIntegrationDTO['mcp']>;
@@ -600,379 +602,396 @@ export function ConnectorsClient() {
         }
         detail={
           sel ? (
-            <div className="space-y-4 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="truncate text-lg font-semibold">
-                    {sel.mode === 'create' ? 'New connector' : (selected?.name ?? 'Connector')}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {sel.mode === 'create'
-                      ? 'Point MantleOS at an external MCP server. Its tools become a tool group you grant to an agent.'
-                      : 'Tool results from this server arrive fenced as untrusted content. Grant its group to a no-write specialist, not the persona.'}
-                  </p>
-                </div>
-                {sel.mode === 'view' && selected && (
-                  <div className="flex shrink-0 items-center gap-3">
-                    <label className="flex cursor-pointer items-center gap-2 text-sm">
-                      <Switch
-                        checked={selected.enabled}
-                        onCheckedChange={(v) =>
-                          saveMutation.mutate({ slug: selected.slug, body: { enabled: v } })
-                        }
-                      />
-                      Enabled
-                    </label>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground hover:text-destructive-ink"
-                      onClick={() => setDeleteTarget(selected)}
-                      aria-label={`Delete ${selected.name}`}
-                      title="Delete connector"
-                    >
-                      <Trash2 />
-                    </Button>
-                  </div>
-                )}
-              </div>
-
-              {sel.mode === 'view' && selected?.integration?.mcp && (
-                <div className="space-y-2 rounded-lg border border-border bg-card/40 p-3 text-sm">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-muted-foreground">
-                      {selected.integration.mcp.serverInfo?.name ?? 'Server'}
-                      {selected.integration.mcp.serverInfo?.version
-                        ? ` v${selected.integration.mcp.serverInfo.version}`
-                        : ''}
-                    </span>
-                    {selected.integration.mcp.oauth && (
-                      <OAuthStatusPill oauth={selected.integration.mcp.oauth} />
+            <div>
+              <ItemHeader
+                sticky
+                title={sel.mode === 'create' ? 'New connector' : (selected?.name ?? 'Connector')}
+                iconActions={
+                  <>
+                    <HeaderInfoButton label="About connectors">
+                      {sel.mode === 'create' ? (
+                        <p>
+                          Point MantleOS at an external MCP server. Its tools become a tool group
+                          you grant to an agent.
+                        </p>
+                      ) : (
+                        <p>
+                          Tool results from this server arrive fenced as untrusted content. Grant
+                          its group to a no-write specialist, not the persona.
+                        </p>
+                      )}
+                    </HeaderInfoButton>
+                    {sel.mode === 'view' && selected && (
+                      <>
+                        <label className="mx-1 flex cursor-pointer items-center gap-2 text-sm">
+                          <Switch
+                            checked={selected.enabled}
+                            onCheckedChange={(v) =>
+                              saveMutation.mutate({ slug: selected.slug, body: { enabled: v } })
+                            }
+                          />
+                          Enabled
+                        </label>
+                        <HeaderIconButton
+                          label={`Delete ${selected.name}`}
+                          tooltip="Delete connector"
+                          className="text-muted-foreground hover:text-destructive-ink"
+                          onClick={() => setDeleteTarget(selected)}
+                        >
+                          <Trash2 />
+                        </HeaderIconButton>
+                      </>
                     )}
-                    <span className="text-xs text-muted-foreground">
-                      {selected.integration.mcp.lastSyncAt
+                  </>
+                }
+              />
+              <div className="space-y-4 p-4 md:p-6">
+                {sel.mode === 'view' && selected?.integration?.mcp && (
+                  <SectionCard
+                    title={
+                      <span className="flex flex-wrap items-center gap-2">
+                        {selected.integration.mcp.serverInfo?.name ?? 'Server'}
+                        {selected.integration.mcp.serverInfo?.version
+                          ? ` v${selected.integration.mcp.serverInfo.version}`
+                          : ''}
+                        {selected.integration.mcp.oauth && (
+                          <OAuthStatusPill oauth={selected.integration.mcp.oauth} />
+                        )}
+                      </span>
+                    }
+                    description={
+                      selected.integration.mcp.lastSyncAt
                         ? `Last synced ${formatDateTime(selected.integration.mcp.lastSyncAt)}`
-                        : 'Never synced'}
-                    </span>
-                  </div>
-                  {selected.integration.mcp.oauth?.lastError && (
-                    <p className="text-xs text-destructive-ink">
-                      {selected.integration.mcp.oauth.lastError}
-                    </p>
-                  )}
-                  {selected.toolSlugs.length > 0 && (
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {selected.toolSlugs.join(' · ')}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={syncMutation.isPending}
-                      onClick={() => syncMutation.mutate(selected.slug)}
-                    >
-                      <RefreshCw className={syncMutation.isPending ? 'animate-spin' : ''} />
-                      Sync tools
-                    </Button>
-                    {selected.integration.mcp.oauth && (
+                        : 'Never synced'
+                    }
+                  >
+                    {selected.integration.mcp.oauth?.lastError && (
+                      <p className="text-xs text-destructive-ink">
+                        {selected.integration.mcp.oauth.lastError}
+                      </p>
+                    )}
+                    {selected.toolSlugs.length > 0 && (
+                      <p className="font-mono text-xs text-muted-foreground">
+                        {selected.toolSlugs.join(' · ')}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap gap-2">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        disabled={reconnectMutation.isPending}
-                        onClick={() => {
-                          const tab = openTab();
-                          reconnectMutation.mutate({ slug: selected.slug, tab });
-                        }}
+                        disabled={syncMutation.isPending}
+                        onClick={() => syncMutation.mutate(selected.slug)}
                       >
-                        {selected.integration.mcp.oauth.status === 'connected'
-                          ? 'Re-authorize'
-                          : 'Authorize'}
+                        <RefreshCw className={syncMutation.isPending ? 'animate-spin' : ''} />
+                        Sync tools
                       </Button>
-                    )}
-                    {selected.grantedTo.length === 0 ? (
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/settings/agents`}>Grant to an agent</Link>
-                      </Button>
-                    ) : (
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/settings/tool-groups?selected=${selected.slug}`}>
-                          View tool group
-                        </Link>
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {showSetup && setupEntry?.setup && (
-                <div className="space-y-2 rounded-lg border border-info/30 bg-info/10 p-3 text-sm">
-                  <p className="font-medium text-info-ink">Before you connect {setupEntry.label}</p>
-                  <ol className="list-decimal space-y-1 pl-5">
-                    {setupEntry.setup.map((step) => (
-                      <li key={step}>{step}</li>
-                    ))}
-                  </ol>
-                  <a
-                    href={setupEntry.docsUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs text-info-ink underline underline-offset-2"
-                  >
-                    The provider’s setup guide
-                  </a>
-                </div>
-              )}
-
-              <form onSubmit={submit} noValidate>
-                <FieldGroup>
-                  {sel.mode === 'create' && (
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <Field data-invalid={!!errors.slug || undefined}>
-                        <FieldLabel htmlFor="connector-slug">Slug</FieldLabel>
-                        <Input
-                          id="connector-slug"
-                          value={form.slug}
-                          onChange={(e) => {
-                            setForm((f) => ({ ...f, slug: e.target.value }));
-                            setErrors((c) => ({ ...c, slug: undefined }));
-                          }}
-                          placeholder="firecrawl"
-                          className="font-mono"
-                          autoFocus
-                          aria-invalid={!!errors.slug || undefined}
-                          aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
-                        />
-                        <FieldDescription id="slug-hint">
-                          The tool group becomes <code className="font-mono">mcp-&lt;slug&gt;</code>
-                          . Fixed once created.
-                        </FieldDescription>
-                        <FieldError id="slug-error">{errors.slug}</FieldError>
-                      </Field>
-                      <Field>
-                        <FieldLabel htmlFor="connector-name">Name</FieldLabel>
-                        <Input
-                          id="connector-name"
-                          value={form.name}
-                          onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                          placeholder="Firecrawl MCP"
-                        />
-                        <FieldDescription>Optional — defaults from the catalog.</FieldDescription>
-                      </Field>
-                    </div>
-                  )}
-                  {sel.mode === 'view' && (
-                    <Field>
-                      <FieldLabel htmlFor="connector-name">Name</FieldLabel>
-                      <Input
-                        id="connector-name"
-                        value={form.name}
-                        onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                      />
-                    </Field>
-                  )}
-
-                  <Field data-invalid={!!errors.url || undefined}>
-                    <FieldLabel htmlFor="connector-url">Server URL</FieldLabel>
-                    <Input
-                      id="connector-url"
-                      value={form.url}
-                      onChange={(e) => {
-                        setForm((f) => ({ ...f, url: e.target.value }));
-                        setErrors((c) => ({ ...c, url: undefined }));
-                      }}
-                      placeholder="https://mcp.firecrawl.dev/v2/mcp"
-                      className="font-mono"
-                      aria-invalid={!!errors.url || undefined}
-                      aria-describedby={errors.url ? 'url-error url-hint' : 'url-hint'}
-                    />
-                    <FieldDescription id="url-hint">
-                      The server’s streamable-HTTP endpoint. Private and local addresses are
-                      refused.
-                    </FieldDescription>
-                    <FieldError id="url-error">{errors.url}</FieldError>
-                  </Field>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field>
-                      <FieldLabel htmlFor="connector-auth">Authentication</FieldLabel>
-                      <Select
-                        value={form.auth}
-                        onValueChange={(v) => setForm((f) => ({ ...f, auth: v as AuthMode }))}
-                        disabled={sel.mode === 'view' && form.auth === 'oauth'}
-                      >
-                        <SelectTrigger id="connector-auth">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">None (public server)</SelectItem>
-                          <SelectItem value="key">API key from the vault</SelectItem>
-                          <SelectItem value="oauth">OAuth (sign in via browser)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FieldDescription>
-                        {form.auth === 'oauth'
-                          ? 'You approve the connection in a browser tab; tokens are sealed in the vault and refresh silently.'
-                          : form.auth === 'key'
-                            ? 'Sent as a bearer header; only the vault pointer is stored.'
-                            : 'No credential is sent.'}
-                      </FieldDescription>
-                    </Field>
-                    {form.auth === 'key' && (
-                      <Field data-invalid={!!errors.secretRef || undefined}>
-                        <FieldLabel htmlFor="connector-secret">Credential</FieldLabel>
-                        <Select
-                          value={form.secretRef || 'none'}
-                          onValueChange={(v) => {
-                            setForm((f) => ({ ...f, secretRef: v === 'none' ? '' : v }));
-                            setErrors((c) => ({ ...c, secretRef: undefined }));
+                      {selected.integration.mcp.oauth && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={reconnectMutation.isPending}
+                          onClick={() => {
+                            const tab = openTab();
+                            reconnectMutation.mutate({ slug: selected.slug, tab });
                           }}
                         >
-                          <SelectTrigger id="connector-secret">
-                            <SelectValue placeholder="Pick a vault key" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">Pick a vault key…</SelectItem>
-                            {secretRefs.map((r) => (
-                              <SelectItem key={r.ref} value={r.ref} className="font-mono">
-                                {r.ref} · {r.masked}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FieldDescription>
-                          From{' '}
-                          <Link href="/settings/keys" className="underline underline-offset-2">
-                            Settings → Provider keys
+                          {selected.integration.mcp.oauth.status === 'connected'
+                            ? 'Re-authorize'
+                            : 'Authorize'}
+                        </Button>
+                      )}
+                      {selected.grantedTo.length === 0 ? (
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/settings/agents`}>Grant to an agent</Link>
+                        </Button>
+                      ) : (
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/settings/tool-groups?selected=${selected.slug}`}>
+                            View tool group
                           </Link>
-                          .
-                        </FieldDescription>
-                        <FieldError>{errors.secretRef}</FieldError>
-                      </Field>
-                    )}
-                  </div>
+                        </Button>
+                      )}
+                    </div>
+                  </SectionCard>
+                )}
 
-                  {form.auth === 'oauth' && (
-                    <>
-                      <Field>
-                        <FieldLabel htmlFor="connector-oauth-app">Sign-in app</FieldLabel>
-                        <Select
-                          value={form.oauthApp}
-                          onValueChange={(v) => {
-                            setForm((f) => ({ ...f, oauthApp: v as OAuthApp }));
-                            setErrors((c) => ({ ...c, clientId: undefined }));
-                          }}
-                        >
-                          <SelectTrigger id="connector-oauth-app">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="dynamic">Registers itself (most servers)</SelectItem>
-                            <SelectItem value="manual">An app I registered myself</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FieldDescription>
-                          {form.oauthApp === 'manual'
-                            ? 'An app you registered with the server’s sign-in provider. Its secret is sealed in the vault.'
-                            : 'MantleOS registers itself with the server’s sign-in. Microsoft servers, like Power BI, do not allow that: register an app and pick it here for those.'}
-                        </FieldDescription>
-                      </Field>
+                {showSetup && setupEntry?.setup && (
+                  <SectionCard
+                    title={`Before you connect ${setupEntry.label}`}
+                    description="Steps outside MantleOS, done first."
+                  >
+                    <ol className="list-decimal space-y-1 pl-5 text-sm">
+                      {setupEntry.setup.map((step) => (
+                        <li key={step}>{step}</li>
+                      ))}
+                    </ol>
+                    <a
+                      href={setupEntry.docsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-info-ink underline underline-offset-2"
+                    >
+                      The provider’s setup guide
+                    </a>
+                  </SectionCard>
+                )}
 
-                      {form.oauthApp === 'manual' && (
-                        <>
-                          <div className="grid gap-3 sm:grid-cols-2">
-                            <Field data-invalid={!!errors.clientId || undefined}>
-                              <FieldLabel htmlFor="connector-client-id">Client id</FieldLabel>
-                              <Input
-                                id="connector-client-id"
-                                value={form.clientId}
-                                onChange={(e) => {
-                                  setForm((f) => ({ ...f, clientId: e.target.value }));
-                                  setErrors((c) => ({ ...c, clientId: undefined }));
-                                }}
-                                className="font-mono"
-                                aria-invalid={!!errors.clientId || undefined}
-                                aria-describedby={errors.clientId ? 'client-id-error' : undefined}
-                              />
-                              <FieldError id="client-id-error">{errors.clientId}</FieldError>
-                            </Field>
-                            <Field>
-                              <FieldLabel htmlFor="connector-client-secret">
-                                Client secret
-                              </FieldLabel>
-                              <SecretInput
-                                id="connector-client-secret"
-                                noun="secret"
-                                autoComplete="off"
-                                value={form.clientSecret}
-                                onChange={(e) =>
-                                  setForm((f) => ({ ...f, clientSecret: e.target.value }))
-                                }
-                                placeholder={sel.mode === 'view' ? 'Unchanged' : 'Optional'}
-                                aria-describedby="client-secret-hint"
-                              />
-                              <FieldDescription id="client-secret-hint">
-                                Sealed in the vault; never shown again.
-                              </FieldDescription>
-                            </Field>
-                          </div>
-                          <Field>
-                            <FieldLabel htmlFor="connector-auth-server">Sign-in server</FieldLabel>
+                <form onSubmit={submit} noValidate className="space-y-4">
+                  <SectionCard
+                    title="Connection"
+                    description="The MCP server and how MantleOS signs in to it."
+                  >
+                    <FieldGroup>
+                      {sel.mode === 'create' && (
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <Field data-invalid={!!errors.slug || undefined}>
+                            <FieldLabel htmlFor="connector-slug">Slug</FieldLabel>
                             <Input
-                              id="connector-auth-server"
-                              value={form.authorizationServer}
-                              onChange={(e) =>
-                                setForm((f) => ({ ...f, authorizationServer: e.target.value }))
-                              }
-                              placeholder="https://login.example.com/tenant/v2.0"
+                              id="connector-slug"
+                              value={form.slug}
+                              onChange={(e) => {
+                                setForm((f) => ({ ...f, slug: e.target.value }));
+                                setErrors((c) => ({ ...c, slug: undefined }));
+                              }}
+                              placeholder="firecrawl"
                               className="font-mono"
-                              aria-describedby="auth-server-hint"
+                              autoFocus
+                              aria-invalid={!!errors.slug || undefined}
+                              aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
                             />
-                            <FieldDescription id="auth-server-hint">
-                              Optional. Only when the app must sign in somewhere other than where
-                              the server points, such as a single-tenant app’s own tenant.
+                            <FieldDescription id="slug-hint">
+                              The tool group becomes{' '}
+                              <code className="font-mono">mcp-&lt;slug&gt;</code>. Fixed once
+                              created.
+                            </FieldDescription>
+                            <FieldError id="slug-error">{errors.slug}</FieldError>
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor="connector-name">Name</FieldLabel>
+                            <Input
+                              id="connector-name"
+                              value={form.name}
+                              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                              placeholder="Firecrawl MCP"
+                            />
+                            <FieldDescription>
+                              Optional. Defaults from the catalog.
                             </FieldDescription>
                           </Field>
-                        </>
+                        </div>
                       )}
-
-                      {form.oauthApp !== 'dynamic' && oauthRedirectUri && (
+                      {sel.mode === 'view' && (
                         <Field>
-                          <FieldLabel asChild>
-                            <span>Callback URL</span>
-                          </FieldLabel>
-                          <CopyBlock code={oauthRedirectUri} />
-                          <FieldDescription>
-                            Register this exact URL with the app. For a Microsoft app, in Azure: the
-                            app → Authentication → add it under the Web platform, not “Mobile and
-                            desktop”. MantleOS sends the app’s secret, and Entra refuses a secret
-                            there.
-                          </FieldDescription>
+                          <FieldLabel htmlFor="connector-name">Name</FieldLabel>
+                          <Input
+                            id="connector-name"
+                            value={form.name}
+                            onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                          />
                         </Field>
                       )}
 
-                      <Field>
-                        <FieldLabel htmlFor="connector-scope">Scope</FieldLabel>
+                      <Field data-invalid={!!errors.url || undefined}>
+                        <FieldLabel htmlFor="connector-url">Server URL</FieldLabel>
                         <Input
-                          id="connector-scope"
-                          value={form.scope}
-                          onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value }))}
-                          placeholder="Server default"
+                          id="connector-url"
+                          value={form.url}
+                          onChange={(e) => {
+                            setForm((f) => ({ ...f, url: e.target.value }));
+                            setErrors((c) => ({ ...c, url: undefined }));
+                          }}
+                          placeholder="https://mcp.firecrawl.dev/v2/mcp"
                           className="font-mono"
-                          aria-describedby="scope-hint"
+                          aria-invalid={!!errors.url || undefined}
+                          aria-describedby={errors.url ? 'url-error url-hint' : 'url-hint'}
                         />
-                        <FieldDescription id="scope-hint">
-                          Optional, space-separated. Leave empty to ask for what the server
-                          advertises.
+                        <FieldDescription id="url-hint">
+                          Streamable-HTTP endpoint. Private addresses are refused.
                         </FieldDescription>
+                        <FieldError id="url-error">{errors.url}</FieldError>
                       </Field>
-                    </>
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Field>
+                          <FieldLabel htmlFor="connector-auth">Authentication</FieldLabel>
+                          <Select
+                            value={form.auth}
+                            onValueChange={(v) => setForm((f) => ({ ...f, auth: v as AuthMode }))}
+                            disabled={sel.mode === 'view' && form.auth === 'oauth'}
+                          >
+                            <SelectTrigger id="connector-auth">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">None (public server)</SelectItem>
+                              <SelectItem value="key">API key from the vault</SelectItem>
+                              <SelectItem value="oauth">OAuth (sign in via browser)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FieldDescription>
+                            {form.auth === 'oauth'
+                              ? 'Approve it in a browser tab. Tokens are sealed in the vault.'
+                              : form.auth === 'key'
+                                ? 'Sent as a bearer header. Only the vault pointer is stored.'
+                                : 'No credential is sent.'}
+                          </FieldDescription>
+                        </Field>
+                        {form.auth === 'key' && (
+                          <Field data-invalid={!!errors.secretRef || undefined}>
+                            <FieldLabel htmlFor="connector-secret">Credential</FieldLabel>
+                            <Select
+                              value={form.secretRef || 'none'}
+                              onValueChange={(v) => {
+                                setForm((f) => ({ ...f, secretRef: v === 'none' ? '' : v }));
+                                setErrors((c) => ({ ...c, secretRef: undefined }));
+                              }}
+                            >
+                              <SelectTrigger id="connector-secret">
+                                <SelectValue placeholder="Pick a vault key" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="none">Pick a vault key…</SelectItem>
+                                {secretRefs.map((r) => (
+                                  <SelectItem key={r.ref} value={r.ref} className="font-mono">
+                                    {r.ref} · {r.masked}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FieldDescription>
+                              From{' '}
+                              <Link href="/settings/keys" className="underline underline-offset-2">
+                                Settings → Provider keys
+                              </Link>
+                              .
+                            </FieldDescription>
+                            <FieldError>{errors.secretRef}</FieldError>
+                          </Field>
+                        )}
+                      </div>
+                    </FieldGroup>
+                  </SectionCard>
+                  {form.auth === 'oauth' && (
+                    <SectionCard title="Sign-in" description="The OAuth app and what it asks for.">
+                      <FieldGroup>
+                        <Field>
+                          <FieldLabel htmlFor="connector-oauth-app">Sign-in app</FieldLabel>
+                          <Select
+                            value={form.oauthApp}
+                            onValueChange={(v) => {
+                              setForm((f) => ({ ...f, oauthApp: v as OAuthApp }));
+                              setErrors((c) => ({ ...c, clientId: undefined }));
+                            }}
+                          >
+                            <SelectTrigger id="connector-oauth-app">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="dynamic">
+                                Registers itself (most servers)
+                              </SelectItem>
+                              <SelectItem value="manual">An app I registered myself</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FieldDescription>
+                            {form.oauthApp === 'manual'
+                              ? 'An app you registered. Its secret is sealed in the vault.'
+                              : 'MantleOS registers itself. Microsoft servers need your own app.'}
+                          </FieldDescription>
+                        </Field>
+
+                        {form.oauthApp === 'manual' && (
+                          <>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <Field data-invalid={!!errors.clientId || undefined}>
+                                <FieldLabel htmlFor="connector-client-id">Client id</FieldLabel>
+                                <Input
+                                  id="connector-client-id"
+                                  value={form.clientId}
+                                  onChange={(e) => {
+                                    setForm((f) => ({ ...f, clientId: e.target.value }));
+                                    setErrors((c) => ({ ...c, clientId: undefined }));
+                                  }}
+                                  className="font-mono"
+                                  aria-invalid={!!errors.clientId || undefined}
+                                  aria-describedby={errors.clientId ? 'client-id-error' : undefined}
+                                />
+                                <FieldError id="client-id-error">{errors.clientId}</FieldError>
+                              </Field>
+                              <Field>
+                                <FieldLabel htmlFor="connector-client-secret">
+                                  Client secret
+                                </FieldLabel>
+                                <SecretInput
+                                  id="connector-client-secret"
+                                  noun="secret"
+                                  autoComplete="off"
+                                  value={form.clientSecret}
+                                  onChange={(e) =>
+                                    setForm((f) => ({ ...f, clientSecret: e.target.value }))
+                                  }
+                                  placeholder={sel.mode === 'view' ? 'Unchanged' : 'Optional'}
+                                  aria-describedby="client-secret-hint"
+                                />
+                                <FieldDescription id="client-secret-hint">
+                                  Sealed in the vault; never shown again.
+                                </FieldDescription>
+                              </Field>
+                            </div>
+                            <Field>
+                              <FieldLabel htmlFor="connector-auth-server">
+                                Sign-in server
+                              </FieldLabel>
+                              <Input
+                                id="connector-auth-server"
+                                value={form.authorizationServer}
+                                onChange={(e) =>
+                                  setForm((f) => ({ ...f, authorizationServer: e.target.value }))
+                                }
+                                placeholder="https://login.example.com/tenant/v2.0"
+                                className="font-mono"
+                                aria-describedby="auth-server-hint"
+                              />
+                              <FieldDescription id="auth-server-hint">
+                                Optional. For an app that signs in elsewhere, like its own tenant.
+                              </FieldDescription>
+                            </Field>
+                          </>
+                        )}
+
+                        {form.oauthApp !== 'dynamic' && oauthRedirectUri && (
+                          <Field>
+                            <FieldLabel asChild>
+                              <span>Callback URL</span>
+                            </FieldLabel>
+                            <CopyBlock code={oauthRedirectUri} />
+                            <FieldDescription>
+                              Register this exact URL with the app. In Azure: the Web platform.
+                            </FieldDescription>
+                          </Field>
+                        )}
+
+                        <Field>
+                          <FieldLabel htmlFor="connector-scope">Scope</FieldLabel>
+                          <Input
+                            id="connector-scope"
+                            value={form.scope}
+                            onChange={(e) => setForm((f) => ({ ...f, scope: e.target.value }))}
+                            placeholder="Server default"
+                            className="font-mono"
+                            aria-describedby="scope-hint"
+                          />
+                          <FieldDescription id="scope-hint">
+                            Optional, space-separated. Empty asks for the server default.
+                          </FieldDescription>
+                        </Field>
+                      </FieldGroup>
+                    </SectionCard>
                   )}
 
-                  <div className="flex justify-end gap-2 border-t border-border pt-3">
+                  <div className="flex justify-end gap-2">
                     <Button type="button" variant="outline" onClick={() => setSel(null)}>
                       Cancel
                     </Button>
@@ -984,8 +1003,8 @@ export function ConnectorsClient() {
                         : 'Save connector'}
                     </SubmitButton>
                   </div>
-                </FieldGroup>
-              </form>
+                </form>
+              </div>
             </div>
           ) : (
             <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">

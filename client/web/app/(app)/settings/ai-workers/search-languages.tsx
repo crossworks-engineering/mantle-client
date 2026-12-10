@@ -7,6 +7,7 @@ import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Label } from '@mantle/web-ui/ui/label';
 import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { play } from '@/lib/sounds/play';
 
@@ -68,8 +69,8 @@ export function SearchLanguagesSetting() {
 
   const max = data?.max ?? 3;
   return (
-    <section className="space-y-2 rounded-md border border-border p-4">
-      <Label htmlFor="search_languages" className="text-sm font-semibold">
+    <SectionCard title="Search languages" description="Word search also looks in these languages.">
+      <Label htmlFor="search_languages" className="sr-only">
         Search languages
       </Label>
       <div className="flex items-center gap-2">
@@ -86,12 +87,8 @@ export function SearchLanguagesSetting() {
         </Button>
       </div>
       <FieldHint id="search_languages">
-        Language codes, up to {max} (for example es, fr, pt-BR). Search by meaning already works
-        across languages; search by words does not. With a code here, every word search also looks
-        for the query&apos;s words in that language, translated by this worker&apos;s model: one
-        short call per new query and language, then kept. Leave it empty if the memory core&apos;s
-        documents are in English.
+        Up to {max} codes, such as es, fr. Empty for English only.
       </FieldHint>
-    </section>
+    </SectionCard>
   );
 }

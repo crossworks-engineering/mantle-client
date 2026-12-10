@@ -25,6 +25,7 @@ import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { Label } from '@mantle/web-ui/ui/label';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Switch } from '@mantle/web-ui/ui/switch';
 import {
   Select,
@@ -260,58 +261,52 @@ function ProfileForm({ data }: { data: ProfileData }) {
   };
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
-      <div className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs">
-        <span className="text-muted-foreground">Now in your settings:</span>{' '}
-        <span className="font-medium">{samplePreview}</span>
-      </div>
+    <form onSubmit={onSubmit} className="space-y-4">
+      <SectionCard title="Identity" description="How you show to the team.">
+        <div className="space-y-2">
+          <Label>Photo</Label>
+          <ProfilePhotoControl />
+          <p className="text-xs text-muted-foreground">
+            Optional. Shown instead of your generated avatar.
+          </p>
+        </div>
 
-      <section className="space-y-2">
-        <Label>Photo</Label>
-        <ProfilePhotoControl />
-        <p className="text-xs text-muted-foreground">
-          Optional real photo, cropped in the browser — only the framed square is uploaded. When
-          set, it stands in for the generated avatar below (photo → generated → initials). Yours
-          only; agents keep their generated faces.
-        </p>
-      </section>
+        <div className="space-y-2">
+          <Label>Avatar</Label>
+          <AvatarPicker
+            value={avatar}
+            onChange={setAvatar}
+            fallbackSeed={userId}
+            // With no seed stored the header draws INITIALS, so that is what the
+            // preview has to show. Drawing a generated avatar here instead made
+            // Save look broken: it showed a face, but there was nothing to save
+            // until Randomize was pressed, so nothing changed anywhere.
+            emptyPreview={
+              <Avatar className="size-16 border">
+                <AvatarFallback className="text-lg">
+                  {agentInitials(defaults.displayName || 'You')}
+                </AvatarFallback>
+              </Avatar>
+            }
+          />
+          <input type="hidden" name="avatarSeed" value={avatar?.seed ?? ''} />
+          <p className="text-xs text-muted-foreground">
+            Drawn in the style set in{' '}
+            <Link href="/settings/appearance" className="underline underline-offset-2">
+              Appearance
+            </Link>
+            . Press Randomize to get one.
+          </p>
+        </div>
 
-      <section className="space-y-2">
-        <Label>Avatar</Label>
-        <AvatarPicker
-          value={avatar}
-          onChange={setAvatar}
-          fallbackSeed={userId}
-          // With no seed stored the header draws INITIALS, so that is what the
-          // preview has to show. Drawing a generated avatar here instead made
-          // Save look broken: it showed a face, but there was nothing to save
-          // until Randomize was pressed, so nothing changed anywhere.
-          emptyPreview={
-            <Avatar className="size-16 border">
-              <AvatarFallback className="text-lg">
-                {agentInitials(defaults.displayName || 'You')}
-              </AvatarFallback>
-            </Avatar>
-          }
+        <ProfileDescriptionControl
+          // The brain's client-types before the description lack the key:
+          // absent reads as none set.
+          initial={(defaults as ProfilePreferences & { description?: string }).description ?? ''}
         />
-        <input type="hidden" name="avatarSeed" value={avatar?.seed ?? ''} />
-        <p className="text-xs text-muted-foreground">
-          Generated from a seed, drawn in the memory core&rsquo;s avatar style (
-          <Link href="/settings/appearance" className="underline underline-offset-2">
-            Appearance
-          </Link>
-          ). Shows in the header and across the app. No avatar yet means your initials are used
-          &mdash; press Randomize to get one.
-        </p>
-      </section>
+      </SectionCard>
 
-      <ProfileDescriptionControl
-        // The brain's client-types before the description lack the key:
-        // absent reads as none set.
-        initial={(defaults as ProfilePreferences & { description?: string }).description ?? ''}
-      />
-
-      <section className="space-y-4">
+      <SectionCard title="Header" description="The names in the top bar of this memory core.">
         <div className="space-y-1.5">
           <Label htmlFor="siteName">Site name</Label>
           <Input
@@ -323,9 +318,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
             placeholder="mantle"
           />
           <p className="text-xs text-muted-foreground">
-            Replaces the &ldquo;mantle&rdquo; wordmark in the top-left header — e.g. the site or
-            team name (&ldquo;Refinery&rdquo;), so it&apos;s obvious at a glance which memory core
-            you&apos;re on. Leave blank for the default.
+            Replaces the &ldquo;mantle&rdquo; wordmark at the top left.
           </p>
         </div>
         <div className="space-y-1.5">
@@ -338,12 +331,14 @@ function ProfileForm({ data }: { data: ProfileData }) {
             onChange={(e) => setPeerName(e.target.value)}
             placeholder="e.g. Refinery North"
           />
-          <p className="text-xs text-muted-foreground">
-            Shown centred in the header as this memory core&apos;s peer identity (replaces the old
-            page title). Styled with the header-centre font (Settings → Appearance → Fonts). Leave
-            blank for an empty centre.
-          </p>
+          <p className="text-xs text-muted-foreground">Shown in the centre of the header.</p>
         </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Style"
+        description={owner ? 'What every assistant is told about this memory core.' : undefined}
+      >
         {owner ? (
           <>
             <div className="space-y-1.5">
@@ -376,8 +371,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
               />
               <PurposeFieldNote id="purpose-note" check={purposeCheck} />
               <p id="purpose-help" className="text-xs text-muted-foreground">
-                Grounds every assistant in the memory core&apos;s mission, injected at the top of
-                each conversation. Leave blank to clear it.
+                Added at the top of every conversation. Blank clears it.
               </p>
             </div>
             <div className="space-y-1.5">
@@ -394,10 +388,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
                 }
               />
               <p className="text-xs text-muted-foreground">
-                Your writing rules, in your own words. Appended to <em>every</em> agent&apos;s
-                prompt, including the specialists that author pages and tables, and it outranks
-                their built-in writing guidance. Never applied to quoted text, code, or a document
-                being reproduced verbatim. Leave blank to clear it.
+                Your writing rules, added to every agent&apos;s prompt. Blank clears it.
               </p>
             </div>
           </>
@@ -406,9 +397,16 @@ function ProfileForm({ data }: { data: ProfileData }) {
             {OWNER_ONLY_PROMPT_TEXT}
           </p>
         )}
-      </section>
+      </SectionCard>
 
-      <section className="space-y-4">
+      <SectionCard
+        title="Time and language"
+        description={
+          <>
+            Now: <span className="font-medium text-foreground">{samplePreview}</span>
+          </>
+        }
+      >
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between">
             <Label htmlFor="timezone">Timezone (IANA)</Label>
@@ -440,8 +438,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
             <option value="Australia/Sydney" />
           </datalist>
           <p className="text-xs text-muted-foreground">
-            Any IANA timezone (e.g. <code className="font-mono">Africa/Johannesburg</code>,{' '}
-            <code className="font-mono">Europe/London</code>). Invalid values are rejected on save.
+            An IANA name, such as <code className="font-mono">Europe/London</code>.
           </p>
         </div>
 
@@ -468,76 +465,72 @@ function ProfileForm({ data }: { data: ProfileData }) {
             <option value="af-ZA" />
           </datalist>
           <p className="text-xs text-muted-foreground">
-            Drives date/number/currency formatting. <code className="font-mono">en-GB</code>
-            renders <code className="font-mono">19/05/2026, 17:35</code>;{' '}
-            <code className="font-mono">en-US</code> renders{' '}
-            <code className="font-mono">5/19/2026, 5:35 PM</code>.
+            Sets how dates and numbers read, such as <code className="font-mono">en-GB</code>.
           </p>
         </div>
-      </section>
+      </SectionCard>
 
-      <section className="space-y-1.5">
-        <Label htmlFor="reminderChannel">Reminder delivery</Label>
-        <Select value={reminderChannel} onValueChange={setReminderChannel}>
-          <SelectTrigger id="reminderChannel">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="telegram">Telegram</SelectItem>
-            <SelectItem value="mobile">Mobile app</SelectItem>
-          </SelectContent>
-        </Select>
-        <input type="hidden" name="reminderChannel" value={reminderChannel} />
-        <p className="text-xs text-muted-foreground">
-          Where event reminders are delivered. This follows the last surface you messaged from
-          automatically; set it here to override until you next message from the other one. A
-          reminder set to the mobile app shows in your chat and pushes to enrolled devices.
-        </p>
-      </section>
-
-      <section className="space-y-1.5">
-        <Label htmlFor="reminderAgent">Event reminders from</Label>
-        <Select value={reminderAgent} onValueChange={setReminderAgent}>
-          <SelectTrigger id="reminderAgent">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={REMINDER_AUTO}>Most recent chat (default)</SelectItem>
-            {reminderAgents.map((a) => (
-              <SelectItem key={a.slug} value={a.slug}>
-                {a.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <input
-          type="hidden"
-          name="reminderAgentSlug"
-          value={reminderAgent === REMINDER_AUTO ? '' : reminderAgent}
-        />
-        <p className="text-xs text-muted-foreground">
-          Which assistant&apos;s Telegram bot sends event reminders. Default uses whichever bot you
-          last messaged; pin one (e.g. Saskia) so reminders always come from the same persona.
-        </p>
-      </section>
-
-      <section className="space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
-          <Label htmlFor="streamThoughts">Live thinking &amp; streaming</Label>
-          <Switch
-            id="streamThoughts"
-            checked={streamThoughts}
-            onCheckedChange={setStreamThoughts}
-          />
+      <SectionCard title="Reminders" description="Where event reminders go and who sends them.">
+        <div className="space-y-1.5">
+          <Label htmlFor="reminderChannel">Reminder delivery</Label>
+          <Select value={reminderChannel} onValueChange={setReminderChannel}>
+            <SelectTrigger id="reminderChannel">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="telegram">Telegram</SelectItem>
+              <SelectItem value="mobile">Mobile app</SelectItem>
+            </SelectContent>
+          </Select>
+          <input type="hidden" name="reminderChannel" value={reminderChannel} />
+          <p className="text-xs text-muted-foreground">
+            Follows where you last messaged from. Set it to override.
+          </p>
         </div>
-        <p className="text-xs text-muted-foreground">
-          Show the assistant&apos;s live &ldquo;thinking&rdquo; trail and stream the reply as
-          it&apos;s written. Turn off for a static thinking indicator with the reply appearing all
-          at once when it&apos;s done.
-        </p>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="reminderAgent">Event reminders from</Label>
+          <Select value={reminderAgent} onValueChange={setReminderAgent}>
+            <SelectTrigger id="reminderAgent">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={REMINDER_AUTO}>Most recent chat (default)</SelectItem>
+              {reminderAgents.map((a) => (
+                <SelectItem key={a.slug} value={a.slug}>
+                  {a.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <input
+            type="hidden"
+            name="reminderAgentSlug"
+            value={reminderAgent === REMINDER_AUTO ? '' : reminderAgent}
+          />
+          <p className="text-xs text-muted-foreground">
+            The assistant whose Telegram bot sends them.
+          </p>
+        </div>
+      </SectionCard>
+
+      <SectionCard title="Thinking" description="How assistants think and stream their replies.">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="streamThoughts">Live thinking &amp; streaming</Label>
+            <Switch
+              id="streamThoughts"
+              checked={streamThoughts}
+              onCheckedChange={setStreamThoughts}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Show the thinking trail and stream the reply as it is written.
+          </p>
+        </div>
 
         {/* Sub-options — only meaningful while streaming is on. */}
-        <div className="ml-3 mt-2 space-y-3 border-l border-border/50 pl-4">
+        <div className="ml-3 space-y-3 border-l border-border/50 pl-4">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-4">
               <Label htmlFor="replaceTrail" className={cn(!streamThoughts && 'opacity-50')}>
@@ -551,8 +544,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Show only the current action, each one replacing the last. Off stacks completed steps
-              in a list above the live line.
+              Show only the current step. Off lists the steps done.
             </p>
           </div>
 
@@ -569,8 +561,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Save the thought trail onto each reply so it&apos;s still there after a page reload.
-              Off keeps it only until you refresh.
+              Save the trail on each reply so a reload keeps it.
             </p>
           </div>
 
@@ -599,10 +590,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
               </Select>
             </div>
             <p className="text-xs text-muted-foreground">
-              How hard the model reasons before answering. Needs live thinking on and an effort
-              above Off. Off = no extra reasoning. This is the default for agents set to Inherit; an
-              agent can set its own effort in Settings, Agents (this switch then only shows or hides
-              its thinking).
+              How hard the model reasons. Agents set to Inherit use this.
             </p>
             {thinkingEffortWarning && (
               <p className="text-xs text-warning-ink" role="status">
@@ -611,7 +599,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
             )}
           </div>
         </div>
-      </section>
+      </SectionCard>
 
       {error && (
         <p className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive-ink">

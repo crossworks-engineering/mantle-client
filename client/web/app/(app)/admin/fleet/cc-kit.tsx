@@ -9,6 +9,7 @@ import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Checkbox } from '@mantle/web-ui/ui/checkbox';
 import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-card';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { cn } from '@mantle/web-ui/lib/utils';
 import {
@@ -257,7 +258,7 @@ export function Tile({
   tone?: Tone;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-card/70 p-3">
+    <div className="rounded-lg border border-border bg-card p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
@@ -278,26 +279,23 @@ export function Tiles({ children }: { children: ReactNode }) {
   );
 }
 
-/** A titled part of a detail pane. */
+/** A titled part of a detail pane: one section card, with at most one short
+ *  line of help under its title. */
 export function Part({
   title,
+  description,
   action,
   children,
 }: {
   title: string;
+  description?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {title}
-        </h3>
-        {action}
-      </div>
+    <SectionCard title={title} description={description} actions={action}>
       {children}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -348,8 +346,8 @@ export function ListEmpty({ children }: { children: ReactNode }) {
   );
 }
 
-/** The detail pane: one 44px header (the title, one pill, the actions), then
- *  the body at the pane's 24px inset. */
+/** The detail pane: one 44px header, the item header's look (the title, one
+ *  pill outside the heading, the actions), then the section cards. */
 export function DetailPane({
   icon,
   title,
@@ -375,7 +373,7 @@ export function DetailPane({
         {pill}
         {actions && <div className="ml-auto flex shrink-0 items-center gap-1">{actions}</div>}
       </div>
-      <div className="space-y-6 p-6">{children}</div>
+      <div className="space-y-4 p-4 md:p-6">{children}</div>
     </div>
   );
 }

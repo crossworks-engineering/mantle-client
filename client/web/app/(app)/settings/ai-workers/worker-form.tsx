@@ -39,6 +39,7 @@ import {
 } from '@mantle/web-ui/ui/select';
 import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
 import { Switch } from '@mantle/web-ui/ui/switch';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { CuratedPoolSelect } from '@/components/curated-pool-select';
 import { ModelSelect } from '@/components/ui/model-select';
 import { useToast } from '@mantle/web-ui/ui/toast';
@@ -416,10 +417,10 @@ export function WorkerForm({
           }
         });
       }}
-      className="space-y-6"
+      className="space-y-4"
     >
       {/* ── Identity ─────────────────────────────────────────────── */}
-      <section className="space-y-4">
+      <SectionCard title="Identity">
         <Field data-invalid={!!errors.name || undefined}>
           <FieldLabel htmlFor="name">Name</FieldLabel>
           <Input
@@ -431,12 +432,25 @@ export function WorkerForm({
             aria-invalid={!!errors.name || undefined}
             aria-describedby={errors.name ? `name-error ${hintId('name')}` : hintId('name')}
           />
-          <FieldHint id="name">
-            Display label only. The system uses the auto-generated slug for lookups.
-          </FieldHint>
+          <FieldHint id="name">A label only; lookups use the slug.</FieldHint>
           <FieldError id="name-error">{errors.name}</FieldError>
         </Field>
+        <Field>
+          <FieldLabel htmlFor="priority">Priority</FieldLabel>
+          <Input
+            id="priority"
+            name="priority"
+            type="number"
+            defaultValue={worker?.priority ?? 100}
+            className="w-32"
+            aria-describedby={hintId('priority')}
+          />
+          <FieldHint id="priority">With no default, the highest runs first.</FieldHint>
+        </Field>
+      </SectionCard>
 
+      {/* ── Route ────────────────────────────────────────────────── */}
+      <SectionCard title="Route" description="Which provider, key and model run it.">
         {/* Provider + key side by side; the model picker gets its own
             full-width row below — mirrors the agents form layout. */}
         <div className="grid grid-cols-2 gap-4">
@@ -475,9 +489,8 @@ export function WorkerForm({
             )}
             {selectedProvider && !isProviderWired(selectedProvider.id, capability) && (
               <p className="text-xs text-warning-ink">
-                No adapter registered for <code>{selectedProvider.id}</code> ·{' '}
-                <code>{capability}</code>. The UI saves the config, but calls will fail until we
-                ship the dispatch code for this provider.
+                No <code>{capability}</code> adapter for <code>{selectedProvider.id}</code> yet:
+                calls will fail.
               </p>
             )}
           </Field>
@@ -520,9 +533,7 @@ export function WorkerForm({
                 ))}
               </SelectContent>
             </Select>
-            <FieldHint id="apiKeyId">
-              Which saved key pays for this worker. Picking one switches the provider to match.
-            </FieldHint>
+            <FieldHint id="apiKeyId">Picking one sets the provider.</FieldHint>
             <KeyValidityHint
               kind={kind}
               capability={capability}
@@ -580,19 +591,18 @@ export function WorkerForm({
               {model && (
                 <p className="text-xs text-muted-foreground">
                   {discovery.available.find((m) => m.id === model)?.description ??
-                    'Custom model id — make sure your key has access.'}
+                    'Custom model id: check your key can use it.'}
                 </p>
               )}
               {!discovery.filtered && discovery.error && apiKeyId && (
                 <p className="text-xs text-warning-ink">
-                  Couldn't verify which models this key can use ({discovery.error}). Showing the
-                  full catalogue.
+                  Could not check the key ({discovery.error}). Showing the full catalogue.
                 </p>
               )}
               {discovery.filtered && discovery.available.length === 0 && (
                 <p className="text-xs text-destructive-ink">
-                  This key doesn't have access to any {kind === 'tts' ? 'TTS' : 'transcription'}{' '}
-                  models. Check the key's project at platform.openai.com.
+                  This key can use no {kind === 'tts' ? 'TTS' : 'transcription'} models. Check its
+                  project.
                 </p>
               )}
             </div>
@@ -625,7 +635,7 @@ export function WorkerForm({
             error={errors.primary_base_url_input}
           />
         )}
-      </section>
+      </SectionCard>
 
       {/* ── Backup chat route (failover) ─────────────────────────────
           Chat-shaped workers only (reflector / extractor / summarizer).
@@ -633,30 +643,23 @@ export function WorkerForm({
           model — when the primary is unreachable (route-down / 429 / 5xx)
           chatWithFailover answers here. See docs/chat-failover.md. */}
       {hasBackup && (
-        <section className="space-y-4 border-t border-border pt-6">
-          <div className="flex items-center justify-between">
-            <div className="space-y-0.5">
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                Backup route
-              </h2>
-              <p className="text-xs text-muted-foreground">
-                On a route-down / 429 / 5xx from the primary, fall over to a backup — may be a
-                different provider + model (e.g. local primary, cloud fallback).
-              </p>
-            </div>
+        <SectionCard
+          title="Failover"
+          description="A backup route for when the primary is down."
+          actions={
             <Switch
               id="backup_enabled"
+              aria-label="Enable failover"
               checked={backupEnabled}
               onCheckedChange={setBackupEnabled}
             />
-          </div>
-
+          }
+        >
           {backupEnabled && (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs text-muted-foreground">
-                  The <strong>primary</strong> above is always the active route. Swap to promote
-                  this backup.
+                  The primary is always the active route.
                 </p>
                 <Button
                   type="button"
@@ -701,13 +704,10 @@ export function WorkerForm({
                       ))}
                     </SelectContent>
                   </Select>
-                  <FieldHint id="backup_provider">
-                    Who serves this worker when the primary is unreachable.
-                  </FieldHint>
+                  <FieldHint id="backup_provider">Can differ from the primary.</FieldHint>
                   {!isProviderWired(backupProvider, capability) && (
                     <p className="text-xs text-warning-ink">
-                      No adapter registered for <code>{backupProvider}</code> — failover to it will
-                      fail until one ships.
+                      No adapter for <code>{backupProvider}</code> yet: failover will fail.
                     </p>
                   )}
                 </Field>
@@ -757,28 +757,11 @@ export function WorkerForm({
               )}
             </div>
           )}
-        </section>
+        </SectionCard>
       )}
 
       {/* ── Kind-specific config ─────────────────────────────────── */}
-      <section className="space-y-4 border-t border-border pt-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          {kind === 'tts' && 'Voice settings'}
-          {kind === 'stt' && 'Transcription settings'}
-          {kind === 'vision' && 'Vision settings'}
-          {kind === 'document' && 'Document settings'}
-          {kind === 'image_gen' && 'Image gen settings'}
-          {kind === 'reflector' && 'Reflector settings'}
-          {kind === 'extractor' && 'Extractor settings'}
-          {kind === 'summarizer' && 'Summarizer settings'}
-          {kind === 'narrator' && 'Narrator settings'}
-          {kind === 'suggester' && 'Suggester settings'}
-          {kind === 'embedding' && 'Embedding settings'}
-          {kind === 'decider' && 'Decider settings (experimental)'}
-          {kind === 'translator' && 'Translator settings'}
-          {kind === 'scan_reader' && 'Scan reader settings'}
-        </h2>
-
+      <SectionCard title={kind === 'decider' ? 'Settings (experimental)' : 'Settings'}>
         {kind === 'tts' && (
           <TtsFields params={params} model={model} provider={provider} apiKeyId={apiKeyId} />
         )}
@@ -845,122 +828,69 @@ export function WorkerForm({
           />
         )}
         {kind === 'scan_reader' && (
-          <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-            The Scan reader reads the text of each scanned page of a PDF book with OpenRouter&apos;s
-            PDF parser, <strong>mistral-ocr</strong>. The parser is fixed. The model above is only
-            the small text model the parsed page is handed to; its answer is not used. It needs an
-            OpenRouter key. About $2 per 1,000 pages. There is nothing else to set.
+          <p className="text-xs text-muted-foreground">
+            Nothing to set. Pages go through a fixed parser: about $2 per 1,000 pages.
           </p>
         )}
-      </section>
-
-      {/* ── Priority ─────────────────────────────────────────────── */}
-      <section className="space-y-3 border-t border-border pt-6">
-        <Field>
-          <FieldLabel htmlFor="priority">Priority</FieldLabel>
-          <Input
-            id="priority"
-            name="priority"
-            type="number"
-            defaultValue={worker?.priority ?? 100}
-            className="w-32"
-            aria-describedby={hintId('priority')}
-          />
-          <FieldHint id="priority">
-            Higher wins when no default is set and several workers of this kind are enabled.
-          </FieldHint>
-        </Field>
-      </section>
+      </SectionCard>
 
       {/* ── Test button (kind-aware) ──────────────────────────────── */}
       {mode === 'edit' && worker && kind === 'tts' && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test the voice</h3>
-          <p className="text-xs text-muted-foreground">
-            Synthesise a short sample using the saved configuration so you can hear it before it
-            ships. Uses the live API key.
-          </p>
+        <SectionCard title="Test the voice" description="Hear a short sample with the saved setup.">
           <TtsTestButton workerId={worker.id} />
-        </section>
+        </SectionCard>
       )}
       {mode === 'edit' && worker && kind === 'stt' && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test transcription</h3>
-          <p className="text-xs text-muted-foreground">
-            Record a short clip from your microphone; we send it through this worker's Whisper
-            config and show what comes back.
-          </p>
+        <SectionCard title="Test transcription" description="Record a short clip and see the text.">
           <SttTestButton workerId={worker.id} />
-        </section>
+        </SectionCard>
       )}
       {mode === 'edit' && worker && chatShaped && isProviderWired(provider, 'chat') && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test chat</h3>
-          <p className="text-xs text-muted-foreground">
-            Send a one-shot prompt through this worker's adapter ({provider}) and see what comes
-            back. Uses the saved system prompt, model, and params — same path as production.
-          </p>
+        <SectionCard title="Test chat" description="Send one prompt through the saved setup.">
           <ChatTestButton endpoint={`/api/ai-workers/${worker.id}/test/chat`} />
-        </section>
+        </SectionCard>
       )}
       {mode === 'edit' && worker && kind === 'vision' && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test extraction</h3>
-          <p className="text-xs text-muted-foreground">
-            Pick an image from disk and we'll run it through this worker's vision adapter (
-            {provider}) using the saved extraction prompt and model. Use this to dial in the prompt
-            before the ingest pipeline starts feeding it photos.
-          </p>
+        <SectionCard title="Test extraction" description="Pick an image and see what it reads.">
           <VisionTestButton workerId={worker.id} />
-        </section>
+        </SectionCard>
       )}
       {mode === 'edit' && worker && kind === 'document' && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test extraction</h3>
-          <p className="text-xs text-muted-foreground">
-            Pick a PDF from disk and we'll send it natively through this worker's adapter (
-            {provider}) using the saved prompt and model — the same path the ingest pipeline uses.
-            Use it to dial in the prompt before feeding it real invoices.
-            {!nativeDocProviders.includes(provider) &&
-              ' (This provider has no native-PDF adapter — at ingest it would rasterize instead.)'}
-          </p>
+        <SectionCard
+          title="Test extraction"
+          description={
+            nativeDocProviders.includes(provider)
+              ? 'Pick a PDF and see what it reads.'
+              : 'Pick a PDF. At ingest this provider reads page images.'
+          }
+        >
           <DocumentTestButton workerId={worker.id} />
-        </section>
+        </SectionCard>
       )}
       {mode === 'edit' && worker && kind === 'scan_reader' && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test a scanned page</h3>
-          <p className="text-xs text-muted-foreground">
-            Pick a PDF of one scanned page. It goes through the PDF parser with the saved model and
-            key, the same path a book&apos;s page takes, and you see the text it read. A PDF of more
-            pages is read whole and costs per page. Save first to test a change.
-          </p>
+        <SectionCard
+          title="Test a scanned page"
+          description="Pick a one-page PDF. Each page costs; save first."
+        >
           <DocumentTestButton workerId={worker.id} />
-        </section>
+        </SectionCard>
       )}
       {mode === 'edit' && worker && kind === 'decider' && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test a decision</h3>
+        <SectionCard
+          title="Test a decision"
+          description="Checks the key, model and route. Save first."
+        >
           <DeciderLastFailure model={worker.model} />
-          <p className="text-xs text-muted-foreground">
-            Sends one sample message to the saved model ({provider}) with three fixed questions
-            (which team, how urgent, is it a bug), as the memory core sends it: the saved privacy
-            level, timeout and the model&apos;s request limits. Save first to test a change. Works
-            while every use is still off: it checks the key, the model and the route.
-          </p>
           <DecisionTestButton workerId={worker.id} />
-        </section>
+        </SectionCard>
       )}
       {mode === 'edit' && worker && kind === 'image_gen' && (
-        <section className="space-y-2 border-t border-border pt-6">
-          <h3 className="text-sm font-semibold">Test generation</h3>
-          <p className="text-xs text-muted-foreground">
-            Type a prompt and we'll send it through this worker's image adapter ({provider}) using
-            the saved size/style/quality. The result is rendered here only — nothing is persisted
-            until Saskia (or another caller) invokes the `generate_image` tool.
-          </p>
+        <SectionCard
+          title="Test generation"
+          description="Type a prompt. The image is shown here, not saved."
+        >
           <ImageGenTestButton workerId={worker.id} />
-        </section>
+        </SectionCard>
       )}
 
       {/* ── Footer ──────────────────────────────────────────────── */}
@@ -969,7 +899,7 @@ export function WorkerForm({
           {error}
         </p>
       )}
-      <div className="flex justify-end gap-2 border-t border-border pt-3">
+      <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={() => router.push('/settings/ai-workers')}>
           Cancel
         </Button>

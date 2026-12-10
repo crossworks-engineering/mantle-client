@@ -97,7 +97,10 @@ export function BulkPane({
           {people.length > 12 ? `, and ${people.length - 12} more` : ''}
         </p>
       </Part>
-      <Part title="Add to a workspace, or remove from it">
+      <Part
+        title="Add to a workspace, or remove from it"
+        description="Admin is not offered: it changes on the box itself."
+      >
         {boxes.length === 0 ? (
           <Callout title="No box to change">
             None of the picked people is on a box that sent its people list.
@@ -155,9 +158,6 @@ export function BulkPane({
                 </Select>
               </Field>
             </div>
-            <p className="text-xs text-muted-foreground">
-              The Admin workspace is not offered: who is an Admin is changed on the box itself.
-            </p>
           </FieldGroup>
         )}
         {left > 0 && (
@@ -168,8 +168,7 @@ export function BulkPane({
         )}
         {sending && (
           <Callout title="Sending">
-            Each box runs the changes and answers, which can take a minute or two. The answers show
-            on each person.
+            An answer can take a minute or two. It shows on each person.
           </Callout>
         )}
         {box && peopleReasonText(box) && (

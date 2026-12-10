@@ -211,8 +211,8 @@ export function TtsFields({
             />
             <p className="text-xs text-muted-foreground">
               {provider === 'xai'
-                ? "Use this for voices generated in xAI's voice studio. The console assigns each one an id like 69smp8rm — paste it here to use it from this worker."
-                : "Use this for ElevenLabs voices that aren't auto-discovered (e.g. shared voices, IDs from your library)."}
+                ? "A voice id from xAI's voice studio."
+                : 'A voice id the list does not show (shared or library voices).'}
             </p>
           </div>
         )}
@@ -243,8 +243,7 @@ export function TtsFields({
             </summary>
             <div className="mt-2 space-y-1">
               <p className="text-muted-foreground">
-                The agent's prompt is auto-augmented with these so it can sprinkle them inline in
-                voice replies. Text replies have them stripped automatically.
+                The agent may use these in voice replies. Text replies drop them.
               </p>
               <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 pt-1 font-mono text-[11px]">
                 {audioTags.map((t) => (
@@ -264,10 +263,9 @@ export function TtsFields({
             </summary>
             <div className="mt-2 space-y-1">
               <p className="text-muted-foreground">
-                Angle-bracket pairs that style a whole phrase, e.g.{' '}
-                <code className="font-mono">&lt;whisper&gt;…&lt;/whisper&gt;</code>. The agent's
-                prompt is auto-augmented with these for voice replies; text replies have them
-                stripped (the inner words are kept).
+                Pairs that style a phrase, such as{' '}
+                <code className="font-mono">&lt;whisper&gt;…&lt;/whisper&gt;</code>. Text replies
+                drop them.
               </p>
               <ul className="grid grid-cols-2 gap-x-3 gap-y-0.5 pt-1 font-mono text-[11px]">
                 {wrappingTags.map((t) => (
@@ -299,7 +297,7 @@ export function TtsFields({
         />
         <p className="text-xs text-muted-foreground">
           {supportsInstructions
-            ? 'Steers tone, accent, pacing, emotion. Only the gpt-4o-mini-tts model reads this — older models ignore it.'
+            ? 'Tone, accent, pace. Only gpt-4o-mini-tts reads it.'
             : 'Switch to gpt-4o-mini-tts to use style instructions.'}
         </p>
       </Field>
@@ -321,9 +319,7 @@ export function TtsFields({
             placeholder="BCP-47 (e.g. 'en', 'fr', 'pt-BR') or 'auto' / blank to detect."
           />
           <p className="text-xs text-muted-foreground">
-            Required when using a custom voice cloned in a non-English language — set this to the
-            voice&apos;s native language (e.g. <code className="font-mono">fr</code> for a French
-            clone) so the accent stays in character. Leave blank to let Grok auto-detect.
+            Set it for a voice cloned in another language. Blank detects.
           </p>
         </Field>
       )}
@@ -356,8 +352,7 @@ export function TtsFields({
             <SelectItem value="flac">flac</SelectItem>
           </FormSelect>
           <FieldHint id="format">
-            Audio container for the reply. Keep <code className="font-mono">opus</code> for Telegram
-            — anything else arrives as a file attachment, not a playable voice note.
+            Keep opus for Telegram voice notes; others arrive as files.
           </FieldHint>
         </Field>
       </div>
@@ -376,10 +371,7 @@ export function SttFields({ params }: { params: Record<string, unknown> }) {
           defaultValue={(params.language as string) ?? ''}
           placeholder="e.g. en, af, fr — leave blank for auto-detect"
         />
-        <p className="text-xs text-muted-foreground">
-          ISO-639-1 code. Whisper auto-detects when blank; set this only if you speak one language
-          exclusively and want faster results.
-        </p>
+        <p className="text-xs text-muted-foreground">A language code. Blank detects it.</p>
       </Field>
       <Field>
         <FieldLabel htmlFor="max_duration_seconds">Max duration (seconds)</FieldLabel>
@@ -392,9 +384,7 @@ export function SttFields({ params }: { params: Record<string, unknown> }) {
           defaultValue={(params.max_duration_seconds as number) ?? 180}
           className="w-32"
         />
-        <p className="text-xs text-muted-foreground">
-          Hard cap. Voice notes longer than this are rejected with a polite reply.
-        </p>
+        <p className="text-xs text-muted-foreground">Longer voice notes are turned down.</p>
       </Field>
     </div>
   );

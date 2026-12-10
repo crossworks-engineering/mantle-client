@@ -62,7 +62,7 @@ export function ThisBrainAddress() {
   useEffect(() => setAddress(thisBrainAddress()), []);
   if (!address) return null;
   return (
-    <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-1.5">
+    <div className="flex items-center gap-2 rounded-md border border-border bg-field px-3 py-1.5">
       <span className="shrink-0 text-xs text-muted-foreground">
         This memory core&apos;s address
       </span>
@@ -109,8 +109,7 @@ export function TokenReveal({
     >
       <p className="text-sm font-medium">Copy it now: it is shown only this once</p>
       <p className="text-xs text-muted-foreground">
-        Send it to {peerName}&apos;s owner by a private channel. This memory core keeps only a hash,
-        so if it is lost you make a new one.
+        Send it to {peerName}&apos;s owner privately. Only a hash is kept here.
       </p>
       {replaced ? (
         <p className="text-xs font-medium text-warning-ink">
@@ -197,7 +196,7 @@ export function PeerTokens({
       id={`peer-tokens-${peer.id}`}
       icon={KeyRound}
       title="Pairing tokens"
-      description="A link has two tokens, one for each direction. Each memory core makes the token the other one uses to call it, so you swap them once."
+      description="Two tokens, one for each direction. You swap them once."
     >
       <div className="grid gap-4 @xl:grid-cols-2">
         {/* Ours: they call us with it. */}
@@ -207,13 +206,7 @@ export function PeerTokens({
             Your token for {name}
           </p>
           <p className="text-xs text-muted-foreground">
-            Made by this memory core. {name} uses it to call this memory core. Their owner pastes it
-            on their memory core: Settings, Linked memory cores, open this memory core,{' '}
-            <em>Their token</em>.
-          </p>
-          <p className="text-xs text-muted-foreground">
-            It was shown once, when you added {name}. Lost it? Make a new one: the old one stops
-            working at once.
+            {name} calls this core with it. Lost it? A new one ends the old.
           </p>
           <div className="mt-auto pt-1">
             <Button type="button" size="sm" variant="outline" onClick={() => setRotateOpen(true)}>
@@ -251,9 +244,7 @@ export function PeerTokens({
               aria-describedby={`peer-theirs-hint-${peer.id}`}
             />
             <FieldDescription id={`peer-theirs-hint-${peer.id}`}>
-              Made by {name}: their owner adds this memory core on their Linked memory cores screen
-              (with this memory core&apos;s address) and gets a token shown once. Paste it here; it
-              is sealed, and this memory core can then call {name}.
+              {name} gets it when they link this core. Sealed once saved.
             </FieldDescription>
           </Field>
           <div className="mt-auto flex justify-end">

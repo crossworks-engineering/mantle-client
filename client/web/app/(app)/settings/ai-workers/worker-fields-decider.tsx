@@ -28,21 +28,8 @@ export function DeciderFields({ params }: { params: Record<string, unknown> }) {
   const uses = (params.uses ?? {}) as Record<string, UseConfig | undefined>;
   return (
     <div className="space-y-5">
-      <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-        The decider is a <strong>typed-decision model</strong>: it writes no text. Code sends it
-        state and typed questions and gets back a choice, a score or a yes/no with probabilities in
-        about 300 ms. A fresh memory core ships every built use <strong>live</strong>, except PDF
-        kind (shadow). Switch a use to <strong>shadow</strong> to watch it without acting: the
-        answers land in /traces (steps named <code>decide_*</code>) and nothing else changes. Untick
-        a use to turn it off.
-      </p>
       <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs">
-        <strong>Privacy:</strong> the state sent to the decider leaves this box (OpenRouter → the
-        model&apos;s provider). Every call asks that the data is not used for training. With the box
-        below ticked (the default) it also asks for zero data retention; unticked, the provider may
-        keep the data for a time. A model with no zero-retention route fails under the default, and
-        the memory core never lowers the level by itself: you decide. Keep the worker off on a
-        memory core whose owner has not opted in.
+        <strong>Privacy:</strong> what it sends leaves this box. Keep zero retention on.
       </p>
 
       <div className="space-y-3">
@@ -114,8 +101,7 @@ export function DeciderFields({ params }: { params: Record<string, unknown> }) {
                       aria-describedby={hintId(`${base}_pool`)}
                     />
                     <FieldHint id={`${base}_pool`}>
-                      How many search passages Jev scores before the cut. Blank = default (16 to
-                      25). Above 25 means several Jev requests: more time and more cost.
+                      Passages scored before the cut. Over 25 costs more.
                     </FieldHint>
                   </Field>
                 )}
@@ -158,9 +144,7 @@ export function DeciderFields({ params }: { params: Record<string, unknown> }) {
               defaultValue={(params.act_alone_at as number) ?? 0.9}
               aria-describedby={hintId('act_alone_at')}
             />
-            <FieldHint id="act_alone_at">
-              Only at or above this may an answer be acted on with no second check.
-            </FieldHint>
+            <FieldHint id="act_alone_at">At or above this it acts with no second check.</FieldHint>
           </Field>
           <Field>
             <FieldLabel htmlFor="timeout_ms">Timeout (ms)</FieldLabel>
@@ -174,9 +158,7 @@ export function DeciderFields({ params }: { params: Record<string, unknown> }) {
               defaultValue={(params.timeout_ms as number) ?? 1500}
               aria-describedby={hintId('timeout_ms')}
             />
-            <FieldHint id="timeout_ms">
-              A slow decision is worse than none: past this, the caller carries on without it.
-            </FieldHint>
+            <FieldHint id="timeout_ms">Past this, the caller goes on without it.</FieldHint>
           </Field>
           <Field orientation="horizontal" className="self-end">
             <Checkbox id="zdr" name="zdr" defaultChecked={deciderPrivacyOf(params) === 'zdr'} />

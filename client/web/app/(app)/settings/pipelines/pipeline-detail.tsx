@@ -15,6 +15,7 @@ import {
   AlertDialogTitle,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@mantle/web-ui/ui/field';
 import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
 import { Input } from '@mantle/web-ui/ui/input';
@@ -80,7 +81,7 @@ import {
 
 const errText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-/** One part of the detail: the sectioned settings card (style guide 6e). */
+/** One part of the detail: the kit's section card (style guide 6e). */
 function Part({
   title,
   hint,
@@ -91,13 +92,9 @@ function Part({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-border bg-card" aria-label={title}>
-      <div className="border-b border-border p-4 md:p-5">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
-      </div>
-      <div className="p-4 md:p-5">{children}</div>
-    </section>
+    <SectionCard title={title} description={hint} bodyClassName="space-y-0">
+      {children}
+    </SectionCard>
   );
 }
 
@@ -116,7 +113,7 @@ function ChangeableDetail({ row }: { row: PipelineRow }) {
   const [form, setForm] = useState(() => optionValues(row));
   const [off, setOff] = useState<string[]>(() => [...row.offIn]);
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Overview row={row} />
       <SettingsPart row={row} form={form} setForm={setForm} off={off} setOff={setOff} />
       <TestPart row={row} form={form} />
@@ -420,10 +417,7 @@ function TestPart({ row, form }: { row: PipelineRow; form: Form }) {
   const fits = (hits.data ?? []).filter((h) => takesFile(row, h.title));
   const searchId = `pipeline-${row.id}-test-file`;
   return (
-    <Part
-      title="Test"
-      hint="Run this pipeline on one file with the options in the form, saved or not."
-    >
+    <Part title="Test" hint="Run it on one file with the form's options, saved or not.">
       <div className="space-y-4">
         <Field>
           <FieldLabel htmlFor={searchId}>File</FieldLabel>

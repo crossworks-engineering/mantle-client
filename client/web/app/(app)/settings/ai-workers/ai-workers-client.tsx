@@ -28,6 +28,8 @@ import { WorkerForm } from './worker-form';
 import { ExtractorThroughput } from './extractor-throughput';
 import { SearchLanguagesSetting } from './search-languages';
 import { ProviderAlertCard } from '@/components/needs-you/provider-alert-card';
+import { useProviderAlerts } from '@/components/needs-you/use-provider-alerts';
+import { HeaderIconButton, HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
 
 type KeyOption = { id: string; service: string; label: string; masked: string };
 
@@ -35,81 +37,67 @@ type KeyOption = { id: string; service: string; label: string; masked: string };
 const KIND_META: Record<AiWorkerKind, { label: string; description: string }> = {
   reflector: {
     label: 'Reflector',
-    description:
-      'Background pass that watches dialog and writes what the responder should learn (style, relationship, corrections) to the Journal as learned rules.',
+    description: 'Learns from chats and writes rules to the Journal.',
   },
   extractor: {
     label: 'Extractor',
-    description:
-      'Reads each ingested node and produces summary + entities + facts. Drives content_index.',
+    description: 'Reads each new item for a summary, entities and facts.',
   },
   summarizer: {
     label: 'Summarizer',
-    description: 'Rolls Telegram conversations into topic-based digests (Tier-2 memory).',
+    description: 'Rolls chats into topic summaries.',
   },
   narrator: {
     label: 'Narrator',
-    description:
-      'Restyles the live turn “thought trail” into the assistant’s voice. Its system prompt is the verbosity dial — tune it for a terse phrase, a sentence, or a short paragraph. Falls back to the Summarizer when unset.',
+    description: 'Puts the live thought trail in the assistant’s voice.',
   },
   suggester: {
     label: 'Follow-up suggester',
-    description:
-      'Proposes one follow-up question after a reply, shown as an accept-with-Enter chip above the chat composer. Off by default; enable it per agent in Settings → Agents. Falls back to the Narrator, then the Summarizer, when unset.',
+    description: 'Offers a follow-up question after a reply.',
   },
   tts: {
     label: 'Voice (TTS)',
-    description:
-      'Spoken replies. Used when the user sends a voice message or the responder emits a [VOICE] marker.',
+    description: 'Spoken replies.',
   },
   stt: {
     label: 'Transcription (STT)',
-    description:
-      'Voice messages → text. Runs before the responder sees anything so the prompt contains real words.',
+    description: 'Turns voice messages into text.',
   },
   vision: {
     label: 'Vision',
-    description:
-      'Image → text. Whiteboards, receipts, photos. Also the fallback for PDFs when no Document worker is set.',
+    description: 'Reads images: whiteboards, receipts, photos.',
   },
   document: {
     label: 'Document (PDF)',
-    description:
-      'PDF → text, sent natively to the model (whole document, real tables) on Anthropic/Google — best for invoices & statements. Falls back to page OCR on other providers, or to the Vision worker if unset.',
+    description: 'Reads PDFs, tables included.',
   },
   image_gen: {
     label: 'Image generation',
-    description: 'Text → image. Reserved for future tooling.',
+    description: 'Text to image.',
   },
   embedding: {
     label: 'Embedding',
-    description:
-      'Text → 768-dim vector. Drives the memory core index, semantic memory retrieval, and the recall/MCP/spill-store search paths. One pick applies everywhere.',
+    description: 'Turns text into vectors for search.',
   },
   search: {
     label: 'Web search',
-    description:
-      'Live web search via Perplexity Sonar (OpenRouter). The standard, fast/cheap tier the Researcher uses for most lookups — backs the web_search tool.',
+    description: 'Fast web search for most lookups.',
   },
   search_advanced: {
     label: 'Deep web search',
-    description:
-      'A stronger, slower Sonar model for hard or conflicting questions — backs the web_search_pro tool. The Researcher reaches for it only when needed.',
+    description: 'A stronger, slower web search for hard questions.',
   },
   decider: {
     label: 'Decider (typed decisions)',
-    description:
-      'Experimental. A typed-decision model (TypeSafe Jev) that returns a choice, a score or a yes/no with probabilities instead of text. Each use — passage scoring, context pruning, delegation hint — has its own switch and starts in shadow (log only). Off until you turn it on.',
+    description: 'Experimental. Returns a choice or a score, not text.',
   },
   translator: {
     label: 'Translator',
-    description:
-      'Runs the translate tool: a text or an item, in parts sized by the model, every part translated. Runs only when a person or an agent asks. A fallback model takes a part the main model fails; a high-quality model runs a call that asks for it.',
+    description: 'Runs the translate tool, when asked.',
   },
   scan_reader: {
     label: 'Scan reader',
-    description:
-      'Reads the text of each scanned page of a PDF book with OpenRouter’s PDF parser (mistral-ocr), at about half the vision price. Without it, scanned pages stay unread. Needs an OpenRouter key.',
+    description: 'Reads scanned PDF pages. Needs an OpenRouter key.',
   },
 };
 
@@ -256,6 +244,13 @@ export function AiWorkersClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selKey]);
 
+  const alertSubjects = useProviderAlerts().map((a) => a.subject);
+  const alertSubject = alertSubjects.includes('extraction')
+    ? 'extraction'
+    : alertSubjects.includes('decision')
+      ? 'decision'
+      : null;
+
   const confirmDelete = () => {
     if (!deleteTarget) return;
     const id = deleteTarget.id;
@@ -279,10 +274,9 @@ export function AiWorkersClient() {
               </h2>
             </div>
             <div className="space-y-4 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
-              {/* The extraction model failing (no credits, a refused key). */}
-              <ProviderAlertCard subject="extraction" />
-              {/* The decider failing (a refused key, no privacy route, too slow). */}
-              <ProviderAlertCard subject="decision" />
+              {/* One alert: the extraction model failing (no credits, a refused
+                  key) first, else the decider (a refused key, no privacy route). */}
+              {alertSubject ? <ProviderAlertCard subject={alertSubject} /> : null}
               {workersQuery.isPending ? (
                 <div className="flex flex-col items-center gap-3 px-4 py-10 text-sm text-muted-foreground">
                   <Spinner size={28} />
@@ -373,77 +367,86 @@ export function AiWorkersClient() {
         detail={
           <>
             {sel?.mode === 'create' ? (
-              <div className="space-y-4 p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-semibold">New {KIND_META[sel.kind].label}</h2>
-                    <p className="text-xs text-muted-foreground">
-                      {KIND_META[sel.kind].description}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3">
+              <div>
+                <ItemHeader
+                  sticky
+                  title={`New ${KIND_META[sel.kind].label}`}
+                  textActions={
                     <WorkerToggles
                       enabled={enabled}
                       setEnabled={setEnabled}
                       isDefault={isDefault}
                       setIsDefault={setIsDefault}
                     />
-                  </div>
-                </div>
-                <WorkerForm
-                  key={`new-${sel.kind}`}
-                  mode="create"
-                  kind={sel.kind}
-                  keys={keys}
-                  action={createAction}
-                  enabled={enabled}
-                  isDefault={isDefault}
-                  nativeDocProviders={nativeDocProviders}
-                  tailnetPeers={tailnetPeers}
+                  }
+                  iconActions={
+                    <HeaderInfoButton label={`About ${KIND_META[sel.kind].label}`}>
+                      <p>{KIND_META[sel.kind].description}</p>
+                    </HeaderInfoButton>
+                  }
                 />
+                <div className="space-y-4 p-4 md:p-6">
+                  <WorkerForm
+                    key={`new-${sel.kind}`}
+                    mode="create"
+                    kind={sel.kind}
+                    keys={keys}
+                    action={createAction}
+                    enabled={enabled}
+                    isDefault={isDefault}
+                    nativeDocProviders={nativeDocProviders}
+                    tailnetPeers={tailnetPeers}
+                  />
+                </div>
               </div>
             ) : editWorker ? (
-              <div className="space-y-4 p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="truncate text-lg font-semibold">{editWorker.name}</h2>
-                    <p className="text-xs text-muted-foreground">
-                      <code className="rounded bg-muted px-1.5 py-0.5">{editWorker.slug}</code> ·
-                      kind: {editWorker.kind} · {editWorker.usageCount} runs
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3">
+              <div>
+                <ItemHeader
+                  sticky
+                  title={editWorker.name}
+                  textActions={
                     <WorkerToggles
                       enabled={enabled}
                       setEnabled={setEnabled}
                       isDefault={isDefault}
                       setIsDefault={setIsDefault}
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="text-muted-foreground hover:text-destructive-ink"
-                      onClick={() => setDeleteTarget(editWorker)}
-                    >
-                      <Trash2 /> Delete
-                    </Button>
-                  </div>
-                </div>
-                {editWorker.kind === 'extractor' ? <ExtractorThroughput /> : null}
-                {editWorker.kind === 'translator' ? <SearchLanguagesSetting /> : null}
-                <WorkerForm
-                  key={editWorker.id}
-                  mode="edit"
-                  kind={editWorker.kind}
-                  worker={editWorker}
-                  keys={keys}
-                  action={(fd) => updateAction(editWorker.id, fd)}
-                  enabled={enabled}
-                  isDefault={isDefault}
-                  nativeDocProviders={nativeDocProviders}
-                  tailnetPeers={tailnetPeers}
+                  }
+                  iconActions={
+                    <>
+                      <HeaderInfoButton label="About this worker">
+                        <p>{KIND_META[editWorker.kind]?.description}</p>
+                        <p className="text-xs text-muted-foreground">
+                          <code className="rounded bg-muted px-1.5 py-0.5">{editWorker.slug}</code>{' '}
+                          · kind: {editWorker.kind} · {editWorker.usageCount} runs
+                        </p>
+                      </HeaderInfoButton>
+                      <HeaderIconButton
+                        label="Delete"
+                        className="text-muted-foreground hover:text-destructive-ink"
+                        onClick={() => setDeleteTarget(editWorker)}
+                      >
+                        <Trash2 />
+                      </HeaderIconButton>
+                    </>
+                  }
                 />
+                <div className="space-y-4 p-4 md:p-6">
+                  {editWorker.kind === 'extractor' ? <ExtractorThroughput /> : null}
+                  {editWorker.kind === 'translator' ? <SearchLanguagesSetting /> : null}
+                  <WorkerForm
+                    key={editWorker.id}
+                    mode="edit"
+                    kind={editWorker.kind}
+                    worker={editWorker}
+                    keys={keys}
+                    action={(fd) => updateAction(editWorker.id, fd)}
+                    enabled={enabled}
+                    isDefault={isDefault}
+                    nativeDocProviders={nativeDocProviders}
+                    tailnetPeers={tailnetPeers}
+                  />
+                </div>
               </div>
             ) : (
               <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">

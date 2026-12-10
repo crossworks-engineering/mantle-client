@@ -24,6 +24,7 @@ import type {
 } from '@mantle/client-types';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { CopyButton } from '@mantle/web-ui/ui/copy-button';
 import {
   AlertDialog,
@@ -444,25 +445,31 @@ export function InviteDetail({
           </>
         }
       />
-      <div className="grid gap-x-8 gap-y-2 p-6 text-sm sm:grid-cols-2">
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">Email</div>
-          <div className="mt-0.5 break-all">{invite.email}</div>
-        </div>
-        {invite.contactName ? (
-          <div>
-            <div className="text-xs uppercase tracking-wider text-muted-foreground">Contact</div>
-            <div className="mt-0.5">{invite.contactName}</div>
+      <div className="p-4 md:p-6">
+        <SectionCard title="Invite" description="Works once. New link ends the old one.">
+          <div className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">Email</div>
+              <div className="mt-0.5 break-all">{invite.email}</div>
+            </div>
+            {invite.contactName ? (
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Contact
+                </div>
+                <div className="mt-0.5">{invite.contactName}</div>
+              </div>
+            ) : null}
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">Made</div>
+              <div className="mt-0.5">{formatDateTime(invite.createdAt)}</div>
+            </div>
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">State</div>
+              <div className="mt-0.5">{stateLine(invite)}</div>
+            </div>
           </div>
-        ) : null}
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">Made</div>
-          <div className="mt-0.5">{formatDateTime(invite.createdAt)}</div>
-        </div>
-        <div>
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">State</div>
-          <div className="mt-0.5">{stateLine(invite)}</div>
-        </div>
+        </SectionCard>
       </div>
 
       <AlertDialog open={revoking} onOpenChange={(o) => !busy && !o && setRevoking(false)}>

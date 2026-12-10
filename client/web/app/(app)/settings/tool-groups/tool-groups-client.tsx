@@ -30,7 +30,6 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@mantle/web-ui/ui/field';
-import { FieldHint } from '@mantle/web-ui/ui/field-hint';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { ListSearchBar, ListSearchEmpty, useListQuery } from '@/components/list-search';
 import { filterToolGroups } from '@/lib/tool-search';
@@ -49,6 +48,8 @@ import {
   ListCardTitle,
 } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderIconButton, ItemHeader } from '@/components/layout/item-header';
 import { slugify } from '@mantle/web-ui/slugify';
 import type { ToolGroupRow } from '@/lib/tool-group-links';
 import { connectorKind, toolGroupSaveBody } from './tool-group-save';
@@ -344,19 +345,11 @@ export function ToolGroupsClient() {
         // now — it owns the classes that used to be copied onto every screen.
         detail={
           editing ? (
-            <div className="space-y-4 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold">
-                    {editing.mode === 'create' ? 'New tool group' : `Edit ${editing.group.name}`}
-                  </h2>
-                  <p className="text-xs text-muted-foreground">
-                    {editing.mode === 'create'
-                      ? 'A named bundle of tools. Slug is immutable after creation.'
-                      : 'Update the bundle. Slug is immutable.'}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
+            <div>
+              <ItemHeader
+                sticky
+                title={editing.mode === 'create' ? 'New tool group' : `Edit ${editing.group.name}`}
+                textActions={
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <Switch
                       checked={form.enabled}
@@ -364,161 +357,153 @@ export function ToolGroupsClient() {
                     />
                     Enabled
                   </label>
-                  {editing.mode === 'edit' && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
+                }
+                iconActions={
+                  editing.mode === 'edit' ? (
+                    <HeaderIconButton
+                      label={`Delete ${editing.group.name}`}
+                      tooltip="Delete tool group"
                       className="text-muted-foreground hover:text-destructive-ink"
                       onClick={() => setDeleteTarget(editing.group)}
-                      aria-label={`Delete ${editing.group.name}`}
-                      title="Delete tool group"
                     >
                       <Trash2 />
-                    </Button>
-                  )}
-                </div>
-              </div>
-              <form onSubmit={submit} noValidate>
-                <FieldGroup>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field data-invalid={!!errors.name || undefined}>
-                      <FieldLabel htmlFor="name">Name</FieldLabel>
-                      <Input
-                        id="name"
-                        value={form.name}
-                        onChange={(e) => {
-                          onName(e.target.value);
-                          clearError('name');
+                    </HeaderIconButton>
+                  ) : null
+                }
+              />
+              <div className="space-y-4 p-4 md:p-6">
+                <form onSubmit={submit} noValidate>
+                  <FieldGroup>
+                    <SectionCard title="Group" description="A named bundle of tools.">
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <Field data-invalid={!!errors.name || undefined}>
+                          <FieldLabel htmlFor="name">Name</FieldLabel>
+                          <Input
+                            id="name"
+                            value={form.name}
+                            onChange={(e) => {
+                              onName(e.target.value);
+                              clearError('name');
+                            }}
+                            autoFocus
+                            aria-invalid={!!errors.name || undefined}
+                            aria-describedby={errors.name ? 'name-error name-hint' : 'name-hint'}
+                          />
+                          <FieldDescription id="name-hint">Shown in the list.</FieldDescription>
+                          <FieldError id="name-error">{errors.name}</FieldError>
+                        </Field>
+                        <Field data-invalid={!!errors.slug || undefined}>
+                          <FieldLabel htmlFor="slug">Slug</FieldLabel>
+                          <Input
+                            id="slug"
+                            value={form.slug}
+                            onChange={(e) => {
+                              setSlugTouched(true);
+                              setForm((f) => ({ ...f, slug: e.target.value }));
+                              clearError('slug');
+                            }}
+                            // Documentation of the rule; `noValidate` means it no
+                            // longer raises the browser's own bubble. See submit().
+                            pattern="[a-z0-9_\-]+"
+                            disabled={editing?.mode === 'edit'}
+                            aria-invalid={!!errors.slug || undefined}
+                            aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
+                          />
+                          <FieldDescription id="slug-hint">Fixed once saved.</FieldDescription>
+                          <FieldError id="slug-error">{errors.slug}</FieldError>
+                        </Field>
+                      </div>
+
+                      <Field>
+                        <FieldLabel htmlFor="description">
+                          Description (what this bundle is for)
+                        </FieldLabel>
+                        <Input
+                          id="description"
+                          value={form.description}
+                          onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                          placeholder="Calendar — event CRUD"
+                          aria-describedby="description-hint"
+                        />
+                        <FieldDescription id="description-hint">
+                          What its tools have in common.
+                        </FieldDescription>
+                      </Field>
+                    </SectionCard>
+
+                    {connector !== null ? null : editing.mode === 'edit' ? (
+                      <ToolGroupIntegrationSection
+                        value={form.integration}
+                        onChange={(next) => {
+                          setForm((f) => ({ ...f, integration: next }));
+                          clearError('service');
                         }}
-                        autoFocus
-                        aria-invalid={!!errors.name || undefined}
-                        aria-describedby={errors.name ? 'name-error name-hint' : 'name-hint'}
+                        serviceError={errors.service}
                       />
-                      <FieldDescription id="name-hint">
-                        What this bundle is called in the list.
-                      </FieldDescription>
-                      <FieldError id="name-error">{errors.name}</FieldError>
-                    </Field>
-                    <Field data-invalid={!!errors.slug || undefined}>
-                      <FieldLabel htmlFor="slug">Slug</FieldLabel>
-                      <Input
-                        id="slug"
-                        value={form.slug}
-                        onChange={(e) => {
-                          setSlugTouched(true);
-                          setForm((f) => ({ ...f, slug: e.target.value }));
-                          clearError('slug');
-                        }}
-                        // Documentation of the rule; `noValidate` means it no
-                        // longer raises the browser's own bubble. See submit().
-                        pattern="[a-z0-9_\-]+"
-                        disabled={editing?.mode === 'edit'}
-                        aria-invalid={!!errors.slug || undefined}
-                        aria-describedby={errors.slug ? 'slug-error slug-hint' : 'slug-hint'}
-                      />
-                      <FieldDescription id="slug-hint">
-                        How an agent grants this bundle. Fixed once saved.
-                      </FieldDescription>
-                      <FieldError id="slug-error">{errors.slug}</FieldError>
-                    </Field>
-                  </div>
-
-                  <Field>
-                    <FieldLabel htmlFor="description">
-                      Description (what this bundle is for)
-                    </FieldLabel>
-                    <Input
-                      id="description"
-                      value={form.description}
-                      onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                      placeholder="Calendar — event CRUD"
-                      aria-describedby="description-hint"
-                    />
-                    <FieldDescription id="description-hint">
-                      What the tools in here have in common — helps you pick the right bundle to
-                      grant.
-                    </FieldDescription>
-                  </Field>
-
-                  {connector !== null ? null : editing.mode === 'edit' ? (
-                    <ToolGroupIntegrationSection
-                      value={form.integration}
-                      onChange={(next) => {
-                        setForm((f) => ({ ...f, integration: next }));
-                        clearError('service');
-                      }}
-                      serviceError={errors.service}
-                    />
-                  ) : (
-                    <p className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                      Create the group first, then bind it to an API (base URL, credential, docs)
-                      here — or just ask Toolsmith to build the integration and it sets all of this
-                      up.
-                    </p>
-                  )}
-
-                  <Field>
-                    {/* Labels the PICKER, not one control, so there is no
-                      `htmlFor` to give — `asChild` keeps the type without
-                      minting a label that names nothing. */}
-                    <FieldLabel asChild>
-                      <span>Tools in this group</span>
-                    </FieldLabel>
-                    {/* Still `FieldHint`: `warn` is the only thing that says the
-                      cost of getting this one wrong, in a second tone. */}
-                    <FieldHint warn="Granting this bundle grants every tool in it.">
-                      Everything an agent gets when you give it this group.
-                    </FieldHint>
-                    {connector !== null ? (
-                      <ConnectorToolList
-                        kind={connector}
-                        toolSlugs={form.toolSlugs}
-                        names={availableTools}
-                      />
-                    ) : toolsQuery.isError ? (
-                      <p className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
-                        <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
-                        Couldn’t load the tool list.
-                        <RowButton
-                          onClick={() => toolsQuery.refetch()}
-                          className="ml-auto shrink-0 underline underline-offset-2 hover:text-foreground"
-                        >
-                          Retry
-                        </RowButton>
-                      </p>
-                    ) : toolsQuery.isPending ? (
-                      <p className="text-xs text-muted-foreground">Loading tools…</p>
-                    ) : availableTools.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">
-                        No tools registered yet. Start <code>pnpm dev</code> to seed built-ins.
-                      </p>
                     ) : (
-                      <ToolPicker
-                        // A fresh filter for each group the editor opens.
-                        key={editing.mode === 'edit' ? editing.group.id : 'new'}
-                        available={availableTools}
-                        selected={form.toolSlugs}
-                        onChange={(next) => setForm((f) => ({ ...f, toolSlugs: next }))}
+                      <SectionCard
+                        title="Integration"
+                        description="Save the group first, then bind it to an API here."
                       />
                     )}
-                    <FieldDescription>
-                      When an agent is granted this group, every tool here joins its effective tool
-                      set — plus the integration&apos;s usage skill, if it has one. No other
-                      instructions: behaviour still belongs to skills.
-                    </FieldDescription>
-                  </Field>
 
-                  <div className="flex justify-end gap-2 border-t border-border pt-3">
-                    <Button type="button" variant="outline" onClick={close}>
-                      Cancel
-                    </Button>
-                    <SubmitButton pending={saveMutation.isPending}>
-                      {editing.mode === 'create' ? 'Create group' : 'Save group'}
-                    </SubmitButton>
-                  </div>
-                </FieldGroup>
-              </form>
+                    <SectionCard
+                      title="Tools in this group"
+                      description="An agent given this group gets every tool here."
+                    >
+                      <Field>
+                        {/* Labels the PICKER, not one control, so there is no
+                      `htmlFor` to give — `asChild` keeps the type without
+                      minting a label that names nothing. */}
+                        <FieldLabel asChild className="sr-only">
+                          <span>Tools in this group</span>
+                        </FieldLabel>
+                        {connector !== null ? (
+                          <ConnectorToolList
+                            kind={connector}
+                            toolSlugs={form.toolSlugs}
+                            names={availableTools}
+                          />
+                        ) : toolsQuery.isError ? (
+                          <p className="flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs text-muted-foreground">
+                            <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+                            Couldn’t load the tool list.
+                            <RowButton
+                              onClick={() => toolsQuery.refetch()}
+                              className="ml-auto shrink-0 underline underline-offset-2 hover:text-foreground"
+                            >
+                              Retry
+                            </RowButton>
+                          </p>
+                        ) : toolsQuery.isPending ? (
+                          <p className="text-xs text-muted-foreground">Loading tools…</p>
+                        ) : availableTools.length === 0 ? (
+                          <p className="text-xs text-muted-foreground">
+                            No tools registered yet. Start <code>pnpm dev</code> to seed built-ins.
+                          </p>
+                        ) : (
+                          <ToolPicker
+                            // A fresh filter for each group the editor opens.
+                            key={editing.mode === 'edit' ? editing.group.id : 'new'}
+                            available={availableTools}
+                            selected={form.toolSlugs}
+                            onChange={(next) => setForm((f) => ({ ...f, toolSlugs: next }))}
+                          />
+                        )}
+                      </Field>
+                    </SectionCard>
+
+                    <div className="flex justify-end gap-2">
+                      <Button type="button" variant="outline" onClick={close}>
+                        Cancel
+                      </Button>
+                      <SubmitButton pending={saveMutation.isPending}>
+                        {editing.mode === 'create' ? 'Create group' : 'Save group'}
+                      </SubmitButton>
+                    </div>
+                  </FieldGroup>
+                </form>
+              </div>
             </div>
           ) : (
             <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">

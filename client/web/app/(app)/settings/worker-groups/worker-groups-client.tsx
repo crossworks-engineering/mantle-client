@@ -39,7 +39,9 @@ import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-ca
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { slugify } from '@mantle/web-ui/slugify';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { play } from '@/lib/sounds/play';
+import { HeaderIconButton, HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
 
 type WorkerGroup = {
   id: string;
@@ -257,111 +259,112 @@ export function WorkerGroupsClient() {
         }
         detail={
           selected ? (
-            <div className="space-y-4 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold">Edit {selected.name}</h2>
-                  <p className="font-mono text-xs text-muted-foreground">{selected.slug}</p>
-                </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm">
-                    <Switch checked={draftEnabled} onCheckedChange={setDraftEnabled} />
-                    Enabled
-                  </label>
-                  {/* §8: icon-only, grey until hover, and LAST in the row.
-                    Phase 1 fixed the colour and deliberately left the word. */}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground hover:text-destructive-ink"
-                    onClick={() => setDeleteTarget(selected)}
-                    aria-label={`Delete ${selected.name}`}
-                    title="Delete worker group"
+            <div>
+              <ItemHeader
+                sticky
+                title={selected.name}
+                iconActions={
+                  <>
+                    <HeaderInfoButton label="About this worker group">
+                      <p className="font-mono text-xs">{selected.slug}</p>
+                      <p>
+                        A run step with <code>group:{selected.slug}</code> fans out into one attempt
+                        per member plus a panel audit.
+                      </p>
+                    </HeaderInfoButton>
+                    <label className="mx-1 flex cursor-pointer items-center gap-2 text-sm">
+                      <Switch checked={draftEnabled} onCheckedChange={setDraftEnabled} />
+                      Enabled
+                    </label>
+                    <HeaderIconButton
+                      label={`Delete ${selected.name}`}
+                      tooltip="Delete worker group"
+                      className="text-muted-foreground hover:text-destructive-ink"
+                      onClick={() => setDeleteTarget(selected)}
+                    >
+                      <Trash2 />
+                    </HeaderIconButton>
+                  </>
+                }
+              />
+              <div className="p-4 md:p-6">
+                <form onSubmit={submitDetail} noValidate className="space-y-4">
+                  <SectionCard
+                    title="Worker group"
+                    description={`Workers a run may hand steps to, 1 to ${MAX_MEMBERS}.`}
                   >
-                    <Trash2 />
-                  </Button>
-                </div>
-              </div>
+                    <FieldGroup>
+                      <Field data-invalid={!!detailErrors.name || undefined}>
+                        <FieldLabel htmlFor="wg-name">Name</FieldLabel>
+                        <Input
+                          id="wg-name"
+                          value={draftName}
+                          onChange={(e) => {
+                            setDraftName(e.target.value);
+                            if (detailErrors.name) setDetailErrors({});
+                          }}
+                          aria-invalid={!!detailErrors.name || undefined}
+                          aria-describedby={
+                            detailErrors.name ? 'wg-name-error wg-name-hint' : 'wg-name-hint'
+                          }
+                        />
+                        <FieldDescription id="wg-name-hint">
+                          What this pool of workers is called.
+                        </FieldDescription>
+                        <FieldError id="wg-name-error">{detailErrors.name}</FieldError>
+                      </Field>
 
-              <form onSubmit={submitDetail} noValidate>
-                <FieldGroup>
-                  <Field data-invalid={!!detailErrors.name || undefined}>
-                    <FieldLabel htmlFor="wg-name">Name</FieldLabel>
-                    <Input
-                      id="wg-name"
-                      value={draftName}
-                      onChange={(e) => {
-                        setDraftName(e.target.value);
-                        if (detailErrors.name) setDetailErrors({});
-                      }}
-                      aria-invalid={!!detailErrors.name || undefined}
-                      aria-describedby={
-                        detailErrors.name ? 'wg-name-error wg-name-hint' : 'wg-name-hint'
-                      }
-                    />
-                    <FieldDescription id="wg-name-hint">
-                      What this pool of workers is called.
-                    </FieldDescription>
-                    <FieldError id="wg-name-error">{detailErrors.name}</FieldError>
-                  </Field>
-
-                  <Field>
-                    {/* Labels a GROUP of checkboxes, not one control, so there is
+                      <Field>
+                        {/* Labels a GROUP of checkboxes, not one control, so there is
                       no `htmlFor` to give — `asChild` keeps the type without
                       minting a label that names nothing. */}
-                    <FieldLabel asChild>
-                      <span>Members (enabled worker agents)</span>
-                    </FieldLabel>
-                    <FieldDescription>
-                      Which workers a run may hand steps to. Only enabled ones appear here.
-                    </FieldDescription>
-                    {workers.length === 0 ? (
-                      <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                        No enabled worker agents yet. Create one under{' '}
-                        <a href="/settings/agents" className="underline hover:text-foreground">
-                          Agents
-                        </a>{' '}
-                        (role <code>worker</code>) first.
-                      </p>
-                    ) : (
-                      <div className="space-y-1 rounded-md border border-border p-2">
-                        {workers.map((w) => {
-                          const checked = draftMembers.includes(w.slug);
-                          const atCap = !checked && draftMembers.length >= MAX_MEMBERS;
-                          return (
-                            <label
-                              key={w.slug}
-                              className={cn(
-                                'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted/50',
-                                atCap && 'cursor-not-allowed opacity-50',
-                              )}
-                            >
-                              <Checkbox
-                                checked={checked}
-                                disabled={atCap}
-                                onCheckedChange={() => toggleMember(w.slug)}
-                              />
-                              <span className="truncate">{w.name}</span>
-                              <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
-                                {w.slug}
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    )}
-                    <FieldDescription>
-                      A run step with <code>group:{selected.slug}</code> fans out into one attempt
-                      per member plus a panel audit. 1–{MAX_MEMBERS} members.
-                    </FieldDescription>
-                  </Field>
-
-                  <div className="flex justify-end gap-2 border-t border-border pt-3">
+                        <FieldLabel asChild>
+                          <span>Members (enabled worker agents)</span>
+                        </FieldLabel>
+                        <FieldDescription>Only enabled workers appear here.</FieldDescription>
+                        {workers.length === 0 ? (
+                          <p className="text-xs text-muted-foreground">
+                            No enabled worker agents yet. Create one under{' '}
+                            <a href="/settings/agents" className="underline hover:text-foreground">
+                              Agents
+                            </a>{' '}
+                            (role <code>worker</code>) first.
+                          </p>
+                        ) : (
+                          <div className="space-y-1 rounded-md border border-border p-2">
+                            {workers.map((w) => {
+                              const checked = draftMembers.includes(w.slug);
+                              const atCap = !checked && draftMembers.length >= MAX_MEMBERS;
+                              return (
+                                <label
+                                  key={w.slug}
+                                  className={cn(
+                                    'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted/50',
+                                    atCap && 'cursor-not-allowed opacity-50',
+                                  )}
+                                >
+                                  <Checkbox
+                                    checked={checked}
+                                    disabled={atCap}
+                                    onCheckedChange={() => toggleMember(w.slug)}
+                                  />
+                                  <span className="truncate">{w.name}</span>
+                                  <span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
+                                    {w.slug}
+                                  </span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </Field>
+                    </FieldGroup>
+                  </SectionCard>
+                  <div className="flex justify-end gap-2">
                     <SubmitButton pending={saveMutation.isPending}>Save worker group</SubmitButton>
                   </div>
-                </FieldGroup>
-              </form>
+                </form>
+              </div>
             </div>
           ) : (
             <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">

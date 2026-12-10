@@ -616,14 +616,14 @@ describe('Settings > Pipelines, own pipelines (P3-3)', () => {
     expect(detail).toContain('aria-label="Download package"');
     expect(detail).toContain('aria-label="Remove LX-9 data logger"');
     // The Test part stays as it is.
-    expect(detail).toContain('aria-label="Test"');
+    expect(detail).toMatch(/<h3[^>]*>Test<\/h3>/);
     expect(detail).not.toContain('aria-label="Problem"');
   });
 
   it('a built-in shows no Download and no Remove', () => {
     const { detail } = panes(screen({ ...LIST, pipelines: [READER, OWN] }));
     // The header only: the word list's chips have their own Remove buttons.
-    const head = detail.slice(0, detail.indexOf('aria-label="Overview"'));
+    const head = detail.slice(0, detail.indexOf('data-slot="section-card"'));
     expect(head).toContain('aria-label="About this pipeline"');
     expect(head).not.toContain('Download package');
     expect(head).not.toContain('aria-label="Remove');

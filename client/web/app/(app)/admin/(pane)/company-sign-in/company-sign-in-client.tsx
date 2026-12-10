@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { ApiError, apiSend } from '@mantle/web-ui/api-fetch';
@@ -22,6 +22,7 @@ import {
 } from '@mantle/web-ui/ui/field';
 import { Input } from '@mantle/web-ui/ui/input';
 import { SecretInput } from '@mantle/web-ui/ui/secret-input';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
@@ -62,15 +63,6 @@ function Value({ label, value }: { label: string; value: string }) {
 function setterText(set: SsoSetupSetter | null): string | null {
   if (!set) return null;
   return `${set.by ?? 'A login that is gone'}, ${formatDateTime(set.at)}`;
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3 border-b border-border p-4 md:p-5">
-      <h2 className="text-sm font-semibold">{title}</h2>
-      {children}
-    </section>
-  );
 }
 
 /** What to tell the person of a failed write: the brain's own words. The hold's
@@ -215,7 +207,7 @@ function SecretSection({ status }: { status: SsoSetupOn }) {
   };
 
   return (
-    <Section title="Client secret">
+    <SectionCard title="Client secret" description="From Certificates & secrets in Entra.">
       <p className="text-sm">{secretSourceText(status)}</p>
       {who && status.secret === 'row' && (
         <p className="text-xs text-muted-foreground">Set by {who}.</p>
@@ -249,9 +241,7 @@ function SecretSection({ status }: { status: SsoSetupOn }) {
                 onChange={(e) => setSecret(e.target.value)}
               />
               <FieldDescription id="sso-setup-secret-help">
-                The value from Certificates &amp; secrets in Entra. It is sealed and never shown
-                again. There is no way to clear it: replace it. Note its expiry date: nothing warns
-                before it ends.
+                Sealed and never shown again. Note its expiry: nothing warns.
               </FieldDescription>
             </Field>
             <div className="flex justify-end">
@@ -308,7 +298,7 @@ function SecretSection({ status }: { status: SsoSetupOn }) {
           toast.success('The client secret is saved. Press Test to check it.');
         }}
       />
-    </Section>
+    </SectionCard>
   );
 }
 
@@ -327,7 +317,7 @@ function LabelSection({ status }: { status: SsoSetupOn }) {
   const send = change.send;
 
   return (
-    <Section title="Sign-in button">
+    <SectionCard title="Sign-in button">
       <p className="text-sm">{signInButtonText(status.label ?? '')}</p>
       <p className="text-xs text-muted-foreground">{labelSourceText(status.labelFrom ?? 'none')}</p>
       {locked ? (
@@ -387,7 +377,7 @@ function LabelSection({ status }: { status: SsoSetupOn }) {
           toast.success('The button label is saved.');
         }}
       />
-    </Section>
+    </SectionCard>
   );
 }
 
@@ -395,20 +385,17 @@ function LabelSection({ status }: { status: SsoSetupOn }) {
  *  status read can take away. */
 function TokenPanel({ token, onDone }: { token: string; onDone: () => void }) {
   return (
-    <Section title="New SCIM token">
-      <div className="space-y-3 rounded-md border border-border bg-primary/5 p-3">
-        <p role="status" className="text-sm">
-          Copy the token now: it is shown only once, and leaving this screen loses it. Paste it into
-          Entra as the secret token. It works at once.
-        </p>
-        <CopyBlock code={token} />
-        <div className="flex justify-end">
-          <Button size="sm" onClick={onDone}>
-            I copied it
-          </Button>
-        </div>
+    <SectionCard title="New SCIM token" description="Paste it into Entra as the secret token.">
+      <p role="status" className="text-sm">
+        Copy it now: it is shown only once, and leaving this screen loses it.
+      </p>
+      <CopyBlock code={token} />
+      <div className="flex justify-end">
+        <Button size="sm" onClick={onDone}>
+          I copied it
+        </Button>
       </div>
-    </Section>
+    </SectionCard>
   );
 }
 
@@ -432,7 +419,7 @@ function ScimSection({
   const mayMake = open && (status.scim === 'none' || status.scim === 'row');
 
   return (
-    <Section title="SCIM token">
+    <SectionCard title="SCIM token">
       <p className="text-sm">{scimSourceText(status)}</p>
       {who && status.scim === 'row' && (
         <p className="text-xs text-muted-foreground">Made by {who}.</p>
@@ -462,7 +449,7 @@ function ScimSection({
         }}
         onDone={() => setAsking(false)}
       />
-    </Section>
+    </SectionCard>
   );
 }
 
@@ -470,13 +457,10 @@ function ScimSection({
  *  2026-11-09), so off one the steps stop at the sign-in app. */
 function EntraSteps({ scim }: { scim: boolean }) {
   return (
-    <Section title="Steps in Entra">
-      {scim && (
-        <p className="mb-2 text-sm text-muted-foreground">
-          Entra needs two apps. An app from App registrations cannot do provisioning, so SCIM uses a
-          second app.
-        </p>
-      )}
+    <SectionCard
+      title="Steps in Entra"
+      description={scim ? 'Entra needs two apps: one to sign in, one for SCIM.' : undefined}
+    >
       <ol className="list-decimal space-y-1 pl-5 text-sm">
         <li>
           Sign-in app, in App registrations: add the redirect URI above as a Web redirect URI.
@@ -504,7 +488,7 @@ function EntraSteps({ scim }: { scim: boolean }) {
         )}
         <li>Tell the box operator to lock this screen.</li>
       </ol>
-    </Section>
+    </SectionCard>
   );
 }
 
@@ -521,23 +505,21 @@ export function CompanySignInClient() {
   const panel = token && <TokenPanel token={token} onDone={() => setToken(null)} />;
 
   if (query.isLoading) {
-    return <div className="p-4 text-sm text-muted-foreground md:p-5">Loading…</div>;
+    return <div className="p-4 text-sm text-muted-foreground md:p-6">Loading…</div>;
   }
   // Only with nothing to show: a failed refetch keeps the data. A screen that
   // holds a token shown once must not go away because a read failed.
   if (!query.data) {
     return (
-      <div className="p-4 text-sm text-destructive-ink md:p-5">Could not load company sign-in.</div>
+      <div className="p-4 text-sm text-destructive-ink md:p-6">Could not load company sign-in.</div>
     );
   }
   const status = query.data;
   if (status.mode === 'off') {
     return (
-      <div>
+      <div className="space-y-4 p-4 md:p-6">
         {panel}
-        <div className="p-4 text-sm text-muted-foreground md:p-5">
-          Company sign-in is off on this box.
-        </div>
+        <p className="text-sm text-muted-foreground">Company sign-in is off on this box.</p>
       </div>
     );
   }
@@ -545,25 +527,21 @@ export function CompanySignInClient() {
   const scim = status.scim !== 'not-cc';
 
   return (
-    <div>
+    <div className="space-y-4 p-4 md:p-6">
       {query.isError && (
-        <p role="status" className="px-4 pt-4 text-sm text-destructive-ink md:px-5">
+        <p role="status" className="text-sm text-destructive-ink">
           Could not read the latest status. This may be out of date.
         </p>
       )}
-      <Section title="This box">
+      <SectionCard title="This box">
         {open ? (
           <p role="status" className="flex items-start gap-1.5 text-sm text-warning-ink">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            <span>
-              Setup is open, and company sign-in is off for everybody. Passwords work. Keep this
-              window short.
-            </span>
+            <span>Setup is open, and company sign-in is off for everybody. Keep it short.</span>
           </p>
         ) : (
           <p className="text-sm">
-            Sign-in is on. The tenant ID, client ID and secret are locked on this screen. The button
-            label can still change.
+            Sign-in is on. The tenant ID, client ID and secret are locked on this screen.
           </p>
         )}
         {status.envMissing.length > 0 && (
@@ -578,7 +556,7 @@ export function CompanySignInClient() {
           <Value label="Redirect URI" value={status.redirectUri} />
           {scim && <Value label="SCIM URL" value={status.scimUrl} />}
         </div>
-      </Section>
+      </SectionCard>
       <LabelSection status={status} />
       <SecretSection status={status} />
       {panel}

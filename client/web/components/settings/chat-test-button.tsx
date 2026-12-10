@@ -78,7 +78,7 @@ export function ChatTestButton({ endpoint }: { endpoint: string }) {
         </Button>
       </div>
       {result && (
-        <div className="space-y-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm">
+        <div className="space-y-2 rounded-md border border-border bg-field px-3 py-2 text-sm">
           <p className="whitespace-pre-wrap">{result.reply || '(empty reply)'}</p>
           <p className="text-xs text-muted-foreground">
             {result.adapter} · model: {result.model}

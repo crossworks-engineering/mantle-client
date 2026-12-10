@@ -17,9 +17,9 @@ import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import type { FleetOverview } from '@/lib/fleet';
 import { currentModel, FLEET_MODELS_PATH, MODEL_ID, shippedSlugs } from '@/lib/fleet-models';
 import {
-  Callout,
   DetailPane,
   FleetScreen,
+  Part,
   SendBar,
   TargetList,
   useBoxPick,
@@ -87,92 +87,93 @@ function Models({ data, refresh }: { data: FleetOverview; refresh: () => void })
         }
         detail={
           <DetailPane icon={<Bot />} title="Set an agent model">
-            <Callout>
-              Each box checks its own model policy first. A box that refuses keeps the model it had.
-              The agent keeps its provider and key.
-            </Callout>
-            {data.boxes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No box is linked.</p>
-            ) : matrix.isLoading ? (
-              <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                <Spinner size={20} /> Loading…
-              </div>
-            ) : slugs.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No box has sent its agents yet. They come with the next good run.
-              </p>
-            ) : (
-              <form
-                noValidate
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (valid && agent && chosen.length > 0) setConfirming(true);
-                }}
-              >
-                <FieldGroup>
-                  <Field>
-                    <FieldLabel htmlFor="fleet-model-agent">Agent</FieldLabel>
-                    <Select value={agent} onValueChange={setSlug}>
-                      <SelectTrigger id="fleet-model-agent">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {slugs.map((s) => (
-                          <SelectItem key={s} value={s}>
-                            {s}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      The cards on the left show the model each box runs for it now.
-                    </FieldDescription>
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="fleet-model-value">Model</FieldLabel>
-                    <FleetModelPicker
-                      id="fleet-model-value"
-                      value={model}
-                      invalid={typed !== '' && !valid}
-                      onValueChange={setModel}
-                    />
-                    <FieldDescription>
-                      {typed !== '' && !valid
-                        ? 'A model id has letters, digits and . _ : / @ + - only, with no space.'
-                        : "From the Default Model's list, or type the model id as the agent's provider names it."}
-                    </FieldDescription>
-                    <PickerHint />
-                  </Field>
-                  {inUse.length > 0 && (
-                    <div className="space-y-1.5">
-                      <p className="text-xs text-muted-foreground">In use on the fleet now:</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {inUse.map((m) => (
-                          <Button
-                            key={m}
-                            type="button"
-                            size="2xs"
-                            variant="outline"
-                            className="font-mono font-normal"
-                            onClick={() => setModel(m)}
-                          >
-                            {m}
-                          </Button>
-                        ))}
+            <Part
+              title="Agent model"
+              description="Each box checks its model policy. A refusal keeps the old model."
+            >
+              {data.boxes.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No box is linked.</p>
+              ) : matrix.isLoading ? (
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <Spinner size={20} /> Loading…
+                </div>
+              ) : slugs.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No box has sent its agents yet. They come with the next good run.
+                </p>
+              ) : (
+                <form
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (valid && agent && chosen.length > 0) setConfirming(true);
+                  }}
+                >
+                  <FieldGroup>
+                    <Field>
+                      <FieldLabel htmlFor="fleet-model-agent">Agent</FieldLabel>
+                      <Select value={agent} onValueChange={setSlug}>
+                        <SelectTrigger id="fleet-model-agent">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {slugs.map((s) => (
+                            <SelectItem key={s} value={s}>
+                              {s}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldDescription>
+                        The cards on the left show each box&apos;s model.
+                      </FieldDescription>
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="fleet-model-value">Model</FieldLabel>
+                      <FleetModelPicker
+                        id="fleet-model-value"
+                        value={model}
+                        invalid={typed !== '' && !valid}
+                        onValueChange={setModel}
+                      />
+                      <FieldDescription>
+                        {typed !== '' && !valid
+                          ? 'A model id has letters, digits and . _ : / @ + - only, with no space.'
+                          : "Pick from the list, or type the provider's model id."}
+                      </FieldDescription>
+                      <PickerHint />
+                    </Field>
+                    {inUse.length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="text-xs text-muted-foreground">In use on the fleet now:</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {inUse.map((m) => (
+                            <Button
+                              key={m}
+                              type="button"
+                              size="2xs"
+                              variant="outline"
+                              className="font-mono font-normal"
+                              onClick={() => setModel(m)}
+                            >
+                              {m}
+                            </Button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                  <SendBar count={chosen.length}>
-                    <SubmitButton
-                      pending={false}
-                      disabled={!valid || !agent || chosen.length === 0}
-                    >
-                      {chosen.length > 0 ? `Set model on ${count}` : 'Set model'}
-                    </SubmitButton>
-                  </SendBar>
-                </FieldGroup>
-              </form>
-            )}
+                    )}
+                    <SendBar count={chosen.length}>
+                      <SubmitButton
+                        pending={false}
+                        disabled={!valid || !agent || chosen.length === 0}
+                      >
+                        {chosen.length > 0 ? `Set model on ${count}` : 'Set model'}
+                      </SubmitButton>
+                    </SendBar>
+                  </FieldGroup>
+                </form>
+              )}
+            </Part>
           </DetailPane>
         }
       />

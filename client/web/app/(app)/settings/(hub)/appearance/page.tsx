@@ -8,6 +8,7 @@ import { useColorTheme } from '@mantle/web-ui/color-theme-provider';
 import { COLOR_THEMES, type ThemeSwatches } from '@mantle/web-ui/lib/themes';
 import { Input } from '@mantle/web-ui/ui/input';
 import { RadioGroup, RadioGroupCard } from '@mantle/web-ui/ui/radio-group';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { AppearanceContent } from '@/components/appearance/appearance-content';
 
@@ -58,16 +59,10 @@ function Controls() {
 
   return (
     // No padding of its own: `AppearancePage` below already pads the row that
-    // holds this column (`px-6 py-6`). Adding `p-6` here inset the Mode cards
+    // holds this column (`p-4 md:p-6`). Adding `p-6` here inset the Mode cards
     // twice over — 48px from the divider against the right column's 24.
-    <div className="space-y-6">
-      <section className="space-y-2">
-        <h2
-          id="mode-heading"
-          className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-        >
-          Mode
-        </h2>
+    <div className="space-y-4">
+      <SectionCard title="Mode" labelledBy="mode-heading">
         <RadioGroup
           value={theme ?? ''}
           onValueChange={setTheme}
@@ -92,23 +87,19 @@ function Controls() {
             );
           })}
         </RadioGroup>
-      </section>
+      </SectionCard>
 
       {/* Brand identity (logo + wordmark/peer-name fonts) lives in the LOGO
           tab of the preview strip, not here — the sidebar is mode + theme. */}
-      <section className="space-y-2">
-        <div className="flex items-baseline justify-between gap-2">
-          <h2
-            id="color-theme-heading"
-            className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-          >
-            Color theme
-          </h2>
+      <SectionCard
+        title="Color theme"
+        labelledBy="color-theme-heading"
+        actions={
           <span className="text-xs tabular-nums text-muted-foreground">
             {needle ? `${matches.length} of ${COLOR_THEMES.length}` : COLOR_THEMES.length}
           </span>
-        </div>
-
+        }
+      >
         <div className="relative">
           <Search
             className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground"
@@ -162,7 +153,7 @@ function Controls() {
             })}
           </RadioGroup>
         )}
-      </section>
+      </SectionCard>
     </div>
   );
 }
@@ -171,7 +162,7 @@ export default function AppearancePage() {
   return (
     <div>
       <SetPageTitle title="Appearance" />
-      <div className="flex flex-col gap-6 px-6 py-6 lg:flex-row">
+      <div className="flex flex-col gap-4 p-4 md:p-6 lg:flex-row">
         {/* No cap and no scroller of its own: a column that scrolls inside a
             page that also scrolls is two scrollbars competing for one gesture.
             The ~40 themes simply run their full height and the page scrolls —

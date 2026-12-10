@@ -231,7 +231,7 @@ function Status({ data }: { data: FleetOverview }) {
               }
               detail={
                 current?.state === 'failed' ? (
-                  <div className="p-6">
+                  <div className="p-4 md:p-6">
                     <Callout tone="warn" title="No status from this box">
                       {boxReasonText(current.reason)}
                     </Callout>

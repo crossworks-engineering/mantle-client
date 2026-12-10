@@ -111,8 +111,8 @@ import { refusalText } from '../fleet-section';
 
 const ALL = 'all';
 
-const HELP =
-  'Raise each box one step at a time: Open setup, stage the values, Test, then Turn on. Required comes later, after a warning. The Control Center never lowers the mode: the way down is the box .env (scripts/sso-env.sh <box> --mode optional or off), and a mode line there always wins. In optional or required mode a new secret is saved only when its Test passes.';
+/** The one line of help: the way up, and the only way down. */
+const HELP = 'Raise one step at a time. Only the box .env lowers the mode.';
 
 /** The words of a refused ask: the brain's own, or a rate limit. */
 function askRefusal(err: unknown, fallback: string): string {
@@ -199,68 +199,69 @@ function AllBoxes({
   }, []);
   return (
     <DetailPane icon={<Building2 />} title="All boxes" pill={<Pill>{boxesText(rows.length)}</Pill>}>
-      <Callout>{HELP}</Callout>
-      <div className="overflow-x-auto rounded-lg border border-border scrollbar-thin">
-        <Table aria-label="Fleet sign-in">
-          <TableHeader>
-            <TableRow className="whitespace-nowrap hover:bg-transparent">
-              <TableHead className="pl-3">Box</TableHead>
-              <TableHead>Mode</TableHead>
-              <TableHead>Tenant ID</TableHead>
-              <TableHead>Client ID</TableHead>
-              <TableHead>Secret</TableHead>
-              <TableHead>Last Test</TableHead>
-              <TableHead className="pr-3">Links</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r) => {
-              const view = r.ssoView;
-              const s = view?.status ?? null;
-              return (
-                <TableRow key={r.id}>
-                  <TableCell className="pl-3 align-top">
-                    <RowButton
-                      className="rounded-sm font-medium underline-offset-2 hover:underline"
-                      onClick={() => onOpen(r.id)}
-                    >
-                      {boxName(r)}
-                    </RowButton>
-                    {r.version && (
-                      <span className="block font-mono text-xs text-muted-foreground">
-                        v{r.version}
-                      </span>
-                    )}
-                    {view?.reason && (
-                      <span className="block text-xs text-destructive-ink">
-                        {ssoReasonText(view.reason)}
-                      </span>
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap align-top">
-                    <ModePill status={s} />
-                  </TableCell>
-                  <TableCell className="align-top">
-                    {s ? <Sourced value={s.tenant} from={s.issuerFrom} /> : '–'}
-                  </TableCell>
-                  <TableCell className="align-top">
-                    {s ? <Sourced value={s.clientId} from={s.clientIdFrom} /> : '–'}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap align-top">
-                    {s ? secretText(s, formatDateTime) : '–'}
-                  </TableCell>
-                  <TableCell className="align-top">
-                    <LastTest test={view?.test ?? null} />
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap pr-3 align-top tabular-nums">
-                    {s ? linksText(s) : '–'}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </div>
+      <Part title="Sign-in" description={HELP}>
+        <div className="overflow-x-auto rounded-lg border border-border scrollbar-thin">
+          <Table aria-label="Fleet sign-in">
+            <TableHeader>
+              <TableRow className="whitespace-nowrap hover:bg-transparent">
+                <TableHead className="pl-3">Box</TableHead>
+                <TableHead>Mode</TableHead>
+                <TableHead>Tenant ID</TableHead>
+                <TableHead>Client ID</TableHead>
+                <TableHead>Secret</TableHead>
+                <TableHead>Last Test</TableHead>
+                <TableHead className="pr-3">Links</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => {
+                const view = r.ssoView;
+                const s = view?.status ?? null;
+                return (
+                  <TableRow key={r.id}>
+                    <TableCell className="pl-3 align-top">
+                      <RowButton
+                        className="rounded-sm font-medium underline-offset-2 hover:underline"
+                        onClick={() => onOpen(r.id)}
+                      >
+                        {boxName(r)}
+                      </RowButton>
+                      {r.version && (
+                        <span className="block font-mono text-xs text-muted-foreground">
+                          v{r.version}
+                        </span>
+                      )}
+                      {view?.reason && (
+                        <span className="block text-xs text-destructive-ink">
+                          {ssoReasonText(view.reason)}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap align-top">
+                      <ModePill status={s} />
+                    </TableCell>
+                    <TableCell className="align-top">
+                      {s ? <Sourced value={s.tenant} from={s.issuerFrom} /> : '–'}
+                    </TableCell>
+                    <TableCell className="align-top">
+                      {s ? <Sourced value={s.clientId} from={s.clientIdFrom} /> : '–'}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap align-top">
+                      {s ? secretText(s, formatDateTime) : '–'}
+                    </TableCell>
+                    <TableCell className="align-top">
+                      <LastTest test={view?.test ?? null} />
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap pr-3 align-top tabular-nums">
+                      {s ? linksText(s) : '–'}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      </Part>
     </DetailPane>
   );
 }
@@ -436,7 +437,7 @@ function ModePart({
 }) {
   const c = modeControl(status, lastTest, reading, failed);
   return (
-    <Part title="Sign-in mode">
+    <Part title="Sign-in mode" description={HELP}>
       <div className="flex flex-wrap items-center gap-3">
         <ModePill status={status} />
         {status && fromLabel(status.modeFrom ?? 'none') && (
@@ -750,7 +751,6 @@ function OneBox({ row }: { row: FleetSsoRow }) {
         </Button>
       }
     >
-      <Callout>{HELP}</Callout>
       {notice && (
         <Callout tone={notice.tone} title={notice.tone === 'bad' ? 'Not done' : undefined}>
           {notice.text}
@@ -787,10 +787,7 @@ function OneBox({ row }: { row: FleetSsoRow }) {
                 Missing from the box .env: {status.missing.join(', ')}.
               </p>
             )}
-            <p className="text-xs text-muted-foreground">
-              Read {formatDateTime(view!.at)}. Register the redirect URI in the Microsoft app as a
-              Web redirect URI.
-            </p>
+            <p className="text-xs text-muted-foreground">Read {formatDateTime(view!.at)}.</p>
           </>
         ) : (
           <p className="text-sm text-muted-foreground">
@@ -847,8 +844,7 @@ function OneBox({ row }: { row: FleetSsoRow }) {
                 onChange={(e) => setClientId(e.target.value)}
               />
               <FieldDescription>
-                Both are GUIDs from the Microsoft app. They change only in setup mode, and not while
-                the box .env holds them.
+                GUIDs from the Microsoft app. Set in setup mode only.
               </FieldDescription>
             </Field>
             <Field>
@@ -869,8 +865,7 @@ function OneBox({ row }: { row: FleetSsoRow }) {
                 onChange={(e) => setSecret(e.target.value)}
               />
               <FieldDescription id="fleet-sso-secret-help">
-                Typed once. It is never shown again, here or on the box. Test uses the secret that
-                is saved.
+                Never shown again. Test uses the saved secret.
               </FieldDescription>
             </Field>
             <Field data-invalid={label.warn ? true : undefined}>

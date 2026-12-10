@@ -13,6 +13,8 @@ import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { Field, FieldError, FieldLabel } from '@mantle/web-ui/ui/field';
 import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderIconButton, HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
 import {
   Select,
   SelectContent,
@@ -556,247 +558,241 @@ export function HeartbeatsClient() {
         }
         detail={
           editing ? (
-            <div className="space-y-4 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold">
-                    {editing.mode === 'edit' ? editing.hb.name : 'New heartbeat'}
-                  </h2>
-                  {editing.mode === 'edit' && (
-                    <p className="text-xs text-muted-foreground">
-                      <code className="rounded bg-muted px-1.5 py-0.5">{editing.hb.slug}</code> ·{' '}
-                      <Link href={`/heartbeats/${editing.hb.id}`} className="hover:underline">
-                        fire history →
-                      </Link>
-                    </p>
-                  )}
-                  {editing.mode === 'edit' && (
-                    <p className="text-xs text-muted-foreground" data-testid="heartbeat-maker">
+            <div>
+              <ItemHeader
+                sticky
+                title={editing.mode === 'edit' ? editing.hb.name : 'New heartbeat'}
+                subtitle={
+                  editing.mode === 'edit' ? (
+                    <span data-testid="heartbeat-maker">
                       Set up by {heartbeatMakerText(editing.hb, viewer, names)}
-                    </p>
-                  )}
-                </div>
-                {editing.mode === 'edit' && (
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {/* Only the maker fires it (W7a). */}
-                    {isHeartbeatMaker(editing.hb, viewer) ? (
+                    </span>
+                  ) : undefined
+                }
+                textActions={
+                  editing.mode === 'edit' ? (
+                    <>
+                      {/* Only the maker fires it (W7a). */}
+                      {isHeartbeatMaker(editing.hb, viewer) ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setFireTarget(editing.hb)}
+                          disabled={pending || editing.hb.status !== 'active'}
+                        >
+                          <Zap /> Fire now
+                        </Button>
+                      ) : null}
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => setFireTarget(editing.hb)}
-                        disabled={pending || editing.hb.status !== 'active'}
+                        onClick={() => onToggle(editing.hb)}
+                        disabled={
+                          pending ||
+                          editing.hb.status === 'completed' ||
+                          editing.hb.status === 'cancelled'
+                        }
                       >
-                        <Zap /> Fire now
+                        {editing.hb.status === 'active' ? (
+                          <>
+                            <Pause /> Pause
+                          </>
+                        ) : (
+                          <>
+                            <Play /> Resume
+                          </>
+                        )}
                       </Button>
-                    ) : null}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => onToggle(editing.hb)}
-                      disabled={
-                        pending ||
-                        editing.hb.status === 'completed' ||
-                        editing.hb.status === 'cancelled'
-                      }
-                    >
-                      {editing.hb.status === 'active' ? (
-                        <>
-                          <Pause /> Pause
-                        </>
-                      ) : (
-                        <>
-                          <Play /> Resume
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-muted-foreground hover:text-destructive-ink"
-                      onClick={() => setDeleteTarget(editing.hb)}
-                      disabled={pending}
-                    >
-                      <Trash2 />
-                    </Button>
+                    </>
+                  ) : undefined
+                }
+                iconActions={
+                  editing.mode === 'edit' ? (
+                    <>
+                      <HeaderInfoButton label="About this heartbeat">
+                        <p className="text-xs text-muted-foreground">
+                          <code className="rounded bg-muted px-1.5 py-0.5">{editing.hb.slug}</code>{' '}
+                          ·{' '}
+                          <Link href={`/heartbeats/${editing.hb.id}`} className="underline">
+                            Fire history
+                          </Link>
+                        </p>
+                      </HeaderInfoButton>
+                      <HeaderIconButton
+                        label="Delete"
+                        className="text-muted-foreground hover:text-destructive-ink"
+                        onClick={() => setDeleteTarget(editing.hb)}
+                        disabled={pending}
+                      >
+                        <Trash2 />
+                      </HeaderIconButton>
+                    </>
+                  ) : null
+                }
+              />
+              <div className="space-y-4 p-4 md:p-6">
+                <SectionCard title="Heartbeat" description="Who wakes up and what it follows.">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel htmlFor="hb_name">Name</FieldLabel>
+                      <Input
+                        id="hb_name"
+                        value={form.name}
+                        onChange={(e) => onName(e.target.value)}
+                        aria-describedby={hintId('hb_name')}
+                      />
+                      <FieldHint id="hb_name">Shown in the list.</FieldHint>
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="hb_slug">Slug</FieldLabel>
+                      <Input
+                        id="hb_slug"
+                        aria-describedby={hintId('hb_slug')}
+                        value={form.slug}
+                        disabled={editing.mode === 'edit'}
+                        onChange={(e) => {
+                          setSlugTouched(true);
+                          setForm((f) => ({
+                            ...f,
+                            slug: slugify(e.target.value, { allowUnderscore: true, maxLength: 64 }),
+                          }));
+                        }}
+                      />
+                      <FieldHint id="hb_slug">Fixed once saved.</FieldHint>
+                    </Field>
                   </div>
-                )}
-              </div>
 
-              <div className="grid gap-4">
-                <div className="grid gap-3 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="hb_name">Name</FieldLabel>
+                    <FieldLabel htmlFor="hb_description">Description (optional)</FieldLabel>
                     <Input
-                      id="hb_name"
-                      value={form.name}
-                      onChange={(e) => onName(e.target.value)}
-                      aria-describedby={hintId('hb_name')}
+                      id="hb_description"
+                      value={form.description}
+                      onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                      aria-describedby={hintId('hb_description')}
                     />
-                    <FieldHint id="hb_name">What this heartbeat is called in the list.</FieldHint>
+                    <FieldHint id="hb_description">A note for you; nothing reads it.</FieldHint>
                   </Field>
-                  <Field>
-                    <FieldLabel htmlFor="hb_slug">Slug</FieldLabel>
-                    <Input
-                      id="hb_slug"
-                      aria-describedby={hintId('hb_slug')}
-                      value={form.slug}
-                      disabled={editing.mode === 'edit'}
-                      onChange={(e) => {
-                        setSlugTouched(true);
-                        setForm((f) => ({
-                          ...f,
-                          slug: slugify(e.target.value, { allowUnderscore: true, maxLength: 64 }),
-                        }));
-                      }}
-                    />
-                    <FieldHint id="hb_slug">
-                      The id the <code>heartbeat_fire</code> tool calls it by. Fixed once saved.
-                    </FieldHint>
-                  </Field>
-                </div>
 
-                <Field>
-                  <FieldLabel htmlFor="hb_description">Description (optional)</FieldLabel>
-                  <Input
-                    id="hb_description"
-                    value={form.description}
-                    onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                    aria-describedby={hintId('hb_description')}
-                  />
-                  <FieldHint id="hb_description">
-                    A note to yourself about what this one is for — nothing reads it at runtime.
-                  </FieldHint>
-                </Field>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel htmlFor="hb_agent">Agent</FieldLabel>
-                    {/* Was a raw `<select>` carrying hand-copied input
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel htmlFor="hb_agent">Agent</FieldLabel>
+                      {/* Was a raw `<select>` carrying hand-copied input
                         classes: no focus ring, no invalid state, and it drifts
                         from every other control the moment a token changes
                         (§6d). */}
-                    <Select
-                      value={form.agent_slug}
-                      onValueChange={(v) => setForm((f) => ({ ...f, agent_slug: v }))}
-                    >
-                      <SelectTrigger id="hb_agent" aria-describedby={hintId('hb_agent')}>
-                        <SelectValue placeholder="— choose —" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {agents.map((a) => (
-                          <SelectItem key={a.slug} value={a.slug}>
-                            {a.name} ({a.slug}, {a.role})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldHint id="hb_agent">
-                      Whose model, prompt and tools run the fire — and whose budget pays for it.
-                    </FieldHint>
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="hb_skill">Skill</FieldLabel>
-                    <Select
-                      value={form.skill_slug}
-                      onValueChange={(slug) => {
-                        setForm((f) => {
-                          // Pre-fill initial state from the picked skill's
-                          // defaultState — but only when the operator
-                          // hasn't manually edited the state textarea yet.
-                          // Protects in-progress edits if they switch
-                          // skills experimentally. Edit mode sets
-                          // state_touched=true at fromHeartbeat time so
-                          // existing heartbeats never get clobbered.
-                          const next: FormState = { ...f, skill_slug: slug };
-                          if (!f.state_touched && slug) {
-                            const picked = skills.find((sk) => sk.slug === slug);
-                            if (picked) {
-                              next.state_text = JSON.stringify(picked.defaultState ?? {}, null, 2);
-                            }
-                          }
-                          return next;
-                        });
-                      }}
-                    >
-                      <SelectTrigger id="hb_skill" aria-describedby={hintId('hb_skill')}>
-                        <SelectValue placeholder="— choose —" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {skills.map((s) => (
-                          <SelectItem key={s.slug} value={s.slug}>
-                            {s.name} ({s.slug})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FieldHint id="hb_skill">
-                      The instructions the agent follows on each fire. Picking one pre-fills the
-                      state below.
-                    </FieldHint>
-                  </Field>
-                </div>
-
-                {editing.mode === 'edit' && heartbeatStateHidden(editing.hb, viewer) ? (
-                  // Another user's state is not sent, and is not edited here.
-                  <Field>
-                    <FieldLabel>State</FieldLabel>
-                    <p
-                      className="text-sm text-muted-foreground"
-                      data-testid="heartbeat-state-hidden"
-                    >
-                      {HIDDEN_STATE_TEXT}
-                    </p>
-                  </Field>
-                ) : (
-                  <Field data-invalid={!!errors.state_text || undefined}>
-                    <FieldLabel htmlFor="state_text">Initial state (JSON)</FieldLabel>
-                    <Textarea
-                      id="state_text"
-                      aria-invalid={!!errors.state_text || undefined}
-                      aria-describedby={errors.state_text ? 'state_text-error' : undefined}
-                      value={form.state_text}
-                      onChange={(e) =>
-                        setForm((f) => ({
-                          ...f,
-                          state_text: e.target.value,
-                          state_touched: true,
-                          state_edited: true,
-                        }))
-                      }
-                      rows={6}
-                      className="font-mono text-xs"
-                      placeholder={'{\n  "answered": [],\n  "expecting_reply": false\n}'}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Pre-fills from the chosen skill&apos;s default state on first pick. Edits here
-                      only affect this heartbeat. When editing, the state is saved only if you
-                      change it here, so state the heartbeat wrote meanwhile is kept. See how state
-                      works in{' '}
-                      <a
-                        href="https://docs.mantle-ai.tech/help/heartbeats/#technical"
-                        className="underline"
-                        target="_blank"
-                        rel="noreferrer"
+                      <Select
+                        value={form.agent_slug}
+                        onValueChange={(v) => setForm((f) => ({ ...f, agent_slug: v }))}
                       >
-                        the heartbeat docs
-                      </a>
-                      .
-                    </p>
-                    <FieldError id="state_text-error">{errors.state_text}</FieldError>
-                  </Field>
-                )}
+                        <SelectTrigger id="hb_agent" aria-describedby={hintId('hb_agent')}>
+                          <SelectValue placeholder="— choose —" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {agents.map((a) => (
+                            <SelectItem key={a.slug} value={a.slug}>
+                              {a.name} ({a.slug}, {a.role})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldHint id="hb_agent">Runs the fire and pays for it.</FieldHint>
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="hb_skill">Skill</FieldLabel>
+                      <Select
+                        value={form.skill_slug}
+                        onValueChange={(slug) => {
+                          setForm((f) => {
+                            // Pre-fill initial state from the picked skill's
+                            // defaultState — but only when the operator
+                            // hasn't manually edited the state textarea yet.
+                            // Protects in-progress edits if they switch
+                            // skills experimentally. Edit mode sets
+                            // state_touched=true at fromHeartbeat time so
+                            // existing heartbeats never get clobbered.
+                            const next: FormState = { ...f, skill_slug: slug };
+                            if (!f.state_touched && slug) {
+                              const picked = skills.find((sk) => sk.slug === slug);
+                              if (picked) {
+                                next.state_text = JSON.stringify(
+                                  picked.defaultState ?? {},
+                                  null,
+                                  2,
+                                );
+                              }
+                            }
+                            return next;
+                          });
+                        }}
+                      >
+                        <SelectTrigger id="hb_skill" aria-describedby={hintId('hb_skill')}>
+                          <SelectValue placeholder="— choose —" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {skills.map((s) => (
+                            <SelectItem key={s.slug} value={s.slug}>
+                              {s.name} ({s.slug})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FieldHint id="hb_skill">
+                        What it follows. Fills in the state below.
+                      </FieldHint>
+                    </Field>
+                  </div>
 
-                <fieldset className="space-y-3 rounded-md border p-4">
-                  <legend className="px-1 text-sm font-medium">Schedule</legend>
+                  {editing.mode === 'edit' && heartbeatStateHidden(editing.hb, viewer) ? (
+                    // Another user's state is not sent, and is not edited here.
+                    <Field>
+                      <FieldLabel>State</FieldLabel>
+                      <p
+                        className="text-sm text-muted-foreground"
+                        data-testid="heartbeat-state-hidden"
+                      >
+                        {HIDDEN_STATE_TEXT}
+                      </p>
+                    </Field>
+                  ) : (
+                    <Field data-invalid={!!errors.state_text || undefined}>
+                      <FieldLabel htmlFor="state_text">Initial state (JSON)</FieldLabel>
+                      <Textarea
+                        id="state_text"
+                        aria-invalid={!!errors.state_text || undefined}
+                        aria-describedby={errors.state_text ? 'state_text-error' : undefined}
+                        value={form.state_text}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            state_text: e.target.value,
+                            state_touched: true,
+                            state_edited: true,
+                          }))
+                        }
+                        rows={6}
+                        className="font-mono text-xs"
+                        placeholder={'{\n  "answered": [],\n  "expecting_reply": false\n}'}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Saved only if you change it.{' '}
+                        <a
+                          href="https://docs.mantle-ai.tech/help/heartbeats/#technical"
+                          className="underline"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          How state works
+                        </a>
+                      </p>
+                      <FieldError id="state_text-error">{errors.state_text}</FieldError>
+                    </Field>
+                  )}
+                </SectionCard>
+
+                <SectionCard title="Schedule" description="When it wakes up.">
                   {form.is_cron_locked && (
                     <div className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning-ink">
-                      <strong>This heartbeat uses a cron schedule</strong>, which isn&apos;t
-                      supported in v1 of the heartbeats form. Editing the schedule here would
-                      silently coerce to <code>manual</code> and lose the cron expression — so
-                      it&apos;s locked.
-                      <br />
-                      To change this heartbeat&apos;s schedule, either edit the row directly via
-                      SQL, or delete + recreate it with one of the v1-supported schedule kinds.
+                      This uses a cron schedule, so it is locked here. Recreate it to change it.
                     </div>
                   )}
                   {/* One RadioGroup, not three loose inputs. The raw ones carried no
@@ -840,9 +836,9 @@ export function HeartbeatsClient() {
                         />
                         <FieldHint
                           id="hb_every"
-                          warn="Every fire is a full agent turn — a short interval bills around the clock."
+                          warn="Each fire is a full agent turn: short intervals bill all day."
                         >
-                          How often this heartbeat wakes up.
+                          How often it wakes up.
                         </FieldHint>
                         <FieldError id="hb_every-error">{errors.hb_every}</FieldError>
                       </Field>
@@ -858,10 +854,7 @@ export function HeartbeatsClient() {
                           }
                           aria-describedby={hintId('hb_jitter')}
                         />
-                        <FieldHint id="hb_jitter">
-                          Random slack around the interval so several heartbeats don&apos;t all fire
-                          on the same minute.
-                        </FieldHint>
+                        <FieldHint id="hb_jitter">Random slack, so fires spread out.</FieldHint>
                       </Field>
                     </div>
                   )}
@@ -887,16 +880,12 @@ export function HeartbeatsClient() {
                   )}
                   {form.schedule_kind === 'manual' && (
                     <p className="text-xs text-muted-foreground">
-                      Only fires via the &quot;Fire now&quot; button or the heartbeat_fire tool. No
-                      auto-schedule.
+                      Fires only from Fire now or the heartbeat_fire tool.
                     </p>
                   )}
-                </fieldset>
+                </SectionCard>
 
-                <fieldset className="space-y-3 rounded-md border p-4">
-                  <legend className="px-1 text-sm font-medium">
-                    Surface (where the reply goes)
-                  </legend>
+                <SectionCard title="Surface" description="Where the reply goes.">
                   <RadioGroup
                     className="flex gap-4"
                     value={form.surface_kind}
@@ -929,18 +918,14 @@ export function HeartbeatsClient() {
                         }
                       />
                       <FieldHint id="hb_chat_id">
-                        Which chat the reply lands in. Wrong id and the fire runs but nobody sees
-                        it.
+                        A wrong id runs the fire, but nobody sees it.
                       </FieldHint>
                       <FieldError id="hb_chat_id-error">{errors.hb_chat_id}</FieldError>
                     </Field>
                   )}
-                </fieldset>
+                </SectionCard>
 
-                <fieldset className="space-y-3 rounded-md border p-4">
-                  <legend className="px-1 text-sm font-medium">
-                    Gates — when is it appropriate to fire?
-                  </legend>
+                <SectionCard title="Gates" description="When it may fire. Blank means no gate.">
                   {/* `applyPreset` does more than set the field — it fills the gate
                       inputs below — so the group calls it rather than setForm. */}
                   <RadioGroup
@@ -958,9 +943,7 @@ export function HeartbeatsClient() {
                     ))}
                   </RadioGroup>
                   <p className="text-xs text-muted-foreground">
-                    No system-wide defaults. Blank fields mean &quot;no gate of this kind&quot;.
-                    &quot;Sensible defaults&quot; fills in 15min idle, 22:00–07:00 quiet hours
-                    (profile tz), 30min cooldown.
+                    Sensible: 15 min idle, quiet 22:00 to 07:00, 30 min cooldown.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field>
@@ -976,8 +959,7 @@ export function HeartbeatsClient() {
                         aria-describedby={hintId('hb_min_idle')}
                       />
                       <FieldHint id="hb_min_idle">
-                        Stay quiet unless you&apos;ve been silent this long — stops it interrupting
-                        mid-conversation.
+                        Waits until you have been quiet this long.
                       </FieldHint>
                     </Field>
                     <Field>
@@ -994,9 +976,9 @@ export function HeartbeatsClient() {
                       />
                       <FieldHint
                         id="hb_cooldown"
-                        warn="Leave it at 0 and a short interval can fire back-to-back."
+                        warn="At 0 a short interval can fire back to back."
                       >
-                        Minimum gap between two fires of this heartbeat.
+                        Least time between two fires.
                       </FieldHint>
                     </Field>
                     <Field>
@@ -1009,7 +991,7 @@ export function HeartbeatsClient() {
                         aria-describedby={hintId('hb_quiet_from')}
                       />
                       <FieldHint id="hb_quiet_from">
-                        Start of the window where it never fires. Blank = no quiet hours.
+                        It never fires in this window. Blank for none.
                       </FieldHint>
                     </Field>
                     <Field>
@@ -1034,59 +1016,50 @@ export function HeartbeatsClient() {
                         onChange={(e) => setForm((f) => ({ ...f, quiet_tz: e.target.value }))}
                         aria-describedby={hintId('hb_quiet_tz')}
                       />
-                      <FieldHint id="hb_quiet_tz">
-                        Which clock the quiet hours above are read in.
-                      </FieldHint>
+                      <FieldHint id="hb_quiet_tz">The clock for the quiet hours.</FieldHint>
                     </div>
                   </div>
-                </fieldset>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel>Earliest at (optional)</FieldLabel>
+                      <FieldHint>Never fires before this.</FieldHint>
+                      <DateTimePicker
+                        value={form.earliest_at ? new Date(form.earliest_at) : null}
+                        onChange={(d) =>
+                          setForm((f) => ({
+                            ...f,
+                            earliest_at: d ? isoToLocalInput(d.toISOString()) : '',
+                          }))
+                        }
+                        placeholder="No earliest bound"
+                        clearable
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="hb_max_fires">Max fires (blank = unbounded)</FieldLabel>
+                      <Input
+                        id="hb_max_fires"
+                        type="number"
+                        min="1"
+                        value={form.max_fires}
+                        onChange={(e) => setForm((f) => ({ ...f, max_fires: e.target.value }))}
+                        aria-describedby={hintId('hb_max_fires')}
+                      />
+                      <FieldHint id="hb_max_fires" warn="Blank runs it until you turn it off.">
+                        Retires it after this many fires.
+                      </FieldHint>
+                    </Field>
+                  </div>
+                </SectionCard>
 
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel>Earliest at (optional)</FieldLabel>
-                    <FieldHint>
-                      Don&apos;t fire before this moment — useful for arming something ahead of
-                      time.
-                    </FieldHint>
-                    <DateTimePicker
-                      value={form.earliest_at ? new Date(form.earliest_at) : null}
-                      onChange={(d) =>
-                        setForm((f) => ({
-                          ...f,
-                          earliest_at: d ? isoToLocalInput(d.toISOString()) : '',
-                        }))
-                      }
-                      placeholder="No earliest bound"
-                      clearable
-                    />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="hb_max_fires">Max fires (blank = unbounded)</FieldLabel>
-                    <Input
-                      id="hb_max_fires"
-                      type="number"
-                      min="1"
-                      value={form.max_fires}
-                      onChange={(e) => setForm((f) => ({ ...f, max_fires: e.target.value }))}
-                      aria-describedby={hintId('hb_max_fires')}
-                    />
-                    <FieldHint
-                      id="hb_max_fires"
-                      warn="Blank means it runs forever until you disable it."
-                    >
-                      Retires the heartbeat after this many fires.
-                    </FieldHint>
-                  </Field>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={close} disabled={pending}>
+                    Cancel
+                  </Button>
+                  <Button onClick={submit} disabled={pending}>
+                    {editing.mode === 'edit' ? 'Save' : 'Create'}
+                  </Button>
                 </div>
-              </div>
-
-              <div className="flex justify-end gap-2 border-t border-border pt-3">
-                <Button variant="outline" onClick={close} disabled={pending}>
-                  Cancel
-                </Button>
-                <Button onClick={submit} disabled={pending}>
-                  {editing.mode === 'edit' ? 'Save' : 'Create'}
-                </Button>
               </div>
             </div>
           ) : (

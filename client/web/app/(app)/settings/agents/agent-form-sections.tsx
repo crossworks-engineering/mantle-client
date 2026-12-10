@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from '@mantle/web-ui/ui/select';
 import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { ModelSelect } from '@/components/ui/model-select';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { isProviderWired, providersForCapability } from '@mantle/voice-client';
@@ -112,9 +113,7 @@ export function ThinkingEffortField({ form, setForm }: { form: FormState; setFor
         </SelectContent>
       </Select>
       <FieldHint id="thinkingEffort" warn={warning}>
-        How hard this agent reasons before it answers. Used when the model supports reasoning
-        effort. Inherit follows your profile; Off never reasons; a level here applies whatever your
-        profile says (your live-thinking switch then only shows or hides it).
+        How hard it reasons first. Inherit follows your profile.
       </FieldHint>
     </Field>
   );
@@ -204,13 +203,9 @@ function CorpusMapCharsField({
       {error ? <FieldError id="corpusMapChars-error">{error}</FieldError> : null}
       <FieldHint
         id="corpusMapChars"
-        warn="It is sent on every turn, so each 1,000 characters costs about 300 tokens a turn."
+        warn="Sent on every turn: each 1,000 characters costs about 300 tokens."
       >
-        The overview of what the memory core holds (pages, tables, files, notes, tasks) sent with
-        each message. Empty = the default, {CORPUS_MAP_DEFAULT_CHARS.toLocaleString('en-US')}{' '}
-        characters. Tokens are an estimate: characters ÷ {CORPUS_MAP_CHARS_PER_TOKEN}, measured on
-        real maps, which are mostly ids, counts and short titles (prose is nearer 4). The
-        provider&apos;s tokenizer decides the real count.
+        An overview of the memory core. Blank is {CORPUS_MAP_DEFAULT_CHARS.toLocaleString('en-US')}.
       </FieldHint>
     </Field>
   );
@@ -226,10 +221,7 @@ export function MemorySection({
   errors?: AgentErrors;
 }) {
   return (
-    <fieldset className="space-y-3 rounded-md border border-border p-3">
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        Memory
-      </legend>
+    <SectionCard title="Memory" description="What it brings to each turn.">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field>
           <FieldLabel htmlFor="historyLimit">Turns to replay</FieldLabel>
@@ -243,10 +235,10 @@ export function MemorySection({
             aria-describedby={hintId('historyLimit')}
           />
           {form.role === 'summarizer' ? (
-            <FieldHint id="historyLimit">Unused for summarizers — leave at 0.</FieldHint>
+            <FieldHint id="historyLimit">Unused for summarizers: leave at 0.</FieldHint>
           ) : (
-            <FieldHint id="historyLimit" warn="Every replayed turn is re-billed on each request.">
-              How much of the recent conversation is re-sent with each new message. 20 is plenty.
+            <FieldHint id="historyLimit" warn="Every replayed turn is billed again.">
+              Recent turns sent again with each message. 20 is plenty.
             </FieldHint>
           )}
         </Field>
@@ -263,8 +255,7 @@ export function MemorySection({
             aria-describedby={hintId('historyWindowHours')}
           />
           <FieldHint id="historyWindowHours">
-            Also drop replayed turns older than this, so an idle chat starts fresh. Blank = go by
-            count alone.
+            Skip turns older than this. Blank goes by count alone.
           </FieldHint>
         </Field>
       </div>
@@ -282,9 +273,7 @@ export function MemorySection({
               step={1}
               aria-describedby={hintId('digestLimit')}
             />
-            <FieldHint id="digestLimit">
-              Rollups of older conversation pulled in for background. Default 3.
-            </FieldHint>
+            <FieldHint id="digestLimit">Summaries of older chat. Default 3.</FieldHint>
           </Field>
           <Field>
             <FieldLabel htmlFor="factLimit">Facts</FieldLabel>
@@ -297,8 +286,8 @@ export function MemorySection({
               step={1}
               aria-describedby={hintId('factLimit')}
             />
-            <FieldHint id="factLimit" warn="Too many and the relevant ones get lost in the noise.">
-              Extracted facts matched against the incoming message. Default 10.
+            <FieldHint id="factLimit" warn="Too many and the useful ones get lost.">
+              Facts matched to the message. Default 10.
             </FieldHint>
           </Field>
           <Field>
@@ -312,8 +301,8 @@ export function MemorySection({
               step={1}
               aria-describedby={hintId('contentHitLimit')}
             />
-            <FieldHint id="contentHitLimit" warn="Each hit is a full passage — these add up fast.">
-              Passages from your notes and files pulled in for the question. Default 3.
+            <FieldHint id="contentHitLimit" warn="Each hit is a full passage: they add up fast.">
+              Passages from your notes and files. Default 3.
             </FieldHint>
           </Field>
         </div>
@@ -331,11 +320,8 @@ export function MemorySection({
               value={form.extractTypes}
               onChange={(v) => setForm((f) => ({ ...f, extractTypes: v }))}
             />
-            <FieldHint warn="Every extra type means another LLM pass on every matching node at ingest.">
-              Click a chip to toggle. <strong>all types</strong> is a wildcard — matches every node
-              type the extractor sees, so the specific chips become redundant when it&apos;s on. Add
-              a custom type if you&apos;ve introduced a new node kind. <code>branch</code> and{' '}
-              <code>secret</code> are HARD-SKIPPED regardless of this setting.
+            <FieldHint warn="Each extra type is another model pass on every matching item.">
+              Folders and secrets are always skipped.
             </FieldHint>
           </Field>
           {/* Was a raw `<input type="checkbox">` carrying no focus ring and
@@ -347,7 +333,7 @@ export function MemorySection({
               onCheckedChange={(v) => setForm((f) => ({ ...f, extractFacts: v === true }))}
             />
             <FieldLabel htmlFor="extractFacts" className="cursor-pointer font-normal">
-              Extract facts (uncheck for content_index population only)
+              Extract facts (off: index the content only)
             </FieldLabel>
           </Field>
           <Field>
@@ -364,10 +350,9 @@ export function MemorySection({
             />
             <FieldHint
               id="extractCostCapCents"
-              warn="Left blank there is no ceiling — a big import can run up a real bill."
+              warn="Blank has no ceiling: a big import can run up a real bill."
             >
-              Once trace cost crosses this, the fact-processing loop bails gracefully. Summary +
-              entity reconciliation still run.
+              Past this, a run stops pulling facts.
             </FieldHint>
           </Field>
         </div>
@@ -390,7 +375,7 @@ export function MemorySection({
               id="summarizeThreshold"
               warn="Set it low and the summarizer fires constantly."
             >
-              Undigested turns per chat before summarization fires. Default 30.
+              New turns before it summarizes. Default 30.
             </FieldHint>
           </Field>
           <Field>
@@ -408,12 +393,12 @@ export function MemorySection({
               id="summarizeBatch"
               warn="Fold in too many at once and the digest turns vague."
             >
-              How many of the oldest turns to fold into one digest. Default 20.
+              Oldest turns folded into one summary. Default 20.
             </FieldHint>
           </Field>
         </div>
       )}
-    </fieldset>
+    </SectionCard>
   );
 }
 
@@ -460,35 +445,23 @@ export function BackupRouteSection({
     }));
 
   return (
-    <fieldset className="space-y-3 rounded-md border border-border p-3">
-      <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        Backup route
-      </legend>
-      <div className="flex items-center justify-between">
-        <div className="space-y-0.5">
-          <FieldLabel htmlFor="backupEnabled" className="cursor-pointer">
-            Enable failover
-          </FieldLabel>
-          <FieldHint id="backupEnabled">
-            On a route-down / 429 / 5xx from the primary, fall over to a backup route. May be a
-            different provider + model — that&apos;s what enables a local primary with a cloud
-            safety net (or the reverse).
-          </FieldHint>
-        </div>
+    <SectionCard
+      title="Backup route"
+      description={<span id={hintId('backupEnabled')}>Answers when the primary is down.</span>}
+      actions={
         <Switch
           id="backupEnabled"
+          aria-label="Enable failover"
+          aria-describedby={hintId('backupEnabled')}
           checked={form.backupEnabled}
           onCheckedChange={(v) => setForm((f) => ({ ...f, backupEnabled: v }))}
         />
-      </div>
-
+      }
+    >
       {form.backupEnabled && (
         <>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">
-              The <strong>primary</strong> above is always the active route. Swap to promote this
-              backup.
-            </p>
+            <p className="text-xs text-muted-foreground">The primary is always the active route.</p>
             <Button type="button" variant="outline" size="sm" onClick={swapPrimaryBackup}>
               <ArrowLeftRight />
               Make backup primary
@@ -523,13 +496,11 @@ export function BackupRouteSection({
                         })}
                       </SelectContent>
                     </Select>
-                    <FieldHint id="backupProvider">
-                      Who answers when the primary route is down.
-                    </FieldHint>
+                    <FieldHint id="backupProvider">Can differ from the primary.</FieldHint>
                     {!isProviderWired(form.backupProvider, 'chat') && (
                       <p className="text-xs text-warning-ink">
-                        No chat adapter registered for <code>{form.backupProvider}</code> — failover
-                        to it will fail until one ships.
+                        No chat adapter for <code>{form.backupProvider}</code> yet: failover will
+                        fail.
                       </p>
                     )}
                   </>
@@ -591,10 +562,7 @@ export function BackupRouteSection({
               placeholder="— pick a model —"
               emptyMessage="No matching models in the catalog."
             />
-            <FieldHint id="backupModel">
-              Needn&apos;t match the primary — a cheaper or smaller model is fine here, since it
-              only runs when the primary is down.
-            </FieldHint>
+            <FieldHint id="backupModel">A cheaper model is fine here.</FieldHint>
           </Field>
           {(form.backupProvider === 'local' || form.backupProvider === 'custom') && (
             <RouteHostFields
@@ -609,7 +577,7 @@ export function BackupRouteSection({
           )}
         </>
       )}
-    </fieldset>
+    </SectionCard>
   );
 }
 
@@ -641,7 +609,7 @@ export function RouteHostFields({
   const isCustom = provider === 'custom';
   const listId = `${idPrefix}-tailnet-peers`;
   return (
-    <div className="space-y-3 rounded-md border border-dashed border-border p-3">
+    <div className="space-y-3">
       <Field>
         <FieldLabel htmlFor={`${idPrefix}BaseUrl`}>
           Base URL{isCustom && <span className="text-muted-foreground"> (required)</span>}
@@ -668,18 +636,11 @@ export function RouteHostFields({
         )}
         {isCustom ? (
           <p className="text-xs text-muted-foreground">
-            The provider&apos;s OpenAI-compatible root — e.g.{' '}
-            <code>https://api.z.ai/api/paas/v4</code> (Z.ai/GLM) or{' '}
-            <code>https://api.deepinfra.com/v1/openai</code>. We append{' '}
-            <code>/chat/completions</code>, so include any version segment.
+            The OpenAI-compatible root, with its version path.
           </p>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Where this <code>local</code> route&apos;s server lives — e.g.{' '}
-            <code>http://gemma-box:11434/v1</code> (Ollama) or{' '}
-            <code>http://192.168.0.50:1234/v1</code> (LM Studio). Blank uses the{' '}
-            <code>MANTLE_LOCAL_CHAT_URL</code> env / localhost default.
-            {peers.length > 0 && ' Tailnet devices are suggested as you type.'}
+            Where the local server lives. Blank uses localhost.
           </p>
         )}
       </Field>
@@ -690,9 +651,7 @@ export function RouteHostFields({
               Reach via Tailscale
             </FieldLabel>
             <p className="text-xs text-muted-foreground">
-              Route this request through the bundled Tailscale proxy so the Base URL (a MagicDNS
-              name) reaches a box behind NAT. Inert until Tailscale is activated under Settings &gt;
-              Local network.
+              Needs Tailscale on, in Settings &gt; Local network.
             </p>
           </div>
           <Switch

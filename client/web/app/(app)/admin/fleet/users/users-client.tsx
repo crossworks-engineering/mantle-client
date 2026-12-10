@@ -295,7 +295,7 @@ function People({ data, refresh }: { data: FleetOverview; refresh: () => void })
     />
   );
   if (data.boxes.length === 0) {
-    return <p className="p-6 text-sm text-muted-foreground">No box is linked.</p>;
+    return <p className="p-4 text-sm text-muted-foreground md:p-6">No box is linked.</p>;
   }
   if (query.isLoading) {
     return (
@@ -305,7 +305,7 @@ function People({ data, refresh }: { data: FleetOverview; refresh: () => void })
     );
   }
   if (query.isError || !query.data) {
-    return <p className="p-6 text-sm text-destructive-ink">Could not load the people.</p>;
+    return <p className="p-4 text-sm text-destructive-ink md:p-6">Could not load the people.</p>;
   }
 
   const selected =
@@ -465,7 +465,9 @@ function People({ data, refresh }: { data: FleetOverview; refresh: () => void })
               onAdd={() => setAdding({ email: selected.email })}
             />
           ) : (
-            <div className="p-6 text-sm text-muted-foreground">Pick a person on the left.</div>
+            <div className="p-4 text-sm text-muted-foreground md:p-6">
+              Pick a person on the left.
+            </div>
           )
         }
       />

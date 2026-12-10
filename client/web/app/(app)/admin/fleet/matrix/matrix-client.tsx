@@ -356,7 +356,7 @@ function BoxFacts({ facts }: { facts: FleetFacts }) {
     <>
       {tiles}
       {s && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <Part title="Host">
             <div className="space-y-3">
               <Meter label="CPU" pct={s.host.cpuLoadPct} text={pctText(s.host.cpuLoadPct)} />

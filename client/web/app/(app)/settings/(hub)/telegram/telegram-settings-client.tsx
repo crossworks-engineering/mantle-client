@@ -129,11 +129,11 @@ export function TelegramSettingsClient() {
 
   return (
     <div className="h-full min-h-0 overflow-y-auto scrollbar-thin">
-      <div className="w-full space-y-6 p-4 md:p-6">
+      <div className="w-full space-y-4 p-4 md:p-6">
         <Section
           icon={<Send className="size-4" />}
           title="Pair Telegram"
-          blurb="Talk to your assistant on Telegram. Only you pair your own chat, signed in here, with the code the bot sends you."
+          blurb="Talk to your assistant on Telegram. Only you pair your chat."
         >
           <TelegramPairForm onPaired={refresh} />
         </Section>
@@ -141,7 +141,7 @@ export function TelegramSettingsClient() {
         <Section
           icon={<MessageCircle className="size-4" />}
           title="My chats"
-          blurb="The Telegram chats paired to you. Unpair one and it stops reaching your assistant until you pair it again."
+          blurb="Your paired chats. Unpair one to stop it reaching you."
         >
           {mine.isPending ? (
             <Spinner />
@@ -193,7 +193,7 @@ export function TelegramSettingsClient() {
           <Section
             icon={<ShieldCheck className="size-4" />}
             title="Chats you moderate"
-            blurb="The chats of the bots whose workspaces you moderate. You can block or unpair a chat; only its own user pairs it."
+            blurb="Chats on the bots of workspaces you moderate."
           >
             <TelegramChatRows chats={moderatedChats} busyId={busyId} onAction={moderate} showBot />
           </Section>

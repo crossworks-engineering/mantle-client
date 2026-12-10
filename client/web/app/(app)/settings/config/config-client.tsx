@@ -24,7 +24,9 @@ import {
 } from '@mantle/web-ui/ui/alert-dialog';
 import type { AdoptKind } from '@mantle/client-types';
 import type { ConfigDiffReport, EntityDiff, FieldDiff, DiffStatus } from '@mantle/client-types';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { play } from '@/lib/sounds/play';
+import { HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
 
 // Status → text accent. Fills stay token-based (bg-muted); only the text/border
 // carry the status colour, mirroring the sky hint precedent in tool-groups.
@@ -93,7 +95,7 @@ function isBody(field: string): boolean {
 function DiffBody({ before, after }: { before: string; after: string }) {
   const parts = diffLines(before, after);
   return (
-    <pre className="mt-2 max-h-80 overflow-auto scrollbar-thin rounded-md bg-muted/40 p-2 font-mono text-[11px] leading-relaxed">
+    <pre className="mt-2 max-h-80 overflow-auto scrollbar-thin rounded-md bg-field p-2 font-mono text-[11px] leading-relaxed">
       {parts.flatMap((p, i) =>
         p.value
           .replace(/\n$/, '')
@@ -122,7 +124,7 @@ function DiffBody({ before, after }: { before: string; after: string }) {
 function FieldRow({ field }: { field: FieldDiff }) {
   const isSet = field.added != null || field.removed != null;
   return (
-    <div className="rounded-lg border border-border bg-card p-3">
+    <div className="rounded-lg border border-border p-3">
       <div className="flex items-center gap-2">
         <span className="font-mono text-xs font-medium">{field.field}</span>
         {field.info && (
@@ -404,48 +406,13 @@ function ConfigView({ report }: { report: ConfigDiffReport }) {
       // `relative` and the pane's single scroller are `MasterDetail`'s job now.
       detail={
         selected ? (
-          <div className="space-y-4 p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="text-lg font-semibold">{selected.name}</h2>
-                <p className="font-mono text-xs text-muted-foreground">
-                  {selected.kind} · {selected.slug}
-                </p>
-              </div>
-              <StatusPill status={selected.status} />
-            </div>
-
-            <p
-              className={cn(
-                'text-sm',
-                selected.status === 'ok' ? 'text-muted-foreground' : STATUS_TEXT[selected.status],
-              )}
-            >
-              {selected.summary}
-            </p>
-
-            {selected.kind === 'persona' && (
-              <p className="rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                The persona’s prompt, model, and parameters are operator-owned and are deliberately
-                not compared — only its structure (tool groups, skills, delegation).
-              </p>
-            )}
-
-            {selected.fields.length > 0 ? (
-              <div className="space-y-2">
-                {selected.fields.map((f) => (
-                  <FieldRow key={f.field} field={f} />
-                ))}
-              </div>
-            ) : selected.status === 'ok' ? (
-              <p className="text-sm text-muted-foreground">
-                Nothing to reconcile — this matches the template.
-              </p>
-            ) : null}
-
-            <div className="border-t border-border pt-3">
-              {selected.adoptable ? (
-                <>
+          <div>
+            <ItemHeader
+              sticky
+              title={selected.name}
+              badges={<StatusPill status={selected.status} />}
+              textActions={
+                selected.adoptable ? (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button type="button" size="sm" disabled={submitting}>
@@ -469,17 +436,50 @@ function ConfigView({ report }: { report: ConfigDiffReport }) {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Writes the manifest version to this memory core now.
+                ) : null
+              }
+              iconActions={
+                <HeaderInfoButton label="About this item">
+                  <p className="font-mono text-xs">
+                    {selected.kind} · {selected.slug}
                   </p>
-                </>
-              ) : selected.status === 'extra' ? (
-                <p className="text-xs text-muted-foreground">
-                  Operator-added: not in the template. Applying never deletes it.
-                </p>
-              ) : (
-                <p className="text-xs text-muted-foreground">In sync with the template.</p>
-              )}
+                  {selected.kind === 'persona' ? (
+                    <p className="text-xs text-muted-foreground">
+                      Only the persona&apos;s structure is compared: tool groups, skills and
+                      delegation. Its prompt, model and parameters are yours.
+                    </p>
+                  ) : null}
+                  {selected.adoptable ? (
+                    <p className="text-xs text-muted-foreground">
+                      Apply writes the template version to this memory core now.
+                    </p>
+                  ) : null}
+                </HeaderInfoButton>
+              }
+            />
+            <div className="p-4 md:p-6">
+              <SectionCard
+                title="Compared with the template"
+                description={
+                  <span
+                    className={selected.status === 'ok' ? undefined : STATUS_TEXT[selected.status]}
+                  >
+                    {selected.summary}
+                  </span>
+                }
+                bodyClassName="space-y-2"
+              >
+                {selected.fields.length > 0 ? (
+                  selected.fields.map((f) => <FieldRow key={f.field} field={f} />)
+                ) : selected.status === 'ok' ? (
+                  <p className="text-sm text-muted-foreground">Matches the template.</p>
+                ) : null}
+                {selected.status === 'extra' ? (
+                  <p className="text-xs text-muted-foreground">
+                    Not in the template. Applying never deletes it.
+                  </p>
+                ) : null}
+              </SectionCard>
             </div>
           </div>
         ) : (

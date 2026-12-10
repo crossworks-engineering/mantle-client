@@ -7,6 +7,7 @@ import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Label } from '@mantle/web-ui/ui/label';
 import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { play } from '@/lib/sounds/play';
 
@@ -113,17 +114,20 @@ export function ExtractorThroughput() {
   const max = status?.concurrency.max ?? 16;
   const def = status?.concurrency.default ?? 2;
   return (
-    <section className="space-y-2 rounded-md border border-border p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <Label htmlFor="extractor_concurrency" className="text-sm font-semibold">
-          Files indexed at once
-        </Label>
-        {status ? (
+    <SectionCard
+      title="Files indexed at once"
+      description="Applies within 30 seconds, no restart."
+      actions={
+        status ? (
           <span className="text-xs text-muted-foreground">
             Running with {status.concurrency.effective}
           </span>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
+      <Label htmlFor="extractor_concurrency" className="sr-only">
+        Files indexed at once
+      </Label>
       <div className="flex items-center gap-2">
         <Input
           id="extractor_concurrency"
@@ -144,11 +148,9 @@ export function ExtractorThroughput() {
         id="extractor_concurrency"
         warn="Past what the box has cores for, everything slows down together."
       >
-        1 to {max}. Blank uses the default ({def}). It applies within 30 seconds, no restart. A box
-        that sends extraction to a hosted model can run 8 or more. A CPU-only box should stay at 1
-        or 2.
+        1 to {max}; blank is {def}. A CPU-only box stays at 1 or 2.
       </FieldHint>
       <ExtractorQueueStatus status={status} />
-    </section>
+    </SectionCard>
   );
 }

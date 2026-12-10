@@ -117,121 +117,121 @@ function NewBan({
 
   return (
     <DetailPane icon={<Plus />} title="New ban">
-      <p className="text-sm text-muted-foreground">
-        A ban disables the person on every linked box. Check the preview, then make the ban.
-      </p>
-      <form onSubmit={send} noValidate>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="fleet-ban-emails">Emails</FieldLabel>
-            <Textarea
-              id="fleet-ban-emails"
-              rows={2}
-              value={form.emails}
-              onChange={(e) => set({ emails: e.target.value })}
-              placeholder="person@example.com"
-            />
-            <FieldDescription>
-              One or more, split by commas or new lines. The match is exact: an alias or a +tag
-              address does not match.
-            </FieldDescription>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="fleet-ban-kind">Kind</FieldLabel>
-            <Select value={form.kind} onValueChange={(v) => set({ kind: v as FleetBanKind })}>
-              <SelectTrigger id="fleet-ban-kind">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="disable">Disable (the ban can be lifted)</SelectItem>
-                <SelectItem value="archive">Archive (a permanent disable)</SelectItem>
-              </SelectContent>
-            </Select>
-            <FieldDescription>
-              {form.kind === 'archive'
-                ? 'Only a box Admin undoes an archive, by hand, on that box. This screen never enables it.'
-                : 'Lift the ban here to enable the logins again.'}
-            </FieldDescription>
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+      <Part title="Ban" description="Disables the person on every linked box. Preview first.">
+        <form onSubmit={send} noValidate>
+          <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="fleet-ban-issuer">Sign-in issuer (optional)</FieldLabel>
-              <Input
-                id="fleet-ban-issuer"
-                value={form.issuer}
-                maxLength={300}
-                placeholder="https://"
-                onChange={(e) => set({ issuer: e.target.value })}
+              <FieldLabel htmlFor="fleet-ban-emails">Emails</FieldLabel>
+              <Textarea
+                id="fleet-ban-emails"
+                rows={2}
+                value={form.emails}
+                onChange={(e) => set({ emails: e.target.value })}
+                placeholder="person@example.com"
               />
+              <FieldDescription>
+                By comma or line. Exact: an alias or a +tag does not match.
+              </FieldDescription>
             </Field>
             <Field>
-              <FieldLabel htmlFor="fleet-ban-oid">Object id (optional)</FieldLabel>
+              <FieldLabel htmlFor="fleet-ban-kind">Kind</FieldLabel>
+              <Select value={form.kind} onValueChange={(v) => set({ kind: v as FleetBanKind })}>
+                <SelectTrigger id="fleet-ban-kind">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="disable">Disable (the ban can be lifted)</SelectItem>
+                  <SelectItem value="archive">Archive (a permanent disable)</SelectItem>
+                </SelectContent>
+              </Select>
+              <FieldDescription>
+                {form.kind === 'archive'
+                  ? 'Only a box Admin undoes it, by hand, on that box.'
+                  : 'Lift the ban here to enable the logins again.'}
+              </FieldDescription>
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="fleet-ban-issuer">Sign-in issuer (optional)</FieldLabel>
+                <Input
+                  id="fleet-ban-issuer"
+                  value={form.issuer}
+                  maxLength={300}
+                  placeholder="https://"
+                  onChange={(e) => set({ issuer: e.target.value })}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="fleet-ban-oid">Object id (optional)</FieldLabel>
+                <Input
+                  id="fleet-ban-oid"
+                  value={form.oid}
+                  maxLength={128}
+                  onChange={(e) => set({ oid: e.target.value })}
+                />
+              </Field>
+            </div>
+            <FieldDescription>
+              A sign-in link with both also matches. Give both or neither.
+            </FieldDescription>
+            <Field>
+              <FieldLabel htmlFor="fleet-ban-reason">Reason (optional)</FieldLabel>
               <Input
-                id="fleet-ban-oid"
-                value={form.oid}
-                maxLength={128}
-                onChange={(e) => set({ oid: e.target.value })}
+                id="fleet-ban-reason"
+                value={form.reason}
+                maxLength={500}
+                onChange={(e) => set({ reason: e.target.value })}
               />
             </Field>
-          </div>
-          <FieldDescription>
-            A company sign-in link with this issuer and object id also matches. Give both or
-            neither.
-          </FieldDescription>
-          <Field>
-            <FieldLabel htmlFor="fleet-ban-reason">Reason (optional)</FieldLabel>
-            <Input
-              id="fleet-ban-reason"
-              value={form.reason}
-              maxLength={500}
-              onChange={(e) => set({ reason: e.target.value })}
-            />
-          </Field>
-          {preview && (
-            <div
-              className="space-y-2 rounded-lg border border-border bg-primary/5 p-3"
-              aria-label="Ban preview"
-              role="group"
-            >
-              <p className="text-sm font-medium">Preview, from each box&apos;s last login list</p>
-              {preview.boxes.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No box is linked.</p>
+            {preview && (
+              <div
+                className="space-y-2 rounded-lg border border-border bg-primary/5 p-3"
+                aria-label="Ban preview"
+                role="group"
+              >
+                <p className="text-sm font-medium">Preview, from each box&apos;s last login list</p>
+                {preview.boxes.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No box is linked.</p>
+                ) : (
+                  <ul className="space-y-1 text-sm">
+                    {preview.boxes.map((b) => (
+                      <li
+                        key={b.boxId}
+                        className={b.owners > 0 ? 'text-destructive-ink' : undefined}
+                      >
+                        {previewLine(b)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {owners && <Callout tone="bad" title={OWNER_MATCH_TEXT} />}
+                {preview.unknown > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Boxes with no login list yet are checked at their next run.
+                  </p>
+                )}
+              </div>
+            )}
+            <div className="flex justify-end gap-2 border-t border-border pt-4">
+              <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
+                Cancel
+              </Button>
+              {preview ? (
+                <SubmitButton
+                  pending={pending}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  {form.kind === 'archive' ? 'Make archive ban' : 'Make ban'}
+                </SubmitButton>
               ) : (
-                <ul className="space-y-1 text-sm">
-                  {preview.boxes.map((b) => (
-                    <li key={b.boxId} className={b.owners > 0 ? 'text-destructive-ink' : undefined}>
-                      {previewLine(b)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {owners && <Callout tone="bad" title={OWNER_MATCH_TEXT} />}
-              {preview.unknown > 0 && (
-                <p className="text-xs text-muted-foreground">
-                  Boxes with no login list yet are checked at their next run.
-                </p>
+                <SubmitButton pending={pending} disabled={nothing}>
+                  Preview ban
+                </SubmitButton>
               )}
             </div>
-          )}
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
-              Cancel
-            </Button>
-            {preview ? (
-              <SubmitButton
-                pending={pending}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              >
-                {form.kind === 'archive' ? 'Make archive ban' : 'Make ban'}
-              </SubmitButton>
-            ) : (
-              <SubmitButton pending={pending} disabled={nothing}>
-                Preview ban
-              </SubmitButton>
-            )}
-          </div>
-        </FieldGroup>
-      </form>
+          </FieldGroup>
+        </form>
+      </Part>
     </DetailPane>
   );
 }

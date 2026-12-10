@@ -30,29 +30,18 @@ export function LlmWorkerFields({
   return (
     <div className="space-y-4">
       {kind === 'suggester' && (
-        <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          The suggester proposes <strong>one follow-up question</strong> after each reply, shown as
-          an accept-with-Enter chip above the composer. The{' '}
-          <strong>system prompt below is the tuning knob</strong>: steer the tone or focus of the
-          question it proposes. It only runs for agents with “Suggest follow-ups” switched on, off
-          the turn’s critical path; if it’s slow or fails, no chip appears.
+        <p className="text-xs text-muted-foreground">
+          The system prompt steers the follow-up question it offers.
         </p>
       )}
       {kind === 'narrator' && (
-        <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          The narrator restyles the live “thought trail” into your assistant’s voice. The{' '}
-          <strong>system prompt below is the verbosity dial</strong> — tell it to reply with a terse
-          phrase, a full sentence, or a short paragraph, and it follows. Raise{' '}
-          <strong>Max tokens</strong> if you ask for more words. It runs once per tool step, off the
-          turn’s critical path; if it’s slow or fails, the plain grounded line stays.
+        <p className="text-xs text-muted-foreground">
+          The system prompt sets how much it says. Raise Max tokens for more.
         </p>
       )}
       {kind === 'translator' && (
-        <p className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          The translator runs the <strong>translate</strong> tool, only when a person or an agent
-          asks. The text goes in parts sized by the model&apos;s own limits, and every part is
-          translated; code blocks are never sent. The model above runs every part. The built-in
-          translation rules always apply: a system prompt here only adds to them.
+        <p className="text-xs text-muted-foreground">
+          Translates in parts sized by the model. Code blocks are never sent.
         </p>
       )}
       <Field>
@@ -64,17 +53,17 @@ export function LlmWorkerFields({
           rows={8}
           placeholder={
             kind === 'narrator'
-              ? 'e.g. "Rewrite this status as ONE warm first-person sentence, present tense, ending with an ellipsis…" — blank uses the built-in concise default.'
+              ? 'e.g. "Rewrite this status as one warm first-person sentence." Blank uses the default.'
               : '(default prompt is used if blank)'
           }
           className="min-h-[120px] font-mono"
         />
         <p className="text-xs text-muted-foreground">
           {kind === 'narrator'
-            ? 'Leave blank for the built-in concise voice (a short phrase). Write your own to control how much it says.'
+            ? 'Blank uses a short built-in phrase.'
             : kind === 'translator'
-              ? 'Leave blank for the built-in rules alone. Text here is added to them (terms, style).'
-              : 'Leave blank to use the built-in default for this worker kind.'}
+              ? 'Added to the built-in rules (terms, style).'
+              : 'Blank uses the built-in default.'}
         </p>
       </Field>
       <div className="grid grid-cols-2 gap-4">
@@ -217,10 +206,9 @@ export function LlmWorkerFields({
               />
               <FieldHint
                 id="max_embedded_images_per_doc"
-                warn="Every image kept costs one vision call, so a big number across a big corpus is real money."
+                warn="Each image kept costs one vision call."
               >
-                Diagrams and screenshots kept per document, in reading order. The default 30 suits a
-                mixed corpus; a screenshot-heavy manual needs more or its later figures are dropped.
+                Pictures kept per document, in order. Default 30.
               </FieldHint>
             </Field>
           </div>
@@ -276,8 +264,7 @@ export function LlmWorkerFields({
                 aria-describedby={hintId('fallback_model')}
               />
               <FieldHint id="fallback_model">
-                Takes a part only when the main model fails it (an error, a refusal, an empty or cut
-                answer). A model id on this worker&apos;s provider.
+                Takes a part the main model fails. Same provider.
               </FieldHint>
             </Field>
             <Field>
@@ -294,8 +281,7 @@ export function LlmWorkerFields({
                 id="high_model"
                 warn="Blank means a call that asks for high quality fails."
               >
-                Runs a call that asks for high quality, instead of the main model. A model id on
-                this worker&apos;s provider.
+                Runs calls that ask for high quality. Same provider.
               </FieldHint>
             </Field>
           </div>
@@ -335,8 +321,7 @@ export function LlmWorkerFields({
             ))}
           </FormSelect>
           <p className="text-xs text-muted-foreground">
-            HF's router picks which sub-provider (Cerebras, Groq, Together…) actually serves this
-            call. Appended as a suffix to the model id at request time.
+            How the Hugging Face router picks who serves the call.
           </p>
         </Field>
       )}

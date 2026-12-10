@@ -37,7 +37,7 @@ import {
   type DefaultModelState,
   type DefaultModelView,
 } from '@/lib/fleet-default-model';
-import { Callout, DetailPane, Facts, Pill } from './cc-kit';
+import { Callout, DetailPane, Facts, Part, Pill } from './cc-kit';
 import { refusalText } from './fleet-section';
 
 /** The Overview card id (`?open=default-model`). */
@@ -172,11 +172,6 @@ export function DefaultModelPane() {
 
   return (
     <DetailPane icon={<Cpu />} title="Default Model" pill={pill}>
-      <Callout>
-        Pick a model provider and one of this memory core&apos;s keys for it. Every model picker in
-        the Control Center (Agent models, Pool entries) then lists that provider&apos;s models, with
-        their prices. It changes no box.
-      </Callout>
       {state.kind === 'loading' ? (
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <Spinner size={20} /> Loading…
@@ -190,28 +185,35 @@ export function DefaultModelPane() {
               The key saved for {state.providerName} was deleted or changed. Pick another key.
             </Callout>
           )}
-          {view && (
-            // Keyed on what is stored: the form starts from it, and again
-            // after each save.
-            <DefaultModelForm key={`${view.provider}:${view.key?.id ?? ''}`} view={view} />
-          )}
+          <Part
+            title="Provider and key"
+            description="Model pickers here list its models. It changes no box."
+          >
+            {view && (
+              // Keyed on what is stored: the form starts from it, and again
+              // after each save.
+              <DefaultModelForm key={`${view.provider}:${view.key?.id ?? ''}`} view={view} />
+            )}
+          </Part>
           {state.kind === 'set' && (
-            <Facts
-              rows={[
-                { label: 'Provider', value: state.providerName },
-                { label: 'Key', value: <span className="break-all">{keyText(state.key)}</span> },
-                {
-                  label: 'Models listed',
-                  value: catalog.loading ? (
-                    'Loading…'
-                  ) : catalog.error ? (
-                    <span className="text-warning-ink">{catalog.error}</span>
-                  ) : (
-                    catalog.models.length
-                  ),
-                },
-              ]}
-            />
+            <Part title="In use">
+              <Facts
+                rows={[
+                  { label: 'Provider', value: state.providerName },
+                  { label: 'Key', value: <span className="break-all">{keyText(state.key)}</span> },
+                  {
+                    label: 'Models listed',
+                    value: catalog.loading ? (
+                      'Loading…'
+                    ) : catalog.error ? (
+                      <span className="text-warning-ink">{catalog.error}</span>
+                    ) : (
+                      catalog.models.length
+                    ),
+                  },
+                ]}
+              />
+            </Part>
           )}
         </>
       )}
@@ -300,10 +302,7 @@ function DefaultModelForm({ view }: { view: DefaultModelView }) {
                 </Select>
               </Field>
             </div>
-            <FieldDescription>
-              The providers this memory core holds a key for. A key shows by its name and the hint
-              the Provider keys screen shows, never the key.
-            </FieldDescription>
+            <FieldDescription>A key shows by its name and hint, never the key.</FieldDescription>
             <div className="flex flex-wrap items-center gap-2">
               <SubmitButton pending={pending} disabled={!valid || !changed}>
                 Save Default Model

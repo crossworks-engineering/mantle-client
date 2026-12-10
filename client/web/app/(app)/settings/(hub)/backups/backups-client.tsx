@@ -18,7 +18,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DatabaseBackup, FolderOpen } from 'lucide-react';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@mantle/web-ui/ui/card';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Label } from '@mantle/web-ui/ui/label';
 import { Switch } from '@mantle/web-ui/ui/switch';
@@ -122,154 +122,137 @@ function BackupsView({ data }: { data: BackupsData }) {
   };
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1.5">
-              <CardTitle>Scheduled backups</CardTitle>
-              <CardDescription>
-                Dumps the database (everything your memory core knows) to a local folder on the
-                configured schedule and keeps the newest copies. Getting that folder off this
-                machine is up to you: point rsync, rclone, restic, or any sync tool at it.
-              </CardDescription>
-            </div>
-            <Switch
-              checked={enabled}
-              onCheckedChange={setEnabled}
-              aria-label="Enable scheduled backups"
-            />
-          </div>
-        </CardHeader>
-        <CardContent>
-          <form action={onSave} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="space-y-2">
-                <Label htmlFor="backup-frequency">Frequency</Label>
-                <Select
-                  value={frequency}
-                  onValueChange={(v) => setFrequency(v as typeof frequency)}
-                >
-                  <SelectTrigger id="backup-frequency">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="daily">Daily</SelectItem>
-                    <SelectItem value="weekly">Weekly (Sundays)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="backup-hour">At hour</Label>
-                <Select value={hour} onValueChange={setHour}>
-                  <SelectTrigger id="backup-hour">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Array.from({ length: 24 }, (_, h) => (
-                      <SelectItem key={h} value={String(h)}>
-                        {String(h).padStart(2, '0')}:00
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">{timezone}</p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="backup-keep">Keep</Label>
-                <Input
-                  id="backup-keep"
-                  name="keep"
-                  type="number"
-                  min={1}
-                  max={365}
-                  defaultValue={config.keep}
-                />
-                <p className="text-xs text-muted-foreground">newest dumps retained</p>
-              </div>
+    <div className="space-y-4">
+      <SectionCard
+        title="Scheduled backups"
+        description="Dumps the database to a folder on this machine. Copy it offsite."
+        actions={
+          <Switch
+            checked={enabled}
+            onCheckedChange={setEnabled}
+            aria-label="Enable scheduled backups"
+          />
+        }
+      >
+        <form action={onSave} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="space-y-2">
+              <Label htmlFor="backup-frequency">Frequency</Label>
+              <Select value={frequency} onValueChange={(v) => setFrequency(v as typeof frequency)}>
+                <SelectTrigger id="backup-frequency">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="daily">Daily</SelectItem>
+                  <SelectItem value="weekly">Weekly (Sundays)</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="backup-location">Folder</Label>
+              <Label htmlFor="backup-hour">At hour</Label>
+              <Select value={hour} onValueChange={setHour}>
+                <SelectTrigger id="backup-hour">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <SelectItem key={h} value={String(h)}>
+                      {String(h).padStart(2, '0')}:00
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">{timezone}</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="backup-keep">Keep</Label>
               <Input
-                id="backup-location"
-                name="location"
-                defaultValue={config.location ?? ''}
-                placeholder={resolvedDir}
+                id="backup-keep"
+                name="keep"
+                type="number"
+                min={1}
+                max={365}
+                defaultValue={config.keep}
               />
-              <p className="text-xs text-muted-foreground">
-                Leave empty for the default shown above. Your files and attachments (
-                <code>data/files</code> and <code>data/rustfs</code> (<code>data/minio</code> on
-                older installs); <code>data/forum-uploads</code> only on a memory core that ran the
-                retired team forum, and nothing reads it now) already live on disk beside it.
-                Include them in your offsite copy.
-              </p>
+              <p className="text-xs text-muted-foreground">newest dumps retained</p>
             </div>
-            <div className="flex items-center gap-3">
-              <SubmitButton pending={saving}>Save backup settings</SubmitButton>
-              <Button type="button" variant="outline" onClick={onRunNow} disabled={running}>
-                <DatabaseBackup />
-                {running ? 'Backing up…' : 'Run backup now'}
-              </Button>
-            </div>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="backup-location">Folder</Label>
+            <Input
+              id="backup-location"
+              name="location"
+              defaultValue={config.location ?? ''}
+              placeholder={resolvedDir}
+            />
             <p className="text-xs text-muted-foreground">
-              Scheduled runs fire while the events worker is up — if the stack was down during the
-              window, the next window catches it.
+              Blank uses the default. Copy <code>data/files</code> and <code>data/rustfs</code>{' '}
+              offsite too.
             </p>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+          <div className="flex items-center gap-3">
+            <SubmitButton pending={saving}>Save backup settings</SubmitButton>
+            <Button type="button" variant="outline" onClick={onRunNow} disabled={running}>
+              <DatabaseBackup />
+              {running ? 'Backing up…' : 'Run backup now'}
+            </Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            A run missed while the stack was down waits for the next window.
+          </p>
+        </form>
+      </SectionCard>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>On disk</CardTitle>
-          <CardDescription className="flex items-center gap-2">
+      <SectionCard
+        title="On disk"
+        description={
+          <span className="flex items-center gap-2">
             <FolderOpen className="size-4 shrink-0" />
             <code className="break-all">{resolvedDir}</code>
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {status && (
-            <div
-              className={
-                status.ok
-                  ? 'rounded-md border border-border bg-accent px-3 py-2 text-sm text-accent-foreground'
-                  : 'rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-foreground'
-              }
-            >
-              {status.ok ? (
-                <>
-                  Last backup succeeded {formatDateTime(status.lastRunAt)} (
-                  {status.bytes ? fmtBytes(status.bytes) : '—'}, {status.trigger})
-                </>
-              ) : (
-                <>
-                  Last backup <span className="font-medium">failed</span>{' '}
-                  {formatDateTime(status.lastRunAt)}: {status.error}
-                  {status.lastSuccessAt && (
-                    <> — last good dump {formatDateTime(status.lastSuccessAt)}</>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-          {dumps.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No backups yet. Enable the schedule or run one now.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border text-sm">
-              {dumps.map((d) => (
-                <li key={d.name} className="flex items-center justify-between gap-4 py-2">
-                  <span className="truncate font-mono">{d.name}</span>
-                  <span className="shrink-0 text-muted-foreground">
-                    {fmtBytes(d.bytes)} · {formatDateTime(d.mtime)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+          </span>
+        }
+      >
+        {status && (
+          <div
+            className={
+              status.ok
+                ? 'rounded-md border border-border bg-accent px-3 py-2 text-sm text-accent-foreground'
+                : 'rounded-md border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-foreground'
+            }
+          >
+            {status.ok ? (
+              <>
+                Last backup succeeded {formatDateTime(status.lastRunAt)} (
+                {status.bytes ? fmtBytes(status.bytes) : '—'}, {status.trigger})
+              </>
+            ) : (
+              <>
+                Last backup <span className="font-medium">failed</span>{' '}
+                {formatDateTime(status.lastRunAt)}: {status.error}
+                {status.lastSuccessAt && (
+                  <> — last good dump {formatDateTime(status.lastSuccessAt)}</>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {dumps.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            No backups yet. Enable the schedule or run one now.
+          </p>
+        ) : (
+          <ul className="divide-y divide-border text-sm">
+            {dumps.map((d) => (
+              <li key={d.name} className="flex items-center justify-between gap-4 py-2">
+                <span className="truncate font-mono">{d.name}</span>
+                <span className="shrink-0 text-muted-foreground">
+                  {fmtBytes(d.bytes)} · {formatDateTime(d.mtime)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SectionCard>
     </div>
   );
 }

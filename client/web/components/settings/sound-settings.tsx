@@ -10,6 +10,7 @@ import { useSyncExternalStore } from 'react';
 import { Play } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Label } from '@mantle/web-ui/ui/label';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Slider } from '@mantle/web-ui/ui/slider';
 import { Switch } from '@mantle/web-ui/ui/switch';
 import { cn } from '@mantle/web-ui/lib/utils';
@@ -49,26 +50,23 @@ export function SoundSettings() {
   };
 
   return (
-    <section className="space-y-4 border-t border-border pt-6" data-testid="sound-settings">
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-4">
-          <Label htmlFor="soundsEnabled">Sounds</Label>
-          <Switch
-            id="soundsEnabled"
-            checked={prefs.enabled}
-            onCheckedChange={(enabled) => {
-              setSoundPrefs({ enabled });
-              pushSoundPrefs(loginId);
-              if (enabled) play('action', { force: true });
-            }}
-          />
-        </div>
-        <p className="text-xs text-muted-foreground">
-          Short, soft sounds for chat messages, a finished reply, an incoming call and other events.
-          Off silences all of them, the call ring included. Follows you to your other devices.
-        </p>
-      </div>
-
+    <SectionCard
+      title="Sounds"
+      description="Sounds for messages, replies and calls, on all your devices."
+      data-testid="sound-settings"
+      actions={
+        <Switch
+          id="soundsEnabled"
+          aria-label="Sounds"
+          checked={prefs.enabled}
+          onCheckedChange={(enabled) => {
+            setSoundPrefs({ enabled });
+            pushSoundPrefs(loginId);
+            if (enabled) play('action', { force: true });
+          }}
+        />
+      }
+    >
       <div className="flex items-center gap-4">
         <Label htmlFor="soundsVolume" className={cn('w-16', !prefs.enabled && 'opacity-50')}>
           Volume
@@ -99,8 +97,7 @@ export function SoundSettings() {
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          A small card shows each new chat message and stays until you close it. While a chat window
-          is open, the chat is highlighted in the list instead. Saved in this browser.
+          A card for each new chat message. Saved in this browser.
         </p>
       </div>
 
@@ -117,7 +114,7 @@ export function SoundSettings() {
           ))}
         </ul>
       </div>
-    </section>
+    </SectionCard>
   );
 }
 

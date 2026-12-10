@@ -8,7 +8,7 @@ import { useSyncOff } from '@/lib/use-sync-off';
 export function ServiceOff({ title, text }: { title: string; text: string }) {
   return (
     <div className="flex h-full items-center justify-center p-6">
-      <div className="max-w-md space-y-3 rounded-lg border border-border bg-card p-6 text-center">
+      <div className="max-w-md space-y-3 rounded-xl border border-border bg-card p-6 text-center">
         <h2 className="text-base font-semibold">{title}</h2>
         <p className="text-sm text-muted-foreground">{text}</p>
         <Link
