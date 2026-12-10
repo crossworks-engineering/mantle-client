@@ -28,6 +28,7 @@ import {
   AlertDialogTitle,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { Input } from '@mantle/web-ui/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@mantle/web-ui/ui/tabs';
 import { SecretInput } from '@mantle/web-ui/ui/secret-input';
 import {
   Field,
@@ -92,17 +93,40 @@ type KnownService = {
 // with zero wired capabilities, so partially-wired providers (Mistral +
 // Cohere — chat declared but only embedding wired) looked fully working.
 
-// Sentinel for the "not an LLM/voice provider" path — lets the operator store a
-// key for an arbitrary HTTP API (mapbox, locationiq, …) that their API-console
-// tools reference via {{secret:service/label}}. The backend already accepts any
-// service matching ^[a-z0-9_-]+$; the dropdown just needs an escape hatch.
-const CUSTOM_SERVICE = '__custom__';
+// The create form's two tabs. `ai`: an AI provider from SUPPORTED_PROVIDERS.
+// `custom`: a key for any other HTTP API (mapbox, firecrawl, …) that tools
+// reference as {{secret:service/label}}. The brain accepts any service that
+// matches ^[a-z0-9_-]+$; the brain's known services are quick picks there.
+type KeyKind = 'ai' | 'custom';
 const SERVICE_RE = /^[a-z0-9_-]+$/;
 
 /** Which create-form controls are at fault. Keys are the control ids. */
 type KeyErrors = { 'custom-service'?: string; plaintext?: string; 'anthropic-workspace'?: string };
 
 type Selection = { mode: 'create' } | { mode: 'view'; id: string } | null;
+
+/** A key for one of the AI providers (the form's AI provider tab). */
+function isAiService(service: string): boolean {
+  return SUPPORTED_PROVIDERS.some((p) => p.id === service);
+}
+
+/** One line under the provider: what its key is used for, and where to get
+ *  one. A capability the provider has but MantleOS does not use yet is named,
+ *  so a key is never taken for more than it does. */
+function ProviderLine({ provider }: { provider: (typeof SUPPORTED_PROVIDERS)[number] }) {
+  const { wired, unwired } = wiredCapabilitiesFor(provider);
+  return (
+    <p className="text-xs text-muted-foreground">
+      {wired.length > 0 ? `Used for ${wired.join(', ')}. ` : 'Not used yet. '}
+      <a href={provider.signupUrl} target="_blank" rel="noreferrer" className="underline">
+        Get a key
+      </a>
+      {unwired.length > 0 ? (
+        <span className="text-warning-ink"> Not used yet for {unwired.join(', ')}.</span>
+      ) : null}
+    </p>
+  );
+}
 
 export function KeysClient() {
   const queryClient = useQueryClient();
@@ -143,6 +167,7 @@ export function KeysClient() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['keys'] });
 
   // Create form.
+  const [kind, setKind] = useState<KeyKind>('ai');
   const [service, setService] = useState('openrouter');
   const [customService, setCustomService] = useState('');
   const [label, setLabel] = useState('default');
@@ -290,18 +315,19 @@ export function KeysClient() {
     });
   }
 
-  const isCustom = service === CUSTOM_SERVICE;
-  const showWorkspaceField = service === 'anthropic';
+  const isCustom = kind === 'custom';
+  const showWorkspaceField = !isCustom && service === 'anthropic';
   const effectiveService = (isCustom ? customService : service).trim().toLowerCase();
-  const provider = SUPPORTED_PROVIDERS.find((p) => p.id === service);
+  const provider = isCustom ? undefined : SUPPORTED_PROVIDERS.find((p) => p.id === service);
   const knownServices = keysQuery.data?.knownServices ?? [];
   // Configured-ness is derived from the LIVE local list (not the server flag)
   // so a just-created or just-deleted key flips the placeholder immediately.
   const unconfiguredServices = knownServices.filter(
     (s) => !keys.some((k) => k.service === s.service),
   );
-  const knownService =
-    !provider && !isCustom ? knownServices.find((s) => s.service === service) : undefined;
+  const knownService = isCustom
+    ? knownServices.find((s) => s.service === effectiveService)
+    : undefined;
 
   if (keysQuery.isPending) {
     return (
@@ -335,22 +361,37 @@ export function KeysClient() {
                   No keys yet. Click <strong>New</strong> to add one.
                 </p>
               ) : (
-                keys.map((k) => {
-                  const selected = sel?.mode === 'view' && sel.id === k.id;
-                  return (
-                    <ListCard
-                      key={k.id}
-                      onClick={() => setSel({ mode: 'view', id: k.id })}
-                      selected={selected}
-                    >
-                      <div className="flex items-baseline gap-2">
-                        <ListCardTitle>{k.service}</ListCardTitle>
-                        <span className="shrink-0 text-xs text-muted-foreground">/ {k.label}</span>
-                      </div>
-                      <code className="font-mono text-xs text-muted-foreground">{k.masked}</code>
-                    </ListCard>
-                  );
-                })
+                // Two groups, the form's two tabs: AI providers, then
+                // custom APIs.
+                [
+                  { title: 'AI providers', rows: keys.filter((k) => isAiService(k.service)) },
+                  { title: 'Custom APIs', rows: keys.filter((k) => !isAiService(k.service)) },
+                ]
+                  .filter((g) => g.rows.length > 0)
+                  .map((g) => (
+                    <div key={g.title} className="space-y-2">
+                      <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {g.title}
+                      </p>
+                      {g.rows.map((k) => (
+                        <ListCard
+                          key={k.id}
+                          onClick={() => setSel({ mode: 'view', id: k.id })}
+                          selected={sel?.mode === 'view' && sel.id === k.id}
+                        >
+                          <div className="flex items-baseline gap-2">
+                            <ListCardTitle>{k.service}</ListCardTitle>
+                            <span className="shrink-0 text-xs text-muted-foreground">
+                              / {k.label}
+                            </span>
+                          </div>
+                          <code className="font-mono text-xs text-muted-foreground">
+                            {k.masked}
+                          </code>
+                        </ListCard>
+                      ))}
+                    </div>
+                  ))
               )}
               {unconfiguredServices.length > 0 && (
                 <>
@@ -363,9 +404,10 @@ export function KeysClient() {
                       className="border-dashed"
                       onClick={() => {
                         setSel({ mode: 'create' });
-                        setService(s.service);
+                        setKind('custom');
+                        setCustomService(s.service);
                       }}
-                      selected={sel?.mode === 'create' && service === s.service}
+                      selected={sel?.mode === 'create' && isCustom && customService === s.service}
                     >
                       <div className="flex items-baseline gap-2">
                         <ListCardTitle>{s.label}</ListCardTitle>
@@ -383,56 +425,57 @@ export function KeysClient() {
         }
         detail={
           sel?.mode === 'create' ? (
-            <div className="space-y-4 p-6">
-              <div>
-                <h2 className="text-lg font-semibold">Add a new key</h2>
-                <p className="text-xs text-muted-foreground">
-                  Stored as AES-256-GCM ciphertext. The plaintext is shown once after save, then
-                  never again.
-                </p>
-              </div>
+            <div className="p-4 md:p-6" data-ui-lift="">
               <form onSubmit={onCreate} noValidate>
-                <FieldGroup>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Field>
-                      <FieldLabel htmlFor="service">Provider</FieldLabel>
-                      {/* Was a raw `<select>` carrying hand-copied input classes:
-                      no focus ring, no invalid state, and it drifts from every
-                      other control the moment a token changes (§6d). */}
-                      <Select value={service} onValueChange={setService}>
-                        <SelectTrigger id="service">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {SUPPORTED_PROVIDERS.map((p) => {
-                            const { wired } = wiredCapabilitiesFor(p);
-                            // Inline summary of what this provider's key can
-                            // actually be used for. Empty wired list → the
-                            // provider is catalogued but no adapter is
-                            // registered (rare; means a planned integration
-                            // hasn't landed). Partial list → operator sees
-                            // upfront that this provider's chat/whatever
-                            // isn't wired yet, even if the embedding is.
-                            const suffix =
-                              wired.length === 0 ? ' — not yet wired' : ` · ${wired.join(' · ')}`;
-                            return (
-                              <SelectItem key={p.id} value={p.id}>
-                                {p.label}
-                                {p.isAggregator ? ' (aggregator)' : ''}
-                                {suffix}
-                              </SelectItem>
-                            );
-                          })}
-                          {knownServices.map((s) => (
-                            <SelectItem key={s.service} value={s.service}>
-                              {s.label} · {s.usedFor}
-                            </SelectItem>
-                          ))}
-                          <SelectItem value={CUSTOM_SERVICE}>Custom / other API…</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      {isCustom && (
+                <section
+                  aria-labelledby="key-new-title"
+                  className="rounded-xl border border-border bg-card"
+                >
+                  <div className="border-b border-border px-4 py-3 md:px-5">
+                    <h2 id="key-new-title" className="text-sm font-semibold">
+                      Add a key
+                    </h2>
+                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      Saved encrypted. You see the key only once.
+                    </p>
+                  </div>
+                  <div className="space-y-4 p-4 md:p-5">
+                    <Tabs
+                      value={kind}
+                      onValueChange={(v) => {
+                        setKind(v as KeyKind);
+                        setCreateErrors({});
+                      }}
+                    >
+                      <TabsList>
+                        <TabsTrigger value="ai">AI provider</TabsTrigger>
+                        <TabsTrigger value="custom">Custom API</TabsTrigger>
+                      </TabsList>
+                    </Tabs>
+                    <FieldGroup>
+                      {!isCustom ? (
+                        <Field>
+                          <FieldLabel htmlFor="service">Provider</FieldLabel>
+                          <Select value={service} onValueChange={setService}>
+                            <SelectTrigger id="service">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {SUPPORTED_PROVIDERS.map((p) => (
+                                <SelectItem key={p.id} value={p.id}>
+                                  {p.label}
+                                  {wiredCapabilitiesFor(p).wired.length === 0
+                                    ? ' (not used yet)'
+                                    : ''}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {provider ? <ProviderLine provider={provider} /> : null}
+                        </Field>
+                      ) : (
                         <Field data-invalid={!!createErrors['custom-service'] || undefined}>
+                          <FieldLabel htmlFor="custom-service">Service name</FieldLabel>
                           <Input
                             id="custom-service"
                             value={customService}
@@ -441,7 +484,8 @@ export function KeysClient() {
                               clearCreateError('custom-service');
                             }}
                             placeholder="e.g. mapbox"
-                            autoFocus
+                            autoComplete="off"
+                            spellCheck={false}
                             aria-invalid={!!createErrors['custom-service'] || undefined}
                             aria-describedby={
                               createErrors['custom-service']
@@ -450,142 +494,117 @@ export function KeysClient() {
                             }
                           />
                           <FieldHint id="custom-service">
-                            Service name for a non-LLM API your API-console tools call (lowercase
-                            letters, numbers, dashes). Reference it in a tool as{' '}
-                            <code>{`{{secret:${effectiveService || 'service'}/${label.trim() || 'default'}}}`}</code>
-                            .
-                          </FieldHint>
-                          <FieldError id="custom-service-error">
-                            {createErrors['custom-service']}
-                          </FieldError>
-                        </Field>
-                      )}
-                      {knownService && (
-                        <p className="text-xs text-muted-foreground">
-                          {knownService.description}{' '}
-                          <a
-                            href={knownService.signupUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="underline"
-                          >
-                            Get a key →
-                          </a>
-                          <br />
-                          <span className="font-medium">Used by:</span> {knownService.usedFor}
-                        </p>
-                      )}
-                      {provider &&
-                        (() => {
-                          const { wired, unwired } = wiredCapabilitiesFor(provider);
-                          return (
-                            <>
-                              <p className="text-xs text-muted-foreground">
-                                {provider.description}{' '}
+                            {knownService ? (
+                              <>
+                                {knownService.usedFor}.{' '}
                                 <a
-                                  href={provider.signupUrl}
+                                  href={knownService.signupUrl}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="underline"
                                 >
-                                  Get a key →
+                                  Get a key
                                 </a>
-                              </p>
-                              {wired.length > 0 && (
-                                <p className="text-xs text-muted-foreground">
-                                  <span className="font-medium">Use for:</span> {wired.join(', ')}
-                                  {wired.length > 1 ? ' workers.' : ' workers.'}
-                                </p>
-                              )}
-                              {unwired.length > 0 && (
-                                <p className="text-xs text-warning-ink">
-                                  <span className="font-medium">Also supports</span>{' '}
-                                  {unwired.join(', ')}, but MantleOS doesn&apos;t dispatch through
-                                  this provider for{' '}
-                                  {unwired.length > 1 ? 'those capabilities' : 'that'} yet — a key
-                                  still works for the wired capabilities above.
-                                </p>
-                              )}
+                              </>
+                            ) : (
+                              'Lower-case letters, numbers and dashes.'
+                            )}
+                          </FieldHint>
+                          <FieldError id="custom-service-error">
+                            {createErrors['custom-service']}
+                          </FieldError>
+                          {knownServices.length > 0 ? (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {knownServices.map((s) => (
+                                <Button
+                                  key={s.service}
+                                  type="button"
+                                  size="2xs"
+                                  variant={customService === s.service ? 'secondary' : 'outline'}
+                                  onClick={() => {
+                                    setCustomService(s.service);
+                                    clearCreateError('custom-service');
+                                  }}
+                                >
+                                  {s.label}
+                                </Button>
+                              ))}
+                            </div>
+                          ) : null}
+                        </Field>
+                      )}
+
+                      <Field data-invalid={!!createErrors.plaintext || undefined}>
+                        <FieldLabel htmlFor="plaintext">Key</FieldLabel>
+                        <SecretInput
+                          id="plaintext"
+                          noun="key"
+                          autoComplete="off"
+                          value={plaintext}
+                          onChange={(e) => {
+                            setPlaintext(e.target.value);
+                            clearCreateError('plaintext');
+                          }}
+                          placeholder="Paste the key"
+                          aria-invalid={!!createErrors.plaintext || undefined}
+                          aria-describedby={createErrors.plaintext ? 'plaintext-error' : undefined}
+                        />
+                        <FieldError id="plaintext-error">{createErrors.plaintext}</FieldError>
+                      </Field>
+
+                      <Field>
+                        <FieldLabel htmlFor="label">Label (optional)</FieldLabel>
+                        <Input
+                          id="label"
+                          value={label}
+                          onChange={(e) => setLabel(e.target.value)}
+                          placeholder="default"
+                          aria-describedby="label-hint"
+                        />
+                        <FieldDescription id="label-hint">
+                          {isCustom ? (
+                            <>
+                              A tool uses it as{' '}
+                              <code>{`{{secret:${effectiveService || 'service'}/${label.trim() || 'default'}}}`}</code>
                             </>
-                          );
-                        })()}
-                    </Field>
-                    <Field>
-                      <FieldLabel htmlFor="label">Label</FieldLabel>
-                      <Input
-                        id="label"
-                        value={label}
-                        onChange={(e) => setLabel(e.target.value)}
-                        placeholder="default"
-                        aria-describedby="label-hint"
-                      />
-                      <FieldDescription id="label-hint">
-                        Disambiguates multiple keys for one service (e.g. <code>personal</code>,{' '}
-                        <code>agent</code>).
-                      </FieldDescription>
-                    </Field>
+                          ) : (
+                            'Only for a second key of the same provider.'
+                          )}
+                        </FieldDescription>
+                      </Field>
+
+                      {showWorkspaceField && (
+                        <Field data-invalid={!!createErrors['anthropic-workspace'] || undefined}>
+                          <FieldLabel htmlFor="anthropic-workspace">
+                            Anthropic workspace id (optional)
+                          </FieldLabel>
+                          <Input
+                            id="anthropic-workspace"
+                            value={workspaceId}
+                            onChange={(e) => {
+                              setWorkspaceId(e.target.value);
+                              clearCreateError('anthropic-workspace');
+                            }}
+                            autoComplete="off"
+                            spellCheck={false}
+                            aria-invalid={!!createErrors['anthropic-workspace'] || undefined}
+                            aria-describedby={
+                              createErrors['anthropic-workspace']
+                                ? 'anthropic-workspace-error anthropic-workspace-hint'
+                                : 'anthropic-workspace-hint'
+                            }
+                          />
+                          <FieldHint id="anthropic-workspace">
+                            Only for a key made outside an Anthropic workspace.
+                          </FieldHint>
+                          <FieldError id="anthropic-workspace-error">
+                            {createErrors['anthropic-workspace']}
+                          </FieldError>
+                        </Field>
+                      )}
+                    </FieldGroup>
                   </div>
-
-                  <Field data-invalid={!!createErrors.plaintext || undefined}>
-                    <FieldLabel htmlFor="plaintext">Key value</FieldLabel>
-                    <SecretInput
-                      id="plaintext"
-                      noun="key"
-                      autoComplete="off"
-                      value={plaintext}
-                      onChange={(e) => {
-                        setPlaintext(e.target.value);
-                        clearCreateError('plaintext');
-                      }}
-                      placeholder="sk-…"
-                      autoFocus
-                      aria-invalid={!!createErrors.plaintext || undefined}
-                      aria-describedby={
-                        createErrors.plaintext ? 'plaintext-error plaintext-hint' : 'plaintext-hint'
-                      }
-                    />
-                    <FieldHint
-                      id="plaintext"
-                      warn="Shown only now — after saving you'll see the masked form."
-                    >
-                      Pasted straight from the provider. Stored encrypted.
-                    </FieldHint>
-                    <FieldError id="plaintext-error">{createErrors.plaintext}</FieldError>
-                  </Field>
-
-                  {showWorkspaceField && (
-                    <Field data-invalid={!!createErrors['anthropic-workspace'] || undefined}>
-                      <FieldLabel htmlFor="anthropic-workspace">
-                        Anthropic workspace id (optional)
-                      </FieldLabel>
-                      <Input
-                        id="anthropic-workspace"
-                        value={workspaceId}
-                        onChange={(e) => {
-                          setWorkspaceId(e.target.value);
-                          clearCreateError('anthropic-workspace');
-                        }}
-                        autoComplete="off"
-                        spellCheck={false}
-                        aria-invalid={!!createErrors['anthropic-workspace'] || undefined}
-                        aria-describedby={
-                          createErrors['anthropic-workspace']
-                            ? 'anthropic-workspace-error anthropic-workspace-hint'
-                            : 'anthropic-workspace-hint'
-                        }
-                      />
-                      <FieldHint id="anthropic-workspace">
-                        Only for a key made outside an Anthropic workspace: Anthropic then needs the
-                        workspace id on every call. A key made inside a workspace needs nothing
-                        here.
-                      </FieldHint>
-                      <FieldError id="anthropic-workspace-error">
-                        {createErrors['anthropic-workspace']}
-                      </FieldError>
-                    </Field>
-                  )}
-
-                  <div className="flex justify-end gap-2 border-t border-border pt-3">
+                  <div className="flex justify-end gap-2 border-t border-border px-4 py-3 md:px-5">
                     {keys.length > 0 && (
                       <Button
                         type="button"
@@ -597,7 +616,7 @@ export function KeysClient() {
                     )}
                     <SubmitButton pending={pending}>Save key</SubmitButton>
                   </div>
-                </FieldGroup>
+                </section>
               </form>
             </div>
           ) : selectedKey ? (
@@ -742,102 +761,97 @@ function KeyDetail({
 }) {
   const provider = SUPPORTED_PROVIDERS.find((p) => p.id === row.service);
   return (
-    <div className="space-y-4 p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="truncate text-lg font-semibold">
-            {row.service} <span className="text-muted-foreground">/ {row.label}</span>
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            last used {formatDateTime(row.lastUsed)} · updated {formatDateTime(row.updatedAt)}
-          </p>
+    <div className="p-4 md:p-6" data-ui-lift="">
+      <section className="rounded-xl border border-border bg-card">
+        <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3 md:px-5">
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold">
+              {row.service} <span className="text-muted-foreground">/ {row.label}</span>
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              Last used {formatDateTime(row.lastUsed)} · updated {formatDateTime(row.updatedAt)}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0 text-muted-foreground hover:text-destructive-ink"
+            onClick={onDelete}
+            aria-label={`Delete ${row.service} / ${row.label}`}
+            title="Delete key"
+          >
+            <Trash2 />
+          </Button>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="shrink-0 text-muted-foreground hover:text-destructive-ink"
-          onClick={onDelete}
-          aria-label={`Delete ${row.service} / ${row.label}`}
-          title="Delete key"
-        >
-          <Trash2 />
-        </Button>
-      </div>
 
-      <Field>
-        {/* Labels a read-only `<code>`, not a control, so there is no `htmlFor`
+        <div className="space-y-4 p-4 md:p-5">
+          <Field>
+            {/* Labels a read-only `<code>`, not a control, so there is no `htmlFor`
             to give — `asChild` keeps the type without minting a label that
             names nothing. */}
-        <FieldLabel asChild>
-          <span>Stored key</span>
-        </FieldLabel>
-        <code className="block rounded-md border border-border bg-muted/40 px-3 py-2 font-mono text-sm">
-          {row.masked}
-        </code>
-        <FieldDescription>
-          AES-256-GCM ciphertext — the plaintext is never shown again. Rotate to replace it.
-        </FieldDescription>
-      </Field>
+            <FieldLabel asChild>
+              <span>Stored key</span>
+            </FieldLabel>
+            <code className="block rounded-md border border-input bg-field px-3 py-2 font-mono text-sm">
+              {row.masked}
+            </code>
+            <FieldDescription>Encrypted. Rotate to replace it.</FieldDescription>
+          </Field>
 
-      {provider && (
-        <p className="text-sm text-muted-foreground">
-          {provider.description}{' '}
-          <a href={provider.signupUrl} target="_blank" rel="noreferrer" className="underline">
-            Provider console →
-          </a>
-        </p>
-      )}
+          {provider ? <ProviderLine provider={provider} /> : null}
 
-      {row.service === 'anthropic' && (
-        // Keyed by row and stored value, so another key or a saved change
-        // starts the field from what the brain holds.
-        <WorkspaceIdField
-          key={`${row.id}:${row.anthropicWorkspaceId ?? ''}`}
-          row={row}
-          onSaved={onWorkspaceSaved}
-        />
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={testing}
-          onClick={onTest}
-          title="Make a no-cost API call to verify this key is accepted"
-        >
-          {testing ? <Loader2 className="animate-spin" /> : <ShieldCheck />} Test
-        </Button>
-        <Button type="button" variant="outline" onClick={onRotate}>
-          <RefreshCw /> Rotate
-        </Button>
-      </div>
-
-      {testResult && (
-        <div
-          className={cn(
-            'flex items-start gap-2 rounded-md px-3 py-2 text-sm',
-            testResult.ok
-              ? 'bg-success/10 text-success-ink'
-              : 'bg-destructive/10 text-destructive-ink',
+          {row.service === 'anthropic' && (
+            // Keyed by row and stored value, so another key or a saved change
+            // starts the field from what the brain holds.
+            <WorkspaceIdField
+              key={`${row.id}:${row.anthropicWorkspaceId ?? ''}`}
+              row={row}
+              onSaved={onWorkspaceSaved}
+            />
           )}
-        >
-          {testResult.ok ? (
-            <Check className="size-4 shrink-0 translate-y-0.5" aria-hidden />
-          ) : (
-            <X className="size-4 shrink-0 translate-y-0.5" aria-hidden />
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="font-medium">{testResult.message}</div>
-            {testResult.adapter && (
-              <div className="text-xs uppercase tracking-wide opacity-70">
-                probed via {testResult.adapter}
-              </div>
-            )}
+
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={testing}
+              onClick={onTest}
+              title="Make a no-cost API call to verify this key is accepted"
+            >
+              {testing ? <Loader2 className="animate-spin" /> : <ShieldCheck />} Test
+            </Button>
+            <Button type="button" variant="outline" onClick={onRotate}>
+              <RefreshCw /> Rotate
+            </Button>
           </div>
+
+          {testResult && (
+            <div
+              className={cn(
+                'flex items-start gap-2 rounded-md px-3 py-2 text-sm',
+                testResult.ok
+                  ? 'bg-success/10 text-success-ink'
+                  : 'bg-destructive/10 text-destructive-ink',
+              )}
+            >
+              {testResult.ok ? (
+                <Check className="size-4 shrink-0 translate-y-0.5" aria-hidden />
+              ) : (
+                <X className="size-4 shrink-0 translate-y-0.5" aria-hidden />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="font-medium">{testResult.message}</div>
+                {testResult.adapter && (
+                  <div className="text-xs uppercase tracking-wide opacity-70">
+                    probed via {testResult.adapter}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-      )}
+      </section>
     </div>
   );
 }
@@ -913,8 +927,7 @@ function WorkspaceIdField({
           </Button>
         </div>
         <FieldHint id="key-anthropic-workspace">
-          Sent with every call made with this key. Needed only for a key made outside an Anthropic
-          workspace; leave empty for a key made inside one.
+          Only for a key made outside an Anthropic workspace.
         </FieldHint>
         <FieldError id="key-anthropic-workspace-error">{error}</FieldError>
       </Field>

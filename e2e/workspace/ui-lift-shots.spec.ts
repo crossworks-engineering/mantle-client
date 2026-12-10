@@ -124,3 +124,92 @@ for (const [id, dark] of [
     });
   });
 }
+
+// ── Settings > Provider keys, Settings > Agents ─────────────────────────────
+
+const KEYS = {
+  keys: [
+    {
+      id: '61616161-6161-4616-8616-616161616161',
+      service: 'openrouter',
+      label: 'default',
+      masked: 'sk-or-v1-••••••••3f9a',
+      lastUsed: '2026-12-10T07:30:00.000Z',
+      updatedAt: '2026-12-01T09:00:00.000Z',
+    },
+    {
+      id: '62626262-6262-4626-8626-626262626262',
+      service: 'mapbox',
+      label: 'default',
+      masked: 'pk.ey••••••••a1b2',
+      lastUsed: null,
+      updatedAt: '2026-11-20T09:00:00.000Z',
+    },
+  ],
+  knownServices: [
+    {
+      service: 'firecrawl',
+      label: 'Firecrawl',
+      description: 'Web scraping and crawling.',
+      signupUrl: 'https://example.invalid/firecrawl',
+      usedFor: 'Web reader',
+      configured: false,
+    },
+  ],
+};
+
+async function mockSettings(page: Page) {
+  await page.route('**/api/keys**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === '/api/keys') return route.fulfill({ json: KEYS });
+    return route.fulfill({ json: { ok: true } });
+  });
+}
+
+for (const [id, dark] of [
+  ['jackdaw', true],
+  ['jackdaw', false],
+] as const) {
+  const mode = dark ? 'dark' : 'light';
+  test(`keys ${id} ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await mockWorkspaces(page);
+    await mockSettings(page);
+    await theme(page, id, dark);
+    await signIn(page, 'admin');
+    await page.goto('/settings/keys');
+    await page.getByText('mapbox').first().waitFor();
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${OUT}/${TAG}-keys-view-${id}-${mode}.png` });
+    await page.getByRole('button', { name: 'New' }).first().click();
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${OUT}/${TAG}-keys-new-${id}-${mode}.png` });
+    const custom = page.getByRole('tab', { name: 'Custom API' });
+    if (await custom.count()) {
+      await custom.click();
+      await page.getByRole('button', { name: 'Firecrawl' }).first().click();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/${TAG}-keys-custom-${id}-${mode}.png` });
+    }
+  });
+
+  test(`agents ${id} ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 1000 });
+    await mockWorkspaces(page);
+    await mockSettings(page);
+    await theme(page, id, dark);
+    await signIn(page, 'admin');
+    await page.goto('/settings/agents');
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}/${TAG}-agents-${id}-${mode}.png` });
+    await page.getByRole('button', { name: 'New' }).first().click();
+    await page.waitForTimeout(1500);
+    // The form scrolls in its own pane: shoot it a screen at a time.
+    for (let i = 0; i < 4; i++) {
+      await page.screenshot({ path: `${OUT}/${TAG}-agents-new-${i}-${id}-${mode}.png` });
+      await page.mouse.move(880, 600);
+      await page.mouse.wheel(0, 850);
+      await page.waitForTimeout(400);
+    }
+  });
+}

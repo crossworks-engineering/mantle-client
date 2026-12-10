@@ -648,7 +648,7 @@ export function AgentsClient() {
                     Select an agent to edit, or create a new one.
                   </div>
                 ) : (
-                  <div className="space-y-4 p-6">
+                  <div className="space-y-4 p-4 md:p-6" data-ui-lift="">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h2 className="text-lg font-semibold">
@@ -708,7 +708,11 @@ export function AgentsClient() {
                       {/* noValidate: see submitForm — the browser can't focus an
                     invalid field on a hidden tab, so constraints are re-run
                     there with a jump to the offending tab. */}
-                      <form onSubmit={submitForm} noValidate className="mt-4 space-y-4">
+                      <form
+                        onSubmit={submitForm}
+                        noValidate
+                        className="mt-4 space-y-4 rounded-xl border border-border bg-card p-4 md:p-5"
+                      >
                         <TabsContent
                           forceMount
                           value="general"
@@ -730,10 +734,7 @@ export function AgentsClient() {
                                   errors.name ? `name-error ${hintId('name')}` : hintId('name')
                                 }
                               />
-                              <FieldHint id="name">
-                                What you&apos;ll see in the agent list and above this agent&apos;s
-                                messages.
-                              </FieldHint>
+                              <FieldHint id="name">Shown in the list and on its replies.</FieldHint>
                               <FieldError id="name-error">{errors.name}</FieldError>
                             </Field>
                             <Field data-invalid={!!errors.slug || undefined}>
@@ -753,9 +754,7 @@ export function AgentsClient() {
                                   errors.slug ? `slug-error ${hintId('slug')}` : hintId('slug')
                                 }
                               />
-                              <FieldHint id="slug">
-                                The stable id other agents delegate to. Fixed once saved.
-                              </FieldHint>
+                              <FieldHint id="slug">Fixed once saved.</FieldHint>
                               <FieldError id="slug-error">{errors.slug}</FieldError>
                             </Field>
                           </div>
@@ -772,8 +771,7 @@ export function AgentsClient() {
                               aria-describedby={hintId('description')}
                             />
                             <FieldHint id="description">
-                              One line on what this agent is for — it&apos;s what another agent
-                              reads when choosing whether to hand work over.
+                              Other agents read it to decide what to hand over.
                             </FieldHint>
                           </Field>
 
@@ -811,12 +809,7 @@ export function AgentsClient() {
                               fallbackSeed={form.slug || form.name || 'agent'}
                               clearLabel="Reset to default"
                             />
-                            <FieldHint>
-                              Shown beside this agent&apos;s replies and in the list, drawn in the
-                              memory core&apos;s avatar style (change that in Appearance). Every
-                              agent has one already, seeded from its slug. Randomize picks a
-                              different one, Customize pins individual parts.
-                            </FieldHint>
+                            <FieldHint>Shown beside its replies.</FieldHint>
                           </Field>
 
                           {/*
@@ -844,10 +837,7 @@ export function AgentsClient() {
                                   ))}
                                 </SelectContent>
                               </Select>
-                              <FieldHint id="role">
-                                Which loop runs this agent. It also decides which of the tuning
-                                fields below apply.
-                              </FieldHint>
+                              <FieldHint id="role">What this agent does.</FieldHint>
                             </Field>
                             <Field>
                               <FieldLabel htmlFor="priority">Priority</FieldLabel>
@@ -862,15 +852,12 @@ export function AgentsClient() {
                                 step={1}
                                 aria-describedby={hintId('priority')}
                               />
-                              <FieldHint id="priority">
-                                Ordering when several agents qualify — highest sits at the top of
-                                the chat list.
-                              </FieldHint>
+                              <FieldHint id="priority">Highest comes first.</FieldHint>
                             </Field>
                           </div>
 
                           {form.role === 'responder' && (
-                            <fieldset className="space-y-3 rounded-md border border-border p-3">
+                            <fieldset className="space-y-3 rounded-lg border border-border bg-muted/40 p-3">
                               <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                 Telegram bot
                               </legend>
@@ -882,7 +869,7 @@ export function AgentsClient() {
                                 </p>
                               )}
                               <p className="text-xs text-muted-foreground">
-                                This responder long-polls its own bot. Create one with{' '}
+                                Make a bot with{' '}
                                 <a
                                   href="https://t.me/BotFather"
                                   target="_blank"
@@ -891,9 +878,7 @@ export function AgentsClient() {
                                 >
                                   @BotFather
                                 </a>{' '}
-                                and paste the token, it&apos;s encrypted at rest. DMs to this bot
-                                are answered by this agent, for the person whose chat it is: each
-                                person pairs their own chat with the code the bot sends them.
+                                and paste its token.
                               </p>
                             </fieldset>
                           )}
@@ -915,11 +900,6 @@ export function AgentsClient() {
                               }
                             />
                             <FieldError id="systemPrompt-error">{errors.systemPrompt}</FieldError>
-                            <p className="text-xs text-muted-foreground">
-                              For <code>anthropic/*</code> models this block is sent with{' '}
-                              <code>cache_control</code>, so the prefix is reused turn-to-turn and
-                              the provider only re-processes the new user message.
-                            </p>
                           </Field>
                         </TabsContent>
 
