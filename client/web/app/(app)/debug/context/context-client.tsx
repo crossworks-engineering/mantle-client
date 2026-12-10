@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { DebugPager, DebugSearchBox } from '@/components/debug/list-nav';
 import { fmtRelative } from '../format';
 import type { ContextTurnRow } from '@mantle/client-types';
@@ -32,34 +33,36 @@ export function ContextClient({ page, query }: { page: number; query: string }) 
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Retrieval per turn — question · context sent · response
-        </h2>
-        <DebugSearchBox placeholder="Search questions…" />
-      </div>
-
-      {contextQuery.isPending ? (
-        <div className="flex justify-center py-10">
-          <Spinner />
-        </div>
-      ) : contextQuery.isError ? (
-        <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
-          Couldn&apos;t load context turns.
-        </p>
-      ) : turns.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
-          {query
-            ? 'No turns match your search.'
-            : 'No responder turns yet. Ask an agent something (web or Telegram) and the turn will show up here.'}
-        </p>
-      ) : (
-        <ul className="space-y-3">
-          {turns.map((t) => (
-            <TurnRow key={t.traceId} turn={t} />
-          ))}
-        </ul>
-      )}
+      <SectionCard
+        title="Retrieval per turn"
+        description="Question · context sent · response"
+        actions={
+          <div className="w-56">
+            <DebugSearchBox placeholder="Search questions…" />
+          </div>
+        }
+        bodyClassName={turns.length > 0 ? 'p-0 md:p-0' : undefined}
+      >
+        {contextQuery.isPending ? (
+          <div className="flex justify-center py-10">
+            <Spinner />
+          </div>
+        ) : contextQuery.isError ? (
+          <p className="text-sm text-muted-foreground">Couldn&apos;t load context turns.</p>
+        ) : turns.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {query
+              ? 'No turns match your search.'
+              : 'No responder turns yet. Ask an agent something.'}
+          </p>
+        ) : (
+          <ul className="divide-y divide-border">
+            {turns.map((t) => (
+              <TurnRow key={t.traceId} turn={t} />
+            ))}
+          </ul>
+        )}
+      </SectionCard>
 
       <DebugPager page={page} totalPages={totalPages} total={total} />
     </>
@@ -68,7 +71,7 @@ export function ContextClient({ page, query }: { page: number; query: string }) 
 
 function TurnRow({ turn }: { turn: ContextTurnRow }) {
   return (
-    <li className="rounded-md border border-border">
+    <li>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-border px-3 py-1.5 text-xs text-muted-foreground">
         {turn.agentSlug && <span className="font-medium text-foreground">{turn.agentSlug}</span>}
         {turn.surface && <span>{turn.surface}</span>}
@@ -123,8 +126,8 @@ function ContextCell({ snapshot }: { snapshot: ContextSnapshot | null }) {
     return (
       <div className="p-3">
         <CellLabel>Context sent</CellLabel>
-        <p className="mt-2 rounded-md border border-dashed border-border bg-muted/30 px-3 py-4 text-xs text-muted-foreground">
-          No snapshot — this turn ran before retrieval snapshots were recorded.
+        <p className="mt-2 text-xs text-muted-foreground">
+          No snapshot: this turn ran before snapshots were recorded.
         </p>
       </div>
     );

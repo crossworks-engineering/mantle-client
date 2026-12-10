@@ -164,11 +164,7 @@ export function LoginClient({
       </div>
       <div className="space-y-4 p-4 md:p-5">
         {replacesCurrent && (
-          <p className="rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-            The login you are using now was signed in before this device could hold more than one.
-            Adding another will replace it. Sign in to it again afterwards and the device keeps
-            both.
-          </p>
+          <p className="text-xs text-muted-foreground">Adding a login replaces the current one.</p>
         )}
         {heldTicket ? (
           <LinkStep

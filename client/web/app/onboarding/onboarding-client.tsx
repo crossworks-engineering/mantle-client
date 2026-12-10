@@ -30,10 +30,13 @@ import {
 import { Button } from '@mantle/web-ui/ui/button';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { Input } from '@mantle/web-ui/ui/input';
+import { SecretInput } from '@mantle/web-ui/ui/secret-input';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
-import { Label } from '@mantle/web-ui/ui/label';
+import { Field, FieldLabel } from '@mantle/web-ui/ui/field';
+import { FieldHint, hintId } from '@mantle/web-ui/ui/field-hint';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Slider } from '@mantle/web-ui/ui/slider';
-import { RadioGroup, RadioGroupItem } from '@mantle/web-ui/ui/radio-group';
+import { RadioGroup, RadioGroupCard, RadioGroupItem } from '@mantle/web-ui/ui/radio-group';
 import { ToastProvider, useToast } from '@mantle/web-ui/ui/toast';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
@@ -95,6 +98,10 @@ const STEPS: { key: StepKey; title: string }[] = [
   { key: 'telegram', title: 'Telegram' },
   { key: 'done', title: 'Done' },
 ];
+
+/** The look of one choice card (a `RadioGroupCard`), as on Settings > Appearance. */
+const CHOICE =
+  'flex items-start gap-3 border-border p-3 hover:bg-accent/40 data-[state=checked]:border-primary data-[state=checked]:bg-selected';
 
 function tempWord(t: number): string {
   if (t <= 0.3) return 'Precise';
@@ -498,82 +505,96 @@ function Wizard({
 
       <div className="min-h-[18rem]">
         {step === 'profile' && (
-          <StepShell
-            title="Welcome to MantleOS"
-            blurb="This is your own AI memory core: private, self-hosted, and it remembers. A few quick steps and it’s yours."
-          >
-            <div className="space-y-4">
-              {/* Infra pre-flight — if the stack is half-up there's no point
-                  continuing; failures block the footer's Continue. */}
-              <div className="rounded-lg border border-border p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium">System status</p>
-                  <Button variant="ghost" size="sm" onClick={checkInfra} disabled={infraBusy}>
-                    {infraBusy ? <Loader2 className="animate-spin" /> : null} Re-check
-                  </Button>
-                </div>
-                {infra === null ? (
-                  <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-                    <Loader2 className="size-4 animate-spin" /> Checking that all services are
-                    running…
-                  </p>
-                ) : (
-                  <div className="mt-2 space-y-1.5">
-                    {infra.map((c) => (
-                      <div key={c.label} className="flex items-start gap-2 text-sm">
-                        {c.ok ? (
-                          <Check className="mt-0.5 size-4 shrink-0 text-primary-ink" />
-                        ) : (
-                          <X className="mt-0.5 size-4 shrink-0 text-destructive-ink" />
-                        )}
-                        <span>
-                          <span className="font-medium">{c.label}</span>{' '}
-                          <span className="text-muted-foreground">— {c.detail}</span>
-                        </span>
-                      </div>
-                    ))}
-                    {infraDown && (
-                      <p className="pt-1 text-sm text-destructive-ink">
-                        Some services aren’t running — there’s no point continuing until the stack
-                        is healthy. On the server, run <code>scripts/sanity.sh</code> (or{' '}
-                        <code>docker compose ps</code>) to see what’s down, then Re-check.
-                      </p>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <Field label="Your name" hint="Optional — what your assistant should call you.">
+          <div className="space-y-4">
+            <StepShell
+              title="Welcome to MantleOS"
+              blurb="Your own private AI memory core. A few quick steps."
+            >
+              <Field>
+                <FieldLabel htmlFor="onb-name">Your name</FieldLabel>
                 <Input
+                  id="onb-name"
                   value={userName}
                   onChange={(e) => setUserName(e.target.value)}
                   placeholder="e.g. Alex"
+                  aria-describedby={hintId('onb-name')}
                 />
+                <FieldHint id="onb-name">Optional. What your assistant should call you.</FieldHint>
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Timezone" hint="So “tomorrow at 3pm” means the right thing.">
+                <Field>
+                  <FieldLabel htmlFor="onb-timezone">Timezone</FieldLabel>
                   <Input
+                    id="onb-timezone"
                     value={timezone}
                     onChange={(e) => setTimezone(e.target.value)}
                     placeholder="Africa/Johannesburg"
+                    aria-describedby={hintId('onb-timezone')}
                   />
+                  <FieldHint id="onb-timezone">
+                    So “tomorrow at 3pm” means the right thing.
+                  </FieldHint>
                 </Field>
-                <Field label="Locale" hint="How dates and numbers are formatted.">
+                <Field>
+                  <FieldLabel htmlFor="onb-locale">Locale</FieldLabel>
                   <Input
+                    id="onb-locale"
                     value={locale}
                     onChange={(e) => setLocale(e.target.value)}
                     placeholder="en-GB"
+                    aria-describedby={hintId('onb-locale')}
                   />
+                  <FieldHint id="onb-locale">How dates and numbers are formatted.</FieldHint>
                 </Field>
               </div>
-            </div>
-          </StepShell>
+            </StepShell>
+
+            {/* Infra pre-flight: if the stack is half-up there's no point
+                continuing; failures block the footer's Continue. */}
+            <SectionCard
+              title="System status"
+              actions={
+                <Button variant="ghost" size="sm" onClick={checkInfra} disabled={infraBusy}>
+                  {infraBusy ? <Loader2 className="animate-spin" /> : null} Re-check
+                </Button>
+              }
+            >
+              {infra === null ? (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="size-4 animate-spin" /> Checking that all services are
+                  running…
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {infra.map((c) => (
+                    <div key={c.label} className="flex items-start gap-2 text-sm">
+                      {c.ok ? (
+                        <Check className="mt-0.5 size-4 shrink-0 text-primary-ink" />
+                      ) : (
+                        <X className="mt-0.5 size-4 shrink-0 text-destructive-ink" />
+                      )}
+                      <span>
+                        <span className="font-medium">{c.label}</span>{' '}
+                        <span className="text-muted-foreground">— {c.detail}</span>
+                      </span>
+                    </div>
+                  ))}
+                  {infraDown && (
+                    <p className="pt-1 text-sm text-destructive-ink">
+                      Some services are down. Run <code>scripts/sanity.sh</code> on the server, then
+                      Re-check.
+                    </p>
+                  )}
+                </div>
+              )}
+            </SectionCard>
+          </div>
         )}
 
         {step === 'openrouter' && (
           <KeyStep
             title="Add your OpenRouter key"
-            blurb="OpenRouter powers the assistant's thinking, the background indexing of everything you add, reading + generating images, and even voice. This one key is all you need — a dedicated xAI voice key is an optional upgrade in the next step."
+            blurb="One key runs chat, indexing, images and voice."
             service="openrouter"
             label="OpenRouter API key"
             link="https://openrouter.ai/keys"
@@ -590,18 +611,18 @@ function Wizard({
         {step === 'models' && (
           <StepShell
             title="Choose your models"
-            blurb="Two engines power your memory core: a top-tier model for the assistant you talk to, and a fast model for the background workers that read and index everything you add. The defaults are excellent, and everything here can be changed later in Settings."
+            blurb="A model to talk to and a fast one for indexing. Change later."
           >
             <div className="space-y-6">
               <ModelChoiceCards
-                label="Assistant — the mind you talk to"
+                label="Assistant: the model you talk to"
                 choices={ASSISTANT_MODEL_CHOICES}
                 value={mAssistant}
                 onChange={setMAssistant}
                 azureOnly={mRoute === 'azure'}
               />
               <ModelChoiceCards
-                label="Workers — fast indexing of everything you add"
+                label="Workers: fast indexing of what you add"
                 choices={WORKER_MODEL_CHOICES}
                 value={mWorker}
                 onChange={setMWorker}
@@ -611,6 +632,7 @@ function Wizard({
               <div className="space-y-1.5">
                 <p className="text-sm font-medium">Runs via</p>
                 <RadioGroup
+                  aria-label="Models run via"
                   value={mRoute}
                   onValueChange={(v) => {
                     const r = v as 'openrouter' | 'azure';
@@ -629,44 +651,45 @@ function Wizard({
                   }}
                   className="grid gap-2 sm:grid-cols-2"
                 >
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]">
-                    <RadioGroupItem value="openrouter" className="mt-0.5" />
+                  <RadioGroupCard value="openrouter" className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">OpenRouter</span>
                       <span className="block text-xs text-muted-foreground">
-                        Every model above on the key you just added — one key, one bill, automatic
-                        failover between hosts.
+                        One key, one bill, failover between hosts.
                       </span>
                     </span>
-                  </label>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]">
-                    <RadioGroupItem value="azure" className="mt-0.5" />
+                  </RadioGroupCard>
+                  <RadioGroupCard value="azure" className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">Azure OpenAI</span>
                       <span className="block text-xs text-muted-foreground">
-                        Run OpenAI models from your own Azure tenant — prompts stay inside your
-                        Microsoft boundary. OpenAI-family models only.
+                        Your own Azure tenant. OpenAI models only.
                       </span>
                     </span>
-                  </label>
+                  </RadioGroupCard>
                 </RadioGroup>
               </div>
 
               {mRoute === 'azure' && (
                 <div className="space-y-3">
-                  <Field
-                    label="Azure OpenAI endpoint"
-                    hint="The OpenAI-compatible v1 endpoint — deployments must be named after the model (e.g. gpt-5.4)."
-                  >
+                  <Field>
+                    <FieldLabel htmlFor="onb-azure-url">Azure OpenAI endpoint</FieldLabel>
                     <Input
+                      id="onb-azure-url"
                       value={azureBaseUrl}
                       onChange={(e) => setAzureBaseUrl(e.target.value)}
                       placeholder="https://your-resource.openai.azure.com/openai/v1"
+                      aria-describedby={hintId('onb-azure-url')}
                     />
+                    <FieldHint id="onb-azure-url">
+                      The v1 endpoint. Name each deployment after its model.
+                    </FieldHint>
                   </Field>
-                  <Field label="Azure OpenAI API key" hint={undefined}>
-                    <Input
-                      type="text"
+                  <Field>
+                    <FieldLabel htmlFor="onb-azure-key">Azure OpenAI API key</FieldLabel>
+                    <SecretInput
+                      id="onb-azure-key"
+                      noun="key"
                       autoComplete="off"
                       placeholder="Paste your Azure key"
                       value={azureKey}
@@ -678,8 +701,7 @@ function Wizard({
 
               {modelsSaved && (
                 <p className="flex items-center gap-2 text-sm text-primary-ink">
-                  <Check className="size-4" /> Model choices saved — applied when your assistant is
-                  set up.
+                  <Check className="size-4" /> Model choices saved. They apply at setup.
                 </p>
               )}
             </div>
@@ -689,11 +711,11 @@ function Wizard({
         {step === 'voice' && (
           <StepShell
             title="Voice"
-            blurb="Your assistant speaks its replies and transcribes voice notes out of the box on your OpenRouter key (grok voice “ara”). Optionally add a dedicated xAI key for a smoother, dedicated voice route — same grok voices (ara/rex). Skip to keep voice on OpenRouter; you can add xAI later in Settings."
+            blurb="Voice works on OpenRouter. An xAI key is optional; skip to keep it."
           >
             <KeyFields
               service="xai"
-              label="xAI (Grok) API key — for voice"
+              label="xAI (Grok) API key"
               link="https://console.x.ai"
               value={xaiKey}
               onChange={setXaiKey}
@@ -703,57 +725,50 @@ function Wizard({
               onRetest={() => onRetest('xai')}
               busy={busy}
             />
-            <ul className="mt-3 space-y-1 pl-1 text-xs text-muted-foreground">
-              <li>🗣️ Spoken replies (text-to-speech)</li>
-              <li>🎙️ Transcribe voice notes (speech-to-text)</li>
-            </ul>
           </StepShell>
         )}
 
         {step === 'embedding' && (
           <StepShell
             title="Memory search (embeddings)"
-            blurb="Everything you add is indexed into searchable memory by an embedding model. Pick the model and where it runs — only thin slices of text are sent per request. Changing the model later means re-indexing everything, so it's worth choosing deliberately."
+            blurb="Indexes what you add for search. Changing it later re-indexes all."
           >
             <div className="space-y-5">
               <div className="space-y-1.5">
                 <p className="text-sm font-medium">Model</p>
                 <RadioGroup
+                  aria-label="Embedding model"
                   value={embModel}
                   onValueChange={(v) => setEmbModel(v as typeof embModel)}
                   className="grid gap-2 sm:grid-cols-2"
                 >
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]">
-                    <RadioGroupItem value="text-embedding-3-large" className="mt-0.5" />
+                  <RadioGroupCard value="text-embedding-3-large" className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">
                         text-embedding-3-large · recommended
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        OpenAI’s strongest embedder — noticeably better recall on technical and
-                        multilingual content. ~$0.13 per million tokens; indexing a large document
-                        library costs cents.
+                        Best recall. About $0.13 per million tokens.
                       </span>
                     </span>
-                  </label>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]">
-                    <RadioGroupItem value="text-embedding-3-small" className="mt-0.5" />
+                  </RadioGroupCard>
+                  <RadioGroupCard value="text-embedding-3-small" className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">
                         text-embedding-3-small · budget
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        ~6× cheaper (~$0.02 per million tokens) and faster, with somewhat lower
-                        recall. Fine for lighter, personal use.
+                        About 6× cheaper, with somewhat lower recall.
                       </span>
                     </span>
-                  </label>
+                  </RadioGroupCard>
                 </RadioGroup>
               </div>
 
               <div className="space-y-1.5">
                 <p className="text-sm font-medium">Runs via</p>
                 <RadioGroup
+                  aria-label="Embeddings run via"
                   value={embProvider}
                   onValueChange={(v) => {
                     setEmbProvider(v as typeof embProvider);
@@ -762,41 +777,37 @@ function Wizard({
                   }}
                   className="grid gap-2 sm:grid-cols-2"
                 >
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]">
-                    <RadioGroupItem value="openrouter" className="mt-0.5" />
+                  <RadioGroupCard value="openrouter" className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">
                         OpenRouter{saved.has('openrouter') ? ' · uses your saved key' : ''}
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        {saved.has('openrouter')
-                          ? 'Reuses the OpenRouter key you added a step ago — nothing new to sign up for. One bill for chat and embeddings.'
-                          : 'One key and one bill for chat and embeddings.'}
+                        One key and one bill for chat and embeddings.
                       </span>
                     </span>
-                  </label>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]">
-                    <RadioGroupItem value="openai" className="mt-0.5" />
+                  </RadioGroupCard>
+                  <RadioGroupCard value="openai" className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">
                         OpenAI (direct){saved.has('openai') ? ' · uses your saved key' : ''}
                       </span>
                       <span className="block text-xs text-muted-foreground">
-                        Straight to OpenAI with an OpenAI API key. Pick this if you already run on
-                        OpenAI billing.
+                        Straight to OpenAI, on OpenAI billing.
                       </span>
                     </span>
-                  </label>
+                  </RadioGroupCard>
                 </RadioGroup>
               </div>
 
               {!saved.has(embProvider) && (
-                <Field
-                  label={embProvider === 'openrouter' ? 'OpenRouter API key' : 'OpenAI API key'}
-                  hint={undefined}
-                >
-                  <Input
-                    type="text"
+                <Field>
+                  <FieldLabel htmlFor="onb-emb-key">
+                    {embProvider === 'openrouter' ? 'OpenRouter API key' : 'OpenAI API key'}
+                  </FieldLabel>
+                  <SecretInput
+                    id="onb-emb-key"
+                    noun="key"
                     autoComplete="off"
                     placeholder="Paste your key"
                     value={embKey}
@@ -844,8 +855,7 @@ function Wizard({
               )}
 
               <p className="text-xs text-muted-foreground">
-                Skip to leave semantic search off for now — the self-hosted local embedder is an
-                advanced option in Settings → Embedding.
+                Skip to leave memory search off. A local embedder is in Settings → Embedding.
               </p>
             </div>
           </StepShell>
@@ -854,7 +864,7 @@ function Wizard({
         {step === 'provision' && (
           <StepShell
             title="Set up your assistant"
-            blurb="We’ll create your assistant and the background workers that read, summarise, and remember everything you add — using the keys you provided (voice on xAI if you added it)."
+            blurb="Creates your assistant and the workers that index what you add."
           >
             {!provision ? (
               <Button onClick={onProvision} disabled={busy}>
@@ -905,10 +915,7 @@ function Wizard({
         )}
 
         {step === 'sanity' && (
-          <StepShell
-            title="Make sure it all works"
-            blurb="A quick check of everything you set up, so you can move on with confidence."
-          >
+          <StepShell title="Make sure it all works" blurb="A quick check of everything you set up.">
             {sanity === null ? (
               <Button onClick={onRunSanity} disabled={busy}>
                 {busy ? <Loader2 className="animate-spin" /> : <Check />} Run the checks
@@ -956,30 +963,29 @@ function Wizard({
         {step === 'purpose' && owner && (
           <StepShell
             title="What is this memory core for?"
-            blurb="Pick the speciality that fits best, then say in a sentence or two what the memory core is for. This is not your assistant’s personality: you choose that on the next step."
+            blurb="Pick a speciality, then say in a sentence what it is for."
           >
             <div className="space-y-5">
               <RadioGroup
+                aria-label="Speciality"
                 value={archetype}
                 onValueChange={setArchetype}
                 className="grid gap-2 sm:grid-cols-2"
               >
                 {PURPOSE_ARCHETYPES.map((a: PurposeArchetype) => (
-                  <label
-                    key={a.key}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]"
-                  >
-                    <RadioGroupItem value={a.key} className="mt-0.5" />
+                  <RadioGroupCard key={a.key} value={a.key} className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">{a.label}</span>
                       <span className="block text-xs text-muted-foreground">{a.blurb}</span>
                     </span>
-                  </label>
+                  </RadioGroupCard>
                 ))}
               </RadioGroup>
 
-              <Field label="What this memory core is for *">
+              <Field>
+                <FieldLabel htmlFor="onb-purpose">What this memory core is for *</FieldLabel>
                 <Textarea
+                  id="onb-purpose"
                   rows={3}
                   placeholder="e.g. Analyse RBI inspection reports and answer questions about asset integrity for a refinery."
                   value={purposeText}
@@ -996,47 +1002,44 @@ function Wizard({
         {step === 'personality' && owner && (
           <StepShell
             title="Shape your assistant’s character"
-            blurb="Pick a personality, give it a name and a voice, and tune how creative it is. You can change all of this later."
+            blurb="Pick a personality, a name and how creative it is."
           >
             <div className="space-y-5">
               <RadioGroup
+                aria-label="Personality"
                 value={presetKey}
                 onValueChange={(v) => onPreset(v as PersonaPresetKey)}
                 className="grid gap-2 sm:grid-cols-2"
               >
                 {PERSONA_PRESETS.map((p) => (
-                  <label
-                    key={p.key}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]"
-                  >
-                    <RadioGroupItem value={p.key} className="mt-0.5" />
+                  <RadioGroupCard key={p.key} value={p.key} className={CHOICE}>
                     <span>
                       <span className="block text-sm font-medium">{p.label}</span>
                       <span className="block text-xs text-muted-foreground">{p.blurb}</span>
                     </span>
-                  </label>
+                  </RadioGroupCard>
                 ))}
               </RadioGroup>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Name" hint="What your assistant is called.">
+                <Field>
+                  <FieldLabel htmlFor="onb-assistant-name">Name</FieldLabel>
                   <Input
+                    id="onb-assistant-name"
+                    aria-describedby={hintId('onb-assistant-name')}
                     value={assistantName}
                     onChange={(e) => {
                       setAssistantName(e.target.value);
                       setNameEdited(true);
                     }}
                   />
+                  <FieldHint id="onb-assistant-name">What your assistant is called.</FieldHint>
                 </Field>
-                <Field
-                  label="Gender"
-                  hint={
-                    saved.has('xai')
-                      ? 'Shapes the persona and picks the spoken voice.'
-                      : 'Shapes the persona (and the voice, once you add voice).'
-                  }
-                >
+                <Field>
+                  <FieldLabel id="onb-gender-label">Gender</FieldLabel>
                   <RadioGroup
+                    aria-labelledby="onb-gender-label"
+                    aria-describedby={hintId('onb-gender')}
                     value={gender}
                     onValueChange={(v) => onGender(v as PersonaGender)}
                     className="flex gap-4 pt-2"
@@ -1048,13 +1051,12 @@ function Wizard({
                       <RadioGroupItem value="male" /> Male
                     </label>
                   </RadioGroup>
+                  <FieldHint id="onb-gender">Shapes the persona and the spoken voice.</FieldHint>
                 </Field>
               </div>
 
-              <Field
-                label="Creativity"
-                hint="Lower is more precise and consistent; higher is more varied."
-              >
+              <Field>
+                <FieldLabel id="onb-creativity-label">Creativity</FieldLabel>
                 <div className="flex items-center gap-3">
                   <Slider
                     min={0}
@@ -1072,14 +1074,8 @@ function Wizard({
                     </span>
                   </span>
                 </div>
+                <FieldHint>Lower is more precise; higher is more varied.</FieldHint>
               </Field>
-
-              <p className="rounded-md border border-dashed border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-                💬 Channels are set up per-assistant, not here. Next you can reach this assistant on{' '}
-                <span className="font-medium">Telegram</span> (by text or voice note) — it’s
-                optional, and you can always connect or change it later in{' '}
-                <span className="font-medium">Settings → Agents</span>.
-              </p>
             </div>
           </StepShell>
         )}
@@ -1087,7 +1083,7 @@ function Wizard({
         {step === 'telegram' && (
           <StepShell
             title="Reach your assistant on Telegram"
-            blurb="Optional. Talk to your assistant from your phone — by text or voice note. You can do this later in Settings."
+            blurb="Optional. Talk to your assistant from your phone."
           >
             <ol className="mb-4 list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
               <li>
@@ -1103,10 +1099,7 @@ function Wizard({
                 and send <code>/newbot</code>.
               </li>
               <li>Pick a name and username, then copy the token it gives you.</li>
-              <li>
-                Paste the token below and connect. Then message your new bot: it answers with a
-                pairing code. Enter the code here to pair the chat to you.
-              </li>
+              <li>Paste the token below and connect, then enter the code your bot sends.</li>
             </ol>
             {(provisionedAgentId ?? assistantAgentId) ? (
               // Same connect, pair and manage flow as /settings/agents, bound to
@@ -1114,9 +1107,8 @@ function Wizard({
               // pairing code the signed-in user enters here (W7d).
               <TelegramBotSection agentId={(provisionedAgentId ?? assistantAgentId)!} />
             ) : (
-              <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-                Finish the setup step first — your assistant needs to exist before a bot can be
-                linked to it. You can always add Telegram later in Settings → Agents.
+              <p className="text-sm text-muted-foreground">
+                Finish the setup step first. Add Telegram later in Settings → Agents.
               </p>
             )}
           </StepShell>
@@ -1125,23 +1117,20 @@ function Wizard({
         {step === 'done' && (
           <StepShell
             title="You’re all set 🌿"
-            blurb="MantleOS takes in whatever you give it and indexes it automatically — there’s nothing to tell it to learn or remember. Three things worth knowing:"
+            blurb="It indexes whatever you add. Three things worth knowing:"
           >
             <ul className="space-y-3">
               <NextStep icon={FolderTree} title="Feed it files">
                 Drop documents into <strong className="font-medium text-foreground">Files</strong>.
-                You can ask about one the moment it lands — large files take a minute to finish
-                indexing.
+                Ask about one as soon as it lands.
               </NextStep>
               <NextStep icon={Contact} title="Email needs contacts first">
-                Mail is only taken in when the sender is on your{' '}
-                <strong className="font-medium text-foreground">Contacts</strong> list. No contacts
-                means an empty inbox — that&apos;s deliberate, so you never ingest mail you
-                didn&apos;t ask for. Your own mail always comes in.
+                Mail comes in only from people on your{' '}
+                <strong className="font-medium text-foreground">Contacts</strong> list, plus your
+                own.
               </NextStep>
               <NextStep icon={MessagesSquare} title="Then just ask">
-                Notes, tasks, pages and reminders all happen by asking in chat. If you gave it
-                something, you can ask about it.
+                Notes, tasks, pages and reminders: just ask in chat.
               </NextStep>
             </ul>
             <Button onClick={onFinish} disabled={busy}>
@@ -1246,18 +1235,16 @@ function ModelChoiceCards({
   return (
     <div className="space-y-1.5">
       <p className="text-sm font-medium">{label}</p>
-      <RadioGroup value={value} onValueChange={onChange} className="grid gap-2 sm:grid-cols-2">
+      <RadioGroup
+        aria-label={label}
+        value={value}
+        onValueChange={onChange}
+        className="grid gap-2 sm:grid-cols-2"
+      >
         {choices.map((m) => {
           const blocked = azureOnly && !m.azure;
           return (
-            <label
-              key={m.id}
-              className={
-                'flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 hover:bg-foreground/[0.04]' +
-                (blocked ? ' pointer-events-none opacity-45' : '')
-              }
-            >
-              <RadioGroupItem value={m.id} className="mt-0.5" disabled={blocked} />
+            <RadioGroupCard key={m.id} value={m.id} disabled={blocked} className={CHOICE}>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="min-w-0 text-sm font-medium">{m.name}</span>
@@ -1284,7 +1271,7 @@ function ModelChoiceCards({
                   )}
                 </span>
               </span>
-            </label>
+            </RadioGroupCard>
           );
         })}
       </RadioGroup>
@@ -1325,13 +1312,9 @@ function StepShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <h1 className="text-xl font-semibold">{title}</h1>
-        <p className="text-sm text-muted-foreground">{blurb}</p>
-      </div>
+    <SectionCard heading="h1" title={title} description={blurb} bodyClassName="space-y-4">
       {children}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -1360,25 +1343,8 @@ function NextStep({
   );
 }
 
-function Field({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
-    </div>
-  );
-}
-
 function KeyFields({
+  service,
   label,
   link,
   value,
@@ -1402,9 +1368,11 @@ function KeyFields({
 }) {
   return (
     <div className="space-y-3">
-      <Field label={label} hint={undefined}>
-        <Input
-          type="text"
+      <Field>
+        <FieldLabel htmlFor={`onb-key-${service}`}>{label}</FieldLabel>
+        <SecretInput
+          id={`onb-key-${service}`}
+          noun="key"
           autoComplete="off"
           placeholder={saved ? '•••••••• (saved)' : 'Paste your key'}
           value={value}
@@ -1446,7 +1414,7 @@ function KeyFields({
       )}
       {!result && saved && (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Check className="size-4" /> Saved — “Test saved key” to verify.
+          <Check className="size-4" /> Saved. Use “Test saved key” to check it.
         </p>
       )}
     </div>

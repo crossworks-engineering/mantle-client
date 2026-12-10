@@ -11,7 +11,7 @@ import { SanityClient } from './sanity-client';
  */
 export default async function SanityPage() {
   return (
-    <div className="space-y-4 px-6 py-8">
+    <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Sanity check" />
       <SanityClient />
     </div>

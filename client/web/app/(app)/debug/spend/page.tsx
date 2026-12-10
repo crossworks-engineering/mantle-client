@@ -5,7 +5,7 @@ import { SpendClient } from './spend-client';
  *  SpendClient fetches GET /api/debug/spend. */
 export default async function DebugSpendPage() {
   return (
-    <div className="space-y-8 px-6 py-8">
+    <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Spend" />
       <SpendClient />
     </div>

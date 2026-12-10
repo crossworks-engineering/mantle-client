@@ -21,7 +21,7 @@ function JourneyPageView({ sp }: { sp: Query }) {
   const processedOnly = done === '1';
 
   return (
-    <div className="space-y-6 px-6 py-8">
+    <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Journey" />
       <ActiveNow />
       <JourneyClient category={category} processedOnly={processedOnly} />

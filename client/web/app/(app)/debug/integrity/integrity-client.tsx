@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { formatDateTime, localDay } from '@mantle/web-ui/lib/format-datetime';
@@ -118,7 +119,7 @@ function CapabilitiesPanel({ caps }: { caps: Capabilities }) {
     'stt',
   ];
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-4 py-2.5">
+    <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2.5 md:px-5">
       <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
         Memory core readiness
       </span>
@@ -180,7 +181,7 @@ function LandedRow({
   const [open, setOpen] = useState(false);
   const s = LANDED_STATE_STYLE[item.state];
   return (
-    <li className="px-3 py-2.5">
+    <li className="px-4 py-2.5 md:px-5">
       <div className="flex items-start gap-2">
         <RowButton
           onClick={() => setOpen((v) => !v)}
@@ -358,23 +359,17 @@ function LiveView() {
   const filtered = typeFilter !== 'all';
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Live memory core activity
-        </h2>
-        <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
-          The real content you add — notes, pages, tasks, events, contacts, secrets, files, email —
-          as it lands in the memory core. Each row shows whether the extractor indexed it (L5
-          summary · 768-dim embedding · tsv · L4 facts · graph). <strong>Green</strong> = fully
-          indexed; <strong>skipped</strong> shows a correct non-index with its reason;{' '}
-          <strong>fail</strong> flags a real gap (success but no summary, dimension drift, duplicate
-          edges). Filter by type and page through the whole corpus; new content still appears
-          automatically.
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
+    <SectionCard
+      title="Live memory core activity"
+      description="New content as it lands, and whether it was indexed."
+      actions={
+        <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
+          {loading ? 'Loading…' : 'Refresh'}
+        </Button>
+      }
+      bodyClassName="space-y-0 p-0 md:p-0"
+    >
+      <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3 md:px-5">
         <Select
           value={typeFilter}
           onValueChange={(v) => {
@@ -409,15 +404,12 @@ function LiveView() {
             <SelectItem value="oldest">Oldest first</SelectItem>
           </SelectContent>
         </Select>
-        <Button variant="ghost" size="sm" onClick={() => void load()} disabled={loading}>
-          {loading ? 'Loading…' : 'Refresh'}
-        </Button>
       </div>
 
       {report && <CapabilitiesPanel caps={report.capabilities} />}
 
       {report && report.items.length > 0 && (
-        <div className="overflow-hidden rounded-md border border-border">
+        <div className="overflow-hidden rounded-b-xl">
           <ul className="divide-y divide-border">
             {report.items.map((item) => (
               <LandedRow
@@ -439,19 +431,19 @@ function LiveView() {
       )}
 
       {report && report.items.length === 0 && (
-        <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-xs text-muted-foreground">
+        <p className="px-4 py-6 text-center text-xs text-muted-foreground">
           {filtered
             ? `No ${TYPE_LABELS[typeFilter] ?? typeFilter} yet.`
-            : 'No content yet. Add a note, upload a file, or create an event and watch it land in the memory core here.'}
+            : 'No content yet. Add a note or a file and watch it land here.'}
         </p>
       )}
 
       {!report && loading && (
-        <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-xs text-muted-foreground">
+        <p className="px-4 py-6 text-center text-xs text-muted-foreground">
           Loading recent activity…
         </p>
       )}
-    </div>
+    </SectionCard>
   );
 }
 
@@ -482,7 +474,7 @@ function AuditRow({ check }: { check: AuditCheck }) {
       ? 'bg-destructive/10 text-destructive-ink border-destructive/30'
       : 'bg-muted text-foreground border-border';
   return (
-    <li className="px-3 py-2.5">
+    <li className="px-4 py-2.5 md:px-5">
       <RowButton
         onClick={() => setOpen((v) => !v)}
         className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 text-left"
@@ -571,28 +563,19 @@ function AuditView() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Corpus audit
-          </h2>
-          <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
-            Read-only scan of your <strong>existing</strong> memory core for invariant violations:
-            silent-miss nodes, embedding-dimension drift, unembedded or reaper-missed facts,
-            duplicate edges, orphan/over-merged entities. No writes, no cost. Complements the live
-            view: the live view shows new content indexing correctly; this proves the data already
-            stored is consistent.
-          </p>
-        </div>
+    <SectionCard
+      title="Corpus audit"
+      description="Read-only scan of stored data for broken invariants. No cost."
+      actions={
         <Button onClick={runAudit} disabled={running}>
           {running ? 'Scanning…' : 'Run corpus audit'}
         </Button>
-      </div>
-
+      }
+      bodyClassName="space-y-0 p-0 md:p-0"
+    >
       {report && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm">
+        <>
+          <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 text-sm md:px-5">
             <span className="font-semibold">
               {report.totalViolations === 0 ? 'Clean' : `${report.totalViolations} violations`}
             </span>
@@ -601,14 +584,14 @@ function AuditView() {
               {report.checks.filter((c) => c.ok).length}/{report.checks.length} checks passed
             </span>
           </div>
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border">
             {report.checks.map((c) => (
               <AuditRow key={c.key} check={c} />
             ))}
           </ul>
-        </div>
+        </>
       )}
-    </div>
+    </SectionCard>
   );
 }
 
@@ -623,7 +606,7 @@ function SystemRow({ check }: { check: SystemCheck }) {
       : 'bg-muted text-foreground border-border';
   const hasDetail = Boolean(check.detail) || (check.samples?.length ?? 0) > 0;
   return (
-    <li className="px-3 py-2.5">
+    <li className="px-4 py-2.5 md:px-5">
       <RowButton
         onClick={() => setOpen((v) => !v)}
         className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 text-left"
@@ -692,28 +675,19 @@ function SystemView() {
   }, []);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            System config
-          </h2>
-          <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
-            Read-only check of the <strong>agent / skill / tool / worker link graph</strong> against
-            the system manifest. Catches what the runtime hides: an agent referencing a skill or
-            tool with no row (it silently drops), a specialist not wired into the persona&apos;s{' '}
-            <code>delegate_to</code>, a missing default worker.
-            <strong> Green</strong> = every vital link resolves.
-          </p>
-        </div>
+    <SectionCard
+      title="System config"
+      description="Checks agent, skill, tool and worker links against the manifest."
+      actions={
         <Button onClick={run} disabled={running}>
           {running ? 'Checking…' : 'Re-check'}
         </Button>
-      </div>
-
+      }
+      bodyClassName="space-y-0 p-0 md:p-0"
+    >
       {report && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm">
+        <>
+          <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 text-sm md:px-5">
             <span className="font-semibold">
               {report.problems === 0
                 ? 'Healthy'
@@ -724,14 +698,14 @@ function SystemView() {
               {report.checks.filter((c) => c.ok).length}/{report.checks.length} checks passed
             </span>
           </div>
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border">
             {report.checks.map((c) => (
               <SystemRow key={c.key} check={c} />
             ))}
           </ul>
-        </div>
+        </>
       )}
-    </div>
+    </SectionCard>
   );
 }
 

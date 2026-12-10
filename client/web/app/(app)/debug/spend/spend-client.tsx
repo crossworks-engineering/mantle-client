@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { formatMicroUsd } from '@mantle/web-ui/traces-format';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import type { AgentSpend, ModelSpend } from '@mantle/client-types';
 
 type SpendData = { modelSpend: ModelSpend[]; agentSpend: AgentSpend[] };
@@ -35,16 +36,16 @@ export function SpendClient() {
 
   return (
     <>
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Spend by model (7d)
-        </h2>
+      <SectionCard
+        title="Spend by model (7d)"
+        bodyClassName={modelSpend.length === 0 ? undefined : 'p-0 md:p-0'}
+      >
         {modelSpend.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             No model spend recorded in the last 7 days.
           </p>
         ) : (
-          <div className="overflow-x-auto scrollbar-thin rounded-md border border-border">
+          <div className="overflow-x-auto scrollbar-thin rounded-b-xl">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
@@ -102,18 +103,18 @@ export function SpendClient() {
             </table>
           </div>
         )}
-      </section>
+      </SectionCard>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Spend by agent (7d)
-        </h2>
+      <SectionCard
+        title="Spend by agent (7d)"
+        bodyClassName={agentSpend.length === 0 ? undefined : 'p-0 md:p-0'}
+      >
         {agentSpend.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             No agent spend recorded in the last 7 days.
           </p>
         ) : (
-          <div className="overflow-x-auto scrollbar-thin rounded-md border border-border">
+          <div className="overflow-x-auto scrollbar-thin rounded-b-xl">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
@@ -149,7 +150,7 @@ export function SpendClient() {
             </table>
           </div>
         )}
-      </section>
+      </SectionCard>
     </>
   );
 }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { apiFetch, ApiError } from '@mantle/web-ui/api-fetch';
@@ -46,7 +47,7 @@ function CheckRow({ check }: { check: SanityCheck }) {
   const s = STATUS_STYLE[check.status];
   const expandable = Boolean(check.fix);
   return (
-    <li className="px-3 py-2.5">
+    <li className="px-4 py-2.5 md:px-5">
       <RowButton
         onClick={() => setOpen((v) => !v)}
         disabled={!expandable}
@@ -123,30 +124,19 @@ export function SanityClient() {
     : '';
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            System sanity
-          </h2>
-          <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
-            Read-only checks for features that break <strong>silently</strong> — a setting hidden in
-            env, or a provisioning step only <code>scripts/up.sh</code> runs (so a registry-pull box
-            that never ran it looks healthy yet a feature is dead). Catches the missing object store
-            bucket that fails every app build, an unconfigured updater (
-            <code>MANTLE_STACK_DIR</code>) that hangs updates, missing secrets, a stray files root,
-            a localhost public URL, an unloaded embedder model. Each failure shows the fix — nothing
-            is changed from here.
-          </p>
-        </div>
+    <SectionCard
+      title="System sanity"
+      description="Read-only checks for settings that break silently."
+      actions={
         <Button onClick={run} disabled={running}>
           {running ? 'Checking…' : 'Re-check'}
         </Button>
-      </div>
-
+      }
+      bodyClassName="space-y-0 p-0 md:p-0"
+    >
       {report && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm">
+        <>
+          <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-3 text-sm md:px-5">
             <span className="font-semibold">{headline}</span>
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">
@@ -154,19 +144,17 @@ export function SanityClient() {
               passing
             </span>
           </div>
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border">
             {sorted.map((c) => (
               <CheckRow key={c.key} check={c} />
             ))}
           </ul>
-        </div>
+        </>
       )}
 
       {!report && running && (
-        <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-xs text-muted-foreground">
-          Running checks…
-        </p>
+        <p className="px-4 py-6 text-center text-xs text-muted-foreground">Running checks…</p>
       )}
-    </div>
+    </SectionCard>
   );
 }

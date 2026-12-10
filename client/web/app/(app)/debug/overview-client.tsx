@@ -6,6 +6,7 @@ import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { formatDateTime, localDay } from '@mantle/web-ui/lib/format-datetime';
 import { formatDuration, formatMicroUsd } from '@mantle/web-ui/traces-format';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import type { ContentIndexCoverage, DuplicateEdgeStats } from '@mantle/client-types';
 import type {
   AgentSpend,
@@ -48,7 +49,7 @@ export function OverviewClient() {
   }
   if (overviewQuery.isError && !overviewQuery.data) {
     return (
-      <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
+      <p className="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
         Couldn&apos;t load the debug overview.
       </p>
     );
@@ -137,20 +138,18 @@ export function OverviewClient() {
 
       {/* ─── Duplicate edges (historical) ───────────────────────────────── */}
       {dupes.redundant > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Duplicate edges
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {dupes.groups} duplicated link{dupes.groups === 1 ? '' : 's'} · {dupes.redundant}{' '}
-            redundant row{dupes.redundant === 1 ? '' : 's'}. These predate the idempotent-extractor
-            fix; clean them with{' '}
-            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-              pnpm dedupe:edges --apply
-            </code>
-            .
-          </p>
-          <ul className="divide-y divide-border rounded-md border border-border">
+        <SectionCard
+          title="Duplicate edges"
+          description={
+            <>
+              {dupes.groups} link{dupes.groups === 1 ? '' : 's'} · {dupes.redundant} redundant row
+              {dupes.redundant === 1 ? '' : 's'}. Clean with{' '}
+              <code className="font-mono text-xs">pnpm dedupe:edges --apply</code>.
+            </>
+          }
+          bodyClassName="p-0 md:p-0"
+        >
+          <ul className="divide-y divide-border">
             {dupes.samples.map((s, i) => (
               <li key={i} className="flex items-baseline gap-3 px-3 py-2 text-sm">
                 <span className="rounded-md bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning-ink">
@@ -163,30 +162,22 @@ export function OverviewClient() {
               </li>
             ))}
           </ul>
-        </section>
+        </SectionCard>
       )}
 
       {/* ─── Duplicate tool calls suppressed (7d) ───────────────────────── */}
       {dupCallTotal > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Duplicates suppressed (7d)
-            </h2>
+        <SectionCard
+          title="Duplicates suppressed (7d)"
+          description="Identical parallel tool calls: only the first one runs."
+          actions={
             <span className="text-xs text-muted-foreground">
               {dupCallTotal} tool call{dupCallTotal === 1 ? '' : 's'}
             </span>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Models that emit byte-identical parallel <code>tool_use</code> blocks for the same write
-            — only the first is dispatched, duplicates are suppressed. A high count here = the model
-            is misbehaving; an empty list = the guard never had to fire. See{' '}
-            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-              architecture.md §9n
-            </code>
-            .
-          </p>
-          <ul className="divide-y divide-border rounded-md border border-border">
+          }
+          bodyClassName="p-0 md:p-0"
+        >
+          <ul className="divide-y divide-border">
             {dupCalls7d.map((d) => (
               <li key={d.model} className="flex items-baseline gap-3 px-3 py-2 text-sm">
                 <span className="rounded-md bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning-ink">
@@ -202,31 +193,22 @@ export function OverviewClient() {
               </li>
             ))}
           </ul>
-        </section>
+        </SectionCard>
       )}
 
       {/* ─── Facts dropped to cost cap (7d) ──────────────────────────────── */}
       {factCapDropped > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Facts dropped to cost cap (7d)
-            </h2>
+        <SectionCard
+          title="Facts dropped to cost cap (7d)"
+          description="Cut by the per-node cost cap. Raise it, then re-fire the node."
+          actions={
             <span className="text-xs text-muted-foreground">
               {factCapDropped} fact{factCapDropped === 1 ? '' : 's'}
             </span>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Extractor runs whose per-node fact budget (<code>extract_cost_cap_micro_usd</code>) was
-            exhausted — the model produced these facts, but they were discarded before reaching your
-            profile. A non-zero count usually means the cap is set too low (a cap of <code>0</code>{' '}
-            means unlimited). Re-fire the node after raising it to recover them. See{' '}
-            <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
-              data-flow-tracing.md §4
-            </code>
-            .
-          </p>
-          <ul className="divide-y divide-border rounded-md border border-border">
+          }
+          bodyClassName="p-0 md:p-0"
+        >
+          <ul className="divide-y divide-border">
             {factCap7d.map((f) => (
               <li key={f.model} className="flex items-baseline gap-3 px-3 py-2 text-sm">
                 <span className="rounded-md bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning-ink">
@@ -242,16 +224,13 @@ export function OverviewClient() {
               </li>
             ))}
           </ul>
-        </section>
+        </SectionCard>
       )}
 
       {/* ─── Top errors ─────────────────────────────────────────────────── */}
       {errors7d.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Top errors (7d)
-          </h2>
-          <ul className="divide-y divide-border rounded-md border border-border">
+        <SectionCard title="Top errors (7d)" bodyClassName="p-0 md:p-0">
+          <ul className="divide-y divide-border">
             {errors7d.map((e) => (
               <li key={e.message} className="flex items-baseline gap-3 px-3 py-2 text-sm">
                 <span className="rounded-md bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive-ink">
@@ -267,16 +246,13 @@ export function OverviewClient() {
               </li>
             ))}
           </ul>
-        </section>
+        </SectionCard>
       )}
 
       {/* ─── Recent failures ────────────────────────────────────────────── */}
       {recentFails.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Recent failed traces
-          </h2>
-          <ul className="divide-y divide-border rounded-md border border-border">
+        <SectionCard title="Recent failed traces" bodyClassName="p-0 md:p-0">
+          <ul className="divide-y divide-border">
             {recentFails.map((f) => (
               <li key={f.id} className="flex items-baseline gap-3 px-3 py-2 text-sm">
                 <span className="rounded-sm bg-muted px-1.5 py-0.5 text-[10px] uppercase tracking-wider">
@@ -292,20 +268,19 @@ export function OverviewClient() {
               </li>
             ))}
           </ul>
-        </section>
+        </SectionCard>
       )}
 
       {/* ─── Daily spend (14d) ─────────────────────────────────────────── */}
-      <section className="space-y-3">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Daily spend (14d)
-          </h2>
+      <SectionCard
+        title="Daily spend (14d)"
+        actions={
           <span className="text-xs text-muted-foreground">
             {formatMicroUsd(daily14d.reduce((s, d) => s + d.costMicroUsd, 0))} total
           </span>
-        </div>
-        <div className="rounded-md border border-border p-3">
+        }
+      >
+        <div>
           <div className="flex h-32 items-end gap-1">
             {daily14d.map((d) => {
               const heightPct = maxDaily > 0 ? (d.costMicroUsd / maxDaily) * 100 : 0;
@@ -329,14 +304,11 @@ export function OverviewClient() {
             <span>{daily14d[daily14d.length - 1]?.day.slice(5)}</span>
           </div>
         </div>
-      </section>
+      </SectionCard>
 
       {/* ─── Content index coverage ────────────────────────────────────── */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Content index coverage
-        </h2>
-        <div className="rounded-md border border-border p-3 text-sm">
+      <SectionCard title="Content index coverage">
+        <div className="text-sm">
           {coverage.total === 0 ? (
             <p className="text-muted-foreground">No content nodes yet.</p>
           ) : (
@@ -373,7 +345,7 @@ export function OverviewClient() {
             </>
           )}
         </div>
-      </section>
+      </SectionCard>
     </>
   );
 }
@@ -391,12 +363,12 @@ function StatCard({
 }) {
   const accentClass =
     accent === 'red'
-      ? 'border-destructive/30 bg-destructive/5'
+      ? 'border-destructive/40'
       : accent === 'amber'
-        ? 'border-warning/40 bg-warning/10'
+        ? 'border-warning/50'
         : 'border-border';
   return (
-    <div className={`rounded-md border ${accentClass} p-3`}>
+    <div className={`rounded-xl border bg-card ${accentClass} p-3`}>
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{title}</div>
       <div className="mt-1 text-xl font-semibold tabular-nums">{primary}</div>
       <div className="text-xs text-muted-foreground">{secondary}</div>

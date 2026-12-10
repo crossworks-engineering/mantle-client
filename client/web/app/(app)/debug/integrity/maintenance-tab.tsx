@@ -23,6 +23,7 @@ import {
   AlertDialogTrigger,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { formatDateTime, formatTime } from '@mantle/web-ui/lib/format-datetime';
@@ -299,10 +300,10 @@ export function MaintenanceView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        Runs the same tasks as <code className="font-mono">pnpm maintain</code> — one at a time,
-        with output below. Preview is a dry-run; Apply performs the real operation.
+        The <code className="font-mono">pnpm maintain</code> tasks, one at a time. Preview is a
+        dry-run.
       </p>
 
       {/* Retired-ness is `status`, not `kind`. Grouping the whole backfill kind
@@ -318,7 +319,7 @@ export function MaintenanceView() {
           ? [
               {
                 key: 'retired',
-                label: 'Retired backfills — historical, normally not re-run',
+                label: 'Retired backfills (historical, rarely re-run)',
                 group: tasks.filter((t) => t.status === 'retired'),
               },
             ]
@@ -326,11 +327,13 @@ export function MaintenanceView() {
       ].map(({ key, label, group }) => {
         if (group.length === 0) return null;
         return (
-          <section key={key} className="space-y-2">
-            <h2 className="text-sm font-semibold text-foreground">{label}</h2>
-            <ul className="divide-y divide-border rounded-md border border-border bg-card">
+          <SectionCard key={key} title={label} bodyClassName="p-0 md:p-0">
+            <ul className="divide-y divide-border">
               {group.map((t) => (
-                <li key={t.slug} className="flex items-start justify-between gap-4 p-3">
+                <li
+                  key={t.slug}
+                  className="flex items-start justify-between gap-4 px-4 py-3 md:px-5"
+                >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-foreground">{t.title}</span>
@@ -348,7 +351,7 @@ export function MaintenanceView() {
                 </li>
               ))}
             </ul>
-          </section>
+          </SectionCard>
         );
       })}
 
@@ -364,35 +367,36 @@ export function MaintenanceView() {
       )}
 
       {run ? (
-        <section className="space-y-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold text-foreground">
-              Run — <span className="font-mono">{run.slug}</span>
-            </h2>
-            <StatePill run={run} />
-            <span className="text-xs text-muted-foreground">
-              {run.live ? 'live' : 'dry-run'} · started {formatTime(run.startedAt)}
+        <SectionCard
+          title={
+            <span className="flex flex-wrap items-center gap-2">
+              Run: <span className="font-mono">{run.slug}</span>
+              <StatePill run={run} />
             </span>
-            {running ? (
-              <Button size="sm" variant="outline" className="ml-auto" onClick={cancel}>
+          }
+          description={`${run.live ? 'live' : 'dry-run'} · started ${formatTime(run.startedAt)}`}
+          actions={
+            running ? (
+              <Button size="sm" variant="outline" onClick={cancel}>
                 Cancel
               </Button>
-            ) : null}
-          </div>
+            ) : null
+          }
+          bodyClassName="p-0 md:p-0"
+        >
           <pre
             ref={consoleRef}
-            className="max-h-96 overflow-y-auto scrollbar-thin rounded-md border border-border bg-card p-3 font-mono text-xs text-foreground"
+            className="max-h-96 overflow-y-auto scrollbar-thin rounded-b-xl bg-field p-4 font-mono text-xs text-foreground md:px-5"
           >
             {run.truncated ? '… (older output dropped)\n' : ''}
             {run.lines.join('\n')}
           </pre>
-        </section>
+        </SectionCard>
       ) : null}
 
       {history.length > 0 ? (
-        <section className="space-y-2">
-          <h2 className="text-sm font-semibold text-foreground">History</h2>
-          <div className="overflow-x-auto scrollbar-thin rounded-md border border-border bg-card">
+        <SectionCard title="History" bodyClassName="p-0 md:p-0">
+          <div className="overflow-x-auto scrollbar-thin rounded-b-xl">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
@@ -440,7 +444,7 @@ export function MaintenanceView() {
               </tbody>
             </table>
           </div>
-        </section>
+        </SectionCard>
       ) : null}
     </div>
   );

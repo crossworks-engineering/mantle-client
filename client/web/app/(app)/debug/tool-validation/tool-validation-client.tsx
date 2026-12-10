@@ -7,6 +7,7 @@ import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { Badge } from '@mantle/web-ui/ui/badge';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import {
   Select,
   SelectContent,
@@ -26,22 +27,15 @@ type ToolValidationData = {
 const MODE_COPY: Record<ToolValidationData['mode'], { label: string; detail: string }> = {
   warn: {
     label: 'warn (observing)',
-    detail:
-      'Safe repairs are applied; violations are recorded here but calls still run. ' +
-      'Set MANTLE_TOOL_VALIDATION=enforce once the violations below look like model ' +
-      'mistakes rather than schema bugs.',
+    detail: 'Repairs apply; violations are logged but calls still run.',
   },
   enforce: {
     label: 'enforce',
-    detail:
-      'Violations block the call with a teaching error the model can act on. ' +
-      'Everything listed under "violations" below was bounced.',
+    detail: 'Violations block the call with a teaching error.',
   },
   off: {
     label: 'off',
-    detail:
-      'Validation is disabled — no repairs, no telemetry. This page will stay empty ' +
-      'until MANTLE_TOOL_VALIDATION is unset (warn) or set to enforce.',
+    detail: 'Off: no repairs, no telemetry. Set MANTLE_TOOL_VALIDATION.',
   },
 };
 
@@ -73,48 +67,48 @@ export function ToolValidationClient() {
 
   return (
     <>
-      <section className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Validation mode
-            </h2>
+      <SectionCard
+        title={
+          <span className="flex items-center gap-2">
+            Validation mode
             <Badge variant={mode === 'enforce' ? 'default' : 'secondary'}>{modeCopy.label}</Badge>
-          </div>
-          <p className="max-w-2xl text-sm text-muted-foreground">{modeCopy.detail}</p>
-        </div>
-        {/* A plain <span>, not the <label> this used to be: Radix renders both a
+          </span>
+        }
+        description={modeCopy.detail}
+        actions={
+          /* A plain <span>, not the <label> this used to be: Radix renders both a
             trigger button and a hidden native select, so a wrapping label has two
-            labelable elements to choose between. The trigger names itself instead. */}
-        <span className="flex items-center gap-2 text-sm text-muted-foreground">
-          Window
-          {/* `days` is a number and Radix speaks only strings, so it is converted
+            labelable elements to choose between. The trigger names itself instead. */
+          <span className="flex items-center gap-2 text-sm text-muted-foreground">
+            Window
+            {/* `days` is a number and Radix speaks only strings, so it is converted
               at both ends rather than letting a "7" reach the query key. */}
-          <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
-            <SelectTrigger size="xs" className="w-24 text-sm text-foreground" aria-label="Window">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1">24h</SelectItem>
-              <SelectItem value="7">7d</SelectItem>
-              <SelectItem value="30">30d</SelectItem>
-              <SelectItem value="90">90d</SelectItem>
-            </SelectContent>
-          </Select>
-        </span>
-      </section>
+            <Select value={String(days)} onValueChange={(v) => setDays(Number(v))}>
+              <SelectTrigger size="xs" className="w-24 text-sm text-foreground" aria-label="Window">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1">24h</SelectItem>
+                <SelectItem value="7">7d</SelectItem>
+                <SelectItem value="30">30d</SelectItem>
+                <SelectItem value="90">90d</SelectItem>
+              </SelectContent>
+            </Select>
+          </span>
+        }
+      />
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Flagged calls by tool
-        </h2>
+      <SectionCard
+        title="Flagged calls by tool"
+        description="Violations: enforce would bounce them. Repairs: fixed for free."
+        bodyClassName={byTool.length === 0 ? undefined : 'p-0 md:p-0'}
+      >
         {byTool.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
-            Nothing flagged in this window. Clean calls write no telemetry — this is a list of
-            problems, not a call count.
+          <p className="text-sm text-muted-foreground">
+            Nothing flagged in this window. Clean calls write no telemetry.
           </p>
         ) : (
-          <div className="overflow-x-auto scrollbar-thin rounded-md border border-border">
+          <div className="overflow-x-auto scrollbar-thin rounded-b-xl">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
@@ -151,27 +145,18 @@ export function ToolValidationClient() {
             </table>
           </div>
         )}
-        <p className="text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">Violations</span> are the enforce question —
-          calls warn mode let through that enforce would bounce with a teaching error.{' '}
-          <span className="font-medium text-foreground">Repairs</span> are drift the coercer already
-          absorbs (free in every mode). A violation cluster on one tool usually means a schema bug
-          to fix, not a model mistake.
-        </p>
-      </section>
+      </SectionCard>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Recent flagged calls
-        </h2>
+      <SectionCard
+        title="Recent flagged calls"
+        bodyClassName={recent.length === 0 ? undefined : 'p-0 md:p-0'}
+      >
         {recent.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
-            No flagged calls in this window.
-          </p>
+          <p className="text-sm text-muted-foreground">No flagged calls in this window.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-border">
             {recent.map((e) => (
-              <li key={e.stepId} className="rounded-md border border-border bg-card p-3">
+              <li key={e.stepId} className="p-3 md:px-5">
                 <div className="flex flex-wrap items-center gap-2 text-sm">
                   <code className="font-mono text-xs">{e.tool}</code>
                   {e.violations.length > 0 && (
@@ -226,7 +211,7 @@ export function ToolValidationClient() {
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
     </>
   );
 }

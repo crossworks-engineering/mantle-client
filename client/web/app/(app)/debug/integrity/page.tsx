@@ -13,7 +13,7 @@ import { IntegrityClient } from './integrity-client';
  */
 export default async function IntegrityPage() {
   return (
-    <div className="space-y-4 px-6 py-8">
+    <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Integrity" />
       <IntegrityClient />
     </div>

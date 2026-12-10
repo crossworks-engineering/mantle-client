@@ -5,6 +5,7 @@ import { BookOpen, Boxes, Network, ScrollText, Square } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { formatDuration, formatMicroUsd } from '@mantle/web-ui/traces-format';
@@ -149,10 +150,13 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
       </header>
 
       {/* Step timeline */}
-      <section className="space-y-2">
-        <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <ScrollText className="h-4 w-4 text-muted-foreground" /> What happened
-        </h2>
+      <SectionCard
+        title={
+          <span className="flex items-center gap-2">
+            <ScrollText className="h-4 w-4 text-muted-foreground" /> What happened
+          </span>
+        }
+      >
         {j.steps.length === 0 ? (
           <p className="text-xs text-muted-foreground">No steps recorded.</p>
         ) : (
@@ -202,7 +206,7 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
             })}
           </ol>
         )}
-      </section>
+      </SectionCard>
 
       {/* Landed-in panel */}
       {j.landed ? (
@@ -211,7 +215,7 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
 
           {/* L6 + L5 */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-border p-3">
+            <div className="rounded-xl border border-border bg-card p-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Boxes className="h-4 w-4 text-muted-foreground" /> L6 · Content store
               </div>
@@ -225,7 +229,7 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
               )}
             </div>
 
-            <div className="rounded-lg border border-border p-3">
+            <div className="rounded-xl border border-border bg-card p-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <BookOpen className="h-4 w-4 text-muted-foreground" /> L5 · Content index
               </div>
@@ -260,7 +264,7 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
           </div>
 
           {/* L4 facts */}
-          <div className="rounded-lg border border-border p-3">
+          <div className="rounded-xl border border-border bg-card p-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <ScrollText className="h-4 w-4 text-muted-foreground" /> L4 · Profile facts
@@ -287,7 +291,7 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
           </div>
 
           {/* Graph */}
-          <div className="rounded-lg border border-border p-3">
+          <div className="rounded-xl border border-border bg-card p-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Network className="h-4 w-4 text-muted-foreground" /> Graph · Entities mentioned
@@ -312,7 +316,7 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
           </div>
 
           {/* Graph · Relations */}
-          <div className="rounded-lg border border-border p-3">
+          <div className="rounded-xl border border-border bg-card p-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <Network className="h-4 w-4 text-muted-foreground" /> Graph · Relations drawn
@@ -337,15 +341,14 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
           </div>
         </section>
       ) : (
-        <section className="rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
-          This action didn’t produce a content node (it’s a {pres.category} action), so there’s no
-          content-layer landing to show — just the steps above.
-        </section>
+        <p className="rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground">
+          No content node: this is a {pres.category} action, so only the steps above.
+        </p>
       )}
 
       {/* Raw trace data */}
       {Object.keys(data).length > 0 && (
-        <details className="rounded-lg border border-border p-3 text-xs">
+        <details className="rounded-xl border border-border bg-card p-3 text-xs">
           <summary className="cursor-pointer text-muted-foreground">Raw trace data</summary>
           <JsonView value={data} className="mt-2" maxHeight={560} />
         </details>

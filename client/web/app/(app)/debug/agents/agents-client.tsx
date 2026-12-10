@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { fmtRelative } from '../format';
 import type { AgentActivityRow } from '@mantle/client-types';
 
@@ -35,12 +36,12 @@ export function AgentsClient() {
   return (
     <>
       {/* ─── Agent activity ─────────────────────────────────────────────── */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Agent activity
-        </h2>
+      <SectionCard
+        title="Agent activity"
+        bodyClassName={agents.length === 0 ? undefined : 'p-0 md:p-0'}
+      >
         {agents.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             No agents configured. Set one up at{' '}
             <a href="/settings/agents" className="underline">
               /settings/agents
@@ -48,7 +49,7 @@ export function AgentsClient() {
             .
           </p>
         ) : (
-          <div className="overflow-x-auto scrollbar-thin rounded-md border border-border">
+          <div className="overflow-x-auto scrollbar-thin rounded-b-xl">
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
@@ -96,7 +97,7 @@ export function AgentsClient() {
             </table>
           </div>
         )}
-      </section>
+      </SectionCard>
     </>
   );
 }

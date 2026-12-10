@@ -72,7 +72,7 @@ export function JourneyClient({
       {/* Pipeline legend — what lands where */}
       <div className="grid gap-2 sm:grid-cols-3">
         {PIPELINE_LEGEND.map((p) => (
-          <div key={p.category} className="rounded-lg border border-border bg-muted/20 p-3">
+          <div key={p.category} className="rounded-xl border border-border bg-card p-3">
             <div className="flex items-center gap-2">
               <span className={'h-2 w-2 rounded-full ' + CATEGORY_DOT[p.category]} />
               <h3 className="text-sm font-medium">{p.title}</h3>
@@ -125,17 +125,16 @@ export function JourneyClient({
           <Spinner />
         </div>
       ) : journeyQuery.isError ? (
-        <p className="rounded-md border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
           Couldn&apos;t load activity.
         </p>
       ) : items.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-border bg-card px-4 py-10 text-center text-sm text-muted-foreground">
           No {processedOnly ? 'processed ' : ''}activity{category ? ` in “${category}”` : ''} yet
-          {processedOnly ? ' — everything in range was a no-op skip.' : '.'} As you chat, upload, or
-          receive email, actions will appear here.
+          {processedOnly ? ': everything in range was a no-op skip.' : '.'}
         </p>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
+        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           {items.map((it) => (
             <li key={it.traceId}>
               <Link

@@ -21,19 +21,21 @@ export const metadata: Metadata = {
 export default function PairPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
-      <div className="w-full max-w-sm space-y-3 rounded-md border border-border bg-card p-6 text-card-foreground">
-        <div className="flex items-center gap-2 text-base font-medium">
-          <Smartphone className="size-4 text-muted-foreground" /> Sign in on your phone
+      <section
+        aria-labelledby="pair-title"
+        className="w-full max-w-sm rounded-xl border border-border bg-card text-card-foreground"
+      >
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3 md:px-5">
+          <Smartphone className="size-4 text-muted-foreground" />
+          <h1 id="pair-title" className="text-sm font-semibold">
+            Sign in on your phone
+          </h1>
         </div>
-        <p className="text-sm text-muted-foreground">
-          This code is for the MantleOS phone app. Open MantleOS on your phone, tap{' '}
-          <span className="text-card-foreground">Scan a sign-in code</span> on the sign-in screen,
-          and point it at the code shown on the web app.
+        <p className="p-4 text-sm text-muted-foreground md:p-5">
+          In the MantleOS phone app, tap{' '}
+          <span className="text-card-foreground">Scan a sign-in code</span>. The code works once.
         </p>
-        <p className="text-sm text-muted-foreground">
-          The code works once and expires after about a minute. There is nothing else to do here.
-        </p>
-      </div>
+      </section>
     </main>
   );
 }
