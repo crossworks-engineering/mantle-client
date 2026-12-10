@@ -10,4 +10,4 @@ export const COMPOSER_BAND_GRADIENT =
 
 /** The composer box itself: comfortably tall, thick-framed. It holds the
  *  text and, under it, the action row (style guide 6c). */
-export const COMPOSER_BOX = 'min-h-24 border-[3px]';
+export const COMPOSER_BOX = 'min-h-24 border-[3px] bg-field';

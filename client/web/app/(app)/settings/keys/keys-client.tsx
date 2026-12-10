@@ -425,7 +425,7 @@ export function KeysClient() {
         }
         detail={
           sel?.mode === 'create' ? (
-            <div className="p-4 md:p-6" data-ui-lift="">
+            <div className="p-4 md:p-6">
               <form onSubmit={onCreate} noValidate>
                 <section
                   aria-labelledby="key-new-title"
@@ -761,7 +761,7 @@ function KeyDetail({
 }) {
   const provider = SUPPORTED_PROVIDERS.find((p) => p.id === row.service);
   return (
-    <div className="p-4 md:p-6" data-ui-lift="">
+    <div className="p-4 md:p-6">
       <section className="rounded-xl border border-border bg-card">
         <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3 md:px-5">
           <div className="min-w-0">

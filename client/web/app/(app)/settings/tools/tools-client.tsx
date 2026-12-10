@@ -983,10 +983,7 @@ export function ToolsClient() {
                     onChange={(e) => setForm((f) => ({ ...f, inputSchemaJson: e.target.value }))}
                     rows={isReadOnly ? 10 : 6}
                     readOnly={isReadOnly}
-                    className={cn(
-                      'w-full rounded-md border border-input px-3 py-2 text-sm font-mono',
-                      isReadOnly ? 'bg-muted/40 text-muted-foreground' : 'bg-background',
-                    )}
+                    className={cn('font-mono', isReadOnly && 'text-muted-foreground')}
                   />
                   <FieldHint id="schema">
                     {isReadOnly

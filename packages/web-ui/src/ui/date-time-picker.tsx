@@ -73,7 +73,7 @@ export function DateTimePicker({
           aria-invalid={ariaInvalid}
           aria-describedby={ariaDescribedBy}
           className={cn(
-            'w-full justify-start gap-2 font-normal',
+            'w-full justify-start gap-2 bg-field font-normal',
             !value && 'text-muted-foreground',
             'aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive',
           )}

@@ -48,7 +48,7 @@ export function ContactPicker({
 
   if (contact) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-md border border-input px-3 py-2 text-sm">
+      <div className="flex items-center justify-between gap-2 rounded-md border border-input bg-field px-3 py-2 text-sm">
         <span className="min-w-0 truncate">
           {contact.name}
           {contact.email ? <span className="text-muted-foreground"> · {contact.email}</span> : null}

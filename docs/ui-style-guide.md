@@ -152,23 +152,23 @@ Rules:
   itself carry dark mode (over near-black ink). `themes.test.ts` asserts the pairs,
   extend its `describe` rather than eyeballing a new palette.
 
-### 2a. Translucent surfaces — the workspace shows through
+### 2a. Solid cards and fields, the workspace shows around them
 
 The memory core's saved Neat background paints behind every content area (owner
 shell, team workspace, and — via a server-resolved copy — inside app frames).
-Surfaces between the reader and that backdrop are translucent by rule, so the
-background reads through the whole screen instead of dying at the first
-rectangle. One alpha per role; do not invent new numbers per screen:
+Since the UI lift (owner, 2026-12-10) the boxes that hold content are **solid**:
+the backdrop shows around the cards, never through them. Fields are one step
+deeper than their card (`bg-field`), so a field reads as a field on every theme.
 
-| Surface                                                                                                             | Treatment                                                       | Where it is encoded                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Idle list card                                                                                                      | `bg-card/70`                                                    | `listCardClass` (`ui/list-card`)                                                                               |
-| Composer / form shell (§6c)                                                                                         | `bg-card/70`                                                    | `formShellClass` (`ui/form-shell`)                                                                             |
-| Sticky chrome bar (pane headers, the rail's filter block)                                                           | surface token at `/60` + `backdrop-blur`                        | per screen, e.g. the notes/journal/pages/draw/tables headers                                                   |
-| Field-look controls (`Input`, `Textarea`, `SelectTrigger`, `TagInput`, the outline `Button`, bordered filter chips) | `bg-transparent` — the `border-input` outline IS the affordance | the kit components; never re-add a fill at a call site (`border-input bg-background` is the smell to grep for) |
-| Tabs (`TabsList` track / active tab)                                                                                | `bg-muted/60` track, `bg-background/70` active                  | the kit's `ui/tabs`                                                                                            |
-| Reader / detail panes                                                                                               | no fill at all                                                  | the pane inherits the shell's ground                                                                           |
-| Chat bubble (the card outside the chat windows)                                                                     | `bg-card/70` + `backdrop-blur`, no border, `shadow-lg`          | `components/bubbles/bubble-card.tsx`; solid under `prefers-reduced-transparency`                               |
+| Surface                                                                                                              | Treatment                                                   | Where it is encoded                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Idle list card                                                                                                       | `bg-card`, hover `bg-field`                                 | `listCardClass` (`ui/list-card`)                                                                                                                    |
+| Composer / form shell (§6c), section card (§6e)                                                                      | `bg-card`                                                   | `formShellClass` (`ui/form-shell`), `SectionCard` (`ui/section-card`)                                                                               |
+| Sticky chrome bar (pane headers, the rail's filter block)                                                            | surface token at `/60` + `backdrop-blur`                    | per screen, e.g. the notes/journal/pages/draw/tables headers                                                                                        |
+| Field-look controls (`Input`, `Textarea`, `SelectTrigger`, `TagInput`, the date and model pickers, outline `Toggle`) | `bg-field`: the card colour one step deeper (`globals.css`) | the kit components; never re-add a fill at a call site. A field inside another box (a composer) takes `bg-transparent` and the box takes `bg-field` |
+| Tabs (`TabsList` track / active tab)                                                                                 | `bg-muted/60` track, `bg-background/70` active              | the kit's `ui/tabs`                                                                                                                                 |
+| Reader / detail panes                                                                                                | no fill at all                                              | the pane inherits the shell's ground                                                                                                                |
+| Chat bubble (the card outside the chat windows)                                                                      | `bg-card/70` + `backdrop-blur`, no border, `shadow-lg`      | `components/bubbles/bubble-card.tsx`; solid under `prefers-reduced-transparency`                                                                    |
 
 - **Floating layers stay opaque**: `popover`, dialogs, dropdown/select menus,
   toasts, tooltips. A menu floating over arbitrary content needs a solid
@@ -432,7 +432,7 @@ import { formShellClass } from '@mantle/web-ui/ui/form-shell'; // or <FormShell>
 </div>
 ```
 
-The shell is `space-y-4 rounded-lg border border-border bg-card/70 p-5
+The shell is `space-y-4 rounded-xl border border-border bg-card p-5
 shadow-sm`, exported once as `formShellClass` (the `listCardClass`
 arrangement) — do not hand-roll the string.
 
@@ -446,10 +446,9 @@ arrangement) — do not hand-roll the string.
   the right so the form does not drift to the middle of a wide display.
   Events and contacts still centre theirs (`mx-auto max-w-2xl`); **Tasks is
   the norm** and they are the ones to change.
-- `bg-card/70` + `shadow-sm` is what separates the composer from the pane. It
+- `bg-card` + `shadow-sm` is what separates the composer from the pane. It
   is also what exposes any field that does not match its siblings, which is a
-  feature. The fill is translucent (70, the idle `ListCard` alpha) so the
-  workspace's Neat backdrop reads through the shell like every other surface.
+  feature. The card is solid, and the fields inside are `bg-field`.
 - The read view takes the card treatment only if its content is _not_ already
   cards. Tasks does not box it, because the body and checklist are cards
   already and a wrapper would nest borders three deep.
@@ -530,7 +529,8 @@ arrangement) — do not hand-roll the string.
   - **Say the effect, not the value.** "Default 3" tells the operator nothing.
     Lead with what moving the field _does_, and fold the default into that
     sentence ("…; 20 is plenty"). Read defaults from source, never guess them.
-  - **Two sentences, ~120 chars, no jargon that isn't already on screen.**
+  - **One short line (about 60 chars), no jargon that isn't already on screen.**
+    Longer text goes to the header's Info button or the docs (owner, 2026-12-10).
   - **`warn` is for fields where excess bites**: money, box load, or answer
     quality. It renders in `warning-ink` after the description, so the hint
     reads in two tones. Most fields have no `warn`; using it everywhere makes
@@ -593,21 +593,24 @@ centred screen like `/login` — is wrapped in the sectioned card used by
 `settings/(hub)/mcp` (`mcp-client.tsx`). This is the expected treatment
 whenever a form is involved; don't lay the form bare on the page surface.
 
+Use the kit's `SectionCard` (`@mantle/web-ui/ui/section-card`); do not
+hand-roll the markup.
+
 ```tsx
-<section className="rounded-xl border border-border bg-card">
-  <div className="border-b border-border p-4 md:p-5">
-    {/* header: title + description (+ an optional header control, e.g. a Switch) */}
-  </div>
-  <div className="p-4 md:p-5">{/* the form / body */}</div>
-</section>
+<SectionCard title="Details" description="One short line." actions={<Switch … />}>
+  {/* the form / body */}
+</SectionCard>
 ```
 
-- The shell is `rounded-xl border border-border bg-card`; the header block is
-  separated from the body by `border-b border-border`; both inset `p-4 md:p-5`.
+- The shell is `rounded-xl border border-border bg-card`; the header row is
+  separated from the body by `border-b border-border`; the body insets
+  `p-4 md:p-5`. One short line in the header at most.
+- A long form is several section cards stacked with `space-y-4`, one per
+  group of fields, not one long bare form.
 - **References:** `/settings/mcp` (sectioned settings cards) and `/login`
   (brand block + strapline in the header section, the form in the body).
 - **Distinct from §6c:** the master-detail COMPOSER keeps its own
-  `rounded-lg … shadow-sm` card inside the detail pane. This section covers
+  `FormShell` card inside the detail pane. This section covers
   forms OUTSIDE that scaffold — standalone and hub content areas.
 
 ---

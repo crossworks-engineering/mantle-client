@@ -153,7 +153,7 @@ function JotWidget({
           }}
           placeholder="Jot it down… the first line becomes the title"
           aria-label={k.title}
-          className="min-h-0 flex-1 resize-none bg-background/60 scrollbar-thin"
+          className="min-h-0 flex-1 resize-none"
         />
         <div className="flex items-center justify-between gap-2">
           <span className="hidden text-xs text-muted-foreground sm:inline">⌘ Enter to add</span>

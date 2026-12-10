@@ -217,9 +217,7 @@ export function WorkspaceSections({
 }) {
   const { workspace: ws } = detail;
   return (
-    // `data-ui-lift`: the UI lift pilot (globals.css): solid fields, one step
-    // deeper than their card. Moves into the field parts on the rollout.
-    <div className="space-y-4 p-4 md:p-6" data-ui-lift="">
+    <div className="space-y-4 p-4 md:p-6">
       <Section title="Details" labelledBy="workspace-details">
         {manage ? (
           <AboutForm

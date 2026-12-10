@@ -16,7 +16,7 @@ const inputVariants = cva(
   // the one part of a field that is the user's content rather than our chrome.
   // (This is where the scale parts company with `Button`, whose `xs` is
   // `text-xs`: a button's text is a label we wrote and can shrink.)
-  'flex w-full rounded-md border border-input bg-transparent text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive md:text-sm',
+  'flex w-full rounded-md border border-input bg-field text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:ring-destructive md:text-sm',
   {
     variants: {
       // The rungs line up with `Button`'s labelled sizes at the same heights,

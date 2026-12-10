@@ -46,7 +46,7 @@ const SelectValue = SelectPrimitive.Value;
 // with. (`InputHTMLAttributes` does carry `size?: number`, which is why the
 // text field has to strip it.)
 const selectTriggerVariants = cva(
-  'flex w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-transparent px-3 py-2 ring-offset-background data-[placeholder]:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+  'flex w-full items-center justify-between whitespace-nowrap rounded-md border border-input bg-field px-3 py-2 ring-offset-background data-[placeholder]:text-muted-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
   {
     variants: {
       size: {

@@ -475,7 +475,7 @@ export function MessageEditor({
     else onSave(body);
   };
   return (
-    <div className="w-[min(32rem,100%)] rounded-lg border border-border bg-card/70 p-2 shadow-sm">
+    <div className="w-[min(32rem,100%)] rounded-lg border border-border bg-card p-2 shadow-sm">
       <label htmlFor="chat-edit-text" className="sr-only">
         Edit message
       </label>

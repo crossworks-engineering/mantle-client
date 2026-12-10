@@ -148,7 +148,7 @@ export function MarkdownEditor({
           h-full turns stretch off, and when the body's height comes from
           flex-1 + min-h (no fixed height) the 100% cannot resolve, so the
           textarea fell back to its content height (three rows). */}
-      <div className={cn('flex overflow-hidden rounded-md border border-input', height)}>
+      <div className={cn('flex overflow-hidden rounded-md border border-input bg-field', height)}>
         {showEditor && (
           <Textarea
             ref={ref}

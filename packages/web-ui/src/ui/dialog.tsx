@@ -57,7 +57,7 @@ export const DialogContent = React.forwardRef<
       // surface still drawing the platform's full-width bar, which is most
       // obvious in the tall ones (Appearance → Fonts).
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[94vw] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto scrollbar-thin rounded-lg border border-border bg-background px-5 pb-5 pt-4 shadow-lg',
+        'fixed left-1/2 top-1/2 z-50 flex max-h-[92vh] w-[94vw] max-w-5xl -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-y-auto scrollbar-thin rounded-lg border border-border bg-card px-5 pb-5 pt-4 shadow-lg',
         className,
       )}
       {...props}

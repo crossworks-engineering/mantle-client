@@ -164,7 +164,7 @@ export function ModelSelect({
             disabled={disabled}
             data-required={required ? '' : undefined}
             className={cn(
-              'h-9 w-full justify-between gap-2 font-normal',
+              'h-9 w-full justify-between gap-2 bg-field font-normal',
               !value && 'text-muted-foreground',
               className,
             )}

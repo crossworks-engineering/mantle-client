@@ -764,7 +764,7 @@ export function HeartbeatsClient() {
                         }))
                       }
                       rows={6}
-                      className="w-full rounded-md border bg-transparent px-3 py-2 font-mono text-xs"
+                      className="font-mono text-xs"
                       placeholder={'{\n  "answered": [],\n  "expecting_reply": false\n}'}
                     />
                     <p className="text-xs text-muted-foreground">

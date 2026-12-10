@@ -1527,7 +1527,7 @@ export function AssistantClient({
                   // Only what is this composer's own; the rest is the kit's.
                   // The text fades out above the action row instead of
                   // meeting it at a hard edge.
-                  className="min-h-0 flex-1 resize-none border-0 pb-5 [mask-image:linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)] focus-visible:ring-0 focus-visible:ring-offset-0"
+                  className="min-h-0 flex-1 resize-none border-0 bg-transparent pb-5 [mask-image:linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)] focus-visible:ring-0 focus-visible:ring-offset-0"
                   onKeyDown={(e) => {
                     // Decision table lives in lib/composer-keys (pure + tested):
                     // the chip claims Enter/ArrowRight STRICTLY when the draft is

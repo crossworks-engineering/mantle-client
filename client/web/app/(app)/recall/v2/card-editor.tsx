@@ -651,7 +651,7 @@ function Editor({
               maxLength={RECALL_TITLE_MAX}
               placeholder="Card title"
               aria-invalid={problems.title ? true : undefined}
-              className="h-auto border-x-0 border-t-0 border-b-2 border-transparent rounded-none px-0 py-1 text-lg font-semibold shadow-none focus-visible:border-primary focus-visible:ring-0 md:text-lg"
+              className="h-auto rounded-none border-x-0 border-t-0 border-b-2 border-transparent bg-transparent px-0 py-1 text-lg font-semibold shadow-none focus-visible:border-primary focus-visible:ring-0 md:text-lg"
             />
             {entry && (
               <FieldDescription>

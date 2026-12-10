@@ -648,7 +648,7 @@ export function AgentsClient() {
                     Select an agent to edit, or create a new one.
                   </div>
                 ) : (
-                  <div className="space-y-4 p-4 md:p-6" data-ui-lift="">
+                  <div className="space-y-4 p-4 md:p-6">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h2 className="text-lg font-semibold">

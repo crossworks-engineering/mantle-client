@@ -14,10 +14,9 @@ import { cn } from '../lib/utils';
  * and mode (a half `bg-accent` did not: Starry Night dark read at 1.4:1).
  * `data-dimmed` fades disabled/past/off records.
  *
- * The idle fill is `bg-card/70`, not solid: the list panes sit directly on the
- * workspace's Neat backdrop, and hover/selected were already translucent — a
- * solid idle card was the one state that blocked the background. 70% keeps it
- * the LEAST see-through of the three, so the state order still reads.
+ * The idle fill is solid `bg-card` (owner, 2026-12-10): the backdrop shows
+ * around the cards, never through them. Hover takes `bg-field`, the card
+ * colour one step deeper, so hover stays solid too.
  *
  * `accent` marks a card that wants ATTENTION — the slim `border-l-[3px]` bar
  * the compact nav rows use, in a semantic status token. It is deliberately not
@@ -29,7 +28,7 @@ import { cn } from '../lib/utils';
  * urgent wins; two accent bars is not a marker, it is a gradient.
  */
 export const listCardClass =
-  'block w-full rounded-lg border border-border bg-card/70 p-2.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:border-primary data-[selected=true]:ring-1 data-[selected=true]:ring-primary data-[selected=true]:bg-selected data-[dimmed=true]:opacity-60 data-[accent]:border-l-[3px] data-[accent=primary]:border-l-primary data-[accent=info]:border-l-info data-[accent=warning]:border-l-warning data-[accent=success]:border-l-success';
+  'block w-full rounded-lg border border-border bg-card p-2.5 text-left transition-colors hover:bg-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[selected=true]:border-primary data-[selected=true]:ring-1 data-[selected=true]:ring-primary data-[selected=true]:bg-selected data-[dimmed=true]:opacity-60 data-[accent]:border-l-[3px] data-[accent=primary]:border-l-primary data-[accent=info]:border-l-info data-[accent=warning]:border-l-warning data-[accent=success]:border-l-success';
 
 /** Semantic accent-bar tones. Status tokens only — never `chart-*` (DATA ink)
  *  and never a literal colour. What each means is the caller's contract; the

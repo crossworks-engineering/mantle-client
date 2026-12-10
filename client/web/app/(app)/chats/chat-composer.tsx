@@ -343,7 +343,7 @@ export function ChatComposer({
   return (
     <div
       data-slot="chat-composer"
-      className="relative rounded-lg border border-border bg-card/70 shadow-sm focus-within:ring-2 focus-within:ring-ring"
+      className="relative rounded-lg border border-border bg-field shadow-sm focus-within:ring-2 focus-within:ring-ring"
     >
       {pickerOpen ? (
         <ul
@@ -528,7 +528,7 @@ export function ChatComposer({
           // named, not dropped.
           else addFiles([...e.clipboardData.files]);
         }}
-        className="max-h-60 min-h-0 resize-none rounded-lg border-0 px-4 pb-4 pt-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)] focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="max-h-60 min-h-0 resize-none rounded-lg border-0 bg-transparent px-4 pb-4 pt-3 [mask-image:linear-gradient(to_bottom,black_calc(100%-0.75rem),transparent)] focus-visible:ring-0 focus-visible:ring-offset-0"
       />
       {/* One action row under the text: the emoji and mention buttons at
           its left, the count and Send at its right end. */}
