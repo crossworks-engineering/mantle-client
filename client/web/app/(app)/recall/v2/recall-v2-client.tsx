@@ -346,7 +346,7 @@ function RecallV2View({
   ) : null;
 
   const tree = (
-    <aside className="flex h-full flex-col bg-muted/20">
+    <aside className="flex h-full flex-col">
       <div className="min-h-40 flex-1">
         {fileConfirm}
         <ItemTree

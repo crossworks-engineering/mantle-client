@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Check, Copy, Eye, EyeOff, KeyRound, Loader2, Pencil } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react';
 import { FormShell } from '@mantle/web-ui/ui/form-shell';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { Button } from '@mantle/web-ui/ui/button';
 import {
@@ -244,12 +245,8 @@ export function SecretDetail({
         {header}
         {/* Same boxed composer as the "New secret" pane (§6c): create and
             edit are the same form, so they get the same surface. */}
-        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin p-4 md:p-6">
           <FormShell>
-            <div className="flex items-center gap-2">
-              <Pencil className="size-5 text-primary-ink" aria-hidden />
-              <h3 className="text-lg font-semibold">Edit secret</h3>
-            </div>
             <SecretForm
               initial={editInitial}
               submitLabel="Save secret"
@@ -266,94 +263,101 @@ export function SecretDetail({
   return (
     <div className="flex h-full min-h-0 flex-col">
       {header}
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto scrollbar-thin px-6 py-5">
-        {/* Reveal panel */}
-        {!revealed ? (
-          <div className="rounded-md border border-border bg-muted/20 p-6 text-center">
-            <p className="mb-3 text-sm text-muted-foreground">
-              {meta.fieldCount} field{meta.fieldCount === 1 ? '' : 's'}
-              {meta.hasNote ? ' + note' : ''} · sealed
-            </p>
-            {/* data-agent-risk: Reveal reads the value; it must stay out of an
-              agent's turn (lib/agent-ui). */}
-            <Button data-agent-risk="person" onClick={reveal} disabled={loading}>
-              {loading ? <Loader2 className="animate-spin" /> : <Eye />}
-              {loading ? 'Decrypting…' : 'Reveal'}
-            </Button>
-          </div>
-        ) : (
-          // data-agent-risk: Show, Hide and Copy of a revealed value are a
-          // person's own acts; an agent presses none of them.
-          <div className="space-y-4" data-agent-risk="person">
-            <div className="flex justify-end">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto scrollbar-thin p-4 md:p-6">
+        {/* data-agent-risk: Reveal reads the value, and Show, Hide and Copy
+            of a revealed value are a person's own acts; an agent presses
+            none of them (lib/agent-ui). */}
+        <SectionCard
+          title="Fields"
+          description="Fields are encrypted."
+          data-agent-risk="person"
+          actions={
+            revealed ? (
               <Button variant="outline" size="sm" onClick={hide}>
                 <EyeOff /> Hide
               </Button>
-            </div>
-
-            {/* data-secret: an agent driving the window never reads a
-              revealed value (ui_look blanks the area; docs/agent-ui.md). */}
-            {revealed.fields.length > 0 && (
-              <div data-secret="" className="rounded-md border border-border">
-                {revealed.fields.map((f, i) => {
-                  const visible = visibleIdx.has(i);
-                  return (
-                    <div
-                      key={i}
-                      className="flex items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
-                    >
-                      <div className="w-24 shrink-0 truncate text-xs font-medium uppercase tracking-wider text-muted-foreground sm:w-32">
-                        {f.label || '(unlabeled)'}
-                      </div>
-                      <code className="min-w-0 flex-1 truncate font-mono text-sm">
-                        {visible ? f.value : '•'.repeat(Math.min(f.value.length, 24))}
-                      </code>
-                      <RowButton
-                        onClick={() => toggleField(i)}
-                        className="text-muted-foreground hover:text-foreground"
-                        aria-label={visible ? 'Hide field' : 'Show field'}
-                      >
-                        {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                      </RowButton>
-                      <RowButton
-                        onClick={() => copyField(i, f.value)}
-                        className="text-muted-foreground hover:text-foreground"
-                        aria-label="Copy"
-                      >
-                        {copiedIdx === i ? (
-                          <Check className="size-4 text-success-ink" />
-                        ) : (
-                          <Copy className="size-4" />
-                        )}
-                      </RowButton>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {revealed.note && (
-              <div className="space-y-1.5">
-                {/* A caption, not a <Label>: this is read-only output with no
-                  control to label, and a dangling <label> is worse than none. */}
-                <p className="text-sm font-medium">Note</p>
-                <pre
-                  data-secret=""
-                  className="whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 font-mono text-sm"
-                >
-                  {revealed.note}
-                </pre>
-              </div>
-            )}
-
-            {revealed.fields.length === 0 && !revealed.note && (
-              <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-                No fields or note.
-                {access.edit ? ' Click the pencil to add some.' : ''}
+            ) : null
+          }
+        >
+          {!revealed ? (
+            <div className="py-3 text-center">
+              <p className="mb-3 text-sm text-muted-foreground">
+                {meta.fieldCount} field{meta.fieldCount === 1 ? '' : 's'}
+                {meta.hasNote ? ' + note' : ''} · sealed
               </p>
-            )}
-          </div>
-        )}
+              {/* data-agent-risk: Reveal reads the value; it must stay out of an
+              agent's turn (lib/agent-ui). */}
+              <Button data-agent-risk="person" onClick={reveal} disabled={loading}>
+                {loading ? <Loader2 className="animate-spin" /> : <Eye />}
+                {loading ? 'Decrypting…' : 'Reveal'}
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-4" data-agent-risk="person">
+              {/* data-secret: an agent driving the window never reads a
+              revealed value (ui_look blanks the area; docs/agent-ui.md). */}
+              {revealed.fields.length > 0 && (
+                <div data-secret="" className="rounded-md border border-border">
+                  {revealed.fields.map((f, i) => {
+                    const visible = visibleIdx.has(i);
+                    return (
+                      <div
+                        key={i}
+                        className="flex items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
+                      >
+                        <div className="w-24 shrink-0 truncate text-xs font-medium uppercase tracking-wider text-muted-foreground sm:w-32">
+                          {f.label || '(unlabeled)'}
+                        </div>
+                        <code className="min-w-0 flex-1 truncate font-mono text-sm">
+                          {visible ? f.value : '•'.repeat(Math.min(f.value.length, 24))}
+                        </code>
+                        <RowButton
+                          onClick={() => toggleField(i)}
+                          className="text-muted-foreground hover:text-foreground"
+                          aria-label={visible ? 'Hide field' : 'Show field'}
+                        >
+                          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </RowButton>
+                        <RowButton
+                          onClick={() => copyField(i, f.value)}
+                          className="text-muted-foreground hover:text-foreground"
+                          aria-label="Copy"
+                        >
+                          {copiedIdx === i ? (
+                            <Check className="size-4 text-success-ink" />
+                          ) : (
+                            <Copy className="size-4" />
+                          )}
+                        </RowButton>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {revealed.note && (
+                <div className="space-y-1.5">
+                  {/* A caption, not a <Label>: this is read-only output with no
+                  control to label, and a dangling <label> is worse than none. */}
+                  <p className="text-sm font-medium">Note</p>
+                  <pre
+                    data-secret=""
+                    className="whitespace-pre-wrap rounded-md border border-border bg-field p-3 font-mono text-sm"
+                  >
+                    {revealed.note}
+                  </pre>
+                </div>
+              )}
+
+              {revealed.fields.length === 0 && !revealed.note && (
+                <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
+                  No fields or note.
+                  {access.edit ? ' Click the pencil to add some.' : ''}
+                </p>
+              )}
+            </div>
+          )}
+        </SectionCard>
       </div>
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>

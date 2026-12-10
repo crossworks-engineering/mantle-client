@@ -101,7 +101,7 @@ export function PresentClient() {
         itemOpen={!!address.id}
         onBack={address.close}
         list={
-          <aside className="flex h-full flex-col bg-muted/20">
+          <aside className="flex h-full flex-col">
             <ItemTree
               kind="present"
               adapter={presentAdapter}

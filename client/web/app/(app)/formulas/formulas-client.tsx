@@ -286,8 +286,7 @@ export function FormulasClient() {
           <DialogHeader>
             <DialogTitle>{pickIn ? `New formula in “${pickIn.name}”` : 'New formula'}</DialogTitle>
             <DialogDescription>
-              Start from a template. The annotated example carries teaching comments on every field
-              — worth reading once even if you delete it after.
+              Start from a template. The annotated one explains every field.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -295,7 +294,7 @@ export function FormulasClient() {
               <RowButton
                 key={t.key}
                 onClick={() => void openTemplate(t.yaml)}
-                className="block w-full rounded-md border border-border bg-card p-3 text-left transition-colors hover:bg-muted/50"
+                className="block w-full rounded-md border border-border bg-card p-3 text-left transition-colors hover:bg-field"
               >
                 <div className="text-sm font-medium text-foreground">{t.name}</div>
                 <p className="mt-0.5 text-xs text-muted-foreground">{t.blurb}</p>
@@ -307,10 +306,7 @@ export function FormulasClient() {
               the seed set undiscoverable exactly when someone wants worked
               examples beside their own work. Idempotent server-side. */}
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-            <p className="text-xs text-muted-foreground">
-              Or add the 5 worked examples — gas density, Reynolds, head loss, orifice flow, pump
-              power.
-            </p>
+            <p className="text-xs text-muted-foreground">Or add the 5 worked examples.</p>
             <Button
               variant="ghost"
               size="sm"
@@ -344,7 +340,7 @@ export function FormulasClient() {
           showTree ? (
             // No private formulas, and delete lives in the detail pane: the
             // tree's own item menu is all a row needs.
-            <aside className="flex h-full flex-col bg-muted/20">
+            <aside className="flex h-full flex-col">
               <ItemTree
                 kind="formulas"
                 adapter={formulasAdapter}
@@ -438,9 +434,7 @@ export function FormulasClient() {
                         Add 5 example formulas
                       </Button>
                       <p className="max-w-[260px] text-xs text-muted-foreground">
-                        Widely-known models — gas density, Reynolds number, head loss, orifice flow,
-                        pump power — that show how each part of the format is written. Delete them
-                        any time.
+                        Known models that show the format. Delete them any time.
                       </p>
                     </div>
                   </div>

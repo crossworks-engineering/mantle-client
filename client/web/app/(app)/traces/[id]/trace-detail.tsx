@@ -46,7 +46,7 @@ export function TraceDetail({ trace }: { trace: TraceDetailType }) {
 
   return (
     <div className={selected ? 'grid gap-4 lg:grid-cols-[1fr_360px]' : 'grid gap-4'}>
-      <div className="h-[640px] rounded-md border border-border bg-muted/20">
+      <div className="h-[640px] overflow-hidden rounded-xl border border-border bg-card">
         <ReactFlowProvider>
           <ReactFlow
             colorMode={colorMode}
@@ -75,7 +75,7 @@ export function TraceDetail({ trace }: { trace: TraceDetailType }) {
       </div>
 
       {selected && (
-        <aside className="rounded-md border border-border bg-card p-3 text-sm">
+        <aside className="rounded-xl border border-border bg-card p-4 text-sm">
           <StepPanel step={selected} />
         </aside>
       )}

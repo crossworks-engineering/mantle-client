@@ -12,6 +12,7 @@ import {
   Repeat,
 } from 'lucide-react';
 import { FormShell } from '@mantle/web-ui/ui/form-shell';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -285,7 +286,7 @@ export function EventDetail({
           info={{ tags: meta.tags }}
           infoLabel="About this event"
         />
-        <div className="p-6">
+        <div className="p-4 md:p-6">
           <FormShell>
             <EventForm
               initial={eventToForm(meta)}
@@ -333,52 +334,56 @@ export function EventDetail({
         info={{ tags: meta.tags }}
         infoLabel="About this event"
       />
-      <div className="space-y-5 p-6">
-        <div className="flex flex-col-reverse gap-5 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1 space-y-2">
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="size-4 shrink-0" aria-hidden />
-              <span>
-                {formatDateTime(meta.startsAt)}
-                {meta.endsAt && ` → ${formatDateTime(meta.endsAt)}`}
-              </span>
-            </p>
-            {meta.location && (
+      <div className="space-y-4 p-4 md:p-6">
+        <SectionCard title="Details">
+          <div className="flex flex-col-reverse gap-5 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1 space-y-2">
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="size-4 shrink-0" aria-hidden /> {meta.location}
+                <Clock className="size-4 shrink-0" aria-hidden />
+                <span>
+                  {formatDateTime(meta.startsAt)}
+                  {meta.endsAt && ` → ${formatDateTime(meta.endsAt)}`}
+                </span>
               </p>
-            )}
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Bell className="size-3.5 shrink-0" aria-hidden />
-              {meta.reminderSentAt
-                ? `Reminder sent ${formatDateTime(meta.reminderSentAt)}`
-                : `Reminder ${
-                    meta.remindMinutesBefore === 0
-                      ? 'at start'
-                      : `${meta.remindMinutesBefore}m before`
-                  } · fires ${formatDateTime(meta.remindAt)}`}
-            </p>
-            {meta.recur !== 'none' && (
+              {meta.location && (
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="size-4 shrink-0" aria-hidden /> {meta.location}
+                </p>
+              )}
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Repeat className="size-3.5 shrink-0" aria-hidden />
-                <span className="capitalize">{meta.recur}</span>
-                {meta.recurUntil && (
-                  <span className="lowercase">until {formatDateTime(meta.recurUntil)}</span>
-                )}
+                <Bell className="size-3.5 shrink-0" aria-hidden />
+                {meta.reminderSentAt
+                  ? `Reminder sent ${formatDateTime(meta.reminderSentAt)}`
+                  : `Reminder ${
+                      meta.remindMinutesBefore === 0
+                        ? 'at start'
+                        : `${meta.remindMinutesBefore}m before`
+                    } · fires ${formatDateTime(meta.remindAt)}`}
               </p>
-            )}
-          </div>
+              {meta.recur !== 'none' && (
+                <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Repeat className="size-3.5 shrink-0" aria-hidden />
+                  <span className="capitalize">{meta.recur}</span>
+                  {meta.recurUntil && (
+                    <span className="lowercase">until {formatDateTime(meta.recurUntil)}</span>
+                  )}
+                </p>
+              )}
+            </div>
 
-          <Countdown event={meta} now={now} />
-        </div>
+            <Countdown event={meta} now={now} />
+          </div>
+        </SectionCard>
 
         {meta.body && (
-          <pre className="whitespace-pre-wrap rounded-md border border-border bg-card p-4 font-sans text-sm">
-            {meta.body}
-          </pre>
+          <SectionCard title="Description">
+            <pre className="whitespace-pre-wrap font-sans text-sm">{meta.body}</pre>
+          </SectionCard>
         )}
         {meta.summary && (
-          <p className="text-xs italic text-muted-foreground">Indexed: {meta.summary}</p>
+          <SectionCard title="Indexed summary">
+            <p className="text-sm text-muted-foreground">{meta.summary}</p>
+          </SectionCard>
         )}
 
         {deleteDialog}

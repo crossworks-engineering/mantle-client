@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { ArrowRight, BookText, Info } from 'lucide-react';
+import { ArrowRight, BookText } from 'lucide-react';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { Switch } from '@mantle/web-ui/ui/switch';
 import { Button } from '@mantle/web-ui/ui/button';
@@ -182,16 +182,6 @@ function DocumentationView({ data }: { data: DocsData }) {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Info box — what indexing does. */}
-      <div className="flex gap-2.5 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <p>
-          Index markdown documentation into the memory core so the assistant can answer questions
-          about how the system works. Indexing is opt-in per collection: enabling one reconciles it
-          now and keeps tracking edits; disabling removes its indexed docs.
-        </p>
       </div>
 
       <AlertDialog open={confirm != null} onOpenChange={(o) => !o && setConfirm(null)}>

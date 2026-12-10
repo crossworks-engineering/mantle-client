@@ -34,6 +34,8 @@ import { useRealtime } from '@/components/realtime/use-realtime';
 import { useListNav } from '@/lib/use-list-nav';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
 
 /** The realtime change type the migration-0135 `runs_changed` triggers reach
  *  the browser as (see apps/web/lib/realtime.ts). A literal, like every other
@@ -259,47 +261,42 @@ function RunDetail({ runId }: { runId: string }) {
   };
 
   return (
-    <div className="space-y-3 p-6">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="text-lg font-semibold">{data.run.title}</h2>
-        <span className={cn('font-mono text-xs uppercase', STATE_CLASS[data.run.status] ?? '')}>
-          {data.run.status}
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {data.totals.items} items · {usd(data.totals.costMicroUsd)}
-        </span>
-        {active && (
-          <span className="ml-auto">
-            <CancelRunButton runId={runId} onCancelled={refresh} />
-          </span>
+    <div>
+      <ItemHeader
+        sticky
+        title={data.run.title}
+        badges={
+          <HeaderPill>
+            <span className={STATE_CLASS[data.run.status]}>{data.run.status}</span>
+          </HeaderPill>
+        }
+        subtitle={`${data.totals.items} items · ${usd(data.totals.costMicroUsd)}`}
+        textActions={active ? <CancelRunButton runId={runId} onCancelled={refresh} /> : undefined}
+      />
+      <div className="space-y-4 p-4 md:p-6">
+        {(paused || waiting) && (
+          <Link
+            href="/pending"
+            className="block rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground hover:bg-warning/20"
+          >
+            <strong className="font-semibold">
+              {paused ? 'Budget exhausted.' : 'Waiting on your answer.'}
+            </strong>{' '}
+            {paused && waiting
+              ? 'Raise the budget and answer the open question in Pending approvals ↗'
+              : paused
+                ? 'Raise the budget or cancel the run in Pending approvals ↗'
+                : 'Answer the open question in Pending approvals ↗'}
+          </Link>
         )}
-      </div>
 
-      {paused && (
-        <Link
-          href="/pending"
-          className="block rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground hover:bg-warning/20"
-        >
-          <strong className="font-semibold">Budget exhausted.</strong> This run is paused — raise
-          the budget or cancel it in Pending approvals ↗
-        </Link>
-      )}
-      {waiting && (
-        <Link
-          href="/pending"
-          className="block rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground hover:bg-warning/20"
-        >
-          <strong className="font-semibold">Waiting on your answer.</strong> A step is blocked on a
-          question — answer it in Pending approvals ↗
-        </Link>
-      )}
-
-      <div className="rounded-md border border-border bg-card p-3">
-        {data.tree ? (
-          <ItemNode item={data.tree} depth={0} />
-        ) : (
-          <p className="text-sm text-muted-foreground">No items.</p>
-        )}
+        <SectionCard title="Items">
+          {data.tree ? (
+            <ItemNode item={data.tree} depth={0} />
+          ) : (
+            <p className="text-sm text-muted-foreground">No items.</p>
+          )}
+        </SectionCard>
       </div>
     </div>
   );
@@ -356,8 +353,7 @@ export function RunsClient() {
     <div className="flex h-full flex-col">
       {enabled === false && (
         <p className="shrink-0 border-b border-border bg-muted px-4 py-2 text-sm text-muted-foreground">
-          Runner queues are disabled on this memory core (set <code>MANTLE_RUNS=1</code> to enable).
-          Existing runs remain inspectable below.
+          Runner queues are off on this memory core. Old runs stay readable.
         </p>
       )}
       {workers.length > 0 && (

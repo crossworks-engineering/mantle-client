@@ -1124,10 +1124,8 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
                   )}
                   {markerMode && !aiPending && (
                     <p className="mt-3 pl-10 text-xs italic text-muted-foreground">
-                      Marker on — drag down the left gutter to mark sections (click a marked row to
-                      unmark)
-                      {marks.length > 0 ? `; ${marks.length} marked` : ''}. Then ask Pages in the
-                      assistant (⌘I) what to do with them.
+                      Marker on: drag the left gutter to mark sections
+                      {marks.length > 0 ? ` (${marks.length} marked)` : ''}, then ask Pages (⌘I).
                     </p>
                   )}
                   <PageBacklinks backlinks={backlinks} />

@@ -1207,7 +1207,7 @@ export function AssistantClient({
             the scroll to the bottom instead of stranding it mid-thread. */}
           <div ref={contentRef}>
             {turns.length === 0 ? (
-              <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-md border border-dashed border-border bg-muted/30 px-4 py-10 text-center">
+              <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 rounded-md border border-dashed border-border bg-card px-4 py-10 text-center">
                 <GeneratedAvatar
                   seed={agentAvatar?.seed || agentSlug || 'assistant'}
                   parts={avatarPartsOf(agentAvatar)}
@@ -1268,7 +1268,7 @@ export function AssistantClient({
                 user sees what they're about to send. Persists across
                 keystrokes and clears on send/dismiss. */}
             {attachedFile && (
-              <div className="flex items-center gap-2 rounded-md border border-border bg-muted/30 px-2 py-1.5">
+              <div className="flex items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5">
                 {attachedPreviewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -1277,7 +1277,7 @@ export function AssistantClient({
                     className="h-12 w-12 rounded object-cover"
                   />
                 ) : (
-                  <div className="flex h-12 w-12 items-center justify-center rounded bg-background/60 text-muted-foreground">
+                  <div className="flex h-12 w-12 items-center justify-center rounded bg-muted text-muted-foreground">
                     <FileText className="h-6 w-6" />
                   </div>
                 )}
@@ -1312,7 +1312,7 @@ export function AssistantClient({
                 {linkedUploads.map((u) => (
                   <span
                     key={u.key}
-                    className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground"
+                    className="inline-flex max-w-[16rem] items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-xs text-muted-foreground"
                   >
                     <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden />
                     <span className="truncate">{u.name}</span>
@@ -1334,7 +1334,7 @@ export function AssistantClient({
                         'inline-flex max-w-[16rem] items-center gap-1.5 rounded-md border py-1 pl-2 pr-1 text-xs ' +
                         (pinned
                           ? 'border-primary/40 bg-primary/10 text-foreground'
-                          : 'border-border bg-muted/40')
+                          : 'border-border bg-card')
                       }
                       title={
                         pinned

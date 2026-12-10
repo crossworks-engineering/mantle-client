@@ -24,7 +24,7 @@ export function ActiveNow() {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <div className="rounded-lg border border-border bg-muted/20 p-3">
+      <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2">
           <Activity
             className={
@@ -82,10 +82,8 @@ export function ActiveNow() {
 
       <div
         className={
-          'rounded-lg border p-3 ' +
-          (failures.length > 0
-            ? 'border-destructive/40 bg-destructive/5'
-            : 'border-border bg-muted/20')
+          'rounded-xl border p-4 ' +
+          (failures.length > 0 ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-card')
         }
       >
         <div className="flex items-center gap-2">

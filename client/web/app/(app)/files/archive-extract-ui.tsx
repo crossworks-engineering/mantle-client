@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderOpen, PackageOpen } from 'lucide-react';
 import { ApiError, apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Button } from '@mantle/web-ui/ui/button';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import {
@@ -93,14 +94,16 @@ export function ArchiveExtractSection({
   };
 
   return (
-    <section className="space-y-2">
-      <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-        <PackageOpen className="size-3.5" aria-hidden />
-        Archive
-      </h3>
-      <p className="text-xs text-muted-foreground">
-        Its contents are not read. Extract them to read each file as its own upload.
-      </p>
+    <SectionCard
+      title={
+        <span className="flex items-center gap-1.5">
+          <PackageOpen className="size-3.5 text-muted-foreground" aria-hidden />
+          Archive
+        </span>
+      }
+      description="Its contents are not read. Extract them to read each file."
+      bodyClassName="space-y-2 p-3 md:p-3"
+    >
       {line ? (
         <div className="space-y-0.5 text-xs" aria-live="polite">
           <p className={cn(TONE[line.tone])}>{line.text}</p>
@@ -140,6 +143,6 @@ export function ArchiveExtractSection({
           </Button>
         ) : null}
       </div>
-    </section>
+    </SectionCard>
   );
 }

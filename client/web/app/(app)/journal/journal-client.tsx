@@ -38,6 +38,8 @@ import {
   AlertDialogTitle,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { ItemListEmpty } from '@/components/item-list/item-list-header';
 import { ListPager } from '@mantle/web-ui/layout/list-pager';
 import { useListNav } from '@/lib/use-list-nav';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
@@ -392,9 +394,7 @@ export function JournalClient() {
         )}
       >
         {entries.length === 0 ? (
-          <div className="rounded-md border border-dashed border-border bg-muted/30 px-6 py-12 text-center text-sm text-muted-foreground">
-            {emptyCopy}
-          </div>
+          <ItemListEmpty>{emptyCopy}</ItemListEmpty>
         ) : (
           entries.map((n) => {
             const kind = kindLabel(n.kind);
@@ -620,7 +620,7 @@ function JournalPreview({
         infoLabel="About this entry"
       />
 
-      <div className="space-y-5 px-6 py-5">
+      <div className="space-y-4 p-4 md:p-6">
         {entry.body ? (
           <p className="whitespace-pre-wrap text-base leading-relaxed">{entry.body}</p>
         ) : (
@@ -628,22 +628,29 @@ function JournalPreview({
         )}
 
         {openGap && (
-          <aside className="rounded-md border border-border bg-muted/40 p-4">
-            <div className="mb-2 flex items-center gap-1.5 text-sm font-medium">
-              <HelpCircle className="size-4 text-primary-ink" aria-hidden />
-              The memory core is missing this: your answer becomes shared knowledge.
-            </div>
+          <SectionCard
+            title={
+              <span className="inline-flex items-center gap-1.5">
+                <HelpCircle className="size-4 text-primary-ink" aria-hidden />
+                The memory core is missing this
+              </span>
+            }
+            description="Your answer becomes shared knowledge."
+          >
             <GapAnswerForm gap={entry} onResolved={onResolved} />
-          </aside>
+          </SectionCard>
         )}
 
         {entry.summary && (
-          <aside className="rounded-md border border-border bg-muted/40 p-3">
-            <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <Sparkles className="size-3.5" aria-hidden /> Indexed summary
-            </div>
+          <SectionCard
+            title={
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="size-3.5 text-muted-foreground" aria-hidden /> Indexed summary
+              </span>
+            }
+          >
             <p className="text-sm text-muted-foreground">{entry.summary}</p>
-          </aside>
+          </SectionCard>
         )}
       </div>
     </div>

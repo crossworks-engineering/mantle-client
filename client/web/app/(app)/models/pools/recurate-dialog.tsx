@@ -111,21 +111,20 @@ export function RecurateDialog({ onApplied }: { onApplied: () => void }) {
           <DialogHeader>
             <DialogTitle>Re-curate every pool</DialogTitle>
             <DialogDescription>
-              Ranks every pool from live evidence: OpenRouter&apos;s catalog, Artificial Analysis
-              benchmark scores, and real OpenRouter traffic. No model is invoked, so this costs no
-              tokens. Preview first — applying replaces the contents of every pool.
+              Ranks every pool from live catalog, benchmark and traffic data. Costs no tokens.
+              Applying replaces every pool, so preview first.
             </DialogDescription>
           </DialogHeader>
 
           {run ? (
             <pre
               ref={consoleRef}
-              className="max-h-80 overflow-auto scrollbar-thin rounded-md border border-border bg-muted/30 p-3 text-xs leading-relaxed"
+              className="max-h-80 overflow-auto scrollbar-thin rounded-md border border-border bg-field p-3 text-xs leading-relaxed"
             >
               {run.lines.join('\n') || 'Starting…'}
             </pre>
           ) : (
-            <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
+            <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
               Nothing run yet. Preview shows the shortlist it would write, and changes nothing.
             </p>
           )}

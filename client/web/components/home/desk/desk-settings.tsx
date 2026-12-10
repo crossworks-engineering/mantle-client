@@ -68,7 +68,7 @@ export function DeskSettings({
     <aside
       aria-label="Desk settings"
       className={cn(
-        'flex h-full w-full flex-col border-l border-border bg-background/95 backdrop-blur-md md:w-80',
+        'flex h-full w-full flex-col border-l border-border bg-card md:w-80',
         className,
       )}
     >

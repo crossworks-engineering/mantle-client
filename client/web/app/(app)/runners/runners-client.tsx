@@ -28,6 +28,8 @@ import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -461,112 +463,119 @@ function RunDetail({
 }) {
   const actions = availableActions(run.status);
   return (
-    <div className="space-y-5 p-6">
-      {/* Header */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
+    <div>
+      <ItemHeader
+        sticky
+        visual={
           <span className={cn('size-2.5 rounded-full', runnerStatusDot(run.status))} aria-hidden />
-          <h2 className="text-lg font-semibold">{run.name}</h2>
-          <span className={cn('text-xs uppercase tracking-wider', runnerStatusText(run.status))}>
-            {runnerStatusLabel(run.status)}
-          </span>
-        </div>
-        <RowButton
-          onClick={onCopyId}
-          className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
-          title="Copy workflow id"
-        >
-          {run.workflowID}
-          <Copy className="size-3" />
-        </RowButton>
-      </div>
-
-      {/* Actions */}
-      {actions.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {actions.map((a) => (
-            <Button
-              key={a}
-              size="sm"
-              variant={a === 'cancel' ? 'destructive' : a === 'resume' ? 'default' : 'outline'}
-              disabled={busy}
-              onClick={() => onAction(a)}
-            >
-              {busy && <Loader2 className="animate-spin" />}
-              {a === 'fork' && <GitFork />}
-              {RUNNER_ACTION_LABEL[a]}
-            </Button>
-          ))}
-        </div>
-      )}
-
-      {run.error && (
-        <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive-ink">
-          {run.error}
-        </div>
-      )}
-
-      {/* Timing + meta */}
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
-        <Field label="Enqueued" value={formatDateTime(new Date(run.createdAt).toISOString())} />
-        <Field
-          label="Started"
-          value={run.dequeuedAt ? formatDateTime(new Date(run.dequeuedAt).toISOString()) : '—'}
-        />
-        <Field
-          label="Completed"
-          value={run.completedAt ? formatDateTime(new Date(run.completedAt).toISOString()) : '—'}
-        />
-        <Field label="Run time" value={formatDuration(run.runMs ?? null)} />
-        <Field label="Queue wait" value={formatDuration(run.queuedMs ?? null)} />
-        <Field label="End-to-end" value={formatDuration(run.totalMs ?? null)} />
-        {run.queue && <Field label="Queue" value={run.queue} mono />}
-        {run.executorId && <Field label="Executor" value={run.executorId} mono />}
-        {run.appVersion && <Field label="App version" value={run.appVersion} mono />}
-        {(run.recoveryAttempts ?? 0) > 0 && (
-          <Field label="Recovery attempts" value={String(run.recoveryAttempts)} />
-        )}
-      </dl>
-
-      {/* Steps */}
-      <section>
-        <h3 className="mb-2 text-sm font-semibold">
-          Steps {run.steps.length > 0 && `(${run.steps.length})`}
-        </h3>
-        {run.steps.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No journaled steps yet.</p>
-        ) : (
-          <ol className="space-y-1">
-            {run.steps.map((s) => (
-              <li
-                key={s.functionID}
-                className={cn(
-                  'flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 text-sm',
-                  s.error && 'border-destructive/40',
-                )}
+        }
+        title={run.name}
+        badges={
+          <HeaderPill>
+            <span className={runnerStatusText(run.status)}>{runnerStatusLabel(run.status)}</span>
+          </HeaderPill>
+        }
+      />
+      <div className="space-y-4 p-4 md:p-6">
+        {actions.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {actions.map((a) => (
+              <Button
+                key={a}
+                size="sm"
+                variant={a === 'cancel' ? 'destructive' : a === 'resume' ? 'default' : 'outline'}
+                disabled={busy}
+                onClick={() => onAction(a)}
               >
-                <span className="w-6 shrink-0 text-right font-mono text-xs text-muted-foreground">
-                  {s.functionID}
-                </span>
-                <span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
-                {s.childWorkflowID && (
-                  <span className="shrink-0 text-[10px] uppercase tracking-wider text-muted-foreground">
-                    child
-                  </span>
-                )}
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                  {formatDuration(s.durationMs ?? null)}
-                </span>
-                {s.error && <span className="shrink-0 text-xs text-destructive-ink">error</span>}
-              </li>
+                {busy && <Loader2 className="animate-spin" />}
+                {a === 'fork' && <GitFork />}
+                {RUNNER_ACTION_LABEL[a]}
+              </Button>
             ))}
-          </ol>
+          </div>
         )}
-      </section>
 
-      {/* Input / output */}
-      {run.input && <Payload label="Input" body={run.input} />}
-      {run.output && <Payload label="Output" body={run.output} />}
+        {run.error && (
+          <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive-ink">
+            {run.error}
+          </div>
+        )}
+
+        <SectionCard
+          title="Details"
+          actions={
+            <RowButton
+              onClick={onCopyId}
+              className="flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+              title="Copy workflow id"
+            >
+              {run.workflowID}
+              <Copy className="size-3" />
+            </RowButton>
+          }
+        >
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+            <Field label="Enqueued" value={formatDateTime(new Date(run.createdAt).toISOString())} />
+            <Field
+              label="Started"
+              value={run.dequeuedAt ? formatDateTime(new Date(run.dequeuedAt).toISOString()) : '—'}
+            />
+            <Field
+              label="Completed"
+              value={
+                run.completedAt ? formatDateTime(new Date(run.completedAt).toISOString()) : '—'
+              }
+            />
+            <Field label="Run time" value={formatDuration(run.runMs ?? null)} />
+            <Field label="Queue wait" value={formatDuration(run.queuedMs ?? null)} />
+            <Field label="End-to-end" value={formatDuration(run.totalMs ?? null)} />
+            {run.queue && <Field label="Queue" value={run.queue} mono />}
+            {run.executorId && <Field label="Executor" value={run.executorId} mono />}
+            {run.appVersion && <Field label="App version" value={run.appVersion} mono />}
+            {(run.recoveryAttempts ?? 0) > 0 && (
+              <Field label="Recovery attempts" value={String(run.recoveryAttempts)} />
+            )}
+          </dl>
+        </SectionCard>
+
+        <SectionCard
+          title={`Steps${run.steps.length > 0 ? ` (${run.steps.length})` : ''}`}
+          bodyClassName="space-y-1"
+        >
+          {run.steps.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No journaled steps yet.</p>
+          ) : (
+            <ol className="space-y-1">
+              {run.steps.map((s) => (
+                <li
+                  key={s.functionID}
+                  className={cn(
+                    'flex items-center gap-2 rounded-md border border-border bg-card px-2.5 py-1.5 text-sm',
+                    s.error && 'border-destructive/40',
+                  )}
+                >
+                  <span className="w-6 shrink-0 text-right font-mono text-xs text-muted-foreground">
+                    {s.functionID}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
+                  {s.childWorkflowID && (
+                    <span className="shrink-0 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      child
+                    </span>
+                  )}
+                  <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                    {formatDuration(s.durationMs ?? null)}
+                  </span>
+                  {s.error && <span className="shrink-0 text-xs text-destructive-ink">error</span>}
+                </li>
+              ))}
+            </ol>
+          )}
+        </SectionCard>
+
+        {run.input && <Payload label="Input" body={run.input} />}
+        {run.output && <Payload label="Output" body={run.output} />}
+      </div>
     </div>
   );
 }
@@ -582,9 +591,13 @@ function Field({ label, value, mono }: { label: string; value: string; mono?: bo
 
 function Payload({ label, body }: { label: string; body: string }) {
   return (
-    <details>
-      <summary className="cursor-pointer select-none py-1 text-sm font-semibold">{label}</summary>
-      <JsonView value={body} label={label} className="mt-1" />
+    <details className="rounded-xl border border-border bg-card">
+      <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold md:px-5">
+        {label}
+      </summary>
+      <div className="border-t border-border p-4 md:p-5">
+        <JsonView value={body} label={label} />
+      </div>
     </details>
   );
 }

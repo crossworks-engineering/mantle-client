@@ -41,9 +41,7 @@ export function DeskWidget({
       aria-label={title}
       className={cn(
         'group/widget relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl',
-        bare
-          ? 'text-foreground'
-          : 'border border-border/70 bg-card/85 text-card-foreground shadow-sm backdrop-blur-md',
+        bare ? 'text-foreground' : 'border border-border bg-card text-card-foreground shadow-sm',
         carried && 'ring-2 ring-primary/50',
         className,
       )}

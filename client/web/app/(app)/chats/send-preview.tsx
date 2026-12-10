@@ -110,7 +110,7 @@ export function SendPreview({
           {text.trim() ? (
             <section aria-label="Your text" className="space-y-1">
               <h4 className="text-sm font-semibold">Your text</h4>
-              <p className="whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-2 text-sm [overflow-wrap:anywhere]">
+              <p className="whitespace-pre-wrap rounded-md border border-border bg-field p-2 text-sm [overflow-wrap:anywhere]">
                 {text}
               </p>
             </section>

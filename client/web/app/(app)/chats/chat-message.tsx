@@ -251,7 +251,7 @@ export function ChatMessage({
                 'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-xs transition-colors',
                 r.mine
                   ? 'border-primary/40 bg-primary/10 hover:bg-primary/15'
-                  : 'border-border bg-card/70 hover:bg-foreground/[0.06]',
+                  : 'border-border bg-card hover:bg-foreground/[0.06]',
               )}
               aria-label={`${r.emoji} ${r.count}${r.mine ? ', including you. Remove yours' : '. Add yours'}`}
             >
@@ -349,7 +349,7 @@ function MessageFiles({
                 href={href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 rounded-lg border border-border bg-card/70 px-2 py-1.5 text-xs hover:bg-foreground/[0.04]"
+                className="flex items-center gap-2 rounded-lg border border-border bg-card px-2 py-1.5 text-xs hover:bg-foreground/[0.04]"
               >
                 <FileText className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="max-w-48 truncate">{f.name}</span>

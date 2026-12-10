@@ -166,7 +166,7 @@ export function PresentView({
           <pre
             tabIndex={0}
             aria-label="Canvas source (read only)"
-            className="absolute inset-0 m-0 overflow-auto bg-muted/20 p-6 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground scrollbar-thin"
+            className="absolute inset-0 m-0 overflow-auto p-6 font-mono text-xs leading-relaxed whitespace-pre-wrap text-foreground scrollbar-thin"
           >
             {present.source}
           </pre>

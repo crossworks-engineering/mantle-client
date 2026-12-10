@@ -5,6 +5,9 @@ import { useQuery } from '@tanstack/react-query';
 import { apiFetch, ApiError } from '@mantle/web-ui/api-fetch';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { SetPageTitle } from '@/components/layout/page-title';
+import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
+import { BackLink } from '@mantle/web-ui/layout/back-link';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import type { HeartbeatDTO, HeartbeatFireSummary } from '@mantle/client-types';
 import { JsonView } from '@mantle/web-ui/ui/json-view';
 import {
@@ -67,142 +70,136 @@ export function HeartbeatDetailClient({ id }: { id: string }) {
   const hidden = heartbeatStateHidden(hb, viewer);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-6 py-8">
+    <div>
       <SetPageTitle title={hb.name} />
-      <header className="space-y-1">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <code className="text-sm text-muted-foreground">{hb.slug}</code>
-          <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase">
-            {hb.status}
-          </span>
-        </div>
-        {hb.description && <p className="text-sm text-muted-foreground">{hb.description}</p>}
-        <p className="text-xs text-muted-foreground">
-          <Link href="/settings/heartbeats" className="underline">
-            ← back to heartbeats
-          </Link>
-        </p>
-      </header>
-
-      <section className="grid gap-3 sm:grid-cols-2">
-        <Card title="Agent">{hb.agentSlug}</Card>
-        <Card title="Skill">{hb.skillSlug}</Card>
-        <Card title="Surface">
-          {hb.surface.kind === 'telegram' ? `Telegram chat ${hb.surface.chat_id}` : 'Web'}
-        </Card>
-        <Card title="Schedule">
-          {hb.scheduleKind === 'interval' && hb.schedule.kind === 'interval' && (
-            <>
-              every {hb.schedule.every_minutes}min ±{hb.schedule.jitter_minutes ?? 0}min
-            </>
-          )}
-          {hb.scheduleKind === 'once' && hb.schedule.kind === 'once' && (
-            <>once at {hb.schedule.at}</>
-          )}
-          {hb.scheduleKind === 'manual' && <>manual only</>}
-          {hb.scheduleKind === 'cron' && <>cron (unsupported v1)</>}
-        </Card>
-        <Card title="Next fire">{labels.nextFireAt}</Card>
-        <Card title="Last fired">{labels.lastFiredAt}</Card>
-        <Card title="Fire count">
-          {hb.fireCount}
-          {hb.maxFires != null && <span className="text-muted-foreground"> / {hb.maxFires}</span>}
-        </Card>
-        <Card title="Set up by">{heartbeatMakerText(hb, viewer)}</Card>
-        <Card title="Completion reason">
-          <span className="font-mono text-xs">{hb.completionReason ?? '—'}</span>
-        </Card>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Gates
-        </h2>
-        <ul className="space-y-1 text-sm">
-          <li>
-            min_idle_minutes: <code>{hb.minIdleMinutes ?? 'null'}</code>
-          </li>
-          <li>
-            cooldown_minutes: <code>{hb.cooldownMinutes ?? 'null'}</code>
-          </li>
-          <li>
-            quiet_hours:{' '}
-            {hb.quietHours
-              ? `${hb.quietHours.from}–${hb.quietHours.to} ${hb.quietHours.tz ?? '(profile tz)'}`
-              : 'null'}
-          </li>
-          <li>
-            earliest_at: <code>{hb.earliestAt ?? 'null'}</code>
-          </li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Current state
-        </h2>
-        {hidden ? (
-          <p className="text-sm text-muted-foreground">{HIDDEN_STATE_TEXT}</p>
-        ) : (
-          <JsonView value={hb.state} />
-        )}
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Recent fires ({fires.length})
-        </h2>
-        {fires.length === 0 && <p className="text-sm text-muted-foreground">No fires yet.</p>}
-        <ul className="divide-y rounded-md border">
-          {fires.map((f) => (
-            <li key={f.id} className="px-4 py-3 text-sm">
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="font-medium">{labels.fires[f.id] ?? '—'}</span>
-                <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${dispositionClass(f.disposition)}`}
-                >
-                  {f.disposition}
-                </span>
-                {f.traceId && (
-                  <Link href={`/traces/${f.traceId}`} className="text-xs underline">
-                    trace →
-                  </Link>
-                )}
-              </div>
-              {f.replyText ? (
-                <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">
-                  &ldquo;{f.replyText}&rdquo;
-                </p>
-              ) : hidden ? (
-                <p className="mt-1 text-xs text-muted-foreground">Reply: {NOT_YOURS}</p>
-              ) : null}
-              {f.errorMessage && (
-                <p className="mt-1 text-xs text-destructive-ink">Error: {f.errorMessage}</p>
+      <ItemHeader
+        sticky
+        focus={false}
+        lead={<BackLink href="/settings/heartbeats">Heartbeats</BackLink>}
+        title={hb.name}
+        badges={<HeaderPill>{hb.status}</HeaderPill>}
+        info={{
+          description: hb.description || undefined,
+          rows: [{ label: 'Slug', value: <code>{hb.slug}</code> }],
+        }}
+      />
+      <div className="mx-auto max-w-4xl space-y-4 p-4 md:p-6">
+        <SectionCard title="Details">
+          <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+            <Fact title="Agent">{hb.agentSlug}</Fact>
+            <Fact title="Skill">{hb.skillSlug}</Fact>
+            <Fact title="Surface">
+              {hb.surface.kind === 'telegram' ? `Telegram chat ${hb.surface.chat_id}` : 'Web'}
+            </Fact>
+            <Fact title="Schedule">
+              {hb.scheduleKind === 'interval' && hb.schedule.kind === 'interval' && (
+                <>
+                  every {hb.schedule.every_minutes}min ±{hb.schedule.jitter_minutes ?? 0}min
+                </>
               )}
-              {f.stateAfter && f.stateBefore && (
-                <details className="mt-1 text-xs">
-                  <summary className="cursor-pointer text-muted-foreground">state diff</summary>
-                  <div className="mt-1 grid gap-2 md:grid-cols-2">
-                    <JsonView value={f.stateBefore} label="Before" maxHeight={256} />
-                    <JsonView value={f.stateAfter} label="After" maxHeight={256} />
-                  </div>
-                </details>
+              {hb.scheduleKind === 'once' && hb.schedule.kind === 'once' && (
+                <>once at {hb.schedule.at}</>
               )}
+              {hb.scheduleKind === 'manual' && <>manual only</>}
+              {hb.scheduleKind === 'cron' && <>cron (unsupported v1)</>}
+            </Fact>
+            <Fact title="Next fire">{labels.nextFireAt}</Fact>
+            <Fact title="Last fired">{labels.lastFiredAt}</Fact>
+            <Fact title="Fire count">
+              {hb.fireCount}
+              {hb.maxFires != null && (
+                <span className="text-muted-foreground"> / {hb.maxFires}</span>
+              )}
+            </Fact>
+            <Fact title="Set up by">{heartbeatMakerText(hb, viewer)}</Fact>
+            <Fact title="Completion reason">
+              <span className="font-mono text-xs">{hb.completionReason ?? '—'}</span>
+            </Fact>
+          </dl>
+        </SectionCard>
+
+        <SectionCard title="Gates">
+          <ul className="space-y-1 text-sm">
+            <li>
+              min_idle_minutes: <code>{hb.minIdleMinutes ?? 'null'}</code>
             </li>
-          ))}
-        </ul>
-      </section>
+            <li>
+              cooldown_minutes: <code>{hb.cooldownMinutes ?? 'null'}</code>
+            </li>
+            <li>
+              quiet_hours:{' '}
+              {hb.quietHours
+                ? `${hb.quietHours.from}–${hb.quietHours.to} ${hb.quietHours.tz ?? '(profile tz)'}`
+                : 'null'}
+            </li>
+            <li>
+              earliest_at: <code>{hb.earliestAt ?? 'null'}</code>
+            </li>
+          </ul>
+        </SectionCard>
+
+        <SectionCard title="Current state">
+          {hidden ? (
+            <p className="text-sm text-muted-foreground">{HIDDEN_STATE_TEXT}</p>
+          ) : (
+            <JsonView value={hb.state} />
+          )}
+        </SectionCard>
+
+        <SectionCard title={`Recent fires (${fires.length})`} bodyClassName="p-0 md:p-0">
+          {fires.length === 0 ? (
+            <p className="p-4 text-sm text-muted-foreground md:px-5">No fires yet.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {fires.map((f) => (
+                <li key={f.id} className="px-4 py-3 text-sm md:px-5">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <span className="font-medium">{labels.fires[f.id] ?? '—'}</span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${dispositionClass(f.disposition)}`}
+                    >
+                      {f.disposition}
+                    </span>
+                    {f.traceId && (
+                      <Link href={`/traces/${f.traceId}`} className="text-xs underline">
+                        trace →
+                      </Link>
+                    )}
+                  </div>
+                  {f.replyText ? (
+                    <p className="mt-1 line-clamp-3 text-xs text-muted-foreground">
+                      &ldquo;{f.replyText}&rdquo;
+                    </p>
+                  ) : hidden ? (
+                    <p className="mt-1 text-xs text-muted-foreground">Reply: {NOT_YOURS}</p>
+                  ) : null}
+                  {f.errorMessage && (
+                    <p className="mt-1 text-xs text-destructive-ink">Error: {f.errorMessage}</p>
+                  )}
+                  {f.stateAfter && f.stateBefore && (
+                    <details className="mt-1 text-xs">
+                      <summary className="cursor-pointer text-muted-foreground">state diff</summary>
+                      <div className="mt-1 grid gap-2 md:grid-cols-2">
+                        <JsonView value={f.stateBefore} label="Before" maxHeight={256} />
+                        <JsonView value={f.stateAfter} label="After" maxHeight={256} />
+                      </div>
+                    </details>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </SectionCard>
+      </div>
     </div>
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Fact({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-md border p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-      </p>
-      <div className="mt-1 text-sm">{children}</div>
+    <div className="min-w-0">
+      <dt className="text-xs text-muted-foreground">{title}</dt>
+      <dd className="mt-0.5">{children}</dd>
     </div>
   );
 }

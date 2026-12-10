@@ -103,7 +103,7 @@ export function SecretsClient() {
   // ONE detail pane for all three states, as /tasks does it.
   const detailPane =
     sel?.mode === 'create' ? (
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         {/* §6c: boxed, left-aligned card, width from the divider. */}
         <FormShell>
           <div className="flex items-center gap-2">
@@ -112,9 +112,6 @@ export function SecretsClient() {
               {sel.in ? `New secret in “${sel.in.name}”` : 'New secret'}
             </h2>
           </div>
-          <p className="text-xs text-muted-foreground">
-            Stored sealed (AES-256-GCM). Only the title, description, and tags are indexed.
-          </p>
           {sharedOnSave ? (
             <p className="text-xs font-medium text-foreground" data-testid="secret-landing-note">
               {sharedOnSave}
@@ -170,7 +167,7 @@ export function SecretsClient() {
     <MasterDetail
       id="secrets"
       list={
-        <aside className="flex h-full flex-col bg-muted/20">
+        <aside className="flex h-full flex-col">
           {fileConfirm}
           <ItemTree
             kind="secrets"

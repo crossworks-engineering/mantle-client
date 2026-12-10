@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Archive, ArchiveRestore, Check, Flag } from 'lucide-react';
 import { FormShell } from '@mantle/web-ui/ui/form-shell';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import {
   AlertDialog,
@@ -201,7 +202,7 @@ export function TaskDetail({
           info={{ tags: task.tags }}
           infoLabel="About this task"
         />
-        <div className="p-6">
+        <div className="p-4 md:p-6">
           <FormShell>
             <TaskForm
               initial={taskToForm(task)}
@@ -347,7 +348,7 @@ export function TaskDetail({
           }}
           infoLabel="About this task"
         />
-        <div className="space-y-4 p-6">
+        <div className="space-y-4 p-4 md:p-6">
           {task.submission && (
             <TaskSubmissionCard
               taskId={task.id}
@@ -363,11 +364,13 @@ export function TaskDetail({
           {/* No picture loads from a body: a request's task holds a client's
             or a member's words (client tier audit U5). */}
           {task.body && (
-            <article className="prose prose-sm dark:prose-invert max-w-none prose-accent rounded-md border border-border bg-card p-4">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={NO_IMAGES}>
-                {task.body}
-              </ReactMarkdown>
-            </article>
+            <SectionCard title="Description">
+              <article className="prose prose-sm dark:prose-invert max-w-none prose-accent">
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={NO_IMAGES}>
+                  {task.body}
+                </ReactMarkdown>
+              </article>
+            </SectionCard>
           )}
 
           <TaskFilesCard
@@ -393,7 +396,9 @@ export function TaskDetail({
           <TaskTodos todos={task.todos} onChange={(todos) => void onPatch({ todos })} />
 
           {task.summary && (
-            <p className="text-xs italic text-muted-foreground">Indexed: {task.summary}</p>
+            <SectionCard title="Indexed summary">
+              <p className="text-sm text-muted-foreground">{task.summary}</p>
+            </SectionCard>
           )}
 
           {deleteDialog}

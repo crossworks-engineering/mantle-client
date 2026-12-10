@@ -156,7 +156,7 @@ export function QuestionnaireCard({
   const Icon = isBudget ? Wallet : HelpCircle;
 
   return (
-    <div className={cn('space-y-3', compact ? 'px-3 py-3' : 'px-3 py-3.5')}>
+    <div className={cn('space-y-3', compact ? 'px-3 py-3' : 'px-4 py-3.5 md:px-5')}>
       {/* A bounced decision (settle-revert): the previous answer did NOT take
           effect and must be re-made. Loud + first so it can't be missed. */}
       {row.error && (

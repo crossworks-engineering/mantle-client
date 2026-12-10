@@ -9,7 +9,7 @@ export default function TraceDetailPage() {
   const { id = '' } = useRouteParams<{ id?: string }>('/traces/[id]');
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+    <div className="mx-auto max-w-6xl">
       <TracePageClient id={id} />
     </div>
   );

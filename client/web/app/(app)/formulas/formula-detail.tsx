@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mantle/web-ui/ui/select';
-import { Separator } from '@mantle/web-ui/ui/separator';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import {
   Table,
   TableBody,
@@ -120,12 +120,7 @@ function Equation({ latex, expression }: { latex?: string; expression: string })
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-      {children}
-    </section>
-  );
+  return <SectionCard title={title}>{children}</SectionCard>;
 }
 
 /** A finding about the spec itself, rather than about a computed value. */
@@ -142,9 +137,7 @@ function Notice({
     <div
       className={cn(
         'flex gap-3 rounded-md border p-3',
-        tone === 'destructive'
-          ? 'border-destructive/40 bg-destructive/5'
-          : 'border-border bg-muted/50',
+        tone === 'destructive' ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-card',
       )}
     >
       <AlertTriangle
@@ -342,11 +335,10 @@ export function FormulaDetail({
     return (
       <div>
         {header}
-        <div className="space-y-4 px-6 py-5">
+        <div className="space-y-4 p-4 md:p-6">
           <Notice tone="destructive" title="This formula no longer validates">
             <p className="text-muted-foreground">
-              The stored spec fails to parse, so it cannot be rendered or evaluated. Fix it with the
-              assistant, or edit the source directly.
+              The stored spec does not parse. Fix it with the assistant or in the source.
             </p>
             <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
               {specErrors.map((e, i) => (
@@ -368,55 +360,65 @@ export function FormulaDetail({
     <div>
       {header}
 
-      <div className="space-y-6 px-6 py-5">
-        {coverageGaps.length > 0 ? (
+      <div className="space-y-4 p-4 md:p-6">
+        {/* One notice for the spec's findings, never two stacked. */}
+        {coverageGaps.length > 0 || dimensionIssues.length > 0 ? (
           <Notice
-            title={`The source leaves ${coverageGaps.length} combination${
-              coverageGaps.length === 1 ? '' : 's'
-            } unspecified`}
+            tone={dimensionIssues.length > 0 ? 'destructive' : 'muted'}
+            title={
+              dimensionIssues.length > 0 && coverageGaps.length > 0
+                ? 'Checks found problems in this spec'
+                : dimensionIssues.length > 0
+                  ? `The arithmetic disagrees with ${dimensionIssues.length} declared unit${
+                      dimensionIssues.length === 1 ? '' : 's'
+                    }`
+                  : `The source leaves ${coverageGaps.length} combination${
+                      coverageGaps.length === 1 ? '' : 's'
+                    } unspecified`
+            }
           >
-            <p className="text-muted-foreground">
-              These keys are declared legal but have no row. Evaluating one is an error rather than
-              a zero.
-            </p>
-            <ul className="text-muted-foreground">
-              {coverageGaps.slice(0, 12).map((gap, i) => (
-                <li key={i}>
-                  <code>{gap.lookupId}</code>
-                  {gap.skipped ? (
-                    <> — {gap.skipped}</>
-                  ) : (
-                    <>
-                      :{' '}
-                      {Object.entries(gap.key)
-                        .map(([k, v]) => `${k}=${String(v)}`)
-                        .join(', ')}
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Notice>
-        ) : null}
-
-        {dimensionIssues.length > 0 ? (
-          <Notice
-            tone="destructive"
-            title={`The arithmetic disagrees with ${dimensionIssues.length} declared unit${
-              dimensionIssues.length === 1 ? '' : 's'
-            }`}
-          >
-            <p className="text-muted-foreground">
-              A term is missing, or a variable&apos;s unit is wrong. Values may still look right —
-              this is the check that catches a constant labelled with the wrong dimension.
-            </p>
-            <ul className="space-y-1 text-muted-foreground">
-              {dimensionIssues.map((issue, i) => (
-                <li key={i}>
-                  <code>{issue.id}</code> — {issue.detail}
-                </li>
-              ))}
-            </ul>
+            {dimensionIssues.length > 0 ? (
+              <>
+                <p className="text-muted-foreground">
+                  A term is missing, or a variable&apos;s unit is wrong.
+                </p>
+                <ul className="space-y-1 text-muted-foreground">
+                  {dimensionIssues.map((issue, i) => (
+                    <li key={i}>
+                      <code>{issue.id}</code> — {issue.detail}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+            {coverageGaps.length > 0 ? (
+              <>
+                <p className="text-muted-foreground">
+                  {dimensionIssues.length > 0
+                    ? `${coverageGaps.length} declared combination${
+                        coverageGaps.length === 1 ? ' has' : 's have'
+                      } no row. Evaluating one is an error.`
+                    : 'Declared keys with no row. Evaluating one is an error.'}
+                </p>
+                <ul className="text-muted-foreground">
+                  {coverageGaps.slice(0, 12).map((gap, i) => (
+                    <li key={i}>
+                      <code>{gap.lookupId}</code>
+                      {gap.skipped ? (
+                        <> — {gap.skipped}</>
+                      ) : (
+                        <>
+                          :{' '}
+                          {Object.entries(gap.key)
+                            .map(([k, v]) => `${k}=${String(v)}`)
+                            .join(', ')}
+                        </>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </Notice>
         ) : null}
 
@@ -570,8 +572,6 @@ export function FormulaDetail({
           </Section>
         ) : null}
 
-        <Separator />
-
         <Section title="Evaluate">
           {/* A real `<form>`, so Enter submits from any box — this is a
               calculator and typing a number then reaching for the mouse is the
@@ -701,7 +701,7 @@ export function FormulaDetail({
                 <div
                   className={cn(
                     'space-y-3 rounded-md border p-3',
-                    result.ok ? 'border-border bg-muted/40' : 'border-destructive/40 bg-muted/40',
+                    result.ok ? 'border-border bg-field' : 'border-destructive/40 bg-field',
                   )}
                 >
                   {result.ok ? (

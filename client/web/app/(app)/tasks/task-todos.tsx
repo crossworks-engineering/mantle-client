@@ -5,6 +5,7 @@ import { Plus, X } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Checkbox } from '@mantle/web-ui/ui/checkbox';
 import { Input } from '@mantle/web-ui/ui/input';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { cn } from '@mantle/web-ui/lib/utils';
 import type { TaskTodo } from '@mantle/client-types';
 
@@ -34,16 +35,16 @@ export function TaskTodos({
   };
 
   return (
-    <section className="space-y-2 rounded-md border border-border bg-card p-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Checklist</h3>
-        {todos.length > 0 && (
+    <SectionCard
+      title="Checklist"
+      actions={
+        todos.length > 0 && (
           <span className="text-xs tabular-nums text-muted-foreground">
             {doneCount}/{todos.length} done
           </span>
-        )}
-      </div>
-
+        )
+      }
+    >
       {todos.length > 0 && (
         <ul className="space-y-1">
           {todos.map((item) => (
@@ -100,6 +101,6 @@ export function TaskTodos({
           <Plus /> Add
         </Button>
       </div>
-    </section>
+    </SectionCard>
   );
 }

@@ -188,7 +188,7 @@ function BoardColumn({
   return (
     <div
       className={cn(
-        'flex min-h-40 flex-col rounded-lg border border-border bg-muted/30 md:min-h-0',
+        'flex min-h-40 flex-col rounded-xl border border-border bg-field md:min-h-0',
         isOver && 'ring-1 ring-primary',
       )}
     >

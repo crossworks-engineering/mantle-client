@@ -69,20 +69,19 @@ export function SandboxPanel({ agentId, agentName }: { agentId: string; agentNam
     return (
       <RowButton
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+        className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
-        <ChevronRight className="size-3.5" aria-hidden /> Sandbox — chat with this prompt (nothing
-        saved)
+        <ChevronRight className="size-3.5" aria-hidden /> Sandbox: chat with this prompt
       </RowButton>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-border p-3">
+    <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
       <div className="flex items-center justify-between">
         <RowButton
           onClick={() => setOpen(false)}
-          className="flex items-center gap-1 text-[13px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+          className="flex items-center gap-1 text-sm font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
         >
           <ChevronDown className="size-3.5" aria-hidden /> Sandbox
         </RowButton>
@@ -90,7 +89,7 @@ export function SandboxPanel({ agentId, agentName }: { agentId: string; agentNam
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 px-2 text-[13px]"
+            className="h-6 px-2 text-sm"
             onClick={reset}
             disabled={busy}
           >
@@ -99,18 +98,17 @@ export function SandboxPanel({ agentId, agentName }: { agentId: string; agentNam
         )}
       </div>
 
-      <p className="text-[12px] text-muted-foreground/70">
-        Ephemeral test of {agentName}’s current composed prompt — no tools, no memory, nothing is
-        saved.
+      <p className="text-xs text-muted-foreground">
+        Test this prompt. No tools, no memory, nothing saved.
       </p>
 
       {messages.length > 0 && (
-        <div className="flex max-h-72 flex-col gap-2 overflow-y-auto scrollbar-thin rounded-md border border-border bg-muted/20 p-2">
+        <div className="flex max-h-72 flex-col gap-2 overflow-y-auto scrollbar-thin rounded-md border border-border bg-field p-2">
           {messages.map((m, i) => (
             <div
               key={i}
               className={
-                'max-w-[85%] whitespace-pre-wrap break-words rounded-md px-2.5 py-1.5 text-[13px] leading-relaxed ' +
+                'max-w-[85%] whitespace-pre-wrap break-words rounded-md px-2.5 py-1.5 text-sm leading-relaxed ' +
                 (m.role === 'user'
                   ? 'self-end bg-accent text-accent-foreground'
                   : 'self-start bg-card text-card-foreground')
@@ -120,7 +118,7 @@ export function SandboxPanel({ agentId, agentName }: { agentId: string; agentNam
             </div>
           ))}
           {busy && (
-            <div className="self-start flex items-center gap-1.5 rounded-md bg-card px-2.5 py-1.5 text-[13px] text-muted-foreground">
+            <div className="self-start flex items-center gap-1.5 rounded-md bg-card px-2.5 py-1.5 text-sm text-muted-foreground">
               <AiThinkingOrb className="shrink-0" /> thinking…
             </div>
           )}
@@ -128,7 +126,7 @@ export function SandboxPanel({ agentId, agentName }: { agentId: string; agentNam
         </div>
       )}
 
-      {error && <p className="text-[13px] text-destructive-ink">{error}</p>}
+      {error && <p className="text-sm text-destructive-ink">{error}</p>}
 
       <div className="flex items-end gap-2">
         <Textarea
@@ -151,7 +149,7 @@ export function SandboxPanel({ agentId, agentName }: { agentId: string; agentNam
       </div>
 
       {meta && (
-        <p className="text-[12px] text-muted-foreground/70">
+        <p className="text-xs text-muted-foreground">
           {meta.model}
           {meta.tokensIn != null && ` · ${meta.tokensIn}→${meta.tokensOut ?? '?'} tok`}
         </p>

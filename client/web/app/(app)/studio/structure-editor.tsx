@@ -79,7 +79,7 @@ function ToggleRow({
     <RowButton
       disabled={disabled}
       onClick={onClick}
-      className="flex items-center justify-between gap-2 rounded px-1.5 py-1 text-left text-[13px] hover:bg-accent/60 disabled:opacity-50"
+      className="flex items-center justify-between gap-2 rounded px-1.5 py-1 text-left text-sm hover:bg-accent/60 disabled:opacity-50"
     >
       <span className="flex items-center gap-1.5">
         <span
@@ -190,9 +190,9 @@ export function StructureEditor({
     return (
       <RowButton
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+        className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
-        <ChevronRight className="size-3.5" aria-hidden /> Edit structure — model · params · skills ·
+        <ChevronRight className="size-3.5" aria-hidden /> Edit structure: model, params, skills,
         delegates
       </RowButton>
     );
@@ -203,18 +203,18 @@ export function StructureEditor({
   const delegateCandidates = allAgents.filter((a) => a.enabled && a.slug !== agent.slug);
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-border p-3">
+    <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <RowButton
         onClick={() => setOpen(false)}
-        className="flex items-center gap-1 text-[13px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
+        className="flex items-center gap-1 text-sm font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground"
       >
         <ChevronDown className="size-3.5" aria-hidden /> Structure
         {busy && <Loader2 className="size-3 animate-spin" aria-hidden />}
       </RowButton>
-      {error && <p className="text-[13px] text-destructive-ink">{error}</p>}
+      {error && <p className="text-sm text-destructive-ink">{error}</p>}
 
       <div className="flex flex-col gap-1">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Model
         </p>
         <ModelSelect
@@ -223,17 +223,17 @@ export function StructureEditor({
           loading={catalogLoading}
           onValueChange={(m) => void patch({ model: m })}
         />
-        <p className="text-[12px] text-muted-foreground/70">
-          Provider + API key stay as configured — change those in Settings → Agents.
+        <p className="text-xs text-muted-foreground">
+          Provider and key are set in Settings, Agents.
         </p>
       </div>
 
       <div className="flex flex-col gap-1">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Params
         </p>
         <div className="grid grid-cols-3 gap-2">
-          <label className="flex flex-col gap-0.5 text-[12px] text-muted-foreground">
+          <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
             temperature
             <Input
               type="number"
@@ -247,7 +247,7 @@ export function StructureEditor({
               className="h-7 text-sm"
             />
           </label>
-          <label className="flex flex-col gap-0.5 text-[12px] text-muted-foreground">
+          <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
             max tokens
             <Input
               type="number"
@@ -259,7 +259,7 @@ export function StructureEditor({
               className="h-7 text-sm"
             />
           </label>
-          <label className="flex flex-col gap-0.5 text-[12px] text-muted-foreground">
+          <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
             max iters
             <Input
               type="number"
@@ -276,7 +276,7 @@ export function StructureEditor({
       </div>
 
       {'thinkingEffort' in agent && (
-        <label className="flex flex-col gap-0.5 text-[12px] text-muted-foreground">
+        <label className="flex flex-col gap-0.5 text-xs text-muted-foreground">
           thinking effort (used when the model supports it)
           <Select
             value={agent.thinkingEffort ?? INHERIT}
@@ -299,7 +299,7 @@ export function StructureEditor({
       )}
 
       <div className="flex flex-col gap-1">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Skills
         </p>
         <div className="flex flex-col gap-0.5">
@@ -317,7 +317,7 @@ export function StructureEditor({
       </div>
 
       <div className="flex flex-col gap-1">
-        <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           Delegates to
         </p>
         <div className="flex flex-col gap-0.5">
@@ -331,7 +331,7 @@ export function StructureEditor({
             />
           ))}
           {delegateCandidates.length === 0 && (
-            <p className="px-1.5 text-[13px] text-muted-foreground">
+            <p className="px-1.5 text-sm text-muted-foreground">
               No other enabled agents to delegate to.
             </p>
           )}
@@ -344,7 +344,7 @@ export function StructureEditor({
             <Button
               size="sm"
               variant="ghost"
-              className="self-start text-[13px] text-destructive-ink hover:text-destructive-ink"
+              className="self-start text-sm text-destructive-ink hover:text-destructive-ink"
               disabled={busy}
             >
               <RotateCcw className="size-3" /> Reset to default

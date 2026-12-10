@@ -106,7 +106,7 @@ export function OptionsEditor({
           <div
             key={i}
             className={cn(
-              'rounded-md border bg-card/70 p-2',
+              'rounded-md border bg-card p-2',
               open ? 'border-primary/40' : 'border-border',
             )}
           >

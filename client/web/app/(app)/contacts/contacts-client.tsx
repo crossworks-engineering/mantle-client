@@ -18,6 +18,7 @@ import { Button } from '@mantle/web-ui/ui/button';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { Input } from '@mantle/web-ui/ui/input';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import {
   Field,
   FieldDescription,
@@ -172,7 +173,7 @@ export function ContactsClient() {
       onBack={address.close}
       list={
         showTree ? (
-          <aside className="flex h-full flex-col bg-muted/20">
+          <aside className="flex h-full flex-col">
             {newContact.confirm}
             <ItemTree
               kind="contacts"
@@ -428,53 +429,86 @@ function ContactForm({ contact }: { contact: ContactRow }) {
         info={{ rows: [{ label: 'Added', value: formatDateTime(contact.createdAt) }] }}
         infoLabel="About this contact"
       />
-      <div className="flex flex-col gap-6 px-6 py-6">
-        {/* Activity summary — counts + last-contacted per method. */}
-        {(emailCount > 0 || lastEmailAt) && (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-xs">
-            <span className="inline-flex items-center gap-1.5">
-              <Mail className="size-3.5 text-muted-foreground" aria-hidden />
-              <span className="font-medium">{emailCount}</span>
-              <span className="text-muted-foreground">email{emailCount === 1 ? '' : 's'} sent</span>
-            </span>
-            {lastEmailAt && (
-              <span className="text-muted-foreground">
-                last on <span className="text-foreground">{formatDateTime(lastEmailAt)}</span>
-              </span>
-            )}
-          </div>
-        )}
+      <div className="space-y-4 p-4 md:p-6">
+        <SectionCard title="Identity">
+          <FieldGroup>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="firstName">First name</FieldLabel>
+                <Input
+                  id="firstName"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="lastName">Last name</FieldLabel>
+                <Input
+                  id="lastName"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                />
+              </Field>
+            </div>
 
-        <FieldGroup>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field>
-              <FieldLabel htmlFor="firstName">First name</FieldLabel>
+              <FieldLabel htmlFor="company">Company</FieldLabel>
               <Input
-                id="firstName"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
+                id="company"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="Modular"
+                aria-describedby="company-description"
               />
+              <FieldDescription id="company-description">
+                Optional. Alone for a company, or with a person.
+              </FieldDescription>
             </Field>
+
             <Field>
-              <FieldLabel htmlFor="lastName">Last name</FieldLabel>
-              <Input id="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              <FieldLabel asChild>
+                <span>Cell number</span>
+              </FieldLabel>
+              <div className="grid grid-cols-[88px_1fr] gap-2">
+                <Input
+                  value={countryCode}
+                  onChange={(e) => setCountryCode(e.target.value)}
+                  placeholder="+27"
+                  aria-label="Country code"
+                  className="font-mono"
+                />
+                <Input
+                  value={cell}
+                  onChange={(e) => setCell(e.target.value)}
+                  placeholder="760810774"
+                  aria-label="Cell number"
+                  inputMode="tel"
+                />
+              </div>
+              {cellPreview && (
+                <FieldDescription className="flex items-center gap-1.5">
+                  <Phone className="size-3" aria-hidden />
+                  <span className="font-mono">{cellPreview}</span>
+                </FieldDescription>
+              )}
             </Field>
-          </div>
+          </FieldGroup>
+        </SectionCard>
 
-          <Field>
-            <FieldLabel htmlFor="company">Company</FieldLabel>
-            <Input
-              id="company"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              placeholder="Modular"
-              aria-describedby="company-description"
-            />
-            <FieldDescription id="company-description">
-              Optional. Use the company alone for a supplier/org contact, or pair it with a person.
-            </FieldDescription>
-          </Field>
-
+        <SectionCard
+          title="Email"
+          description="Mail is kept only from these. New ones fetch the last 90 days."
+          actions={
+            emailCount > 0 || lastEmailAt ? (
+              // Activity summary: emails sent, and when last.
+              <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Mail className="size-3.5" aria-hidden />
+                {`${emailCount} email${emailCount === 1 ? '' : 's'} sent`}
+                {lastEmailAt ? `, last on ${formatDateTime(lastEmailAt)}` : ''}
+              </span>
+            ) : null
+          }
+        >
           <Field data-invalid={emailsInvalid || undefined}>
             <FieldLabel asChild>
               <span>Email addresses</span>
@@ -536,72 +570,39 @@ function ContactForm({ contact }: { contact: ContactRow }) {
                 : null}
             </FieldError>
             <FieldDescription>
-              Each line is a full address (<code>orders@modular.co.za</code>) or a whole-domain
-              wildcard (<code>@modular.co.za</code>, trusting all mail from that domain). Contacts
-              are the email allowlist: MantleOS keeps mail only from these, and a new address brings
-              in its last 90 days of mail.
+              A full address, or <code>@domain</code> to trust a whole domain.
             </FieldDescription>
           </Field>
+        </SectionCard>
 
-          <Field>
-            <FieldLabel asChild>
-              <span>Cell number</span>
-            </FieldLabel>
-            <div className="grid grid-cols-[88px_1fr] gap-2">
-              <Input
-                value={countryCode}
-                onChange={(e) => setCountryCode(e.target.value)}
-                placeholder="+27"
-                aria-label="Country code"
-                className="font-mono"
+        <SectionCard title="About" description="Who this is. The AI indexes it.">
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="description">Description</FieldLabel>
+              <Textarea
+                id="description"
+                rows={4}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Modular is the aluminium-profile supplier we use for printer projects. Sells 2020 and 3030 profiles."
               />
-              <Input
-                value={cell}
-                onChange={(e) => setCell(e.target.value)}
-                placeholder="760810774"
-                aria-label="Cell number"
-                inputMode="tel"
-              />
-            </div>
-            {cellPreview && (
-              <FieldDescription className="flex items-center gap-1.5">
-                <Phone className="size-3" aria-hidden />
-                <span className="font-mono">{cellPreview}</span>
-              </FieldDescription>
-            )}
-          </Field>
+            </Field>
 
-          <Field>
-            <FieldLabel htmlFor="description">Description — who is this, for the AI</FieldLabel>
-            <Textarea
-              id="description"
-              rows={4}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Modular is the aluminium-profile supplier we use for printer projects. Sells 2020 and 3030 profiles."
-              aria-describedby="description-description"
-            />
-            <FieldDescription id="description-description">
-              The memory core indexes this: facts and entities land on this contact&apos;s identity,
-              so Saskia can later answer &quot;who supplies aluminium profiles?&quot;.
-            </FieldDescription>
-          </Field>
+            <Field>
+              <FieldLabel asChild>
+                <span>Tags</span>
+              </FieldLabel>
+              <TagInput value={tags} onChange={setTags} />
+            </Field>
+          </FieldGroup>
+        </SectionCard>
 
-          <Field>
-            <FieldLabel asChild>
-              <span>Tags</span>
-            </FieldLabel>
-            <TagInput value={tags} onChange={setTags} />
-          </Field>
-
-          {/* Footer row: divider on top, Save floats right — same shape as the
-            task/event forms (`flex justify-end gap-2 border-t pt-4`). */}
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <SubmitButton type="button" pending={pending} onClick={onSave}>
-              Save contact
-            </SubmitButton>
-          </div>
-        </FieldGroup>
+        {/* Save floats right under the cards. */}
+        <div className="flex justify-end gap-2">
+          <SubmitButton type="button" pending={pending} onClick={onSave}>
+            Save contact
+          </SubmitButton>
+        </div>
 
         <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <AlertDialogContent>

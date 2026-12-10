@@ -41,6 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mantle/web-ui/ui/select';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { StudioCanvas } from './studio-canvas';
 import type {
   StudioGraph,
@@ -52,20 +53,25 @@ import type {
 
 function Prose({ text }: { text: string }) {
   return (
-    <pre className="whitespace-pre-wrap break-words rounded-md border border-border bg-muted/40 p-3 font-mono text-[13px] leading-relaxed text-foreground">
+    <pre className="whitespace-pre-wrap break-words rounded-md border border-border bg-field p-3 font-mono text-sm leading-relaxed text-foreground">
       {text}
     </pre>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="text-[13px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {title}
-      </p>
+    <SectionCard title={title} description={description}>
       {children}
-    </div>
+    </SectionCard>
   );
 }
 
@@ -74,7 +80,7 @@ function Issues({ issues }: { issues: string[] }) {
   return (
     <div className="flex flex-col gap-1 rounded-md border border-destructive/40 bg-destructive/5 p-2.5">
       {issues.map((i) => (
-        <div key={i} className="flex items-start gap-1.5 text-[13px] text-destructive-ink">
+        <div key={i} className="flex items-start gap-1.5 text-sm text-destructive-ink">
           <AlertTriangle className="mt-0.5 size-3 shrink-0" aria-hidden />
           <span>{i}</span>
         </div>
@@ -103,26 +109,28 @@ function AgentInspector({
         {!agent.enabled && <Badge variant="secondary">disabled</Badge>}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 text-[13px]">
-        <div>
-          <span className="text-muted-foreground">Model</span>
-          <div className="truncate font-medium">{agent.model}</div>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Role</span>
-          <div className="font-medium">{agent.role}</div>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Tools</span>
-          <div className="font-medium">{agent.toolCount}</div>
-        </div>
-        <div>
-          <span className="text-muted-foreground">Delegates</span>
-          <div className="font-medium">
-            {agent.delegateSlugs.length ? agent.delegateSlugs.join(', ') : '—'}
+      <Section title="Details">
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          <div>
+            <span className="text-muted-foreground">Model</span>
+            <div className="truncate font-medium">{agent.model}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground">Role</span>
+            <div className="font-medium">{agent.role}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground">Tools</span>
+            <div className="font-medium">{agent.toolCount}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground">Delegates</span>
+            <div className="font-medium">
+              {agent.delegateSlugs.length ? agent.delegateSlugs.join(', ') : '—'}
+            </div>
           </div>
         </div>
-      </div>
+      </Section>
 
       <StructureEditor
         agent={agent}
@@ -139,14 +147,13 @@ function AgentInspector({
         />
       )}
 
-      <Section title="Composed prompt — what the model receives">
-        <p className="text-[13px] text-muted-foreground">
-          A per-turn time / locale line is prepended at runtime (not shown). Below is the assembled
-          system prompt, base + each attached skill, exactly as a real turn builds it.
-        </p>
+      <Section
+        title="Composed prompt"
+        description="The base prompt plus each skill, as a turn builds it."
+      >
         <RowButton
           onClick={() => setRaw((v) => !v)}
-          className="self-start text-[13px] font-medium text-primary-ink hover:underline"
+          className="self-start text-sm font-medium text-primary-ink hover:underline"
         >
           {raw ? '← labeled view' : 'view raw assembled →'}
         </RowButton>
@@ -155,7 +162,7 @@ function AgentInspector({
         ) : (
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
-              <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 System prompt
               </p>
               <ProseEditor
@@ -168,7 +175,7 @@ function AgentInspector({
             </div>
             {agent.skillBlocks.map((b) => (
               <div key={b.slug} className="flex flex-col gap-1">
-                <p className="flex items-center gap-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                <p className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <Sparkles className="size-3" aria-hidden /> Skill: {b.name}
                   <span className="ml-1 normal-case tracking-normal text-muted-foreground/60">
                     (edit on the skill)
@@ -178,7 +185,7 @@ function AgentInspector({
               </div>
             ))}
             {agent.skillBlocks.length === 0 && (
-              <p className="text-[13px] text-muted-foreground">No skills attached.</p>
+              <p className="text-sm text-muted-foreground">No skills attached.</p>
             )}
           </div>
         )}
@@ -209,7 +216,7 @@ function SkillInspector({ skill, onSaved }: { skill: StudioSkillDetail; onSaved:
             ))}
           </div>
         ) : (
-          <p className="text-[13px] text-muted-foreground">Not attached to any agent.</p>
+          <p className="text-sm text-muted-foreground">Not attached to any agent.</p>
         )}
       </Section>
       <Section title="Instructions">
@@ -245,7 +252,7 @@ function GroupInspector({ group }: { group: StudioToolGroupDetail }) {
             ))}
           </div>
         ) : (
-          <p className="text-[13px] text-muted-foreground">Not granted to any agent yet.</p>
+          <p className="text-sm text-muted-foreground">Not granted to any agent yet.</p>
         )}
       </Section>
       <Section
@@ -253,16 +260,16 @@ function GroupInspector({ group }: { group: StudioToolGroupDetail }) {
       >
         <div className="flex flex-wrap gap-1.5">
           {group.toolSlugs.map((t) => (
-            <Badge key={t} variant="secondary" className="font-mono text-[12px]">
+            <Badge key={t} variant="secondary" className="font-mono text-xs">
               {t}
             </Badge>
           ))}
         </div>
       </Section>
-      <p className="text-[13px] text-muted-foreground">
-        Tool groups are capability bundles — edit their membership in{' '}
+      <p className="text-sm text-muted-foreground">
+        Edit its tools in{' '}
         <a href="/settings/tool-groups" className="text-primary-ink hover:underline">
-          Settings → Tool groups
+          Settings, Tool groups
         </a>
         .
       </p>
@@ -279,16 +286,18 @@ function WorkerInspector({ worker, onSaved }: { worker: StudioWorkerDetail; onSa
         {worker.isDefault && <Badge variant="outline">default</Badge>}
         {!worker.enabled && <Badge variant="secondary">disabled</Badge>}
       </div>
-      <div className="grid grid-cols-2 gap-2 text-[13px]">
-        <div>
-          <span className="text-muted-foreground">Kind</span>
-          <div className="font-medium">{worker.kind}</div>
+      <Section title="Details">
+        <div className="grid grid-cols-2 gap-2 text-sm">
+          <div>
+            <span className="text-muted-foreground">Kind</span>
+            <div className="font-medium">{worker.kind}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground">Model</span>
+            <div className="truncate font-medium">{worker.model}</div>
+          </div>
         </div>
-        <div>
-          <span className="text-muted-foreground">Model</span>
-          <div className="truncate font-medium">{worker.model}</div>
-        </div>
-      </div>
+      </Section>
       <Issues issues={worker.issues} />
       {worker.systemPrompt != null && (
         <Section title="System prompt">
@@ -313,7 +322,7 @@ function WorkerInspector({ worker, onSaved }: { worker: StudioWorkerDetail; onSa
         </Section>
       )}
       {worker.systemPrompt == null && worker.extractionPrompt == null && (
-        <p className="text-[13px] text-muted-foreground">This worker carries no editable prose.</p>
+        <p className="text-sm text-muted-foreground">This worker carries no editable prose.</p>
       )}
     </div>
   );
@@ -321,31 +330,37 @@ function WorkerInspector({ worker, onSaved }: { worker: StudioWorkerDetail; onSa
 
 function HealthReport({ graph }: { graph: StudioGraph }) {
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-1.5 p-6">
-      <p className="mb-1 text-[13px] font-semibold uppercase tracking-wider text-muted-foreground">
-        System health — the config-integrity checks
-      </p>
-      {graph.report.checks.map((c) => (
-        <div
-          key={c.key}
-          className="flex items-start gap-2 rounded-md border border-border p-2.5 text-[13px]"
-        >
-          {c.ok ? (
-            <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success-ink" aria-hidden />
-          ) : (
-            <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-destructive-ink" aria-hidden />
-          )}
-          <div className="flex flex-col">
-            <span className="font-medium">{c.label}</span>
-            <span className="text-muted-foreground">{c.detail}</span>
-            {c.samples?.map((s) => (
-              <span key={s.id} className="mt-0.5 text-destructive-ink">
-                · {s.id}: {s.detail}
-              </span>
-            ))}
+    <div className="mx-auto max-w-xl p-4 md:p-6">
+      <SectionCard
+        title="System health"
+        description="The config integrity checks."
+        bodyClassName="space-y-1.5"
+      >
+        {graph.report.checks.map((c) => (
+          <div
+            key={c.key}
+            className="flex items-start gap-2 rounded-md border border-border p-2.5 text-sm"
+          >
+            {c.ok ? (
+              <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-success-ink" aria-hidden />
+            ) : (
+              <AlertTriangle
+                className="mt-0.5 size-3.5 shrink-0 text-destructive-ink"
+                aria-hidden
+              />
+            )}
+            <div className="flex flex-col">
+              <span className="font-medium">{c.label}</span>
+              <span className="text-muted-foreground">{c.detail}</span>
+              {c.samples?.map((s) => (
+                <span key={s.id} className="mt-0.5 text-destructive-ink">
+                  · {s.id}: {s.detail}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </SectionCard>
     </div>
   );
 }
@@ -367,7 +382,7 @@ export function StudioClient() {
   }
   if (studioQuery.isError && !studioQuery.data) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 text-[13px] text-muted-foreground">
+      <div className="flex h-full flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
         <p>Couldn&apos;t load the studio graph.</p>
         <RowButton
           onClick={() => studioQuery.refetch()}
@@ -470,7 +485,7 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
                   <SelectItem key={a.slug} value={`agent:${a.slug}`}>
                     <span className="font-medium">{a.name}</span>
                     {a.isPersona && (
-                      <span className="ml-2 text-[12px] uppercase tracking-wider text-warning-ink">
+                      <span className="ml-2 text-xs uppercase tracking-wider text-warning-ink">
                         persona
                       </span>
                     )}
@@ -485,19 +500,19 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
               </SelectGroup>
             </SelectContent>
           </Select>
-          <span className="hidden text-[13px] text-muted-foreground sm:inline">
+          <span className="hidden text-sm text-muted-foreground sm:inline">
             {graph.agents.length} agents · {graph.skills.length} skills · {graph.toolGroups.length}{' '}
             groups · {graph.workers.length} workers
           </span>
         </div>
         {graph.report.problems === 0 ? (
-          <span className="flex items-center gap-1.5 text-[13px] font-medium text-success-ink">
+          <span className="flex items-center gap-1.5 text-sm font-medium text-success-ink">
             <CheckCircle2 className="size-3.5" aria-hidden /> all healthy
           </span>
         ) : (
           <RowButton
             onClick={() => changeSelection('view:health')}
-            className="flex items-center gap-1.5 text-[13px] font-medium text-destructive-ink hover:underline"
+            className="flex items-center gap-1.5 text-sm font-medium text-destructive-ink hover:underline"
           >
             <AlertTriangle className="size-3.5" aria-hidden /> {graph.report.problems} issue
             {graph.report.problems === 1 ? '' : 's'}
@@ -519,10 +534,10 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
                   onClick={() => setWorkerIndex(i)}
                   aria-current={workerIndex === i ? 'true' : undefined}
                   className={
-                    'flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left text-[13px] ' +
+                    'flex items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left text-sm ' +
                     (workerIndex === i
                       ? 'border-primary bg-selected'
-                      : 'border-border hover:bg-accent/60')
+                      : 'border-border bg-card hover:bg-accent/60')
                   }
                 >
                   <span className="flex items-center gap-1.5">
@@ -537,7 +552,7 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
                     <span className="text-muted-foreground">· {w.kind}</span>
                   </span>
                   {w.isDefault && (
-                    <Badge variant="outline" className="text-[11px]">
+                    <Badge variant="outline" className="text-xs">
                       default
                     </Badge>
                   )}
@@ -549,7 +564,7 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
             {selectedWorker ? (
               <WorkerInspector key={selectedWorker.id} worker={selectedWorker} onSaved={onSaved} />
             ) : (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Select a worker to see its model + prose.
               </p>
             )}
@@ -557,7 +572,7 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
         </div>
       ) : (
         <div className="grid min-h-0 flex-1 grid-rows-2 @min-[680px]:grid-cols-[1fr_minmax(360px,420px)] @min-[680px]:grid-rows-1">
-          <div className="min-h-0 border-b border-border bg-muted/10 @min-[680px]:border-r @min-[680px]:border-b-0">
+          <div className="min-h-0 border-b border-border @min-[680px]:border-r @min-[680px]:border-b-0">
             <StudioCanvas
               nodes={sub.nodes}
               edges={sub.edges}
@@ -578,7 +593,7 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
               <>
                 <RowButton
                   onClick={() => setInspectedSkill(null)}
-                  className="mb-3 flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+                  className="mb-3 flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
                 >
                   <ChevronLeft className="size-3.5" aria-hidden /> {focusedAgent?.name ?? 'agent'}
                 </RowButton>
@@ -592,7 +607,7 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
               <>
                 <RowButton
                   onClick={() => setInspectedGroup(null)}
-                  className="mb-3 flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+                  className="mb-3 flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
                 >
                   <ChevronLeft className="size-3.5" aria-hidden /> {focusedAgent?.name ?? 'agent'}
                 </RowButton>
@@ -612,7 +627,7 @@ export function StudioView({ graph }: { graph: StudioGraph }) {
                 onSaved={onSaved}
               />
             ) : (
-              <p className="text-[13px] text-muted-foreground">No agent selected.</p>
+              <p className="text-sm text-muted-foreground">No agent selected.</p>
             )}
           </aside>
         </div>

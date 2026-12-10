@@ -39,8 +39,7 @@ export function TracePageClient({ id }: { id: string }) {
   return (
     <>
       <SetPageTitle title={trace.kind} />
-      <BackLink href="/traces">Traces</BackLink>
-      <TraceDetailView trace={trace} />
+      <TraceDetailView trace={trace} lead={<BackLink href="/traces">Traces</BackLink>} />
     </>
   );
 }

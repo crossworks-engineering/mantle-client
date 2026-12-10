@@ -67,6 +67,7 @@ import {
   type FileDatabaseReadBy,
   type Sort,
 } from './file-data-model';
+import { ItemHeader } from '@/components/layout/item-header';
 
 /** The Tables grid, loaded only when a database view opens: it carries
  *  TanStack Table and the grid's cell editors, too much for the Files screen
@@ -464,7 +465,7 @@ function Pager({
   onSize: (size: number) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted/30 px-3 py-1 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-1 text-xs text-muted-foreground">
       <span className="tabular-nums" aria-live="polite" data-testid="db-page-text">
         {text}
       </span>
@@ -639,7 +640,7 @@ function QueryPane({
               className="min-h-28 overflow-visible"
             />
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-1.5 text-xs text-muted-foreground">
             <Button size="xs" onClick={() => void run()} disabled={running || !text.trim()}>
               {running ? <Loader2 className="animate-spin" /> : <Play />}
               Run
@@ -695,7 +696,7 @@ function QueryPane({
           before a long list of names. */}
       <nav
         aria-label="Tabs and columns"
-        className="order-first max-h-40 shrink-0 overflow-y-auto scrollbar-thin border-b border-border bg-muted/20 py-1 md:max-h-none md:w-60 md:border-r md:border-b-0"
+        className="order-first max-h-40 shrink-0 overflow-y-auto scrollbar-thin border-b border-border py-1 md:max-h-none md:w-60 md:border-r md:border-b-0"
       >
         <p className="px-3 pt-1 pb-1.5 text-xs text-muted-foreground">
           Click a name to put it in the query.
@@ -762,20 +763,14 @@ export function DataFilesView({
   });
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="border-b border-border px-6 py-3">
-        <h2 className="text-sm font-medium">Data files</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Spreadsheets, CSVs, plans and drawings that have a read-only database,{' '}
-          {under ? (
-            <>
-              in <span className="font-mono">{under}</span> and its sub-folders
-            </>
-          ) : (
-            'in every folder you can read'
-          )}
-          . Open one to see its tabs and rows.
-        </p>
-      </header>
+      <ItemHeader
+        title="Data files"
+        info={{
+          description: under
+            ? 'Files with a read-only database, in this folder and below.'
+            : 'Files with a read-only database, in every folder you can read.',
+        }}
+      />
       <div className="flex-1 overflow-y-auto scrollbar-thin">
         {list.isPending ? (
           <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">

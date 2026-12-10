@@ -21,6 +21,7 @@ import {
 import { apiFetch, ApiError } from '@mantle/web-ui/api-fetch';
 import { describeFile, fileTypeLabel, KIND_TINT } from '@mantle/web-ui/lib/mime-label';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@mantle/web-ui/ui/sheet';
 import { useFolderWhere } from '@/lib/use-folder-where';
@@ -112,13 +113,17 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-2">
-      <h3 className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-        {Icon ? <Icon className="size-3.5" aria-hidden /> : null}
-        {title}
-      </h3>
+    <SectionCard
+      title={
+        <span className="flex items-center gap-1.5">
+          {Icon ? <Icon className="size-3.5 text-muted-foreground" aria-hidden /> : null}
+          {title}
+        </span>
+      }
+      bodyClassName="space-y-2 p-3 md:p-3"
+    >
       {children}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -193,9 +198,9 @@ function Body({
 }) {
   const v = detailsView(p);
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {v.badge ? (
-        <div className="flex items-start gap-2 rounded-md border border-border bg-muted/30 p-2.5 text-xs">
+        <div className="flex items-start gap-2 rounded-md border border-border p-2.5 text-xs">
           <StatusIcon kind={v.badge.kind} className="mt-0.5 size-4" />
           <div className="min-w-0 space-y-0.5">
             <p className="font-medium text-foreground">{v.badge.title}</p>

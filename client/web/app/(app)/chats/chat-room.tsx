@@ -1165,12 +1165,12 @@ export function ChatRoom({
                   {typing ? `${typing}…` : ''}
                 </p>
                 {left ? (
-                  <p className="rounded-lg border border-border bg-card/70 p-3 text-center text-sm text-muted-foreground">
+                  <p className="rounded-lg border border-border bg-card p-3 text-center text-sm text-muted-foreground">
                     You left this chat.
                   </p>
                 ) : readOnly ? (
                   <p
-                    className="rounded-lg border border-border bg-card/70 p-3 text-center text-sm text-muted-foreground"
+                    className="rounded-lg border border-border bg-card p-3 text-center text-sm text-muted-foreground"
                     data-testid="chat-read-only"
                   >
                     Only IT posts in Announcements. To answer, message the sender.

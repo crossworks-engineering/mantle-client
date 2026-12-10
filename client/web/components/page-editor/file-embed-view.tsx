@@ -20,7 +20,7 @@ export function FileEmbedView({ node }: NodeViewProps) {
         target="_blank"
         rel="noreferrer"
         contentEditable={false}
-        className="flex items-center gap-3 rounded-lg border border-border bg-muted/30 p-3 no-underline transition-colors hover:bg-accent/40"
+        className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 no-underline transition-colors hover:bg-accent/40"
       >
         <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 flex-1">

@@ -489,6 +489,14 @@ function Editor({
             </p>
           )}
         </nav>
+        {refreshFailed && (
+          <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+            Could not refresh.
+            <Button size="xs" variant="ghost" onClick={onRetry}>
+              Retry
+            </Button>
+          </span>
+        )}
         {dirty && !saving && <span className="text-xs text-muted-foreground">Unsaved</span>}
         {!entry && !gone && (
           <Button
@@ -523,15 +531,8 @@ function Editor({
 
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
         <div className="flex min-h-full flex-col gap-4 p-4">
-          {refreshFailed && (
-            <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="min-w-0 flex-1">Could not refresh; showing the last copy.</span>
-              <Button size="xs" variant="ghost" onClick={onRetry}>
-                Retry
-              </Button>
-            </p>
-          )}
-
+          {/* One banner at a time: a lost save first, then a conflict, then
+              an agent's prompt request. */}
           {gone ? (
             <div
               role="alert"
@@ -562,11 +563,11 @@ function Editor({
                 />
                 <span>
                   {refused === 'card' &&
-                    'Your save did not happen: this card changed since you started editing. The new copy is loaded: the fields you had not touched show it, and your own edits are still here. Save again to write them over it, or show the new copy and lose your edits.'}
+                    'Not saved: this card changed. Your edits are kept. Save again to write over it.'}
                   {refused === 'map' &&
-                    'Your save did not happen: the map changed since you started editing (another card or its settings). This card is as you last saw it, and your edits are still here. Save again to write them.'}
+                    'Not saved: the map changed. Your edits are kept. Save again to write them.'}
                   {refused === 'gone' &&
-                    'Your save did not happen, and this card could not be reloaded. It may have been deleted. Copy your text somewhere safe before you leave it.'}
+                    'Not saved, and the card could not be reloaded. Copy your text before you leave.'}
                 </span>
               </p>
               {refused === 'card' && (
@@ -577,41 +578,34 @@ function Editor({
                 </div>
               )}
             </div>
-          ) : (
-            conflict &&
-            dismissed !== conflictKey && (
-              <div
-                role="status"
-                className="space-y-2 rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-sm"
-              >
-                <p className="flex items-start gap-2">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden />
-                  <span>
-                    {conflict === 'card'
-                      ? 'This card changed since you started editing, maybe by an agent.'
-                      : 'This map changed since you started editing (another card or its settings, maybe by an agent).'}{' '}
-                    A save now is refused rather than overwrite it; the next save after that writes
-                    your version.
-                  </span>
-                </p>
-                <div className="flex justify-end gap-2">
-                  <Button size="xs" variant="outline" onClick={() => setDismissed(conflictKey)}>
-                    Keep editing
-                  </Button>
-                  <Button size="xs" variant="outline" onClick={showNewCopy} disabled={!current}>
-                    Show the new copy (discard mine)
-                  </Button>
-                </div>
+          ) : conflict && dismissed !== conflictKey ? (
+            <div
+              role="status"
+              className="space-y-2 rounded-md border border-warning/40 bg-warning/5 px-3 py-2 text-sm"
+            >
+              <p className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning-ink" aria-hidden />
+                <span>
+                  {conflict === 'card'
+                    ? 'This card changed while you edited it.'
+                    : 'This map changed while you edited this card.'}{' '}
+                  The next save is refused; the one after writes yours.
+                </span>
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button size="xs" variant="outline" onClick={() => setDismissed(conflictKey)}>
+                  Keep editing
+                </Button>
+                <Button size="xs" variant="outline" onClick={showNewCopy} disabled={!current}>
+                  Show the new copy (discard mine)
+                </Button>
               </div>
-            )
-          )}
-
-          {card.promptPending && (
+            </div>
+          ) : card.promptPending ? (
             <div className="flex flex-wrap items-center gap-3 rounded-md border border-info/40 bg-info/5 px-3 py-2 text-sm">
               <Sparkles className="size-4 shrink-0 text-info-ink" aria-hidden />
               <span className="min-w-0 flex-1">
-                An agent asked for this card to be a prompt, or changed the text of a prompt you had
-                confirmed. Until you confirm it again, it is never matched.
+                An agent made this a prompt or changed it. It is not matched until you confirm.
               </span>
               <div className="flex shrink-0 gap-2">
                 <Button
@@ -640,7 +634,7 @@ function Editor({
                 </Button>
               </div>
             </div>
-          )}
+          ) : null}
 
           <Field data-invalid={problems.title ? true : undefined}>
             <Input
@@ -655,8 +649,7 @@ function Editor({
             />
             {entry && (
               <FieldDescription>
-                The entry card. Renaming the map in its settings renames this card too; this field
-                does not rename the map.
+                The entry card. Renaming it does not rename the map.
               </FieldDescription>
             )}
             <FieldError>{problems.title}</FieldError>

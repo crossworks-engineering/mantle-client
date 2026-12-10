@@ -201,8 +201,7 @@ export function TaskForm({
             aria-describedby="task-body-description"
           />
           <FieldDescription id="task-body-description">
-            Plain markdown (lists, links, <code>`code`</code>, **bold**) rendered on the detail
-            view.
+            Markdown: lists, links, <code>`code`</code>, **bold**.
           </FieldDescription>
         </Field>
 

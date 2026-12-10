@@ -6,6 +6,7 @@ import { Check, X, FlaskConical, AlertTriangle, ShieldAlert } from 'lucide-react
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { QuestionnaireCard } from '@/components/pending/questionnaire-card';
 import { useViewerLogin } from '@/components/workspaces/use-shell-workspaces';
 import { invalidatePending } from '@/components/pending/use-pending-questions';
@@ -93,19 +94,17 @@ export function PendingClient({ devMode = false }: { devMode?: boolean }) {
   const decided = rows.filter((r) => r.status !== 'pending');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {error && (
         <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive-ink">
           {error}
         </p>
       )}
 
-      <section className="space-y-2">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Awaiting decision
-          </h2>
-          <div className="flex items-center gap-3">
+      <SectionCard
+        title="Awaiting decision"
+        actions={
+          <>
             {devMode && (
               <Button
                 onClick={queueTestApproval}
@@ -117,33 +116,32 @@ export function PendingClient({ devMode = false }: { devMode?: boolean }) {
                 <FlaskConical /> Queue test approval
               </Button>
             )}
-            <span className="text-xs text-muted-foreground">{pending.length}</span>
-          </div>
-        </div>
+            <span className="text-xs text-muted-foreground tabular-nums">{pending.length}</span>
+          </>
+        }
+        bodyClassName="p-0 md:p-0"
+      >
         {pending.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-sm text-muted-foreground">
+          <p className="p-4 text-sm text-muted-foreground md:px-5">
             Nothing pending. Tools marked <em>requires confirm</em> queue here when an agent
             proposes one.
           </p>
         ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border">
             {pending.map((r) => (
               <PendingCard key={r.id} row={r} decide={decide} busy={busyId === r.id} />
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
 
-      <section className="space-y-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          History
-        </h2>
+      <SectionCard title="History" bodyClassName="p-0 md:p-0">
         {decided.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No decisions yet.</p>
+          <p className="p-4 text-sm text-muted-foreground md:px-5">No decisions yet.</p>
         ) : (
-          <ul className="divide-y divide-border rounded-md border border-border">
+          <ul className="divide-y divide-border">
             {decided.map((r) => (
-              <li key={r.id} className="space-y-1.5 px-3 py-2 text-sm">
+              <li key={r.id} className="space-y-1.5 px-4 py-2 text-sm md:px-5">
                 <div className="flex flex-wrap items-baseline gap-2 text-xs">
                   <code className="font-mono font-medium text-foreground">{r.toolSlug}</code>
                   <span
@@ -171,7 +169,7 @@ export function PendingClient({ devMode = false }: { devMode?: boolean }) {
             ))}
           </ul>
         )}
-      </section>
+      </SectionCard>
     </div>
   );
 }
@@ -194,7 +192,7 @@ function PendingCard({ row, decide, busy }: { row: PendingRow; decide: Decide; b
   }
 
   return (
-    <li className="space-y-2 px-3 py-3">
+    <li className="space-y-2 px-4 py-3 md:px-5">
       {/* Bounced decision: the previous approve/reject reverted and must be
           re-made (settle-revert). Loud + first so it can't be missed. */}
       {row.error && (
@@ -221,7 +219,7 @@ function PendingCard({ row, decide, busy }: { row: PendingRow; decide: Decide; b
       </div>
 
       {row.elevated && (
-        <p className="flex items-start gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-1.5 text-xs">
+        <p className="flex items-start gap-1.5 text-xs">
           <ShieldAlert className="mt-px size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           <span>
             <span className="mr-1.5 rounded-sm bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">

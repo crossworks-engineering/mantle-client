@@ -39,6 +39,7 @@ import { checkDimensions, type DimensionIssue } from '@mantle/content-core/formu
 import { Badge } from '@mantle/web-ui/ui/badge';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import {
   Field,
   FieldDescription,
@@ -159,12 +160,19 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-function EditorSection({ title, children }: { title: string; children: React.ReactNode }) {
+function EditorSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="space-y-3">
-      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+    <SectionCard title={title} description={description}>
       {children}
-    </section>
+    </SectionCard>
   );
 }
 
@@ -360,7 +368,7 @@ export function FormulaEditor({
 
       <div className="grid min-h-0 flex-1 lg:grid-cols-[1fr_320px]">
         {/* ── editing surface ─────────────────────────────────────────── */}
-        <div className="min-h-0 space-y-6 overflow-y-auto scrollbar-thin px-6 py-5">
+        <div className="min-h-0 space-y-4 overflow-y-auto scrollbar-thin p-4 md:p-6">
           <Tabs value={mode} onValueChange={(v) => switchMode(v as 'form' | 'source')}>
             <TabsList>
               <TabsTrigger value="form">Form</TabsTrigger>
@@ -386,8 +394,7 @@ export function FormulaEditor({
               <FieldError id="formula-yaml-error">{yamlError}</FieldError>
               {yamlError ? null : (
                 <FieldDescription id="formula-yaml-description">
-                  Edits parse straight into the form. Comments are yours to keep here, but are not
-                  stored with the spec.
+                  Edits parse into the form. Comments are not stored.
                 </FieldDescription>
               )}
             </Field>
@@ -462,7 +469,7 @@ export function FormulaEditor({
                   </SpecField>
                   <SpecField
                     label="Edition"
-                    hint="Equation numbers move between editions — a numbered citation to an editionless standard is not a citation."
+                    hint="Needed for a numbered citation: numbers move between editions."
                   >
                     {(f) => (
                       <Input
@@ -677,10 +684,7 @@ export function FormulaEditor({
                           />
                         )}
                       </SpecField>
-                      <SpecField
-                        label="LaTeX"
-                        hint="Display only — never parsed, and nothing checks it agrees."
-                      >
+                      <SpecField label="LaTeX" hint="Display only. Never parsed or checked.">
                         {(f) => (
                           <Textarea
                             {...f}
@@ -704,8 +708,7 @@ export function FormulaEditor({
                         <div className="min-w-0">
                           <FieldLabel htmlFor={`unverified-${i}`}>Unverified</FieldLabel>
                           <FieldDescription id={`unverified-${i}-hint`}>
-                            Set this if you did not read the equation off the page. It renders as a
-                            warning everywhere.
+                            Not read off the page. Shows as a warning everywhere.
                           </FieldDescription>
                         </div>
                         <Switch
@@ -840,7 +843,7 @@ export function FormulaEditor({
                         </div>
                         <SpecField
                           label="Otherwise"
-                          hint="Leave empty and an unmatched value is an error rather than a quiet zero."
+                          hint="Empty: an unmatched value is an error, not a zero."
                         >
                           {(f) => (
                             <Input
@@ -933,8 +936,7 @@ export function FormulaEditor({
                           <div className="space-y-2">
                             <GroupCaption>Declared domains</GroupCaption>
                             <p className="text-[11px] text-muted-foreground">
-                              The legal values per key. Declaring them is what lets coverage be
-                              checked — every combination with no row gets named.
+                              Legal values per key. Coverage names each missing row.
                             </p>
                             {keys.map((k) => (
                               <div key={k} className="grid gap-2 sm:grid-cols-[120px_1fr]">
@@ -1102,11 +1104,10 @@ export function FormulaEditor({
                 </div>
               </EditorSection>
 
-              <EditorSection title="Transcription notes">
-                <p className="text-[11px] text-muted-foreground">
-                  Record what the source got wrong rather than silently correcting it — an undefined
-                  threshold, an abridged table, a dropped division.
-                </p>
+              <EditorSection
+                title="Transcription notes"
+                description="Record what the source got wrong. Do not fix it silently."
+              >
                 <div className="space-y-2">
                   {Object.entries(notes).map(([key, value], i) => (
                     <div key={i} className="grid gap-2 sm:grid-cols-[160px_1fr_auto]">
@@ -1197,12 +1198,11 @@ export function FormulaEditor({
             // describing the last GOOD draft, and "the spec parses" beside a
             // red source box reads as though nothing is wrong.
             <p className="text-[11px] text-muted-foreground">
-              The source does not parse, so these findings describe the last version that did.
+              The source does not parse. These findings are from the last good version.
             </p>
           ) : (
             <p className="text-[11px] text-muted-foreground">
-              The spec parses. Every expression is syntactically valid and every cross-reference
-              resolves.
+              The spec parses and every reference resolves.
             </p>
           )}
 
@@ -1212,7 +1212,7 @@ export function FormulaEditor({
                 Dimensions
               </Badge>
               <p className="text-[11px] text-muted-foreground">
-                The arithmetic disagrees with a declared unit — usually a dropped term.
+                A declared unit disagrees with the arithmetic, often a dropped term.
               </p>
               <ul className="list-disc space-y-1 pl-4 text-[11px] text-muted-foreground">
                 {findings.dims.map((d, i) => (
@@ -1231,8 +1231,7 @@ export function FormulaEditor({
               </Badge>
               <p className="text-[11px] text-muted-foreground">
                 {findings.coverage.length} declared key combination
-                {findings.coverage.length === 1 ? '' : 's'} with no row. This is a fact about the
-                source, not necessarily a mistake — do not invent a value for it.
+                {findings.coverage.length === 1 ? '' : 's'} with no row. Do not invent a value.
               </p>
               <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-muted-foreground">
                 {findings.coverage.slice(0, 20).map((g, i) => (

@@ -110,10 +110,11 @@ export function ItemListScroll({
   );
 }
 
-/** The empty state inside the scroll area. */
+/** The empty state inside the scroll area: a dashed outline, no fill, so it
+ *  reads as a gap among the solid cards rather than one more card. */
 export function ItemListEmpty({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-md border border-dashed border-border bg-muted/30 px-6 py-12 text-center text-sm text-muted-foreground">
+    <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
       {children}
     </div>
   );

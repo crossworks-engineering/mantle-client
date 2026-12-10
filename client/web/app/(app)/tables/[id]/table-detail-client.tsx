@@ -628,29 +628,32 @@ export function TableDetailClient({ initial }: { initial: TableDetail }) {
             (assistBusy || tabSwitching ? ' pointer-events-none opacity-60' : '')
           }
         >
-          {appLink && (
-            <div className="border-b border-border bg-accent px-3 py-1.5 text-xs text-accent-foreground">
-              Read-only — this table is exported from the app{' '}
-              <Link
-                href={`/apps/${appLink.appId}`}
-                className="font-medium underline underline-offset-2"
-              >
-                {appLink.appName ?? 'app'}
-              </Link>{' '}
-              (table <span className="font-mono">{appLink.sqliteTable}</span>). Data is edited in
-              the app and refreshes here automatically.
-            </div>
-          )}
-          {clipped && (
+          {/* One notice row: the app export and the large-table cap share it. */}
+          {(appLink || clipped) && (
             <div className="flex items-center justify-between gap-3 border-b border-border bg-accent px-3 py-1.5 text-xs text-accent-foreground">
               <span>
-                Large table — showing {doc.rows.length.toLocaleString()} of{' '}
-                {loadedTotal.toLocaleString()} rows
-                {appLink
-                  ? '.'
-                  : ', read-only in the grid. Edit rows via the assistant, or query with SQL.'}
+                {appLink ? (
+                  <>
+                    Read-only: exported from the app{' '}
+                    <Link
+                      href={`/apps/${appLink.appId}`}
+                      className="font-medium underline underline-offset-2"
+                    >
+                      {appLink.appName ?? 'app'}
+                    </Link>{' '}
+                    (table <span className="font-mono">{appLink.sqliteTable}</span>). Edit it there.
+                  </>
+                ) : null}
+                {appLink && clipped ? ' ' : null}
+                {clipped ? (
+                  <>
+                    Large table: showing {doc.rows.length.toLocaleString()} of{' '}
+                    {loadedTotal.toLocaleString()} rows
+                    {appLink ? '.' : ', read-only in the grid. Edit via the assistant or SQL.'}
+                  </>
+                ) : null}
               </span>
-              {doc.rows.length < loadedTotal && (
+              {clipped && doc.rows.length < loadedTotal && (
                 <Button
                   size="sm"
                   variant="outline"

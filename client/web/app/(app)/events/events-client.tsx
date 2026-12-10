@@ -323,7 +323,7 @@ export function EventsClient() {
   // create form and the read view sit on the same surface at the same width.
   const detailPane =
     sel?.mode === 'create' ? (
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         {/* §6c: boxed, left-aligned card. It used to be `mx-auto max-w-2xl`,
             which centred a form in a pane that is now draggable — the composer
             drifted away from the list it belongs to as the pane grew. */}
@@ -377,7 +377,7 @@ export function EventsClient() {
       }}
       list={
         showTree ? (
-          <aside className="flex h-full flex-col bg-muted/20">
+          <aside className="flex h-full flex-col">
             {fileConfirm}
             <ItemTree
               kind="events"
@@ -443,7 +443,7 @@ export function EventsClient() {
             </div>
             <div className="space-y-2 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
               {all.length === 0 ? (
-                <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                   {query || window !== 'upcoming' ? (
                     'No events match your search or filter.'
                   ) : (

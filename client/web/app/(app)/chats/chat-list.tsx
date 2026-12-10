@@ -75,7 +75,7 @@ export const ChatList = forwardRef<
   const { me, faceOf, listQuery, online, rows } = data;
   const shown = useMemo(() => rows.filter((r) => rowMatches(r, query)), [rows, query]);
   return (
-    <aside aria-label="Chats" className="flex h-full min-h-0 flex-col bg-muted/20">
+    <aside aria-label="Chats" className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-1.5 border-b border-border p-2">
         <ColumnSearch
           value={query}

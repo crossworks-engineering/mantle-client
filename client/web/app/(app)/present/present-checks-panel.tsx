@@ -143,7 +143,7 @@ function CircuitChecks({ circuit }: { circuit: PresentCircuitChecksDTO }) {
 function CropThumb({ id, label }: { id: string; label: string }) {
   const toAsset = useAssetUrl();
   const [failed, setFailed] = useState(false);
-  const box = 'block size-16 overflow-hidden rounded-md border border-border bg-muted/30';
+  const box = 'block size-16 overflow-hidden rounded-md border border-border bg-muted';
   if (failed)
     return (
       <span

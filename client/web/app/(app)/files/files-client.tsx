@@ -806,7 +806,7 @@ function FilesView({
              `h-full` because a grid item stretched to the row and a flex item
              does not — without it the tinted background stops wherever the
              tree happens to end. */
-            <aside className="flex h-full flex-col bg-muted/20">
+            <aside className="flex h-full flex-col">
               <ItemTree
                 kind="files"
                 adapter={filesAdapter}
@@ -1011,19 +1011,18 @@ function FilesView({
                 /* ── Search results ────────────────────────────────── */
                 <div className="flex h-full flex-col overflow-hidden">
                   <SetPageTitle title="Search files" />
-                  <header className="border-b border-border px-6 py-3">
-                    <h2 className="text-sm font-medium">
-                      {searching
+                  <ItemHeader
+                    title={
+                      searching
                         ? 'Searching…'
                         : searchError
                           ? 'Search failed'
-                          : `${(hits ?? []).length} result${(hits ?? []).length === 1 ? '' : 's'} for “${query.trim()}”`}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      Ranked by meaning across file names, summaries and content. Name-only files
-                      match on name, type and tags.
-                    </p>
-                  </header>
+                          : `${(hits ?? []).length} result${(hits ?? []).length === 1 ? '' : 's'} for “${query.trim()}”`
+                    }
+                    info={{
+                      description: 'Ranked by meaning across names, summaries and content.',
+                    }}
+                  />
                   <div className="flex-1 overflow-y-auto scrollbar-thin">
                     {searchError && !searching ? (
                       <div
@@ -1037,8 +1036,7 @@ function FilesView({
                       </div>
                     ) : (hits ?? []).length === 0 && !searching ? (
                       <div className="px-6 py-10 text-center text-sm text-muted-foreground">
-                        Nothing matched. Content search needs indexed files — name-only files match
-                        by filename and tags alone.
+                        Nothing matched. Name-only files match on name and tags.
                       </div>
                     ) : (
                       <ul className="divide-y divide-border">

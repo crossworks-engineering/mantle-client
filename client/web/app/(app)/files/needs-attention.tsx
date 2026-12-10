@@ -24,6 +24,7 @@ import { FileStatusBadge } from './file-status-badge';
 import { ATTENTION_KEY, useReindex } from './file-reindex-ui';
 import { ATTENTION_TABS, attentionHint, stalePath, type FileStaleState } from './file-reindex';
 import { fmtRelative, fmtSize, type FileRow } from './files-shared';
+import { ItemHeader } from '@/components/layout/item-header';
 
 type StaleAnswer = { files: FileRow[]; next: string | null; total: number };
 
@@ -103,28 +104,22 @@ export function NeedsAttentionView({
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <SetPageTitle title="Needs attention" />
-      <header className="space-y-3 border-b border-border px-6 py-3">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <h2 className="text-sm font-medium">Needs attention</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Files to read again: read by an older reader, not read, or read in part. Reindex runs
-              the whole pipeline on them again: text, embedding, facts and file database.
-            </p>
-          </div>
-          <Button
-            size="icon-sm"
-            variant="ghost"
-            aria-label="Refresh the lists"
-            title="Refresh the lists"
-            onClick={() => {
+      <ItemHeader
+        title="Needs attention"
+        info={{ description: 'Files to read again. Reindex runs the whole pipeline.' }}
+        tools={[
+          {
+            key: 'refresh',
+            label: 'Refresh the lists',
+            icon: <RefreshCw className={cn(list.isFetching && 'animate-spin')} />,
+            onSelect: () => {
               void qc.invalidateQueries({ queryKey: [ATTENTION_KEY, 'list'] });
               void qc.invalidateQueries({ queryKey: [ATTENTION_KEY, 'count'] });
-            }}
-          >
-            <RefreshCw className={cn(list.isFetching && 'animate-spin')} />
-          </Button>
-        </div>
+            },
+          },
+        ]}
+      />
+      <div className="border-b border-border px-4 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <Tabs
             value={state}
@@ -164,7 +159,7 @@ export function NeedsAttentionView({
             )}
           </div>
         </div>
-      </header>
+      </div>
 
       <div className="flex-1 overflow-y-auto scrollbar-thin">
         <ul className="divide-y divide-border">

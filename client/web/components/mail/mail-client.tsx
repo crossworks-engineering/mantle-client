@@ -84,7 +84,7 @@ export function MailClient({
 
   const listPane = (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 px-4 py-2">
+      <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-4">
         {narrow ? (
           <Button
             variant="outline"
@@ -96,7 +96,9 @@ export function MailClient({
             <FolderOpen />
           </Button>
         ) : null}
-        <h1 className="text-foreground truncate text-xl font-bold">{folderTitle}</h1>
+        <h1 className="truncate text-[0.9375rem] font-semibold leading-tight text-foreground">
+          {folderTitle}
+        </h1>
         <div className="ml-auto flex items-center gap-1 text-sm">
           <Link
             href={tabAllHref}
@@ -122,8 +124,7 @@ export function MailClient({
           </Link>
         </div>
       </div>
-      <Separator />
-      <div className="bg-background/95 supports-[backdrop-filter]:bg-background/60 p-3 backdrop-blur">
+      <div className="border-b border-border p-3">
         <div className="relative">
           <Search className="text-muted-foreground absolute top-2.5 left-2 h-4 w-4" aria-hidden />
           <Input placeholder="Search (coming soon)" disabled className="pl-8" />

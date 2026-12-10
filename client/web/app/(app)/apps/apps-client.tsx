@@ -212,7 +212,7 @@ export function AppsClient() {
         list={
           <div className="flex h-full min-h-0 flex-col">
             <div className="flex min-h-0 flex-1 flex-col">
-              <aside className="flex h-full min-h-0 flex-col bg-muted/20">
+              <aside className="flex h-full min-h-0 flex-col">
                 <ItemTree
                   kind="apps"
                   adapter={appsAdapter}

@@ -183,7 +183,7 @@ export function ChatsClient() {
 function NoChatSelected({ onStart }: { onStart: () => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-      <span className="mb-2 inline-flex size-10 items-center justify-center rounded-lg border border-border bg-card/70">
+      <span className="mb-2 inline-flex size-10 items-center justify-center rounded-lg border border-border bg-card">
         <MessageSquareText className="size-5 text-muted-foreground" aria-hidden />
       </span>
       <h2 className="text-base font-semibold">No chat selected</h2>

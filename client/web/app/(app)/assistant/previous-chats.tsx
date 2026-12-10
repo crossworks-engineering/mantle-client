@@ -224,7 +224,7 @@ export function PreviousChatView({
           </p>
         ) : (
           <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5">
-            <section className="rounded-md border border-border bg-muted/30 px-4 py-3 text-sm">
+            <section className="rounded-md border border-border bg-card px-4 py-3 text-sm">
               <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Summary
               </h3>

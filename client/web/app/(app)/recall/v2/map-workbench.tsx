@@ -316,15 +316,6 @@ function Workbench({
         infoLabel="About this map"
       />
 
-      {refreshFailed && (
-        <p className="flex items-center gap-2 border-b border-border px-4 py-1.5 text-xs text-muted-foreground">
-          <span className="min-w-0 flex-1">Could not refresh this map; showing the last copy.</span>
-          <Button size="xs" variant="ghost" onClick={onRetry}>
-            Retry
-          </Button>
-        </p>
-      )}
-
       <div className="flex items-center gap-2 border-b border-border px-4 py-2">
         <Tabs
           value={view}
@@ -340,6 +331,14 @@ function Workbench({
           <span className="flex items-center gap-1 text-xs text-info-ink">
             <Sparkles className="size-3.5" aria-hidden />
             {pendingPrompts} prompt {pendingPrompts === 1 ? 'request' : 'requests'} to review
+          </span>
+        )}
+        {refreshFailed && (
+          <span className="ml-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+            Could not refresh this map.
+            <Button size="xs" variant="ghost" onClick={onRetry}>
+              Retry
+            </Button>
           </span>
         )}
       </div>

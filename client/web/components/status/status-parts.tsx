@@ -65,7 +65,7 @@ export function LevelPill({ level, children }: { level: Level; children: React.R
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background/60 px-2 py-0.5 text-xs font-medium',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-card px-2 py-0.5 text-xs font-medium',
         LEVEL_INK[level],
       )}
     >

@@ -24,6 +24,7 @@ import { useToast } from '@mantle/web-ui/ui/toast';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { useSurfaceAssist } from '@/components/assistant/use-surface-assist';
 import { NewButton } from '@/components/item-list/item-list-header';
 import { useIsAdminUser } from '@/components/workspaces/use-shell-workspaces';
@@ -201,7 +202,7 @@ export function NotesClient() {
           })
         }
         list={
-          <aside className="flex h-full flex-col bg-muted/20">
+          <aside className="flex h-full flex-col">
             <ItemTree
               kind="notes"
               adapter={notesAdapter}
@@ -365,7 +366,7 @@ function NotePreview({
         infoLabel="About this note"
       />
 
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto scrollbar-thin px-6 py-5">
+      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto scrollbar-thin p-4 md:p-6">
         <article className="prose prose-sm dark:prose-invert max-w-none prose-accent prose-document">
           {note.content ? (
             <NoteMarkdown content={note.content} assetPath={ownerNoteAssetPath} />
@@ -388,12 +389,15 @@ function NotePreview({
         {/* Digest notes store the same text as content and summary (the note IS
             a summary) — skip the box rather than render the body twice. */}
         {note.summary && note.summary.trim() !== note.content.trim() && (
-          <aside className="rounded-md border border-border bg-muted/40 p-3">
-            <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <Sparkles className="size-3.5" aria-hidden /> Indexed summary
-            </div>
+          <SectionCard
+            title={
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="size-3.5 text-muted-foreground" aria-hidden /> Indexed summary
+              </span>
+            }
+          >
             <p className="text-sm text-muted-foreground">{note.summary}</p>
-          </aside>
+          </SectionCard>
         )}
       </div>
     </div>

@@ -340,9 +340,7 @@ export function TracesClient({
                 Couldn&apos;t load this trace.
               </div>
             ) : (
-              <div className="p-6">
-                <TraceDetailView trace={detailQuery.data.trace} />
-              </div>
+              <TraceDetailView trace={detailQuery.data.trace} />
             )}
           </>
         }

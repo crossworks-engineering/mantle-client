@@ -6,6 +6,7 @@ import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { KIND_TINT, describeFile } from '@mantle/web-ui/lib/mime-label';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { fmtRelative, fmtSize, type FileRow } from './files-shared';
+import { ItemHeader } from '@/components/layout/item-header';
 
 /** Recent: the newest changes across every folder, the "where did that
  *  upload land" view (the brain's `?recent=1` list). */
@@ -18,12 +19,10 @@ export function RecentFilesView({ onOpen }: { onOpen: (f: FileRow) => void }) {
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <SetPageTitle title="Recent files" />
-      <header className="border-b border-border px-6 py-3">
-        <h2 className="text-sm font-medium">Recent files</h2>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Newest changes across every folder. An upload or edit puts a file back on top.
-        </p>
-      </header>
+      <ItemHeader
+        title="Recent files"
+        info={{ description: 'Newest changes in every folder. An edit puts a file on top.' }}
+      />
       <div className="flex-1 overflow-y-auto scrollbar-thin">
         <ul className="divide-y divide-border">
           {(recent.data ?? []).map((f) => {

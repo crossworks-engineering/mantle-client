@@ -166,15 +166,14 @@ export function SecretForm({
             aria-describedby="secret-description-description"
           />
           <FieldDescription id="secret-description-description">
-            Title, description, and tags are indexed by the extractor. The fields + note below are
-            sealed (AES-256-GCM) and only shown on reveal.
+            Searchable. The fields and note below stay encrypted.
           </FieldDescription>
         </FormField>
 
         {/* The encrypted pairs. A boxed sub-group rather than a Field, because
             it holds a repeating pair of controls plus its own Add button — and a
             Field would stretch that button to full width (§6a). */}
-        <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
+        <div className="space-y-2 rounded-md border border-border p-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">Fields (encrypted)</span>
             <Button

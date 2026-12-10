@@ -47,7 +47,7 @@ export function PendingQuestionsStrip() {
     // was scarcest.
     <section
       aria-label="Questions waiting on you"
-      className="max-h-[45%] shrink-0 overflow-y-auto scrollbar-thin border-b border-border bg-muted/30 px-4 py-3"
+      className="max-h-[45%] shrink-0 overflow-y-auto scrollbar-thin border-b border-border px-4 py-3"
     >
       <h2 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         <HelpCircle className="size-3.5" aria-hidden />

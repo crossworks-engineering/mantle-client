@@ -13,13 +13,9 @@ export default async function DocsLanding() {
     // Tucked left, not centred: this is a master-detail pane and the measure
     // belongs to `MasterDetail`'s panel, not to this page (§8).
     <div className="p-4 md:p-6">
-      <div className="mb-4">
-        <h1 className="text-xl font-semibold">Documentation</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Browse and read the docs from the list on the left. Below, manage which collections are
-          indexed into the memory core so the assistant can search them.
-        </p>
-      </div>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Turn a collection on so the assistant can search it.
+      </p>
       <DocumentationClient />
     </div>
   );

@@ -14,7 +14,6 @@ import {
   Search,
 } from 'lucide-react';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
-import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import {
   Dialog,
@@ -36,6 +35,8 @@ import {
   SelectValue,
 } from '@mantle/web-ui/ui/select';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
 import { ListPager } from '@mantle/web-ui/layout/list-pager';
 import { useListNav } from '@/lib/use-list-nav';
 import {
@@ -393,7 +394,7 @@ function EmptyList({
   filtered: boolean;
 }) {
   const box =
-    'rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground';
+    'rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground';
   if (meta.needsKey)
     return (
       <p className={box}>No provider key for {provider?.label}. Add one to browse its models.</p>
@@ -433,8 +434,7 @@ function ProviderSplash({ meta, provider }: { meta: Meta; provider?: ProviderMet
         </>
       ) : meta.unsupported ? (
         <p className="max-w-sm text-sm text-muted-foreground">
-          {provider?.label} is a voice/transcription provider — it doesn’t publish an LLM-style
-          model catalog through this explorer.
+          {provider?.label} is a voice or transcription provider, with no model catalog here.
         </p>
       ) : meta.error ? (
         <>
@@ -456,7 +456,7 @@ function ProviderSplash({ meta, provider }: { meta: Meta; provider?: ProviderMet
 
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-3">
+    <div className="rounded-lg border border-border p-3">
       <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-sm font-medium tabular-nums">{value}</p>
     </div>
@@ -477,62 +477,77 @@ function ModelDetail({ model, provider }: { model: ExplorerModel; provider?: Pro
   };
 
   return (
-    <div className="space-y-5 p-6">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold">{model.name ?? model.id}</h2>
-          <RowButton
-            onClick={() => copy(model.id, 'model id')}
-            className="group mt-0.5 flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground"
-            title="Copy model id"
-          >
-            <span className="truncate">{model.id}</span>
-            <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
-          </RowButton>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {model.kind && <Badge variant="secondary">{model.kind}</Badge>}
-          {provider?.isAggregator && <Badge variant="outline">aggregator</Badge>}
+    <div>
+      <ItemHeader
+        section="Models"
+        visual={<Boxes className="size-4" aria-hidden />}
+        title={model.name ?? model.id}
+        badges={model.kind ? <HeaderPill>{model.kind}</HeaderPill> : undefined}
+        textActions={
           <Button type="button" size="sm" variant="outline" onClick={() => setPoolDialog(true)}>
             <Plus /> Add to pool
           </Button>
-        </div>
-      </div>
+        }
+        tools={[
+          {
+            key: 'copy-id',
+            label: 'Copy model id',
+            icon: <Copy />,
+            onSelect: () => void copy(model.id, 'model id'),
+          },
+        ]}
+        info={{
+          description: model.description || undefined,
+          rows: [
+            { label: 'Model id', value: <code className="font-mono text-xs">{model.id}</code> },
+            ...(provider
+              ? [
+                  {
+                    label: 'Provider',
+                    value: provider.isAggregator
+                      ? `${provider.label} (aggregator)`
+                      : provider.label,
+                  },
+                ]
+              : []),
+          ],
+        }}
+        infoLabel="About this model"
+      />
       {poolDialog && (
         <AddToPoolDialog model={model} provider={provider} onClose={() => setPoolDialog(false)} />
       )}
 
-      {model.description && <p className="text-sm text-muted-foreground">{model.description}</p>}
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Fact label="Context" value={fmtTokens(model.contextTokens)} />
-        <Fact label="Max output" value={fmtTokens(model.maxOutputTokens)} />
-        <Fact label="Modality" value={model.modality ?? '—'} />
-        <Fact label="Input / 1M" value={fmtPrice(model.inputPricePerM)} />
-        <Fact label="Output / 1M" value={fmtPrice(model.outputPricePerM)} />
-        <Fact label="Released" value={model.created ? formatDate(model.created) : '—'} />
-      </div>
-
-      {model.extraPricing && model.extraPricing.length > 0 && (
-        <div>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Other pricing
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {model.extraPricing.map((p) => (
-              <Badge key={p.label} variant="outline" className="font-mono text-[11px]">
-                {p.label}: {p.value}
-              </Badge>
-            ))}
+      <div className="space-y-4 p-4 md:p-6">
+        <SectionCard title="Overview">
+          {model.description && (
+            <p className="text-sm text-muted-foreground">{model.description}</p>
+          )}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <Fact label="Context" value={fmtTokens(model.contextTokens)} />
+            <Fact label="Max output" value={fmtTokens(model.maxOutputTokens)} />
+            <Fact label="Modality" value={model.modality ?? '—'} />
+            <Fact label="Input / 1M" value={fmtPrice(model.inputPricePerM)} />
+            <Fact label="Output / 1M" value={fmtPrice(model.outputPricePerM)} />
+            <Fact label="Released" value={model.created ? formatDate(model.created) : '—'} />
           </div>
-        </div>
-      )}
+        </SectionCard>
 
-      <div>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Raw API response
-        </h3>
-        <JsonView value={model.raw} maxHeight={480} />
+        {model.extraPricing && model.extraPricing.length > 0 && (
+          <SectionCard title="Other pricing">
+            <div className="flex flex-wrap gap-2">
+              {model.extraPricing.map((p) => (
+                <Badge key={p.label} variant="outline" className="font-mono text-[11px]">
+                  {p.label}: {p.value}
+                </Badge>
+              ))}
+            </div>
+          </SectionCard>
+        )}
+
+        <SectionCard title="Raw API response">
+          <JsonView value={model.raw} maxHeight={480} />
+        </SectionCard>
       </div>
     </div>
   );

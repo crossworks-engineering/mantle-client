@@ -134,7 +134,7 @@ export function RecallGraph({
 
   if (map.nodes.length === 0) {
     return (
-      <div className={cn('h-full min-h-0 rounded-md border border-border bg-muted/20', className)}>
+      <div className={cn('h-full min-h-0 rounded-md border border-border', className)}>
         <p className="p-6 text-sm text-muted-foreground">This map has no cards.</p>
       </div>
     );
@@ -142,7 +142,7 @@ export function RecallGraph({
 
   return (
     <div
-      className={cn('h-full min-h-0 rounded-md border border-border bg-muted/20', className)}
+      className={cn('h-full min-h-0 rounded-md border border-border', className)}
       onKeyDown={onKeyDown}
     >
       <ReactFlowProvider>

@@ -95,7 +95,7 @@ test.describe('secrets', () => {
 
       // Edit is the same boxed composer as create, not a bare form.
       await edit.click();
-      await expect(detail.getByRole('heading', { name: 'Edit secret' })).toBeVisible();
+      await expect(header.getByRole('button', { name: 'Stop editing' })).toBeVisible();
       await expect(detail.locator('[data-slot="form-shell"]').first()).toBeVisible();
       await expect(detail.getByRole('combobox', { name: 'Kind' })).toHaveText('token');
       await ownerPage.screenshot({ path: `${ARTIFACTS_DIR}secrets-edit.png` });

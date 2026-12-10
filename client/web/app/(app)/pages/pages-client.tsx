@@ -238,7 +238,7 @@ export function PagesClient() {
           router.push(q ? `/pages?${q}` : '/pages');
         }}
         list={
-          <aside className="flex h-full flex-col bg-muted/20">
+          <aside className="flex h-full flex-col">
             <ItemTree
               kind="pages"
               adapter={pagesAdapter}

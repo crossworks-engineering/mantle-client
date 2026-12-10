@@ -83,7 +83,7 @@ export type ReplyTarget = {
 
 /**
  * The composer under the transcript, on the boxed composer surface (style
- * guide 6c: bordered, `bg-card/70`, `shadow-sm`): the text area (fading out
+ * guide 6c: bordered, `bg-field`, `shadow-sm`): the text area (fading out
  * above the row instead of a hard edge), then one action row inside the box,
  * the emoji and mention buttons at its left and Send at its right end.
  * Enter sends, Shift+Enter starts a new line; an input method's Enter

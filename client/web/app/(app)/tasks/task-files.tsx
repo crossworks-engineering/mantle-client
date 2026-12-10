@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Paperclip, X } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import {
@@ -148,10 +149,10 @@ export function TaskFilesCard({
   const full = files.length >= TASK_FILES_MAX;
 
   return (
-    <section className="space-y-2 rounded-md border border-border bg-card p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Files</h3>
-        <div className="flex items-center gap-2">
+    <SectionCard
+      title="Files"
+      actions={
+        <>
           {files.length > 0 && (
             <span className="text-xs tabular-nums text-muted-foreground">
               {files.length} of {TASK_FILES_MAX}
@@ -181,9 +182,9 @@ export function TaskFilesCard({
               e.target.value = '';
             }}
           />
-        </div>
-      </div>
-
+        </>
+      }
+    >
       {files.length === 0 && !uploading ? (
         <p className="text-xs text-muted-foreground">
           Drop, paste or attach a screenshot, log or PDF. Up to {TASK_FILES_MAX} files,{' '}
@@ -232,7 +233,7 @@ export function TaskFilesCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </SectionCard>
   );
 }
 

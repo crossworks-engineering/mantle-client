@@ -273,7 +273,7 @@ export function ThoughtTrail({
     return (
       <div
         className={cn(
-          'mantle-trail-step overflow-hidden rounded-xl border border-border/40 bg-muted/25 px-3.5 py-3 text-muted-foreground',
+          'mantle-trail-step overflow-hidden rounded-xl border border-border/40 bg-card px-3.5 py-3 text-muted-foreground',
           className,
         )}
       >
@@ -317,7 +317,7 @@ export function ThoughtTrail({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-border/40 bg-muted/20 text-muted-foreground/80',
+        'overflow-hidden rounded-xl border border-border/40 bg-card text-muted-foreground/80',
         className,
       )}
     >

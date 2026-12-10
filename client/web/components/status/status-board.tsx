@@ -155,7 +155,7 @@ function Overview({ status, onJump }: { status: StatusData; onJump: (id: Section
     >
       <Card
         className={cn(
-          'overflow-hidden border-l-4 bg-card/70',
+          'overflow-hidden border-l-4',
           overall === 'ok' && 'border-l-success',
           overall === 'warn' && 'border-l-warning',
           overall === 'crit' && 'border-l-destructive',
@@ -296,7 +296,7 @@ function Tile({
   return (
     <RowButton
       onClick={onClick}
-      className="group flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card/70 p-4 shadow-sm transition-colors hover:border-primary/40"
+      className="group flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4 shadow-sm transition-colors hover:border-primary/40"
     >
       <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="truncate">{label}</span>
@@ -367,7 +367,7 @@ function Compute({ status }: { status: StatusData }) {
       level={level}
       levelText={levelWord(level)}
     >
-      <Card className="bg-card/70">
+      <Card>
         <CardContent className="grid grid-cols-1 gap-6 p-5 @xl/status:grid-cols-3">
           <GaugeWithHistory
             label="CPU"
@@ -560,7 +560,7 @@ function Spend({ status }: { status: StatusData }) {
       }
     >
       {spend && (
-        <Card className="bg-card/70">
+        <Card>
           <CardContent className="grid grid-cols-2 gap-4 p-5 @2xl/status:grid-cols-3 @4xl/status:grid-cols-6">
             <Figure label="Last 24 hours" value={formatMicroUsd(spend.last24hMicroUsd)} />
             <Figure label="Last 7 days" value={formatMicroUsd(spend.last7dMicroUsd)} />
@@ -620,7 +620,7 @@ function Queues({ status }: { status: StatusData }) {
       }
     >
       <div className="grid grid-cols-1 gap-4 @3xl/status:grid-cols-2">
-        <Card className="bg-card/70">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">Background jobs</CardTitle>
             <CardDescription>Extraction reads new content; the parser reads files.</CardDescription>
@@ -740,7 +740,7 @@ function Processes({
 }) {
   const shown = processes.filter((p) => p.level !== 'idle');
   return (
-    <Card className="bg-card/70">
+    <Card>
       <CardHeader>
         <CardTitle className="text-base">Memory core processes</CardTitle>
         <CardDescription>
@@ -807,7 +807,7 @@ function Sidecars({ status }: { status: StatusData }) {
       }
     >
       {reason && (
-        <p className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+        <p className="rounded-md border border-border bg-field p-3 text-sm text-muted-foreground">
           {reason}
         </p>
       )}
@@ -854,7 +854,7 @@ function SidecarCard({ s, remote = false }: { s: SidecarState; remote?: boolean 
   return (
     <div
       className={cn(
-        'flex h-full flex-col gap-2 rounded-xl border border-border bg-card/70 p-4 shadow-sm',
+        'flex h-full flex-col gap-2 rounded-xl border border-border bg-card p-4 shadow-sm',
         s.level === 'crit' && 'border-destructive/50',
         s.level === 'warn' && 'border-warning/60',
       )}
@@ -920,7 +920,7 @@ function Providers({ status }: { status: StatusData }) {
     >
       {!status.remote && <ProviderAlertCard showLink />}
       <div className="grid grid-cols-1 gap-4 @3xl/status:grid-cols-2">
-        <Card className="bg-card/70">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center justify-between gap-2 text-base">
               Embedder
@@ -957,7 +957,7 @@ function Providers({ status }: { status: StatusData }) {
             )}
           </CardContent>
         </Card>
-        <Card className="bg-card/70">
+        <Card>
           <CardHeader>
             <CardTitle className="text-base">Outages</CardTitle>
             <CardDescription>
@@ -1027,7 +1027,7 @@ function Version({ status }: { status: StatusData }) {
       ) : (
         <div className="grid grid-cols-1 gap-4 @3xl/status:grid-cols-3">
           <BuildCard />
-          <Card className="bg-card/70">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-2 text-base">
                 Updates
@@ -1074,7 +1074,7 @@ function Version({ status }: { status: StatusData }) {
               )}
             </CardContent>
           </Card>
-          <Card className="bg-card/70">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between gap-2 text-base">
                 Backups
@@ -1147,7 +1147,7 @@ function RemoteBrain({ capacity }: { capacity: BoxStatus['capacity'] }) {
   return (
     <div className="space-y-4">
       {capacity && (
-        <Card className="bg-card/70">
+        <Card>
           <CardContent className="grid grid-cols-2 gap-4 p-5 @2xl/status:grid-cols-4">
             <Figure label="Of the split" value={`${Math.round(capacity.pctOfSplit)}%`} />
             <Figure label="Zone" value={capacity.zone} />
@@ -1165,7 +1165,7 @@ function RemoteBrain({ capacity }: { capacity: BoxStatus['capacity'] }) {
 function RemoteVersion({ version }: { version: string | null }) {
   return (
     <div className="space-y-4">
-      <Card className="bg-card/70">
+      <Card>
         <CardContent className="p-5">
           <Figure label="Release" value={version ? `v${version}` : 'n/a'} />
         </CardContent>
@@ -1177,7 +1177,7 @@ function RemoteVersion({ version }: { version: string | null }) {
 
 function Unavailable({ text }: { text: string }) {
   return (
-    <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
+    <p className="rounded-md border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
       {text}
     </p>
   );

@@ -18,7 +18,7 @@ export function DiagramView({ node, selected }: NodeViewProps) {
       <div
         contentEditable={false}
         data-diagram
-        className={`rounded-md border border-border bg-muted/30 ${
+        className={`rounded-md border border-border bg-card ${
           selected ? 'outline-2 outline-primary outline-offset-2' : ''
         }`}
       >

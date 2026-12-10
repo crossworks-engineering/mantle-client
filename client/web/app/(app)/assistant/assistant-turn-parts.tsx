@@ -14,13 +14,13 @@ import { splitSentContext } from './assistant-turns';
 
 /**
  * The user's prompt, rendered as a margin note beside the response it
- * produced. Quiet by design — muted card, small type — so Saskia's
+ * produced. Quiet by design: a plain card, small type — so Saskia's
  * document is the visual centre of gravity.
  */
 export function PromptCard({ message }: { message: Message }) {
   const { typed, appended } = splitSentContext(message.text);
   return (
-    <div className="rounded-lg border border-border bg-muted/30 px-3 py-2.5 text-sm @3xl/thread:sticky @3xl/thread:top-2">
+    <div className="rounded-lg border border-border bg-card px-3 py-2.5 text-sm @3xl/thread:sticky @3xl/thread:top-2">
       <div className="mb-1 flex items-baseline justify-between gap-2">
         <span className="flex items-center gap-1.5">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -86,7 +86,7 @@ export function ArtifactView({ artifact }: { artifact: Artifact }) {
   const dataUrl = artifact.localPreviewUrl ?? `data:${artifact.mimeType};base64,${artifact.base64}`;
   if (artifact.kind === 'audio') {
     return (
-      <div className="rounded-lg border border-border bg-background/60 p-2">
+      <div className="rounded-lg border border-border bg-card p-2">
         {/* controls renders the play button + scrubber + duration in
             the browser's native styling. Sufficient for our use case;
             a custom waveform UI would be nice-to-have but adds weight. */}
@@ -101,7 +101,7 @@ export function ArtifactView({ artifact }: { artifact: Artifact }) {
   }
   // image
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-background/60">
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
       {/* Click behavior belongs to the thread's image lightbox (zoom + open
           original, data:-URL safe) — the old window.open+document.write
           fallback would be a second, competing viewer on the same click. */}
@@ -143,7 +143,7 @@ export function StoredAttachmentView({ attachment }: { attachment: StoredAttachm
   if (attachment.kind === 'image' && attachment.nodeId) {
     const src = toAsset(`/api/files/files/${attachment.nodeId}?raw=1`);
     return (
-      <div className="overflow-hidden rounded-lg border border-border bg-background/60">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {/* Click behavior belongs to the thread's image lightbox now. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -169,7 +169,7 @@ export function StoredAttachmentView({ attachment }: { attachment: StoredAttachm
       ? 'Voice note'
       : attachment.kind.charAt(0).toUpperCase() + attachment.kind.slice(1));
   return (
-    <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2 py-1 text-xs text-muted-foreground">
+    <span className="inline-flex w-fit items-center gap-1.5 rounded-md border border-border bg-card px-2 py-1 text-xs text-muted-foreground">
       <Icon className="size-3.5" aria-hidden />
       {label}
     </span>

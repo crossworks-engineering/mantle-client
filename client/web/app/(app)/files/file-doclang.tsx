@@ -343,10 +343,8 @@ function Block({ block: b, onPage }: { block: DoclangBlock; onPage: (page: numbe
       );
     case 'fields':
       return (
-        <section aria-label="Form fields" className="rounded-md border border-border">
-          <p className="border-b border-border bg-muted/30 px-3 py-1 text-xs font-medium">
-            Form fields
-          </p>
+        <section aria-label="Form fields" className="rounded-xl border border-border bg-card">
+          <p className="border-b border-border px-3 py-1.5 text-xs font-semibold">Form fields</p>
           {fieldGroups(b.fields).map((g, i) => (
             <Fragment key={i}>
               {g.section && (
@@ -386,10 +384,8 @@ function Block({ block: b, onPage }: { block: DoclangBlock; onPage: (page: numbe
       );
     case 'title':
       return (
-        <section aria-label="Title block" className="rounded-md border border-border">
-          <p className="border-b border-border bg-muted/30 px-3 py-1 text-xs font-medium">
-            Title block
-          </p>
+        <section aria-label="Title block" className="rounded-xl border border-border bg-card">
+          <p className="border-b border-border px-3 py-1.5 text-xs font-semibold">Title block</p>
           <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1 px-3 py-2">
             {b.fields.map((f, i) => (
               <Fragment key={i}>
@@ -453,7 +449,7 @@ function PagePager({
   const last = pages.length - 1;
   const to = (i: number) => onPage(pages[Math.min(Math.max(i, 0), last)]!);
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-muted/30 px-3 py-1 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border px-3 py-1 text-xs text-muted-foreground">
       {left > 0 && (
         <span>
           {left.toLocaleString()} more page{left === 1 ? ' is' : 's are'} in the file: download it

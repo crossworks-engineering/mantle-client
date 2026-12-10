@@ -216,9 +216,9 @@ function HistoryBody({ file }: { file: HistoryFile }) {
             ) : (
               <p className="mt-4 text-xs text-muted-foreground">
                 {mayRestore
-                  ? 'A restore keeps the current file as a new version, so it can be undone.'
-                  : 'You can download any version. An Admin or a Moderator of the workspace can restore or delete one.'}{' '}
-                The oldest versions go first when the file has many.
+                  ? 'A restore keeps the current file as a new version.'
+                  : 'An Admin or Moderator can restore or delete a version.'}{' '}
+                The oldest go first.
               </p>
             )}
           </>

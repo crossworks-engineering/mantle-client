@@ -440,7 +440,7 @@ export function TasksClient() {
   // happened to be in.
   const detailPane =
     sel?.mode === 'create' ? (
-      <div className="p-6">
+      <div className="p-4 md:p-6">
         <FormShell>
           <div className="flex items-center gap-2">
             <ListTodo className="size-5 text-primary-ink" aria-hidden />
@@ -591,7 +591,7 @@ export function TasksClient() {
       }}
       list={
         showTree ? (
-          <aside className="flex h-full flex-col bg-muted/20">
+          <aside className="flex h-full flex-col">
             {/* The view toggle and the way to Archived, which the tree's own
                 header has no room for (archived tasks are not in the tree). */}
             <div className="flex items-center justify-between gap-2 border-b border-border p-3">
@@ -713,7 +713,7 @@ export function TasksClient() {
             </div>
             <div className="space-y-2 p-3 md:flex-1 md:overflow-y-auto md:scrollbar-thin">
               {tasks.length === 0 ? (
-                <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-8 text-center text-sm text-muted-foreground">
+                <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                   {filtering ? (
                     'No tasks match your search or filters.'
                   ) : (

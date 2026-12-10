@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Boxes, Copy, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { Button } from '@mantle/web-ui/ui/button';
@@ -40,6 +40,8 @@ import { Field, FieldGroup, FieldLabel } from '@mantle/web-ui/ui/field';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { ListCard, ListCardTitle } from '@mantle/web-ui/ui/list-card';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { ItemHeader } from '@/components/layout/item-header';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { copyText } from '@mantle/web-ui/lib/secure-context-fallbacks';
 import { comparisonRows, fmtMTokens, fmtPerM, type PoolDef, type PoolEntry } from './pools-math';
@@ -176,169 +178,187 @@ export function PoolsClient({ initialPool }: { initialPool: string }) {
         }
         detail={
           pool ? (
-            <div className="space-y-4 p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-lg font-semibold">{pool.label}</h2>
-                  <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{pool.description}</p>
-                </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <Button type="button" size="sm" variant="outline" onClick={() => setAdding(true)}>
-                    <Plus /> Add manually
-                  </Button>
-                  <Button type="button" size="sm" variant="outline" onClick={exportPools}>
-                    <Copy /> Export template
-                  </Button>
-                  <RecurateDialog onApplied={refresh} />
-                </div>
+            <div>
+              <ItemHeader
+                section="Pools"
+                visual={<Boxes className="size-4" aria-hidden />}
+                title={pool.label}
+                textActions={
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setAdding(true)}
+                    >
+                      <Plus /> Add manually
+                    </Button>
+                    <RecurateDialog onApplied={refresh} />
+                  </>
+                }
+                tools={[
+                  {
+                    key: 'export',
+                    label: 'Export template',
+                    icon: <Copy />,
+                    onSelect: () => void exportPools(),
+                  },
+                ]}
+              />
+              <div className="space-y-4 p-4 md:p-6">
+                <SectionCard
+                  title="Models"
+                  description={pool.description || undefined}
+                  bodyClassName="p-0 md:p-0"
+                >
+                  {poolEntries.length === 0 ? (
+                    <p className="px-4 py-10 text-center text-sm text-muted-foreground">
+                      Nothing curated yet. Browse{' '}
+                      <Link href="/models" className="underline">
+                        the explorer
+                      </Link>
+                      , open a model, and click <strong>Add to pool</strong> — its pricing is copied
+                      in.
+                    </p>
+                  ) : (
+                    <div className="overflow-x-auto scrollbar-thin">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead className="w-8">#</TableHead>
+                            <TableHead>Model</TableHead>
+                            <TableHead>Routes</TableHead>
+                            <TableHead className="text-right">In $/M</TableHead>
+                            <TableHead className="text-right">Out $/M</TableHead>
+                            <TableHead className="text-right">$100 buys*</TableHead>
+                            <TableHead className="text-right">vs top</TableHead>
+                            <TableHead>Rating</TableHead>
+                            <TableHead className="w-28" />
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {rows.map((r, i) => (
+                            <TableRow key={r.entry.id}>
+                              <TableCell className="tabular-nums text-muted-foreground">
+                                {i + 1}
+                              </TableCell>
+                              <TableCell>
+                                <div className="font-medium">{r.entry.name}</div>
+                                <div className="text-xs text-muted-foreground">
+                                  {r.entry.vendor ?? '—'}
+                                  {r.entry.note ? ` · ${r.entry.note}` : ''}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex max-w-56 flex-wrap gap-1">
+                                  {r.entry.routes.map((rt) => (
+                                    <Badge
+                                      key={`${rt.provider}:${rt.model}`}
+                                      variant="outline"
+                                      className="max-w-full"
+                                    >
+                                      <span className="truncate font-mono text-[11px]">
+                                        {rt.provider}: {rt.model}
+                                      </span>
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {fmtPerM(r.entry.pricing?.inputPerM ?? null)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {fmtPerM(r.entry.pricing?.outputPerM ?? null)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {r.blended == null
+                                  ? '—'
+                                  : r.blended === 0
+                                    ? 'unlimited'
+                                    : fmtMTokens(100 / r.blended)}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums">
+                                {r.multiplier == null
+                                  ? '—'
+                                  : r.multiplier === Infinity
+                                    ? 'free'
+                                    : r.multiplier <= 1.001
+                                      ? 'anchor'
+                                      : `${r.multiplier.toFixed(r.multiplier >= 10 ? 0 : 1)}× cheaper`}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex gap-0.5">
+                                  {[1, 2, 3, 4, 5].map((n) => (
+                                    <RowButton
+                                      key={n}
+                                      onClick={() => setRating(r.entry, n)}
+                                      title={`Rate ${n}/5`}
+                                    >
+                                      <Star
+                                        className={cn(
+                                          'size-3.5',
+                                          (r.entry.rating ?? 0) >= n
+                                            ? 'fill-warning-ink text-warning-ink'
+                                            : 'text-muted-foreground/40',
+                                        )}
+                                      />
+                                    </RowButton>
+                                  ))}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    disabled={i === 0}
+                                    onClick={() => move(r.entry, -1)}
+                                    title="Move up"
+                                  >
+                                    <ArrowUp />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    disabled={i === rows.length - 1}
+                                    onClick={() => move(r.entry, 1)}
+                                    title="Move down"
+                                  >
+                                    <ArrowDown />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    onClick={() => setEditing(r.entry)}
+                                    title="Edit"
+                                  >
+                                    <Pencil />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="icon-sm"
+                                    variant="ghost"
+                                    onClick={() => setDeleting(r.entry)}
+                                    title="Remove"
+                                  >
+                                    <Trash2 />
+                                  </Button>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                      <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
+                        * Blended 75% input, 25% output. “vs top”: against the priciest here.
+                      </p>
+                    </div>
+                  )}
+                </SectionCard>
               </div>
-
-              {poolEntries.length === 0 ? (
-                <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-10 text-center text-sm text-muted-foreground">
-                  Nothing curated yet. Browse{' '}
-                  <Link href="/models" className="underline">
-                    the explorer
-                  </Link>
-                  , open a model, and click <strong>Add to pool</strong> — its pricing is copied in.
-                </p>
-              ) : (
-                <div className="overflow-x-auto scrollbar-thin">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-8">#</TableHead>
-                        <TableHead>Model</TableHead>
-                        <TableHead>Routes</TableHead>
-                        <TableHead className="text-right">In $/M</TableHead>
-                        <TableHead className="text-right">Out $/M</TableHead>
-                        <TableHead className="text-right">$100 buys*</TableHead>
-                        <TableHead className="text-right">vs top</TableHead>
-                        <TableHead>Rating</TableHead>
-                        <TableHead className="w-28" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {rows.map((r, i) => (
-                        <TableRow key={r.entry.id}>
-                          <TableCell className="tabular-nums text-muted-foreground">
-                            {i + 1}
-                          </TableCell>
-                          <TableCell>
-                            <div className="font-medium">{r.entry.name}</div>
-                            <div className="text-xs text-muted-foreground">
-                              {r.entry.vendor ?? '—'}
-                              {r.entry.note ? ` · ${r.entry.note}` : ''}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex max-w-56 flex-wrap gap-1">
-                              {r.entry.routes.map((rt) => (
-                                <Badge
-                                  key={`${rt.provider}:${rt.model}`}
-                                  variant="outline"
-                                  className="max-w-full"
-                                >
-                                  <span className="truncate font-mono text-[11px]">
-                                    {rt.provider}: {rt.model}
-                                  </span>
-                                </Badge>
-                              ))}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {fmtPerM(r.entry.pricing?.inputPerM ?? null)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {fmtPerM(r.entry.pricing?.outputPerM ?? null)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {r.blended == null
-                              ? '—'
-                              : r.blended === 0
-                                ? 'unlimited'
-                                : fmtMTokens(100 / r.blended)}
-                          </TableCell>
-                          <TableCell className="text-right tabular-nums">
-                            {r.multiplier == null
-                              ? '—'
-                              : r.multiplier === Infinity
-                                ? 'free'
-                                : r.multiplier <= 1.001
-                                  ? 'anchor'
-                                  : `${r.multiplier.toFixed(r.multiplier >= 10 ? 0 : 1)}× cheaper`}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex gap-0.5">
-                              {[1, 2, 3, 4, 5].map((n) => (
-                                <RowButton
-                                  key={n}
-                                  onClick={() => setRating(r.entry, n)}
-                                  title={`Rate ${n}/5`}
-                                >
-                                  <Star
-                                    className={cn(
-                                      'size-3.5',
-                                      (r.entry.rating ?? 0) >= n
-                                        ? 'fill-warning-ink text-warning-ink'
-                                        : 'text-muted-foreground/40',
-                                    )}
-                                  />
-                                </RowButton>
-                              ))}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex justify-end gap-1">
-                              <Button
-                                type="button"
-                                size="icon-sm"
-                                variant="ghost"
-                                disabled={i === 0}
-                                onClick={() => move(r.entry, -1)}
-                                title="Move up"
-                              >
-                                <ArrowUp />
-                              </Button>
-                              <Button
-                                type="button"
-                                size="icon-sm"
-                                variant="ghost"
-                                disabled={i === rows.length - 1}
-                                onClick={() => move(r.entry, 1)}
-                                title="Move down"
-                              >
-                                <ArrowDown />
-                              </Button>
-                              <Button
-                                type="button"
-                                size="icon-sm"
-                                variant="ghost"
-                                onClick={() => setEditing(r.entry)}
-                                title="Edit"
-                              >
-                                <Pencil />
-                              </Button>
-                              <Button
-                                type="button"
-                                size="icon-sm"
-                                variant="ghost"
-                                onClick={() => setDeleting(r.entry)}
-                                title="Remove"
-                              >
-                                <Trash2 />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    * blended 75% input / 25% output tokens, from the pricing snapshot copied at
-                    curation time. “vs top” compares against the priciest model in this pool.
-                  </p>
-                </div>
-              )}
             </div>
           ) : null
         }

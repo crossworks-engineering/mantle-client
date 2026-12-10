@@ -35,6 +35,8 @@ import { ListCard, ListCardMeta, ListCardTitle } from '@mantle/web-ui/ui/list-ca
 import { formatDateTime, timeAgo } from '@mantle/web-ui/lib/format-datetime';
 import { useListNav } from '@/lib/use-list-nav';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
+import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
 
 type SandboxEntry = {
   id: string;
@@ -218,65 +220,67 @@ function SandboxDetail({
   const { sandbox, commands } = detailQuery.data;
 
   return (
-    <div className="space-y-4 p-6">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="font-mono text-lg font-semibold">{sandbox.name}</h2>
-        <span className={cn('font-mono text-xs uppercase', STATUS_CLASS[sandbox.status] ?? '')}>
-          {sandbox.status}
-        </span>
-        <span className="ml-auto flex items-center gap-1">
-          <StopButton sandbox={sandbox} onDone={onChanged} />
-          <RemoveButton sandbox={sandbox} onDone={onRemoved} />
-        </span>
-      </div>
-      {sandbox.description && (
-        <p className="text-sm text-muted-foreground">{sandbox.description}</p>
-      )}
+    <div>
+      <ItemHeader
+        sticky
+        title={<span className="font-mono">{sandbox.name}</span>}
+        badges={
+          <HeaderPill>
+            <span className={STATUS_CLASS[sandbox.status]}>{sandbox.status}</span>
+          </HeaderPill>
+        }
+        info={sandbox.description ? { description: sandbox.description } : undefined}
+        textActions={
+          <>
+            <StopButton sandbox={sandbox} onDone={onChanged} />
+            <RemoveButton sandbox={sandbox} onDone={onRemoved} />
+          </>
+        }
+      />
+      <div className="space-y-4 p-4 md:p-6">
+        <SectionCard title="Details">
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+            <Fact label="Image" value={sandbox.image} />
+            <Fact label="Network" value={sandbox.network === 'full' ? 'full egress' : 'offline'} />
+            <Fact label="Created" value={formatDateTime(sandbox.createdAt)} />
+            <Fact label="Last used" value={formatDateTime(sandbox.lastUsedAt)} />
+          </dl>
+        </SectionCard>
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-lg border border-border bg-card p-4 sm:grid-cols-4">
-        <Fact label="Image" value={sandbox.image} />
-        <Fact label="Network" value={sandbox.network === 'full' ? 'full egress' : 'offline'} />
-        <Fact label="Created" value={formatDateTime(sandbox.createdAt)} />
-        <Fact label="Last used" value={formatDateTime(sandbox.lastUsedAt)} />
-      </dl>
-
-      <div>
-        <h3 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Command history
-        </h3>
-        {commands.length === 0 ? (
-          <p className="rounded-md border border-dashed border-border bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground">
-            No commands yet. History appears here as the agent runs <code>sandbox_exec</code> in
-            this sandbox.
-          </p>
-        ) : (
-          <ul className="space-y-1.5">
-            {commands.map((c) => (
-              <li key={c.id} className="rounded-md border border-border bg-card px-3 py-2">
-                <code className="block break-all font-mono text-xs">{c.command}</code>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-                  {c.timedOut ? (
-                    <span className="text-destructive-ink">timed out</span>
-                  ) : c.exitCode == null ? (
-                    <span>exit —</span>
-                  ) : (
-                    <span className={cn(c.exitCode !== 0 && 'text-destructive-ink')}>
-                      exit {c.exitCode}
-                    </span>
-                  )}
-                  <span>{fmtDuration(c.durationMs)}</span>
-                  <span className="ml-auto">{timeAgo(c.startedAt)}</span>
-                  <a
-                    href={`/traces?selected=${c.traceId}`}
-                    className="text-primary-ink hover:underline"
-                  >
-                    trace
-                  </a>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <SectionCard title="Command history">
+          {commands.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No commands yet. Each <code>sandbox_exec</code> run shows here.
+            </p>
+          ) : (
+            <ul className="space-y-1.5">
+              {commands.map((c) => (
+                <li key={c.id} className="rounded-md border border-border bg-card px-3 py-2">
+                  <code className="block break-all font-mono text-xs">{c.command}</code>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                    {c.timedOut ? (
+                      <span className="text-destructive-ink">timed out</span>
+                    ) : c.exitCode == null ? (
+                      <span>exit —</span>
+                    ) : (
+                      <span className={cn(c.exitCode !== 0 && 'text-destructive-ink')}>
+                        exit {c.exitCode}
+                      </span>
+                    )}
+                    <span>{fmtDuration(c.durationMs)}</span>
+                    <span className="ml-auto">{timeAgo(c.startedAt)}</span>
+                    <a
+                      href={`/traces?selected=${c.traceId}`}
+                      className="text-primary-ink hover:underline"
+                    >
+                      trace
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </SectionCard>
       </div>
     </div>
   );
@@ -289,9 +293,7 @@ function NotEnabled() {
       <div className="max-w-md space-y-3 rounded-lg border border-border bg-card p-6 text-center">
         <h2 className="text-base font-semibold">Sandboxes are switched off on this box</h2>
         <p className="text-sm text-muted-foreground">
-          Sandboxes are isolated, persistent containers the coder and app agents work in. Switch
-          them on in Settings, under Services. Every sandbox, its files and its apps are kept while
-          the service is off.
+          Switch them on in Settings, Services. Sandboxes and their files are kept.
         </p>
         <Link
           href="/settings/services"

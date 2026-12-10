@@ -6,6 +6,7 @@ import { Send } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { Input } from '@mantle/web-ui/ui/input';
+import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mantle/web-ui/ui/field';
 import { ToggleGroup, ToggleGroupItem } from '@mantle/web-ui/ui/toggle-group';
@@ -113,13 +114,11 @@ export function TaskSendCard({
   };
 
   return (
-    <section
-      className="space-y-3 rounded-md border border-border bg-card p-4"
-      aria-labelledby="task-send-heading"
+    <SectionCard
+      title="Send"
+      description="Sends a copy of this task and its files. Later changes stay here."
+      labelledBy="task-send-heading"
     >
-      <h3 id="task-send-heading" className="text-sm font-semibold">
-        Send
-      </h3>
       <div className="flex flex-wrap items-center gap-2">
         <SubmissionKindPicker value={kind} onChange={setKind} />
         {targets.map((t) => (
@@ -135,17 +134,14 @@ export function TaskSendCard({
           </Button>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Sends a copy of this task and its files. Later changes stay here.
-      </p>
-    </section>
+    </SectionCard>
   );
 }
 
 /** The reply on a sent task and on its copy. */
 function ReplyBlock({ reply }: { reply: SubmissionReply }) {
   return (
-    <div className="space-y-1 rounded-md border border-border bg-muted/30 p-3" data-testid="reply">
+    <div className="space-y-1 rounded-md border border-border p-3" data-testid="reply">
       <p className="whitespace-pre-wrap text-sm">{reply.note}</p>
       <p className="text-xs text-muted-foreground">Version {reply.version}</p>
       <p className="text-xs text-muted-foreground">
@@ -173,14 +169,12 @@ export function TaskSubmissionCard({
 }) {
   const kind = SUBMISSION_KIND_LABEL[submission.kind] ?? submission.kind;
   return (
-    <section
-      className="space-y-2 rounded-md border border-border bg-card p-4"
-      aria-labelledby="task-submission-heading"
+    <SectionCard
+      title={kind}
+      labelledBy="task-submission-heading"
       data-testid="task-submission"
+      bodyClassName="space-y-2"
     >
-      <h3 id="task-submission-heading" className="text-sm font-semibold">
-        {kind}
-      </h3>
       {submission.side === 'sent' ? (
         <>
           <p className="text-sm">
@@ -210,7 +204,7 @@ export function TaskSubmissionCard({
           )}
         </>
       )}
-    </section>
+    </SectionCard>
   );
 }
 

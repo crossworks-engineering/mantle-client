@@ -715,7 +715,7 @@ function AddPeople({
       ref={form}
       noValidate
       aria-label="Add people"
-      className="space-y-2 rounded-md bg-muted/40 p-2"
+      className="space-y-2 rounded-md border border-border bg-card p-2"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.defaultPrevented) {
           e.preventDefault();

@@ -303,7 +303,7 @@ function CapturePreview({
             {chat ? ' Send to chat puts it in the open chat’s draft instead, not in Files.' : ''}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-[50vh] justify-center overflow-auto rounded-md border border-border bg-muted/40 p-2 scrollbar-thin">
+        <div className="flex max-h-[50vh] justify-center overflow-auto rounded-md border border-border bg-field p-2 scrollbar-thin">
           {/* A local blob: next/image cannot optimise it, and need not. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
