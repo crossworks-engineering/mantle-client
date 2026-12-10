@@ -213,3 +213,69 @@ for (const [id, dark] of [
     }
   });
 }
+
+// ── Sweep: one shot per screen, with what the mock serves ───────────────────
+// A screen the mock does not serve shows its empty or error state: still the
+// frame, the cards and the fields, which is what the shots are for.
+
+const SWEEP = [
+  '/settings/profile',
+  '/settings/embedding',
+  '/settings/network',
+  '/settings/backups',
+  '/settings/services',
+  '/settings/updates',
+  '/settings/appearance',
+  '/settings/api-access',
+  '/settings/mcp',
+  '/settings/company-sign-in',
+  '/settings/ai-workers',
+  '/settings/heartbeats',
+  '/settings/tools',
+  '/settings/connectors',
+  '/settings/skills',
+  '/settings/users',
+  '/settings/peers',
+  '/admin/fleet',
+  '/tasks',
+  '/tasks?new=1',
+  '/events',
+  '/contacts',
+  '/notes',
+  '/secrets',
+  '/formulas',
+  '/models',
+  '/runs',
+  '/recall',
+  '/files',
+  '/chats',
+  '/assistant',
+  '/',
+  '/status',
+  '/inbox',
+  '/docs',
+  '/tables',
+  '/pages',
+  '/debug',
+];
+
+for (const dark of [true, false]) {
+  const mode = dark ? 'dark' : 'light';
+  test(`sweep jackdaw ${mode}`, async ({ page }) => {
+    test.setTimeout(15 * 60_000);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await mockWorkspaces(page);
+    await mockSettings(page);
+    await theme(page, 'jackdaw', dark);
+    await page.goto('/login');
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${OUT}/${TAG}-sweep-login-${mode}.png` });
+    await signIn(page, 'admin');
+    for (const path of SWEEP) {
+      const slug = path.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '-') || 'desk';
+      await page.goto(path).catch(() => undefined);
+      await page.waitForTimeout(2500);
+      await page.screenshot({ path: `${OUT}/${TAG}-sweep-${slug}-${mode}.png` });
+    }
+  });
+}
