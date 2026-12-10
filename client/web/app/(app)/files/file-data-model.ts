@@ -109,6 +109,8 @@ export function readDbView(params: URLSearchParams): DbView {
 /** The query string with the database view set (or cleared, for `off`). */
 export function withDbView(params: URLSearchParams, next: DbView): string {
   const sp = new URLSearchParams(params.toString());
+  // The DocLang view's page (file-doclang-model.ts) is not this view's.
+  sp.delete('dlpage');
   if (!next.on) {
     sp.delete('view');
     sp.delete('dbtab');

@@ -17,6 +17,7 @@ import {
   Play,
   RefreshCw,
   Save,
+  ScrollText,
   SplitSquareHorizontal,
   X,
 } from 'lucide-react';
@@ -34,6 +35,8 @@ import { useIsAdminUser } from '@/components/workspaces/use-shell-workspaces';
 import { itemAccess, readOnlyNote } from '@/lib/item-access';
 import { play } from '@/lib/sounds/play';
 import { FileDataView } from './file-data';
+import { FileDoclangView, useDoclangOf } from './file-doclang';
+import { readDoclangView, withDoclangView } from './file-doclang-model';
 import { ExtractionNote } from './extraction-badge';
 import type { FileExtraction, FilePreview } from './files-shared';
 import { readDbView, withDbView } from './file-data-model';
@@ -149,6 +152,16 @@ export function FileEditor({
     const next = withDbView(params, on ? { on: true, query: false, tab: null } : { on: false });
     router.replace(`${pathname}?${next}`, { scroll: false });
   };
+  // A PDF's DocLang file instead of its preview (file-doclang.tsx), when it
+  // has one the login reads: `view=doclang` (and its `dlpage`) in the URL.
+  const showDoclang = readDoclangView(params).on;
+  const showDoclangView = (on: boolean) => {
+    const next = withDoclangView(params, on ? { on: true, page: 1 } : { on: false });
+    router.replace(`${pathname}?${next}`, { scroll: false });
+  };
+  const isPdf = state.kind === 'loaded' && state.file.extension.toLowerCase() === 'pdf';
+  const doclangOf = useDoclangOf(fileId, isPdf);
+  const hasDoclang = isPdf && doclangOf.data?.kind === 'doclang';
   // Files opens on this file next time (lib/last-opened.ts).
   useRememberLastOpened('files', state.kind === 'loaded' ? fileId : null);
 
@@ -278,7 +291,7 @@ export function FileEditor({
   // The brain says whether the file has a database to look at.
   const dataView = file.dataView === true;
   const saveButton =
-    file.isText && canEdit && !(dataView && showData) ? (
+    file.isText && canEdit && !(dataView && showData) && !(hasDoclang && showDoclang) ? (
       <Button size="sm" onClick={save} disabled={!dirty || saving}>
         {saving ? <Loader2 className="animate-spin" /> : <Save />}
         Save
@@ -294,6 +307,20 @@ export function FileEditor({
     >
       <Database />
       {showData ? 'File' : 'Data'}
+    </Button>
+  ) : null;
+  const doclangButton = hasDoclang ? (
+    <Button
+      size="sm"
+      variant="outline"
+      aria-pressed={showDoclang}
+      onClick={() => showDoclangView(!showDoclang)}
+      title={
+        showDoclang ? 'Back to the file' : 'See its DocLang file: its text and tables, page by page'
+      }
+    >
+      <ScrollText />
+      {showDoclang ? 'File' : 'DocLang'}
     </Button>
   ) : null;
 
@@ -339,10 +366,11 @@ export function FileEditor({
         }
         badges={dirty ? <HeaderPill title="Save keeps your changes">unsaved</HeaderPill> : null}
         textActions={
-          saveButton || dataButton ? (
+          saveButton || dataButton || doclangButton ? (
             <>
               {saveButton}
               {dataButton}
+              {doclangButton}
             </>
           ) : null
         }
@@ -501,7 +529,13 @@ export function FileEditor({
       )}
 
       {/* Body */}
-      {dataView && showData ? (
+      {hasDoclang && showDoclang ? (
+        <FileDoclangView
+          fileId={file.id}
+          filename={file.filename}
+          onOpenFile={() => showDoclangView(false)}
+        />
+      ) : dataView && showData ? (
         <FileDataView
           fileId={file.id}
           filename={file.filename}

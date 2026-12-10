@@ -1,0 +1,264 @@
+{
+  "version": "0.11",
+  "pages": [
+    {
+      "page": 1,
+      "blocks": [
+        {
+          "el": "text",
+          "kind": "page_header",
+          "text": "Made-up Works · Sample manual",
+          "furniture": true
+        },
+        {
+          "el": "heading",
+          "level": 1,
+          "text": "Cooling water pumps"
+        },
+        {
+          "el": "text",
+          "kind": "text",
+          "text": "This sample shows the pumps of a made-up cooling water station. Every name and number in it is invented."
+        },
+        {
+          "el": "heading",
+          "level": 2,
+          "text": "Pump list"
+        },
+        {
+          "el": "table",
+          "id": "p1t1",
+          "caption": "Table 1: Pumps",
+          "columns": [
+            "Tag",
+            "Service",
+            "Power kW",
+            "Status"
+          ],
+          "rows": [
+            [
+              "P-101",
+              "Supply",
+              "45",
+              "Running"
+            ],
+            [
+              "P-102",
+              "Supply",
+              "45",
+              "Standby"
+            ],
+            [
+              "P-103",
+              "Return",
+              "30",
+              "Running"
+            ],
+            [
+              "P-104",
+              "Return",
+              "30",
+              ""
+            ],
+            [
+              "P-105",
+              "Make-up",
+              "11",
+              "Running"
+            ],
+            [
+              "P-106",
+              "Make-up",
+              "11",
+              "Standby"
+            ],
+            [
+              "P-107",
+              "Drain",
+              "5.5",
+              "Running"
+            ]
+          ],
+          "pages": [
+            1,
+            2
+          ]
+        },
+        {
+          "el": "heading",
+          "level": 2,
+          "text": "Start up"
+        },
+        {
+          "el": "item",
+          "level": 1,
+          "text": "1. Open the suction valve."
+        },
+        {
+          "el": "item",
+          "level": 1,
+          "text": "2. Check the oil level."
+        },
+        {
+          "el": "item",
+          "level": 2,
+          "text": "a. Top up if it is low."
+        },
+        {
+          "el": "item",
+          "level": 1,
+          "text": "3. Start the pump and watch the pressure."
+        },
+        {
+          "el": "text",
+          "kind": "page_footer",
+          "text": "Page 1",
+          "furniture": true
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "blocks": [
+        {
+          "el": "text",
+          "kind": "page_header",
+          "text": "Made-up Works · Sample manual",
+          "furniture": true
+        },
+        {
+          "el": "table-on",
+          "id": "p1t1",
+          "caption": "Table 1: Pumps",
+          "from": 1
+        },
+        {
+          "el": "heading",
+          "level": 2,
+          "text": "Flow by month"
+        },
+        {
+          "el": "picture",
+          "kind": "chart",
+          "caption": "Figure 1: Flow by month",
+          "text": "A bar chart of the flow in each month.",
+          "src": null
+        },
+        {
+          "el": "table",
+          "id": "p2t1",
+          "caption": "Table 2: Test points",
+          "columns": [
+            "Point",
+            "Pressure bar / Min",
+            "Max"
+          ],
+          "rows": [
+            [
+              "TP-1",
+              "2.0",
+              "4.5"
+            ],
+            [
+              "TP-2",
+              "1.5",
+              "3.8"
+            ]
+          ],
+          "pages": [
+            2
+          ]
+        },
+        {
+          "el": "fields",
+          "fields": [
+            {
+              "section": "Inspection",
+              "label": "Inspector",
+              "value": "A. Sample",
+              "kind": "text"
+            },
+            {
+              "section": "Inspection",
+              "label": "Date",
+              "value": "2026-12-01",
+              "kind": "date"
+            },
+            {
+              "section": "Inspection",
+              "label": "Passed",
+              "value": "Yes",
+              "kind": "check"
+            }
+          ]
+        },
+        {
+          "el": "text",
+          "kind": "page_footer",
+          "text": "Page 2",
+          "furniture": true
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "blocks": [
+        {
+          "el": "heading",
+          "level": 2,
+          "text": "Station layout"
+        },
+        {
+          "el": "text",
+          "kind": "text",
+          "text": "A sketch of the station is on this page. It is not drawn again here."
+        },
+        {
+          "el": "picture",
+          "kind": null,
+          "caption": "Figure 2: Station layout",
+          "text": "",
+          "src": null
+        },
+        {
+          "el": "tags",
+          "tags": [
+            {
+              "value": "P-101",
+              "type": "equipment",
+              "region": null
+            },
+            {
+              "value": "P-102",
+              "type": "equipment",
+              "region": null
+            },
+            {
+              "value": "CW-200-A1",
+              "type": "line",
+              "region": null
+            }
+          ]
+        },
+        {
+          "el": "title",
+          "fields": [
+            {
+              "name": "Drawing number",
+              "value": "SAMPLE-001"
+            },
+            {
+              "name": "Revision",
+              "value": "B"
+            },
+            {
+              "name": "Title",
+              "value": "Cooling water station"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "pagesLeft": 0
+}

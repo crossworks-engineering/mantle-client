@@ -438,9 +438,11 @@ function FilesView({
     const sp = new URLSearchParams(searchParams.toString());
     if (fileId) sp.set('file', fileId);
     else sp.delete('file');
-    // `view=data` (and its `dbtab`) is for the one file a Data files row opens.
+    // `view=data` (and its `dbtab`) is for the one file a Data files row
+    // opens; `view=doclang` (and its `dlpage`) for the one PDF it was set on.
     sp.delete('view');
     sp.delete('dbtab');
+    sp.delete('dlpage');
     router.push(`/files?${sp.toString()}`);
   };
 

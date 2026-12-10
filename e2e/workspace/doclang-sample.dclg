@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doclang version="0.11" xmlns="https://www.doclang.ai/ns/v0"><head><default_resolution width="512" height="512"/></head>
+<page_header>Made-up Works · Sample manual</page_header>
+<heading level="1">Cooling water pumps</heading>
+<text>This sample shows the pumps of a made-up cooling water station. Every name and number in it is invented.</text>
+<heading level="2">Pump list</heading>
+<table><thread thread_id="1"/><caption>Table 1: Pumps</caption><ched/>Tag<ched/>Service<ched/>Power kW<ched/>Status<nl/><fcel/>P-101<fcel/>Supply<fcel/>45<fcel/>Running<nl/><fcel/>P-102<fcel/>Supply<fcel/>45<fcel/>Standby<nl/><fcel/>P-103<fcel/>Return<fcel/>30<fcel/>Running<nl/><fcel/>P-104<fcel/>Return<fcel/>30<ecel/><nl/><fcel/>P-105<fcel/>Make-up<fcel/>11<fcel/>Running<nl/></table>
+<heading level="2">Start up</heading>
+<list><ldiv><marker>1.</marker>Open the suction valve.</ldiv><ldiv><marker>2.</marker>Check the oil level.<list><ldiv><marker>a.</marker>Top up if it is low.</ldiv></list></ldiv><ldiv><marker>3.</marker>Start the pump and watch the pressure.</ldiv></list>
+<page_footer>Page 1</page_footer>
+<page_break/>
+<page_header>Made-up Works · Sample manual</page_header>
+<table><thread thread_id="1"/><ched/>Tag<ched/>Service<ched/>Power kW<ched/>Status<nl/><fcel/>P-106<fcel/>Make-up<fcel/>11<fcel/>Standby<nl/><fcel/>P-107<fcel/>Drain<fcel/>5.5<fcel/>Running<nl/></table>
+<heading level="2">Flow by month</heading>
+<picture class="chart"><caption>Figure 1: Flow by month</caption>A bar chart of the flow in each month.</picture>
+<table><caption>Table 2: Test points</caption><ched/>Point<ched/>Pressure bar<lcel/><nl/><ched/><ched/>Min<ched/>Max<nl/><fcel/>TP-1<fcel/>2.0<fcel/>4.5<nl/><fcel/>TP-2<fcel/>1.5<fcel/>3.8<nl/></table>
+<field_region><field_heading>Inspection</field_heading><field_item><custom xmlns:mantle="urn:mantle:doclang:0"><mantle:form kind="text" sure="yes"/></custom><key>Inspector</key><value>A. Sample</value></field_item><field_item><custom xmlns:mantle="urn:mantle:doclang:0"><mantle:form kind="date" sure="yes"/></custom><key>Date</key><value>2026-12-01</value></field_item><field_item><custom xmlns:mantle="urn:mantle:doclang:0"><mantle:form kind="check" sure="no"/></custom><key>Passed</key><value>Yes</value></field_item></field_region>
+<page_footer>Page 2</page_footer>
+<page_break/>
+<heading level="2">Station layout</heading>
+<text>A sketch of the station is on this page. It is not drawn again here.</text>
+<picture><caption>Figure 2: Station layout</caption></picture>
+<group><custom xmlns:mantle="urn:mantle:doclang:0"><mantle:tag value="P-101" type="equipment"/><mantle:tag value="P-102" type="equipment"/><mantle:tag value="CW-200-A1" type="line"/><mantle:title name="Drawing number" value="SAMPLE-001"/><mantle:title name="Revision" value="B"/><mantle:title name="Title" value="Cooling water station"/></custom></group>
+</doclang>
