@@ -160,7 +160,7 @@ export function WorkspaceScreen({
             <HeaderInfoButton label="About workspaces">
               <p>
                 A workspace is a group of users. Items shared with it can be read by its users.
-                Moderators change the workspace and its items.
+                Moderators change the workspace and its items. Admin users turn Moderator on or off.
               </p>
               {ws.isAdmin ? (
                 <p>The users of Admin manage the memory core: settings, users and workspaces.</p>
@@ -217,17 +217,21 @@ export function WorkspaceSections({
 }) {
   const { workspace: ws } = detail;
   return (
-    <div className="space-y-6 p-6">
-      {manage ? (
-        <AboutForm
-          key={ws.id}
-          workspace={ws}
-          contactEditable={canSetContact(areas)}
-          lookEditable={canSetLook(ws, areas)}
-        />
-      ) : (
-        <AboutText workspace={ws} contactReadable={canSetContact(areas)} />
-      )}
+    // `data-ui-lift`: the UI lift pilot (globals.css): solid fields, one step
+    // deeper than their card. Moves into the field parts on the rollout.
+    <div className="space-y-4 p-4 md:p-6" data-ui-lift="">
+      <Section title="Details" labelledBy="workspace-details">
+        {manage ? (
+          <AboutForm
+            key={ws.id}
+            workspace={ws}
+            contactEditable={canSetContact(areas)}
+            lookEditable={canSetLook(ws, areas)}
+          />
+        ) : (
+          <AboutText workspace={ws} contactReadable={canSetContact(areas)} />
+        )}
+      </Section>
       <UsersSection detail={detail} manage={manage} areas={areas} />
       <AssistantSection detail={detail} manage={manage && canPickAssistant(areas)} />
       {RESOURCE_KINDS.map((k) => (
@@ -537,8 +541,8 @@ function UsersSection({
       labelledBy="workspace-users"
       description={
         manage
-          ? 'Users read the items shared with this workspace. Moderators also change them and manage the workspace. Admin users turn Moderator on or off.'
-          : 'Users read the items shared with this workspace. Moderators manage it.'
+          ? 'Users read the items shared here. Moderators also change them.'
+          : 'Users read the items shared here. Moderators manage it.'
       }
     >
       {ws.adminModerated ? (
@@ -769,7 +773,7 @@ function AddUser({
         aria-describedby={hintId('workspace-user-search')}
       />
       <FieldHint id="workspace-user-search">
-        {min > 0 ? `Type at least ${min} letters. ` : 'Type to narrow the list. '}
+        {min > 0 ? `Type at least ${min} letters. ` : null}
         {isSystemWorkspace(detail.workspace)
           ? SYSTEM_ADD_TEXT
           : detail.workspace.isAdmin

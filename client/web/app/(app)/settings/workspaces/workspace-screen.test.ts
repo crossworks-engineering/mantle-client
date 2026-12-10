@@ -224,7 +224,7 @@ describe('WorkspaceSections, Admin user view', () => {
   it('adds users by search, the full list without typing', () => {
     expect(html).toContain('Add a user');
     expect(html).toContain('placeholder="Search by name or email"');
-    expect(html).toContain('Type to narrow the list.');
+    expect(html).not.toContain('Type at least');
   });
 
   it('the assistant has history: shown, and the picker is fixed', () => {

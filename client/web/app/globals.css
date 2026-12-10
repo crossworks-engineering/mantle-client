@@ -381,3 +381,30 @@ html[data-agent-look] input[autocomplete~='cc-number' i],
 html[data-agent-look] input[autocomplete~='cc-csc' i] {
   visibility: hidden !important;
 }
+
+/* ---------------------------------------------------------------------------
+ * UI lift pilot (2026-12-10): solid fields.
+ *
+ * A field is filled with its card's own colour, one step deeper
+ * (`oklch(from var(--card) …)`), so it stands out from the card on every theme
+ * and in both modes, including the themes whose card and background are the
+ * same colour. No new theme token: it derives from `--card`. The first
+ * declaration is the fallback for an engine without relative colour.
+ *
+ * Scoped to `[data-ui-lift]` (the Workspaces screen) while the owner reviews
+ * it. On the rollout the fill moves into Input, Textarea and SelectTrigger
+ * (packages/web-ui) as `bg-field`, and the scoped rule goes.
+ * ------------------------------------------------------------------------- */
+@utility bg-field {
+  background-color: var(--background);
+  background-color: oklch(from var(--card) calc(l - 0.04) c h);
+}
+[data-ui-lift]
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']),
+    textarea,
+    button[role='combobox']
+  ) {
+  background-color: var(--background);
+  background-color: oklch(from var(--card) calc(l - 0.04) c h);
+}
