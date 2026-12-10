@@ -18,7 +18,11 @@ export interface SectionCardProps extends Omit<React.HTMLAttributes<HTMLElement>
   description?: React.ReactNode;
   /** A control at the right end of the header row (a Switch, a Button). */
   actions?: React.ReactNode;
-  /** The heading's id; the section is labelled by it. Made up when absent. */
+  /** The heading's id. Give it (or an `aria-label`) only when the card must
+   *  be a named region a test or a reader finds by name. By default the card
+   *  is a plain box: a named region per card made every card title a second
+   *  label beside the field of the same name, and a landmark per card is
+   *  noise for a screen reader. */
   labelledBy?: string;
   /** Classes for the body under the header row. */
   bodyClassName?: string;
@@ -38,18 +42,16 @@ export function SectionCard({
   children,
   ...props
 }: SectionCardProps) {
-  const auto = React.useId();
-  const headingId = labelledBy ?? `section-${auto}`;
   return (
     <section
       data-slot="section-card"
-      aria-labelledby={headingId}
+      aria-labelledby={labelledBy}
       className={cn('rounded-xl border border-border bg-card', className)}
       {...props}
     >
       <div className="flex min-w-0 items-start gap-3 border-b border-border px-4 py-3 md:px-5">
         <div className="min-w-0 flex-1">
-          <Heading id={headingId} className="text-sm font-semibold">
+          <Heading id={labelledBy} className="text-sm font-semibold">
             {title}
           </Heading>
           {description ? (

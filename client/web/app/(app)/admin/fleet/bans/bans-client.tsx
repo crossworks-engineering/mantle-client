@@ -146,7 +146,7 @@ function NewBan({
               </Select>
               <FieldDescription>
                 {form.kind === 'archive'
-                  ? 'Only a box Admin undoes it, by hand, on that box.'
+                  ? 'Only a box Admin undoes it. This screen never enables it.'
                   : 'Lift the ban here to enable the logins again.'}
               </FieldDescription>
             </Field>

@@ -657,7 +657,7 @@ function AccessCard({ user, onChanged }: { user: UserRow; onChanged: () => void 
         title="Disabled"
         description={
           archived
-            ? `Archived ${formatDateTime(user.archivedAt!)}. Off until you enable it here.`
+            ? `Archived ${formatDateTime(user.archivedAt!)}: a permanent disable. Enable it here.`
             : 'Stops this login at once and ends every session.'
         }
         actions={

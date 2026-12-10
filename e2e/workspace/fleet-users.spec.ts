@@ -215,9 +215,8 @@ test('a person: change a cell, confirm, the ids go, and the answer shows', async
     ]),
   );
   const changes = main
-    .getByRole('heading', { name: 'Workspace changes' })
-    .locator('..')
-    .locator('..');
+    .locator('[data-slot="section-card"]')
+    .filter({ has: page.getByRole('heading', { name: 'Workspace changes' }) });
   await expect(changes.getByText('Added as a user.')).toBeVisible();
 
   // A box that refuses says why, in plain words.
@@ -337,9 +336,8 @@ test('a write still pending after 25 s is asked for again, then answered', async
   await page.getByRole('alertdialog').getByRole('button', { name: 'Send', exact: true }).click();
   await expect(main.getByText('Sending…')).toBeVisible();
   const changes = main
-    .getByRole('heading', { name: 'Workspace changes' })
-    .locator('..')
-    .locator('..');
+    .locator('[data-slot="section-card"]')
+    .filter({ has: page.getByRole('heading', { name: 'Workspace changes' }) });
   await expect(changes.getByText('Added as a user.')).toBeVisible({ timeout: 60_000 });
   const followUp = api.fleet!.toolSent.find((b) => Array.isArray(b.callIds));
   expect(followUp).toBeDefined();
@@ -418,9 +416,8 @@ test('a person on 8 boxes fits the pane: open a box, stage, send', async ({ page
     ]),
   );
   const changes = main
-    .getByRole('heading', { name: 'Workspace changes' })
-    .locator('..')
-    .locator('..');
+    .locator('[data-slot="section-card"]')
+    .filter({ has: page.getByRole('heading', { name: 'Workspace changes' }) });
   await expect(changes.getByText('Added as a user.')).toBeVisible();
   await expect(boxRow(page, 'Box 03').getByText('1 staged')).toHaveCount(0);
   // Phone width: nothing scrolls sideways either.

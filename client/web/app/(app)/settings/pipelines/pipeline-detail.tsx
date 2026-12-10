@@ -92,7 +92,7 @@ function Part({
   children: React.ReactNode;
 }) {
   return (
-    <SectionCard title={title} description={hint} bodyClassName="space-y-0">
+    <SectionCard aria-label={title} title={title} description={hint} bodyClassName="space-y-0">
       {children}
     </SectionCard>
   );

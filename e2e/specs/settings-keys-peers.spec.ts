@@ -43,10 +43,8 @@ test.describe('settings → API keys', () => {
     await ownerPage.goto('/settings/keys');
     await ownerPage.getByRole('button', { name: /^New$/ }).click();
 
-    // The custom-service input only appears once "Custom / other API…" is the
-    // chosen provider — it is a Select now, not a raw <select> (§6d).
-    await ownerPage.locator('#service').click();
-    await ownerPage.getByRole('option', { name: /Custom \/ other API/ }).click();
+    // The custom-service input lives on its own tab, beside the AI providers.
+    await ownerPage.getByRole('tab', { name: 'Custom API' }).click();
 
     const custom = ownerPage.locator('#custom-service');
     await expect(custom).toBeVisible();

@@ -432,7 +432,7 @@ function AllBoxes({
       <CallFail text={callFail} />
       <Part
         title="Side by side"
-        description="A different key can be on purpose: a box's own key."
+        description="A line marked different key holds another key. That can be on purpose."
         action={<BusyLine busy={busy} />}
       >
         <KeyTable
