@@ -127,7 +127,7 @@ export function withCompanySignIn<G extends { items: { href: string }[] }>(
 export type SsoLabelFrom = NonNullable<SsoSetupOn['labelFrom']>;
 
 /** The field's help: what the label is, its rule, and the default. */
-export const LABEL_HELP = `The word on the sign-in button: Sign in with … Up to ${SSO_LABEL_MAX} characters: letters (with their accents), digits, spaces and . , - ' ’ & ( ) +. Leave it empty for the default, Single sign-on.`;
+export const LABEL_HELP = `Up to ${SSO_LABEL_MAX} letters, digits, spaces and . , - ' ’ & ( ) +. Empty means Single sign-on.`;
 
 /** The button as people see it. */
 export function signInButtonText(label: string): string {

@@ -25,8 +25,8 @@ export type ToolAccessCopy = {
 
 const MARK: ToolAccessCopy = {
   label: 'Read-only',
-  hint: 'Marks this connector tool as one that only reads. Who may use it is set on each workspace screen (Connectors). Without the mark the tool counts as changing data: it runs only in a workspace with the connector’s Writable switch on, for that workspace’s Moderators, on MCP too. Open links never use it.',
-  warn: 'Every user of a workspace that holds the connector can call its tools by hand, with any input. If a tool takes free SQL, they can read anything the connector can read.',
+  hint: 'This tool only reads. Who may use it is set on each workspace screen.',
+  warn: 'Users can call it by hand with any input.',
   stale:
     'This tool changed after it was marked, so users and apps cannot use it now. Mark it again to confirm the new version.',
   dialogTitle: (slug) => `Mark “${slug}” as read-only?`,
@@ -41,8 +41,8 @@ const MARK: ToolAccessCopy = {
 
 const EXTERNAL: ToolAccessCopy = {
   label: 'External access',
-  hint: 'Lets shared apps that declare this tool call it, for everyone they are shared with: team members, clients, and contacts you send the app to. Open links never use it.',
-  warn: "Everyone an app is shared with can call this tool by hand, with any input, not only what the app's screens send. If it takes free SQL, they can read anything the connector can read.",
+  hint: 'Shared apps that declare this tool may call it.',
+  warn: 'Anyone the app is shared with can call it by hand with any input.',
   stale:
     "This tool changed after it was confirmed, so shared apps can't use it now. Switch it on again to confirm the new version.",
   dialogTitle: (slug) => `Give “${slug}” External access?`,

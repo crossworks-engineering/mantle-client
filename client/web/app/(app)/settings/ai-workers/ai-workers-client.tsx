@@ -450,8 +450,10 @@ export function AiWorkersClient() {
               </div>
             ) : (
               <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
-                Select a worker to edit, or add one with the{' '}
-                <span className="font-medium">+ Add</span> buttons.
+                <p>
+                  Select a worker to edit, or add one with the{' '}
+                  <span className="font-medium">+ Add</span> buttons.
+                </p>
               </div>
             )}
           </>
