@@ -373,7 +373,9 @@ export function DetailPane({
         {pill}
         {actions && <div className="ml-auto flex shrink-0 items-center gap-1">{actions}</div>}
       </div>
-      <div className="space-y-4 p-4 md:p-6">{children}</div>
+      {/* p-2 on a phone: the card border and inset already take the room the
+          old flat parts had, so a table still fits 390px. */}
+      <div className="space-y-4 p-2 sm:p-4 md:p-6">{children}</div>
     </div>
   );
 }
