@@ -7,8 +7,8 @@ import { expect, test } from '../lib/fixtures';
  * set. Centred prose on a wide display, and a binary escape hatch.
  *
  * `MeasurePane` gives the route a measure of its own: a column that opens at a
- * width, CENTRED with the margins splitting the slack equally, carrying a
- * handle on its right edge with nothing capping it.
+ * width at the LEFT of the pane (owner, 2026-12-11: nothing floats in the
+ * middle of a wide window), carrying a handle on its right edge.
  *
  * ⚠️ This file used to assert the body tucked LEFT, against a panel-plus-spacer
  * cut that `MeasurePane` no longer uses — it is a centred `mx-auto` column with
@@ -18,14 +18,14 @@ import { expect, test } from '../lib/fixtures';
  * cut pinned the page against the left edge of the WINDOW, which is why it went.
  *
  * Four assertions, four different regressions. Bring the button back and (1)
- * fails. Take the centring off and (2) fails. Lose the handle and (3) fails.
+ * fails. Centre the column again and (2) fails. Lose the handle and (3) fails.
  * Put a `max-w-*` back inside the column and (4) fails — the measure widens and
  * the prose does not follow.
  */
 test.describe('pages editor width', () => {
   test.skip(({ topology }) => topology === 'same-origin', 'owner UI lives on the client app');
 
-  test('the editor brings its own measure — centred, draggable, uncapped', async ({
+  test('the editor brings its own measure: at the left, draggable, uncapped', async ({
     ownerApi,
     ownerPage,
   }) => {
@@ -76,27 +76,25 @@ test.describe('pages editor width', () => {
       const handle = ownerPage.getByRole('separator', { name: 'Page width' });
       await expect(handle, 'no edge to drag — the measure lost its handle').toHaveCount(1);
 
-      // 2. CENTRED, with the margins splitting the slack equally. The page
+      // 2. At the LEFT of the pane, with the slack on the right. The page
       //    opens in the Pages screen's detail pane, beside the folders, so the
       //    pane's own box is what the margins are measured against.
-      const outer = (await ownerPage.locator('[data-testid="detail"]').first().boundingBox())!;
+      const outer = (await ownerPage.getByTestId('page-pane').boundingBox())!;
       const before = (await prose.boundingBox())!;
       const left = before.x - outer.x;
       const right = outer.x + outer.width - (before.x + before.width);
-      expect(
-        Math.abs(left - right),
-        'the measure is not centred — the margins do not split the slack',
-      ).toBeLessThan(24);
-      expect(left, 'the measure is flush against the edge — is the centring gone?').toBeGreaterThan(
-        24,
-      );
+      expect(left, 'the measure floats away from the folders').toBeLessThan(80);
+      expect(right, 'the measure fills the pane: no slack on the right').toBeGreaterThan(200);
 
       // 4. Dragging the edge widens the prose, past anything a `max-w-3xl`
       //    (768px) would have allowed.
       const grip = (await handle.boundingBox())!;
       await ownerPage.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
       await ownerPage.mouse.down();
-      await ownerPage.mouse.move(1900, grip.y + grip.height / 2, { steps: 12 });
+      // Short of the 16px lock zone beside the pane's right edge.
+      await ownerPage.mouse.move(outer.x + outer.width - 60, grip.y + grip.height / 2, {
+        steps: 12,
+      });
       await ownerPage.mouse.up();
 
       await expect

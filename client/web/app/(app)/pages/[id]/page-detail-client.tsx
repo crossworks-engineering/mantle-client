@@ -46,6 +46,7 @@ import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { buildPageToc, type TocEntry } from '@mantle/content-core/page-toc';
 import { sameToc } from './toc-equal';
+import { OUTLINE_ASIDE, useSolidTool } from '../page-solid';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -864,7 +865,9 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
     <DraftPill committing={committing} saving={draftSaving} dirty={docDirty} />
   );
   const download = useExportTool(initial.id);
+  const solidTool = useSolidTool();
   const tools: HeaderTool[] = [
+    solidTool,
     ...(docDirty && !readOnly
       ? [
           {
@@ -1059,16 +1062,11 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
             />
           </>
         ) : (
-          /* The measure. The body opens at a width, sits CENTERED with the
-             margins splitting the slack equally, and carries a handle on its
-             right edge with nothing capping it. That replaces the narrow/wide
-             button, which was a two-position stand-in for a measure the
-             reader should simply set — and the earlier panel-plus-spacer cut,
-             which pinned the page against the left edge of the window.
-
-             920px, not the 900px the list preview opens at: this body carries
-             the editor's left gutter (the marker rail) on top of the same
-             224px outline aside. */
+          /* The measure. The body opens at a width at the LEFT of the pane,
+             beside the folders, and carries a handle on its right edge that
+             locks to Activity's edge (MeasurePane). 920px, not the 900px the
+             list preview opens at: this body carries the editor's left gutter
+             (the marker rail) on top of the same outline aside. */
           <MeasurePane id="page-editor" defaultSize="920px" minSize="520px">
             <div className="h-full min-h-0 overflow-y-auto scrollbar-thin">
               {markerBar}
@@ -1077,7 +1075,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
                   that fills the rest of the measure. */}
               <div className="flex w-full gap-6 px-6 py-8">
                 {toc.length > 0 && (
-                  <aside className="hidden w-56 shrink-0 xl:block">
+                  <aside className={OUTLINE_ASIDE}>
                     <div className="sticky top-6 max-h-[calc(100vh-9rem)] overflow-y-auto scrollbar-thin">
                       <PageOutline entries={toc} onJump={jumpToBlock} />
                     </div>

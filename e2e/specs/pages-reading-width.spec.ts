@@ -36,7 +36,7 @@ test.describe('pages reading width', () => {
       .last()
       .locator(':scope > [data-slot="resizable-handle"]');
 
-  test('the preview opens at a centred measure with its own drag bar', async ({
+  test('the preview opens at a measure at the left, with its own drag bar', async ({
     ownerApi,
     ownerPage,
   }) => {
@@ -79,7 +79,7 @@ test.describe('pages reading width', () => {
       await expect(scaffoldHandles(ownerPage).first()).toBeVisible({ timeout: 15_000 });
       await ownerPage.getByText(title).first().click();
 
-      const detail = ownerPage.locator('[data-testid="detail"]');
+      const detail = ownerPage.getByTestId('page-pane');
       const prose = detail.locator('.ProseMirror').first();
       await expect(prose).toBeVisible({ timeout: 15_000 });
 
@@ -93,13 +93,11 @@ test.describe('pages reading width', () => {
       const pane = (await detail.boundingBox())!;
       const body = (await prose.boundingBox())!;
 
-      // 2. CENTRED within the pane, margins splitting the slack equally.
+      // 2. At the LEFT of the pane (owner, 2026-12-11), the slack on the right.
       const left = body.x - pane.x;
       const right = pane.x + pane.width - (body.x + body.width);
-      expect(
-        Math.abs(left - right),
-        'the measure is not centred in the pane — the margins do not split the slack',
-      ).toBeLessThan(24);
+      expect(left, 'the measure floats away from the folders').toBeLessThan(80);
+      expect(right, 'no slack on the right of the measure').toBeGreaterThan(200);
 
       // 3. The measure's own edge, keyed on the separator's ROLE and NAME so a
       //    re-implementation of `MeasurePane` cannot quietly take the assertion
@@ -113,11 +111,13 @@ test.describe('pages reading width', () => {
         `the body opened at ${Math.round(body.width)}px — filling, not a measure`,
       ).toBeLessThan(1200);
 
-      // 4. And the drag has NO ceiling: it runs the margin down to nothing.
+      // 4. And the drag runs the margin down to the 16px lock zone.
       const grip = (await handle.boundingBox())!;
       await ownerPage.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
       await ownerPage.mouse.down();
-      await ownerPage.mouse.move(1900, grip.y + grip.height / 2, { steps: 12 });
+      await ownerPage.mouse.move(pane.x + pane.width - 60, grip.y + grip.height / 2, {
+        steps: 12,
+      });
       await ownerPage.mouse.up();
 
       await expect

@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { JSONContent } from '@tiptap/react';
 import { Trash2 } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
+import { cn } from '@mantle/web-ui/lib/utils';
 import { DropdownMenuItem } from '@mantle/web-ui/ui/dropdown-menu';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
@@ -61,6 +62,7 @@ import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import type { PageRow } from '@mantle/client-types';
 import { play } from '@/lib/sounds/play';
+import { OUTLINE_ASIDE, solidPane, usePageSolid, useSolidTool } from './page-solid';
 
 // The editor and the reader carry the page engine (TipTap, ProseMirror, the
 // math and code renderers): about a megabyte. They load when a page opens,
@@ -123,6 +125,8 @@ export function PagesClient() {
   // Focus mode drops the list column so a page can be READ full-width, not
   // only written that way. The toggle lives in the preview header below.
   const { zen } = useZenMode();
+  // The solid page background (default on), switched in the page header.
+  const [solid] = usePageSolid();
 
   // What the detail shows: the page picked. Its row loads by id (the detail
   // route answers the row's fields plus the document; the same cache entry
@@ -299,30 +303,36 @@ export function PagesClient() {
         // would scroll away with the page. 900px, not the 672px default: the
         // preview also holds the `xl:` outline rail (a 224px aside).
         detail={
-          editId ? (
-            // The editor owns its header and its own measure.
-            <div className="h-full min-h-0">
-              <PageDetailClient key={editId} pageId={editId} />
-            </div>
-          ) : selected ? (
-            <MeasurePane id="pages-preview" defaultSize="900px" minSize="480px">
-              {/* A canvas the page embeds opens live over this pane. */}
-              <CanvasEmbedHost key={selected.id} className="h-full min-h-0">
-                <div className="h-full min-h-0 overflow-y-auto scrollbar-thin">
-                  <PagePreview
-                    key={selected.id}
-                    row={selected}
-                    shares={shareMarksOf(selected, openedRow)}
-                    onDelete={() => setDeleteTarget(selected)}
-                  />
-                </div>
-              </CanvasEmbedHost>
-            </MeasurePane>
-          ) : (
-            <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
-              Select a page to preview.
-            </div>
-          )
+          <div
+            className={cn('h-full min-h-0', solidPane(solid))}
+            data-testid="page-pane"
+            data-page-solid={solid}
+          >
+            {editId ? (
+              // The editor owns its header and its own measure.
+              <div className="h-full min-h-0">
+                <PageDetailClient key={editId} pageId={editId} />
+              </div>
+            ) : selected ? (
+              <MeasurePane id="pages-preview" defaultSize="900px" minSize="480px">
+                {/* A canvas the page embeds opens live over this pane. */}
+                <CanvasEmbedHost key={selected.id} className="h-full min-h-0">
+                  <div className="h-full min-h-0 overflow-y-auto scrollbar-thin">
+                    <PagePreview
+                      key={selected.id}
+                      row={selected}
+                      shares={shareMarksOf(selected, openedRow)}
+                      onDelete={() => setDeleteTarget(selected)}
+                    />
+                  </div>
+                </CanvasEmbedHost>
+              </MeasurePane>
+            ) : (
+              <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
+                Select a page to preview.
+              </div>
+            )}
+          </div>
         }
       />
 
@@ -422,6 +432,7 @@ function PagePreview({
   const note = readOnlyNote(access);
   const download = useExportTool(row.id);
   const exportTool = isAdminUser ? download : null;
+  const solidTool = useSolidTool();
 
   // The outline reads the SAME doc the preview renders — the draft when there
   // is one, so the headings match what is on screen rather than what was last
@@ -482,7 +493,7 @@ function PagePreview({
         // serves the last COMMITTED page, which is what /s renders in any
         // case. The "uncommitted" pill beside the title is what says so.
         access={<AccessSlot type="page" nodeId={row.id} canShare={access.share} shares={shares} />}
-        tools={exportTool ? [exportTool] : []}
+        tools={exportTool ? [solidTool, exportTool] : [solidTool]}
         onDelete={access.manage ? onDelete : undefined}
         deleteDisabled={!access.manage}
         deleteLabel="Delete page"
@@ -507,11 +518,11 @@ function PagePreview({
           </div>
         ) : doc ? (
           // Outline rail (left, wide screens) + content that fills the rest.
-          // The measure is the divider, so nothing is centred and nothing is
-          // capped — drag the column and the prose follows.
+          // The rail shrinks to its button when collapsed, so the text moves
+          // left with it.
           <div className="flex w-full gap-6" ref={bodyRef}>
             {toc.length > 0 && (
-              <aside className="hidden w-56 shrink-0 xl:block">
+              <aside className={OUTLINE_ASIDE}>
                 <div className="sticky top-6 max-h-[calc(100vh-9rem)] overflow-y-auto scrollbar-thin">
                   <PageOutline entries={toc} onJump={jumpToBlock} />
                 </div>
