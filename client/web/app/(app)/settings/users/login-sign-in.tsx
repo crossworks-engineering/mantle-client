@@ -96,6 +96,9 @@ export function CompanySignInCard({
       setConfirmRemove(false);
       await refresh();
     } catch (err) {
+      // The refusal says what to do first (set a password): close the
+      // confirm so the card is in view.
+      setConfirmRemove(false);
       toast.error(loginRefusalText(err, 'Could not remove the link'));
     } finally {
       setPending(false);
