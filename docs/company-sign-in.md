@@ -15,10 +15,15 @@ before it, nothing here shows, and the sign-in screen stays as it was.
 | A fresh sign-in in place of the password for a key          | `components/api-access/api-access-client.tsx`                            |
 | The page every flow ends on                                 | `client/web/app/auth/oidc/`                                              |
 | The setup screen, Admin > Company sign-in                   | `client/web/app/(app)/admin/company-sign-in/`, `lib/sso-setup.ts`        |
+| Settings > Users: a login's link, Remove link, Outside      | `app/(app)/settings/users/login-sign-in.tsx`, `lib/login-sign-in.ts`     |
 
 The MCP consent page is the memory core's own page: its Confirm button runs the fresh
 sign-in itself. The client only brings the person back to it after a sign-in
 (`lib/oauth-consent.ts`).
+
+Settings > Users also has **Change email** on each login (the same file): the brain's
+`PATCH /api/users/:id/email`. The email is the sign-in name only, so a company sign-in
+link stays; the brain refuses a taken or a former client's address.
 
 ## The setup screen
 

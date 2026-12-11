@@ -78,6 +78,7 @@ import { InviteDetail, InviteDialog, stateLine, useInvites } from './invites';
 import { inviteName, newLinkSeed, openInvites } from '@/lib/user-invites';
 import { PairPhoneCard } from './pair-phone-card';
 import { LoginWorkspaces } from './login-workspaces';
+import { ChangeEmailDialog, CompanySignInCard } from './login-sign-in';
 import { play } from '@/lib/sounds/play';
 import { PasswordStrength } from '@/components/auth/password-strength';
 import { OLD_RULE, passwordRuleError, usePasswordRule } from '@/lib/password-rule';
@@ -463,6 +464,7 @@ function UserDetail({
   const [displayName, setDisplayName] = useState(user.displayName ?? '');
   const [description, setDescription] = useState(user.description ?? '');
   const [saving, setSaving] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const name = user.displayName || user.email;
   const descriptionLength = Array.from(description.trim()).length;
   const descriptionOver = descriptionLength > PERSON_DESCRIPTION_MAX;
@@ -535,6 +537,15 @@ function UserDetail({
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground">Email</div>
               <div className="mt-0.5 break-all">{user.email}</div>
+              <Button
+                type="button"
+                variant="link"
+                size="sm"
+                className="h-auto px-0"
+                onClick={() => setEmailOpen(true)}
+              >
+                Change email
+              </Button>
             </div>
             <div>
               <div className="text-xs uppercase tracking-wider text-muted-foreground">Created</div>
@@ -589,6 +600,13 @@ function UserDetail({
 
         {!user.isOwner && !isSelf && <AccessCard user={user} onChanged={onChanged} />}
 
+        <CompanySignInCard
+          loginId={user.id}
+          email={user.email}
+          disabled={!!user.disabledAt}
+          isSelf={isSelf}
+        />
+
         {user.role === 'admin' && <AssistantCard user={user} onChanged={onChanged} />}
 
         {/* Only a password login (admin, member) has one: a role this app
@@ -612,6 +630,13 @@ function UserDetail({
         <DevicesCard user={user} isSelf={isSelf} />
         {isSelf && <PairPhoneCard userId={user.id} />}
       </div>
+      <ChangeEmailDialog
+        open={emailOpen}
+        onOpenChange={setEmailOpen}
+        loginId={user.id}
+        email={user.email}
+        onChanged={onChanged}
+      />
     </div>
   );
 }

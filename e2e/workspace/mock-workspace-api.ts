@@ -5,6 +5,7 @@ import { createMockChats, type MockChats } from './mock-chats';
 import { createMockSecrets, type MockSecrets } from './mock-secrets';
 import { newMockStatus, statusAnswer, type MockStatus } from './mock-status';
 import { newMockSsoSetup, ssoSetupAnswer, type MockSsoSetup } from './mock-sso-setup';
+import { loginSignInAnswer, newMockLoginSignIn, type MockLoginSignIn } from './mock-login-sign-in';
 import { fleetAnswer, type MockFleet } from './mock-fleet';
 
 /**
@@ -272,6 +273,9 @@ export type MockWorkspaceApi = {
   status: MockStatus;
   /** Company sign-in's setup screen (mock-sso-setup.ts). */
   ssoSetup: MockSsoSetup;
+  /** A login's own sign-in on the Users screen (mock-login-sign-in.ts):
+   *  company sign-in links and marks, and email changes. */
+  loginSignIn: MockLoginSignIn;
   /** The Control Center's Fleet (mock-fleet.ts); null: not a Control
    *  Center, every Fleet route answers 404. */
   fleet: MockFleet | null;
@@ -425,6 +429,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     favorites: {},
     status: newMockStatus(),
     ssoSetup: newMockSsoSetup(),
+    loginSignIn: newMockLoginSignIn(),
     fleet: null,
     loginState: {},
     loginPatches: [],
@@ -1072,6 +1077,37 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
 
   /** Company sign-in's setup screen (mock-sso-setup.ts); true when it
    *  answered. */
+  /** A login's own sign-in (mock-login-sign-in.ts); true when it answered. */
+  const handleLoginSignIn = async (
+    req: IncomingMessage,
+    res: ServerResponse,
+    path: string,
+    method: string,
+  ): Promise<boolean> => {
+    if (!/^\/api\/users\/(oidc|scim|[0-9a-f-]{36}\/(oidc|email))$/.test(path)) return false;
+    const body =
+      method === 'GET' || method === 'DELETE'
+        ? {}
+        : (JSON.parse((await readBody(req)) || '{}') as Record<string, unknown>);
+    const logins = (Object.keys(LOGINS) as Role[]).map((r) => ({
+      loginId: LOGINS[r].loginId,
+      email: LOGINS[r].email,
+      name: LOGINS[r].name,
+      owner: r === 'admin',
+      admin: r === 'admin',
+    }));
+    const answer = loginSignInAnswer(
+      state.loginSignIn,
+      logins,
+      LOGINS.admin.loginId,
+      path,
+      method,
+      body,
+    );
+    if (!answer) return false;
+    return (json(res, answer.status, answer.body), true);
+  };
+
   const handleSsoSetup = async (
     req: IncomingMessage,
     res: ServerResponse,
@@ -1137,7 +1173,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     if (path === '/api/users') {
       const users = (Object.keys(LOGINS) as Role[]).map((r) => ({
         id: LOGINS[r].loginId,
-        email: LOGINS[r].email,
+        email: state.loginSignIn.emails[LOGINS[r].loginId] ?? LOGINS[r].email,
         displayName: LOGINS[r].name,
         isOwner: r === 'admin',
         createdAt: '2026-09-01T08:00:00.000Z',
@@ -1401,6 +1437,8 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     } else if (await handleItems(req, res, url, path, role)) {
       return;
     } else if (role === 'admin' && (await handleSsoSetup(req, res, path, method))) {
+      return;
+    } else if (role === 'admin' && (await handleLoginSignIn(req, res, path, method))) {
       return;
     } else if (role === 'admin' && (await handleFleetAndLogins(req, res, path, method))) {
       return;
