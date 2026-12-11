@@ -176,21 +176,23 @@ export function MeasurePane({
               if (!drag.current || drag.current.pointerId !== e.pointerId) return;
               // Recompute, don't read the DOM: the render from the final
               // pointermove may not have painted yet.
-              const wanted = drag.current.startWidth + (e.clientX - drag.current.startX);
+              const moved = e.clientX - drag.current.startX;
+              const wanted = drag.current.startWidth + moved;
               drag.current = null;
               setDragging(false);
               setLockNear(false);
-              apply(wanted);
+              // A press with no drag (a click, a double-click's first half)
+              // changes nothing: it must not lock a handle that sits at the
+              // edge of the zone already.
+              if (moved !== 0) apply(wanted);
             }}
             onPointerCancel={() => {
               drag.current = null;
               setDragging(false);
               setLockNear(false);
             }}
-            // Reset. `dblclick` arrives AFTER the second press's pointerup
-            // (down, up, down, up, dblclick), so the zero-move drag that press
-            // started has already re-saved the old width by the time this
-            // clears it: the reset always lands last.
+            // Reset. `dblclick` arrives after both presses' pointerups, which
+            // change nothing (no move), so the reset always lands last.
             onDoubleClick={() => {
               setWidth(fallback);
               window.localStorage.removeItem(key);
