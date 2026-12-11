@@ -39,7 +39,14 @@ export function outsideSwitchShown(s: OidcSummaryOn, l: OidcLoginLink, isSelf: b
 }
 
 /** What the Remove link confirm says. */
-export function removeLinkText(s: OidcSummaryOn, email: string): string {
+export function removeLinkText(s: OidcSummaryOn, email: string, isSelf = false): string {
+  if (isSelf) {
+    const then =
+      s.mode === 'required'
+        ? 'Company sign-in is required on this box, so you must sign in with your password and link again.'
+        : 'You sign in with your password until you link again.';
+    return `This removes the link between your login and your ${s.label} account, and ends your sessions on every device, this one too. ${then}`;
+  }
   const then =
     s.mode === 'required'
       ? 'Company sign-in is required on this box, so they must sign in with their password and link again.'

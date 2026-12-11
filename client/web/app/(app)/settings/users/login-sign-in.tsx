@@ -128,7 +128,7 @@ export function CompanySignInCard({
         title={title}
         description={
           disabled
-            ? 'This login is disabled, so it has no company sign-in to show.'
+            ? 'This login is disabled, so its company sign-in is not shown. A link it holds stays: enable the login to see or remove it.'
             : 'This login does not sign in with a password, so it has no company sign-in.'
         }
       />
@@ -198,7 +198,7 @@ export function CompanySignInCard({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Remove the company sign-in link?</AlertDialogTitle>
-            <AlertDialogDescription>{removeLinkText(s, email)}</AlertDialogDescription>
+            <AlertDialogDescription>{removeLinkText(s, email, isSelf)}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>

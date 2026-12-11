@@ -59,6 +59,9 @@ describe('company sign-in on Settings > Users', () => {
     const required = removeLinkText(summary({ mode: 'required' }), 'pat@example.com');
     expect(required).toContain('must sign in with their password and link again');
     expect(required).toContain('Contoso');
+    const own = removeLinkText(summary({ mode: 'required' }), 'pat@example.com', true);
+    expect(own).toContain('ends your sessions on every device, this one too');
+    expect(own).toContain('you must sign in with your password');
   });
 
   it('says what an unlinked login does', () => {
