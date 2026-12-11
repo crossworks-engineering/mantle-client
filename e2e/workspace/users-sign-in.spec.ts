@@ -13,6 +13,8 @@ const SHOTS = process.env.USERS_SHOTS;
 const shot = async (page: Page, name: string) => {
   if (!SHOTS) return;
   mkdirSync(SHOTS, { recursive: true });
+  // A dialog fades in: let it settle so the shot shows it whole.
+  await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
 };
 
