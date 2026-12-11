@@ -125,18 +125,20 @@ test.describe('pages reading width', () => {
       const grip = (await handle.boundingBox())!;
       await ownerPage.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
       await ownerPage.mouse.down();
-      await ownerPage.mouse.move(
-        Math.min(grip.x + 300, pane.x + pane.width - 60),
-        grip.y + grip.height / 2,
-        { steps: 12 },
-      );
+      const from = grip.x + grip.width / 2;
+      const to = Math.min(from + 300, pane.x + pane.width - 60);
+      // The text stays centred in the column, so its centre moves by half
+      // the drag. The drag stops short of the pane's edge, so measure it.
+      const dx = to - from;
+      expect(dx, 'no room to drag the handle').toBeGreaterThan(60);
+      await ownerPage.mouse.move(to, grip.y + grip.height / 2, { steps: 12 });
       await ownerPage.mouse.up();
 
       await expect
         .poll(async () => (await gaps(ownerPage)).centre - before.centre, {
           message: 'the text ignored its own handle',
         })
-        .toBeGreaterThan(100);
+        .toBeGreaterThan(dx / 2 - 10);
       const after = await gaps(ownerPage);
       expect(
         Math.abs(after.left - after.right),
