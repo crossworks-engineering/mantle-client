@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { GripVerticalIcon, LockIcon } from 'lucide-react';
 
 import { cn } from '../lib/utils';
@@ -19,20 +19,21 @@ function px(value: string, fallback: number): number {
 }
 
 /**
- * A reading measure the reader sets, at the LEFT of whatever room the route has.
+ * A reading column the reader sets, at the LEFT of whatever room the route has.
  *
- * For reading text: a page. The column starts at the left edge of its room, so
- * when the room grows on the left (the folders or the nav collapse) the text
- * moves left with it, and nothing floats in the middle of a wide window. The
- * handle on the right edge sets the width, 1:1 with the pointer.
+ * For reading text: a page. The column starts at the left edge of its room
+ * (the page's outline sits there, beside the folders), and its right edge is a
+ * handle. The handle keeps its place ON SCREEN: when the room grows on the
+ * left (the folders or the nav collapse), the column grows, and the content,
+ * which centres itself between the outline and the handle, centres again in
+ * the bigger space (owner, 2026-12-11).
  *
  * The handle never comes within `LOCK_ZONE` (16px) of the room's right edge,
- * where the Activity column and its own handle start (owner, 2026-12-11: it
- * hid behind them). A drag into that zone shows a lock; released there, the
- * column LOCKS: it fills the room, its edge and Activity's edge are one, and
- * Activity's handle moves both. A lock button on that edge unlocks it, with
- * the handle 20px back from the edge. The width and the lock are remembered
- * per `id`.
+ * where the Activity column and its own handle start (it hid behind them). A
+ * drag into that zone shows a lock; released there, the column LOCKS: it fills
+ * the room, its edge and Activity's edge are one, and Activity's handle moves
+ * both. A lock button on that edge unlocks it, with the handle 20px back from
+ * the edge. The handle's place and the lock are remembered per `id`.
  *
  * Double-click the handle to reset to the default width.
  *
@@ -59,9 +60,9 @@ export function MeasurePane({
   className?: string;
 }) {
   const isDesktop = useMediaQuery(DESKTOP);
-  // `:width` keeps the key clear of the panel-layout JSON the old
-  // panel-plus-spacer build of this component saved under `measure-pane:<id>`.
-  const key = `measure-pane:${id}:width`;
+  // The handle's place on screen (px from the window's left edge). Not the
+  // `:width` an earlier build kept: that one moved with the room.
+  const key = `measure-pane:${id}:edge`;
   const lockKey = `measure-pane:${id}:locked`;
   const fallback = px(defaultSize, 900);
   const min = px(minSize, 480);
@@ -70,11 +71,14 @@ export function MeasurePane({
   // render (server and client both) takes the `!isDesktop` return below, which
   // does not depend on `width` or `locked`: the measure itself only mounts
   // after `useMediaQuery` resolves in an effect.
-  const [width, setWidth] = useState<number>(() => {
-    if (typeof window === 'undefined') return fallback;
+  const [edge, setEdge] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
     const saved = Number.parseFloat(window.localStorage.getItem(key) ?? '');
-    return Number.isFinite(saved) && saved >= min ? saved : fallback;
+    return Number.isFinite(saved) && saved > 0 ? saved : null;
   });
+  // Where the room starts on screen: it moves when the folders or the nav
+  // collapse, and the column's width follows so the handle stays put.
+  const [left, setLeft] = useState<number | null>(null);
   const [locked, setLocked] = useState<boolean>(
     () => typeof window !== 'undefined' && window.localStorage.getItem(lockKey) === '1',
   );
@@ -86,8 +90,32 @@ export function MeasurePane({
   const innerRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; startX: number; startWidth: number } | null>(null);
 
+  useLayoutEffect(() => {
+    const el = outerRef.current;
+    if (!isDesktop || !el) return;
+    const read = () => {
+      const l = el.getBoundingClientRect().left;
+      setLeft(l);
+      // No place saved yet: the default width from where the room starts
+      // now, held there on screen from then on.
+      setEdge((e) => e ?? l + fallback);
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    window.addEventListener('resize', read);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', read);
+    };
+  }, [isDesktop, fallback]);
+
+  const width = edge === null || left === null ? fallback : Math.max(min, edge - left);
   const room = () => outerRef.current?.clientWidth ?? Number.POSITIVE_INFINITY;
-  const save = (w: number) => window.localStorage.setItem(key, String(Math.round(w)));
+  const roomLeft = () => outerRef.current?.getBoundingClientRect().left ?? 0;
+  /** Show the column at this width: the handle's place on screen. */
+  const setWidth = (w: number) => setEdge(roomLeft() + w);
+  const save = (w: number) => window.localStorage.setItem(key, String(Math.round(roomLeft() + w)));
   const lock = (on: boolean) => {
     setLocked(on);
     if (on) window.localStorage.setItem(lockKey, '1');

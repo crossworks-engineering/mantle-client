@@ -62,7 +62,7 @@ import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import type { PageRow } from '@mantle/client-types';
 import { play } from '@/lib/sounds/play';
-import { OUTLINE_ASIDE, solidPane, usePageSolid, useSolidTool } from './page-solid';
+import { OUTLINE_ASIDE, PAGE_BODY, solidPane, usePageSolid, useSolidTool } from './page-layout';
 
 // The editor and the reader carry the page engine (TipTap, ProseMirror, the
 // math and code renderers): about a megabyte. They load when a page opens,
@@ -300,7 +300,7 @@ export function PagesClient() {
         }
         // The measure owns the scroller: it has to sit INSIDE the centered
         // column, or the handle (pinned to the column's viewport height)
-        // would scroll away with the page. 900px, not the 672px default: the
+        // would scroll away with the page. 1100px, not the 672px default: the
         // preview also holds the `xl:` outline rail (a 224px aside).
         detail={
           <div
@@ -314,7 +314,7 @@ export function PagesClient() {
                 <PageDetailClient key={editId} pageId={editId} />
               </div>
             ) : selected ? (
-              <MeasurePane id="pages-preview" defaultSize="900px" minSize="480px">
+              <MeasurePane id="pages-preview" defaultSize="1100px" minSize="480px">
                 {/* A canvas the page embeds opens live over this pane. */}
                 <CanvasEmbedHost key={selected.id} className="h-full min-h-0">
                   <div className="h-full min-h-0 overflow-y-auto scrollbar-thin">
@@ -528,7 +528,7 @@ function PagePreview({
                 </div>
               </aside>
             )}
-            <div className="min-w-0 flex-1">
+            <div className={PAGE_BODY} data-testid="page-body">
               <PageView content={doc} folderId={folderId} />
             </div>
           </div>
