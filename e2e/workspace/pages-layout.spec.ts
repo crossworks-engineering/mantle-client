@@ -6,9 +6,10 @@ import { PAGES, signIn, startMockWorkspaceApi, type MockWorkspaceApi } from './m
  *
  * 1. A solid background (the forms' card colour), on by default, switched in
  *    the page header and kept.
- * 2. "On this page" sits at the left of the page, beside the folders. The
- *    text starts there too, and moves left when the outline or the folders
- *    collapse: nothing floats in the middle of a wide window.
+ * 2. "On this page" (or its button) sits at the left of the page, beside the
+ *    folders. The text is centred between it and the width handle. The
+ *    handle keeps its place on screen, so when the outline or the folders
+ *    collapse the space grows and the text centres again.
  * 3. The page's width handle never hides behind Activity. Dragged into the
  *    16px next to Activity it shows a lock; released there, the page fills
  *    up to Activity and Activity's handle moves both. The lock button splits
@@ -103,36 +104,73 @@ test('the page is solid by default, and the header switch is kept', async ({ pag
   await expect(detail).toHaveAttribute('data-page-solid', 'true');
 });
 
-test('the outline and the text sit at the left, and move left as things collapse', async ({
+/** The text's gaps: from the outline (or its button, or the pane) on the
+ *  left, and to the width handle's rule on the right. */
+async function gaps(detail: Locator) {
+  const body = await box(detail.getByTestId('page-body'));
+  const nav = detail.getByRole('navigation', { name: 'Page outline' });
+  const show = detail.getByRole('button', { name: 'Show outline' });
+  const leftBox = (await nav.count()) ? await box(nav) : await box(show);
+  const handle = await box(detail.getByRole('separator', { name: 'Page width' }));
+  // The rule sits 4px into the handle's 16px hitbox.
+  const bar = handle.x + 4;
+  return {
+    left: body.x - (leftBox.x + leftBox.width),
+    right: bar - (body.x + body.width),
+    bar,
+    space: bar - (leftBox.x + leftBox.width),
+  };
+}
+
+test('the outline sits at the left, and the text is centred between it and the handle', async ({
   page,
 }) => {
-  const { detail, prose } = await openPolicy(page);
+  const { detail } = await openPolicy(page);
   const outline = detail.getByRole('navigation', { name: 'Page outline' });
   await expect(outline).toBeVisible();
 
   const pane = await box(detail);
-  const nav = await box(outline);
-  expect(nav.x - pane.x, 'the outline floats away from the folders').toBeLessThan(64);
-  const open = await box(prose);
+  expect((await box(outline)).x - pane.x, 'the outline floats away from the folders').toBeLessThan(
+    64,
+  );
+  const open = await gaps(detail);
+  expect(Math.abs(open.left - open.right), 'the text is not centred').toBeLessThan(4);
   await shot(page, '2-outline-open');
 
-  // Collapse the outline: its button stays at the left, the text follows it.
+  // Collapse the outline: its button stays at the left, the space grows, and
+  // the text centres again in it.
   await outline.getByRole('button', { name: 'Hide outline' }).click();
   const show = detail.getByRole('button', { name: 'Show outline' });
   await expect(show).toBeVisible();
   expect((await box(show)).x - pane.x, 'the outline button floats').toBeLessThan(64);
   await expect
-    .poll(async () => open.x - (await box(prose)).x, { message: 'the text did not move left' })
+    .poll(async () => (await gaps(detail)).space - open.space, { message: 'no more space' })
     .toBeGreaterThan(150);
+  const shut = await gaps(detail);
+  expect(Math.abs(shut.left - shut.right), 'the text is not centred').toBeLessThan(4);
   await shot(page, '2-outline-collapsed');
   await show.click();
 
-  // Collapse the folders (focus mode): the text moves left with the pane.
-  const before = await box(prose);
+  // Collapse the folders (focus mode): the handle keeps its place on screen,
+  // the outline moves left with the pane, and the text centres again.
+  const before = await gaps(detail);
   await detail.getByTestId('focus-toggle').first().click();
+  // Wait for the shell's ease to end: the space has grown and stays put.
+  let last = before.space;
   await expect
-    .poll(async () => before.x - (await box(prose)).x, { message: 'the text stayed put' })
-    .toBeGreaterThan(150);
+    .poll(
+      async () => {
+        const g = await gaps(detail);
+        const settled = Math.abs(g.space - last) < 1;
+        last = g.space;
+        return settled && g.space - before.space > 150;
+      },
+      { message: 'no more space', intervals: [300] },
+    )
+    .toBe(true);
+  const wide = await gaps(detail);
+  expect(Math.abs(wide.bar - before.bar), 'the handle moved').toBeLessThan(2);
+  expect(Math.abs(wide.left - wide.right), 'the text is not centred').toBeLessThan(4);
   await shot(page, '2-folders-collapsed');
 });
 

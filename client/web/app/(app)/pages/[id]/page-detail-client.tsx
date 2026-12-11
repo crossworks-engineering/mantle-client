@@ -46,7 +46,7 @@ import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { buildPageToc, type TocEntry } from '@mantle/content-core/page-toc';
 import { sameToc } from './toc-equal';
-import { OUTLINE_ASIDE, useSolidTool } from '../page-solid';
+import { OUTLINE_ASIDE, PAGE_BODY, useSolidTool } from '../page-layout';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -1064,10 +1064,10 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
         ) : (
           /* The measure. The body opens at a width at the LEFT of the pane,
              beside the folders, and carries a handle on its right edge that
-             locks to Activity's edge (MeasurePane). 920px, not the 900px the
+             locks to Activity's edge (MeasurePane). 1120px, not the 1100px the
              list preview opens at: this body carries the editor's left gutter
              (the marker rail) on top of the same outline aside. */
-          <MeasurePane id="page-editor" defaultSize="920px" minSize="520px">
+          <MeasurePane id="page-editor" defaultSize="1120px" minSize="520px">
             <div className="h-full min-h-0 overflow-y-auto scrollbar-thin">
               {markerBar}
 
@@ -1081,7 +1081,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
                     </div>
                   </aside>
                 )}
-                <div className="min-w-0 flex-1">
+                <div className={PAGE_BODY} data-testid="page-body">
                   {/* A page's doc JSON is written by the editor, by the
                       assistant, and by ingestion — three producers, so a node
                       shape TipTap cannot render is a real possibility, and it

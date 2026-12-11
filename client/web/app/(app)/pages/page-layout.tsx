@@ -62,3 +62,12 @@ export function solidPane(solid: boolean): string {
  * shrinks to that button, so the text moves left into the room.
  */
 export const OUTLINE_ASIDE = 'hidden shrink-0 has-[nav]:w-56 xl:block';
+
+/**
+ * The page's text: at most a reading width (52rem), CENTRED in the space
+ * between the outline (or its button) and the width handle (owner,
+ * 2026-12-11). The auto margins take the space the text does not, so when
+ * the outline collapses, the folders collapse or the handle moves, the text
+ * centres again in what is left.
+ */
+export const PAGE_BODY = 'mx-auto min-w-0 max-w-[52rem] flex-1';

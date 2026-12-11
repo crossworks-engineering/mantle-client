@@ -1,5 +1,18 @@
 import { expect, test } from '../lib/fixtures';
 
+/** The text's gaps: from the pane's left edge (no outline: the page has no
+ *  headings) and to the width handle's rule (4px into its hitbox). */
+async function gaps(page: import('@playwright/test').Page) {
+  const pane = (await page.getByTestId('page-pane').boundingBox())!;
+  const body = (await page.getByTestId('page-body').first().boundingBox())!;
+  const handle = (await page.getByRole('separator', { name: 'Page width' }).boundingBox())!;
+  return {
+    left: body.x - pane.x,
+    right: handle.x + 4 - (body.x + body.width),
+    centre: body.x + body.width / 2,
+  };
+}
+
 /**
  * `/pages/[id]` is a full-page route with no list beside it, so it had nothing
  * to drag against. It chose a `max-w-3xl` cap plus a "Full width" button —
@@ -76,33 +89,39 @@ test.describe('pages editor width', () => {
       const handle = ownerPage.getByRole('separator', { name: 'Page width' });
       await expect(handle, 'no edge to drag — the measure lost its handle').toHaveCount(1);
 
-      // 2. At the LEFT of the pane, with the slack on the right. The page
-      //    opens in the Pages screen's detail pane, beside the folders, so the
-      //    pane's own box is what the margins are measured against.
+      // 2. CENTRED between the pane's left edge and the handle (owner,
+      //    2026-12-11): the column sits at the left, beside the folders, and
+      //    the text centres in it at its reading width.
       const outer = (await ownerPage.getByTestId('page-pane').boundingBox())!;
-      const before = (await prose.boundingBox())!;
-      const left = before.x - outer.x;
-      const right = outer.x + outer.width - (before.x + before.width);
-      expect(left, 'the measure floats away from the folders').toBeLessThan(80);
-      expect(right, 'the measure fills the pane: no slack on the right').toBeGreaterThan(200);
+      const before = await gaps(ownerPage);
+      expect(
+        Math.abs(before.left - before.right),
+        'the text is not centred between the pane edge and the handle',
+      ).toBeLessThan(4);
 
-      // 4. Dragging the edge widens the prose, past anything a `max-w-3xl`
-      //    (768px) would have allowed.
+      // 4. Dragging the handle moves the text's centre with it, still centred.
       const grip = (await handle.boundingBox())!;
       await ownerPage.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
       await ownerPage.mouse.down();
       // Short of the 16px lock zone beside the pane's right edge.
-      await ownerPage.mouse.move(outer.x + outer.width - 60, grip.y + grip.height / 2, {
-        steps: 12,
-      });
+      await ownerPage.mouse.move(
+        Math.min(grip.x + 300, outer.x + outer.width - 60),
+        grip.y + grip.height / 2,
+        { steps: 12 },
+      );
       await ownerPage.mouse.up();
 
       await expect
-        .poll(async () => (await prose.boundingBox())!.width, {
-          message: 'the prose ignored the drag — capped from inside the pane?',
+        .poll(async () => (await gaps(ownerPage)).centre - before.centre, {
+          message: 'the text ignored the drag',
           timeout: 10_000,
         })
-        .toBeGreaterThan(before.width + 200);
+        .toBeGreaterThan(100);
+      const after = await gaps(ownerPage);
+      expect(
+        Math.abs(after.left - after.right),
+        'the text is not centred after the drag',
+      ).toBeLessThan(4);
     } finally {
       const del = await ownerApi.delete(`/api/pages/${row.id}`);
       expect(del.ok()).toBeTruthy();
