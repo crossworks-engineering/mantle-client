@@ -843,7 +843,7 @@ export function WorkerForm({
       {mode === 'edit' && worker && kind === 'scan_reader' && (
         <SectionCard
           title="Test a scanned page"
-          description="Pick a one-page PDF. Each page costs; save first."
+          description="Pick a PDF. The test reads its first page. Each test costs; save first."
         >
           <DocumentTestButton workerId={worker.id} />
         </SectionCard>

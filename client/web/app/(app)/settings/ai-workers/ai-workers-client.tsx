@@ -97,7 +97,7 @@ const KIND_META: Record<AiWorkerKind, { label: string; description: string }> = 
   },
   scan_reader: {
     label: 'Scan reader',
-    description: 'Reads scanned PDF pages. Needs an OpenRouter key.',
+    description: 'Reads scanned PDF pages. Needs a key for the provider of its model.',
   },
 };
 
