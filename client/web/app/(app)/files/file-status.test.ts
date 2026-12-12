@@ -168,7 +168,10 @@ describe('detailsView: the Details panel in plain words', () => {
       value: '40 text, 12 Scan reader, 1 vision, 2 blank, 3 unread',
       tone: 'warning',
     });
-    expect(value(v.file, 'Unread')).toMatch(/No Scan reader/);
+    // The reader's model may be of any provider: the text names no one key.
+    expect(value(v.file, 'Unread')).toBe(
+      'No Scan reader: add a Scan reader worker and a key for its provider',
+    );
   });
 
   it('a book read whole has no warning; any other file no Pages read row', () => {

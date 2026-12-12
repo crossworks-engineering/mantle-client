@@ -416,7 +416,7 @@ export function bookPagesRows(b: FileBookPages): DetailRow[] {
   if (b.noScanReader && b.unread > 0) {
     rows.push({
       label: 'Unread',
-      value: 'No Scan reader: add an OpenRouter key and the Scan reader worker',
+      value: 'No Scan reader: add a Scan reader worker and a key for its provider',
       tone: 'warning',
     });
   }
