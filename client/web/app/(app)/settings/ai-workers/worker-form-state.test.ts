@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MODEL_HINT_FOR_KIND,
   PROVIDER_FOR_KIND,
   openrouterPrefixFor,
   openrouterSlugFor,
@@ -55,6 +56,21 @@ describe('validateWorker', () => {
     const noUrl = form({ ...complete, base_url: '' });
     expect(validateWorker(noUrl, { needsBaseUrl: false }).primary_base_url_input).toBeUndefined();
     expect(validateWorker(noUrl, { needsBaseUrl: true }).primary_base_url_input).toBeTruthy();
+  });
+});
+
+describe('the suggested model per kind', () => {
+  // The Scan reader's model reads the picture of each scanned page. A
+  // text-only model here fails every page, so the id is pinned.
+  it('suggests a picture-reading OpenRouter model for the Scan reader', () => {
+    expect(MODEL_HINT_FOR_KIND.scan_reader).toBe('anthropic/claude-haiku-5.5');
+    expect(PROVIDER_FOR_KIND.scan_reader).toBe('openrouter');
+  });
+
+  it('suggests a model for every kind', () => {
+    for (const kind of Object.keys(PROVIDER_FOR_KIND) as AiWorkerKind[]) {
+      expect(MODEL_HINT_FOR_KIND[kind]).toBeTruthy();
+    }
   });
 });
 

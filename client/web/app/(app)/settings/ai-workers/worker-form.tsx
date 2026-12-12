@@ -59,6 +59,7 @@ import { DocumentFields, ImageGenFields, VisionFields } from './worker-fields-me
 import { COLUMN_DIMS, EmbeddingFields } from './worker-fields-embedding';
 import { useOpenRouterPricing } from './use-openrouter-pricing';
 import {
+  MODEL_HINT_FOR_KIND,
   NONE,
   PROVIDER_FOR_KIND,
   toExplorerModels,
@@ -87,37 +88,6 @@ type Props = {
   /** Online tailnet peer MagicDNS names — backs the route base-URL datalist
    *  when a tailnet is up. Empty otherwise (input stays free-text). */
   tailnetPeers?: string[];
-};
-
-const MODEL_HINT_FOR_KIND: Record<AiWorkerKind, string> = {
-  reflector: 'anthropic/claude-haiku-4.5',
-  extractor: 'anthropic/claude-haiku-4.5',
-  summarizer: 'anthropic/claude-haiku-4.5',
-  // gpt-4o-mini-tts (May 2026) is the recommended default — 13 voices,
-  // supports style instructions. The legacy tts-1 / tts-1-hd are still
-  // available for cheaper or higher-fidelity fallback.
-  tts: 'gpt-4o-mini-tts',
-  stt: 'whisper-1',
-  vision: 'openai/gpt-4o',
-  document: 'claude-sonnet-5',
-  image_gen: 'dall-e-3',
-  // 768-dim local default (migration 0060), keyless via Ollama — the
-  // brain's current column shape. Anything else either matches 768 or
-  // requires a re-embed pass — the form's dim guard will warn.
-  embedding: 'embeddinggemma:latest',
-  search: 'perplexity/sonar',
-  search_advanced: 'perplexity/sonar-pro',
-  // Cheap + fast — it runs once per tool step, off the critical path.
-  narrator: 'google/gemini-3.1-flash-lite',
-  // Cheap + fast: one short question per turn, off the critical path.
-  suggester: 'google/gemini-3.1-flash-lite',
-  // The only typed-decision model on OpenRouter (alpha decisions endpoint).
-  decider: 'typesafe/jev-1.13',
-  // The brain's shipped models (mantle manifest, 2026-11-19).
-  translator: 'google/gemini-3.1-flash-lite',
-  // Only the text model the parsed page is handed to: the text is the
-  // mistral-ocr parser's own.
-  scan_reader: 'meta-llama/llama-3.1-8b-instruct',
 };
 
 export function WorkerForm({
@@ -829,7 +799,9 @@ export function WorkerForm({
         )}
         {kind === 'scan_reader' && (
           <p className="text-xs text-muted-foreground">
-            Nothing to set. Pages go through a fixed parser: about $2 per 1,000 pages.
+            The model reads the picture of each scanned page. Pick a model that reads pictures. The
+            default model costs about $0.80 per 1,000 scanned pages. Pages already read are not read
+            again.
           </p>
         )}
       </SectionCard>

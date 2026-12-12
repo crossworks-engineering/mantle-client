@@ -95,12 +95,43 @@ export const PROVIDER_FOR_KIND: Record<AiWorkerKind, string> = {
   // The decider reaches TypeSafe Jev through OpenRouter's decisions endpoint.
   decider: 'openrouter',
   // Both ship on OpenRouter: the translator's chat models, the Scan reader's
-  // PDF parser (no other provider has one wired).
+  // picture-reading model.
   translator: 'openrouter',
   scan_reader: 'openrouter',
 };
 
 /** Suggested model per kind, used as the placeholder. */
+export const MODEL_HINT_FOR_KIND: Record<AiWorkerKind, string> = {
+  reflector: 'anthropic/claude-haiku-4.5',
+  extractor: 'anthropic/claude-haiku-4.5',
+  summarizer: 'anthropic/claude-haiku-4.5',
+  // gpt-4o-mini-tts (May 2026) is the recommended default — 13 voices,
+  // supports style instructions. The legacy tts-1 / tts-1-hd are still
+  // available for cheaper or higher-fidelity fallback.
+  tts: 'gpt-4o-mini-tts',
+  stt: 'whisper-1',
+  vision: 'openai/gpt-4o',
+  document: 'claude-sonnet-5',
+  image_gen: 'dall-e-3',
+  // 768-dim local default (migration 0060), keyless via Ollama — the
+  // brain's current column shape. Anything else either matches 768 or
+  // requires a re-embed pass — the form's dim guard will warn.
+  embedding: 'embeddinggemma:latest',
+  search: 'perplexity/sonar',
+  search_advanced: 'perplexity/sonar-pro',
+  // Cheap + fast — it runs once per tool step, off the critical path.
+  narrator: 'google/gemini-3.1-flash-lite',
+  // Cheap + fast: one short question per turn, off the critical path.
+  suggester: 'google/gemini-3.1-flash-lite',
+  // The only typed-decision model on OpenRouter (alpha decisions endpoint).
+  decider: 'typesafe/jev-1.13',
+  // The brain's shipped models (mantle manifest, 2026-11-19).
+  translator: 'google/gemini-3.1-flash-lite',
+  // The model reads the PICTURE of each scanned page, so it must take
+  // images. The brain's shipped model (OpenRouter catalog, 2026-12-12).
+  scan_reader: 'anthropic/claude-haiku-5.5',
+};
+
 /** Map workers' provider id to the OpenRouter slug prefix for pricing
  *  lookup. Two provider ids in SUPPORTED_PROVIDERS don't match OpenRouter's
  *  prefix verbatim:
