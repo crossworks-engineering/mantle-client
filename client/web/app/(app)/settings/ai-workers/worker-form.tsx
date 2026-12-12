@@ -62,6 +62,7 @@ import {
   MODEL_HINT_FOR_KIND,
   NONE,
   PROVIDER_FOR_KIND,
+  initialModelFor,
   toExplorerModels,
   validateWorker,
   staticCatalogFor,
@@ -122,7 +123,7 @@ export function WorkerForm({
   // dropdown can react to model changes. Without controlled inputs
   // for these, switching keys wouldn't trigger re-discovery.
   const [apiKeyId, setApiKeyId] = useState<string>(worker?.apiKeyId ?? '');
-  const [model, setModel] = useState<string>(worker?.model ?? '');
+  const [model, setModel] = useState<string>(worker?.model ?? initialModelFor(kind));
   const [provider, setProvider] = useState<string>(worker?.provider ?? PROVIDER_FOR_KIND[kind]);
 
   // Backup chat route (chat-shaped workers only). Unlike embeddings, a chat

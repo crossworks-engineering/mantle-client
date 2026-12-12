@@ -132,6 +132,14 @@ export const MODEL_HINT_FOR_KIND: Record<AiWorkerKind, string> = {
   scan_reader: 'anthropic/claude-haiku-5.5',
 };
 
+/** The model a NEW worker's field opens with. Only the Scan reader opens
+ *  filled in: its model must read pictures, and a text-only model fails
+ *  every page. Every other kind opens empty, with the suggestion as the
+ *  placeholder. */
+export function initialModelFor(kind: AiWorkerKind): string {
+  return kind === 'scan_reader' ? MODEL_HINT_FOR_KIND.scan_reader : '';
+}
+
 /** Map workers' provider id to the OpenRouter slug prefix for pricing
  *  lookup. Two provider ids in SUPPORTED_PROVIDERS don't match OpenRouter's
  *  prefix verbatim:

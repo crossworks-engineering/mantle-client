@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MODEL_HINT_FOR_KIND,
   PROVIDER_FOR_KIND,
+  initialModelFor,
   openrouterPrefixFor,
   openrouterSlugFor,
   staticCatalogFor,
@@ -70,6 +71,18 @@ describe('the suggested model per kind', () => {
   it('suggests a model for every kind', () => {
     for (const kind of Object.keys(PROVIDER_FOR_KIND) as AiWorkerKind[]) {
       expect(MODEL_HINT_FOR_KIND[kind]).toBeTruthy();
+    }
+  });
+});
+
+describe('the model a new worker opens with', () => {
+  it('a new Scan reader worker gets the default model', () => {
+    expect(initialModelFor('scan_reader')).toBe('anthropic/claude-haiku-5.5');
+  });
+
+  it('every other kind opens empty', () => {
+    for (const kind of Object.keys(PROVIDER_FOR_KIND) as AiWorkerKind[]) {
+      if (kind !== 'scan_reader') expect(initialModelFor(kind)).toBe('');
     }
   });
 });
