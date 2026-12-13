@@ -5,6 +5,12 @@
  * base64-encode it and hand it to `testDocumentAction`, which runs the same
  * native extractDocument path the ingest pipeline uses, then render the text.
  * The analogue of VisionTestButton, for PDFs.
+ *
+ * A file past what the route takes is refused here, before it is read
+ * (./document-test-limit.ts): the brain answers such a body with a 413 at
+ * once, but the browser can go on sending it for minutes, and the button
+ * stayed on "Extracting" all that time. A call that fails shows the brain's
+ * own error text (the toast).
  */
 
 import { useRef, useState, useTransition } from 'react';
@@ -12,6 +18,7 @@ import { FileUp, Loader2, X } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { apiSend } from '@mantle/web-ui/api-fetch';
+import { documentTestSizeProblem } from './document-test-limit';
 
 export function DocumentTestButton({ workerId }: { workerId: string }) {
   const toast = useToast();
@@ -25,9 +32,10 @@ export function DocumentTestButton({ workerId }: { workerId: string }) {
     tokensOut: number | null;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const tooLarge = file ? documentTestSizeProblem(file) : null;
 
   const run = () => {
-    if (!file) return;
+    if (!file || tooLarge) return;
     startTransition(async () => {
       try {
         const reader = new FileReader();
@@ -86,7 +94,7 @@ export function DocumentTestButton({ workerId }: { workerId: string }) {
           </Button>
         ) : (
           <>
-            <Button type="button" onClick={run} disabled={pending}>
+            <Button type="button" onClick={run} disabled={pending || tooLarge !== null}>
               {pending ? (
                 <>
                   <Loader2 className="animate-spin" />
@@ -115,6 +123,7 @@ export function DocumentTestButton({ workerId }: { workerId: string }) {
           </>
         )}
       </div>
+      {tooLarge && <p className="text-xs text-destructive-ink">{tooLarge}</p>}
       {result && (
         <div className="space-y-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm">
           <pre className="max-h-96 overflow-y-auto scrollbar-thin whitespace-pre-wrap break-words font-mono text-xs">
