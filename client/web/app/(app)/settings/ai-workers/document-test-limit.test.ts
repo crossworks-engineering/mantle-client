@@ -19,11 +19,12 @@ describe('the size limit of a document test', () => {
   });
 
   it('a file past the limit is refused with its size and the limit', () => {
-    expect(
-      documentTestSizeProblem({ name: 'scan.pdf', size: DOCUMENT_TEST_MAX_BYTES + 1 }),
-    ).not.toBeNull();
+    // Just past the limit the size also reads 6.0 MB: the text stays true.
+    expect(documentTestSizeProblem({ name: 'scan.pdf', size: DOCUMENT_TEST_MAX_BYTES + 1 })).toBe(
+      'scan.pdf is 6.0 MB. The test takes a PDF under 6 MB.',
+    );
     expect(documentTestSizeProblem({ name: 'book.pdf', size: 260 * 1024 * 1024 })).toBe(
-      'book.pdf is 260 MB. The test takes a PDF of up to 6.0 MB.',
+      'book.pdf is 260 MB. The test takes a PDF under 6 MB.',
     );
   });
 });

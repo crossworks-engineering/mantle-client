@@ -24,5 +24,5 @@ export const DOCUMENT_TEST_MAX_BYTES =
  *  null when the file fits. */
 export function documentTestSizeProblem(file: { name: string; size: number }): string | null {
   if (file.size <= DOCUMENT_TEST_MAX_BYTES) return null;
-  return `${file.name} is ${formatBytes(file.size)}. The test takes a PDF of up to ${formatBytes(DOCUMENT_TEST_MAX_BYTES)}.`;
+  return `${file.name} is ${formatBytes(file.size)}. The test takes a PDF under ${Math.ceil(DOCUMENT_TEST_MAX_BYTES / (1024 * 1024))} MB.`;
 }
