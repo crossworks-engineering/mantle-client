@@ -111,6 +111,8 @@ export function DocumentTestButton({ workerId }: { workerId: string }) {
               onClick={() => {
                 setFile(null);
                 setResult(null);
+                // An input that keeps its value fires no change for the same file.
+                if (fileInputRef.current) fileInputRef.current.value = '';
               }}
               disabled={pending}
               title="Clear"
