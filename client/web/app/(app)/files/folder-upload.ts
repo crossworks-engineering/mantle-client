@@ -7,7 +7,7 @@
  * The brain's rules this mirrors (packages/files in mantle):
  *   - a folder's path label is its slug with dashes as underscores;
  *   - folders nest at most FILES_MAX_FOLDER_DEPTH deep under `files`, and a
- *     deeper chain lands in its third folder (`clampFilesFolderPath`).
+ *     deeper chain lands in its deepest allowed folder (`clampFilesFolderPath`).
  */
 
 /** One file with its path inside what was picked, top folder first:
@@ -29,8 +29,10 @@ export type FolderUploadPlan = {
   flattened: number;
 };
 
-/** Mirrors the brain's FILES_MAX_FOLDER_DEPTH. */
-export const FILES_MAX_FOLDER_DEPTH = 3;
+/** Mirrors the brain's FILES_MAX_FOLDER_DEPTH (five since the brain release
+ *  that raised it from three). A brain older than that refuses a fourth
+ *  level, so this client goes out only with that brain release or later. */
+export const FILES_MAX_FOLDER_DEPTH = 5;
 
 const SYSTEM_FILES = new Set(['thumbs.db', 'desktop.ini']);
 

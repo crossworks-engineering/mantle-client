@@ -49,18 +49,49 @@ describe('planFolderUpload', () => {
     expect(plan.flattened).toBe(0);
   });
 
-  it('puts files deeper than three folders into the third', () => {
+  it('keeps five folder levels whole', () => {
+    // Three was the limit before: this file went into `files.a.b.c`.
     const plan = planFolderUpload([tf('a/b/c/d/e/deep.txt')], 'files');
-    expect(plan.folders.map((f) => f.path)).toEqual(['files.a', 'files.a.b', 'files.a.b.c']);
-    expect(plan.batches).toEqual([{ parentPath: 'files.a.b.c', files: expect.any(Array) }]);
+    expect(plan.folders.map((f) => f.path)).toEqual([
+      'files.a',
+      'files.a.b',
+      'files.a.b.c',
+      'files.a.b.c.d',
+      'files.a.b.c.d.e',
+    ]);
+    expect(plan.batches).toEqual([{ parentPath: 'files.a.b.c.d.e', files: expect.any(Array) }]);
+    expect(plan.flattened).toBe(0);
+  });
+
+  it('puts files deeper than five folders into the fifth', () => {
+    const plan = planFolderUpload([tf('a/b/c/d/e/f/g/deep.txt')], 'files');
+    expect(plan.folders.map((f) => f.path)).toEqual([
+      'files.a',
+      'files.a.b',
+      'files.a.b.c',
+      'files.a.b.c.d',
+      'files.a.b.c.d.e',
+    ]);
+    expect(plan.batches).toEqual([{ parentPath: 'files.a.b.c.d.e', files: expect.any(Array) }]);
     expect(plan.flattened).toBe(1);
   });
 
   it('counts the depth from the folder being uploaded into', () => {
-    const plan = planFolderUpload([tf('a/b/x.txt')], 'files.work.clients');
-    expect(plan.folders.map((f) => f.path)).toEqual(['files.work.clients.a']);
-    expect(plan.batches[0]!.parentPath).toBe('files.work.clients.a');
+    // The base is two levels down, so three more fit (five in all): `d`
+    // would be a sixth level and its file lands in `c`.
+    const plan = planFolderUpload([tf('a/b/c/d/x.txt')], 'files.work.clients');
+    expect(plan.folders.map((f) => f.path)).toEqual([
+      'files.work.clients.a',
+      'files.work.clients.a.b',
+      'files.work.clients.a.b.c',
+    ]);
+    expect(plan.batches[0]!.parentPath).toBe('files.work.clients.a.b.c');
     expect(plan.flattened).toBe(1);
+    // At the fifth level nothing more fits: every file lands in the base.
+    const full = planFolderUpload([tf('a/x.txt')], 'files.l1.l2.l3.l4.l5');
+    expect(full.folders).toEqual([]);
+    expect(full.batches[0]!.parentPath).toBe('files.l1.l2.l3.l4.l5');
+    expect(full.flattened).toBe(1);
   });
 
   it('leaves out hidden and system files', () => {
@@ -94,9 +125,9 @@ describe('folderUploadNotice', () => {
     expect(folderUploadNotice(planFolderUpload([tf('a/b.txt')], 'files'))).toBeNull();
   });
   it('names flattened and skipped files', () => {
-    const plan = planFolderUpload([tf('a/b/c/d/x.txt'), tf('a/.env')], 'files');
+    const plan = planFolderUpload([tf('a/b/c/d/e/f/x.txt'), tf('a/.env')], 'files');
     expect(folderUploadNotice(plan)).toBe(
-      '1 file nested deeper than 3 folders went into the deepest folder. 1 hidden or system file was left out.',
+      '1 file nested deeper than 5 folders went into the deepest folder. 1 hidden or system file was left out.',
     );
   });
 });
