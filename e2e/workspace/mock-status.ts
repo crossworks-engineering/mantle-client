@@ -169,7 +169,7 @@ function boxStatus(status: MockStatus) {
         turns24h: 64,
         errors24h: 9,
       },
-      capacity: { docs: 4120, chunkVectors: 38_400, zone: 'green', pctOfSplit: 21 },
+      capacity: { docs: 4120, chunkVectors: 38_400, zone: 'green', pctOfSplit: 15 },
       extraction: { running: 2, waiting: 14, retrying: 1, doneLast10Min: 37, deadLettered: 0 },
       logins: { admin: 2, member: 5, disabled: 1, total: 8 },
       usage: {
@@ -300,10 +300,10 @@ function dashboard() {
     fails: [],
     integrity: { duplicateEdgeGroups: 0, redundantEdgeRows: 0 },
     capacity: {
-      docs: { count: 4120, watch: 10_000, split: 20_000, zone: 'green' },
+      docs: { count: 4120, watch: 40_000, split: 100_000, zone: 'green' },
       chunkVectors: { count: 38_400, watch: 100_000, split: 250_000, zone: 'green' },
       zone: 'green',
-      pctOfSplit: 21,
+      pctOfSplit: 15,
       retrieval: { at: '2026-11-02T03:00:00Z', cases: 40, recallAt10: 0.93, mrr: 0.81 },
     },
   };

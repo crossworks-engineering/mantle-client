@@ -123,9 +123,9 @@ function RetrievalLine({ retrieval }: { retrieval: RetrievalScore | null | undef
 }
 
 /**
- * Brain capacity card — real corpus counts vs the split policy (watch 10k
- * docs / 100k passages; split 20k / 250k, the passage numbers measured on a
- * scale curve, mantle docs/recall-eval.md). The dial reads the WORST axis; the
+ * Brain capacity card — real corpus counts vs the split policy (watch 40k
+ * docs / 100k passages; split 100k / 250k, both axes measured on a scale
+ * curve, mantle docs/recall-eval.md). The dial reads the WORST axis; the
  * bars show each axis with its watch tick; the last line is the measured
  * retrieval score from the weekly recall check.
  */
