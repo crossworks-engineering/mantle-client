@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { useAvatarStyle } from '@mantle/web-ui/avatar-style-provider';
-import { loadedAvatarStyle } from '@mantle/web-ui/avatar';
+import { loadAvatarStyle, loadedAvatarStyle } from '@mantle/web-ui/avatar';
 import { avatarPartsOf } from '@mantle/web-ui/avatar-parts';
 import { GeneratedAvatar } from '@mantle/web-ui/generated-avatar';
 import { prefersReducedMotion } from '@mantle/web-ui/lib/motion';
@@ -52,12 +52,27 @@ export function TalkingAvatar({
   const seed = kind === 'agent' ? avatar?.seed || face.face?.slug || name : avatar?.seed;
   const own = avatarPartsOf(avatar);
   const ownMouth = typeof own?.mouth === 'string' ? own.mouth : null;
+  // The style's drawings are loaded on demand (web-ui avatar.ts): a face shown
+  // before they land has no mouths yet, so the frames wait for the load.
+  const [styleReady, setStyleReady] = useState(() => Boolean(loadedAvatarStyle(avatarStyle)));
+  useEffect(() => {
+    if (!drawn) return;
+    let live = true;
+    setStyleReady(Boolean(loadedAvatarStyle(avatarStyle)));
+    loadAvatarStyle(avatarStyle).then(
+      () => live && setStyleReady(true),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [drawn, avatarStyle]);
   const frames = useMemo(
     () =>
-      drawn && seed
+      drawn && seed && styleReady
         ? mouthFrames(loadedAvatarStyle(avatarStyle)?.variants.mouth, seed, ownMouth)
         : [],
-    [drawn, seed, avatarStyle, ownMouth],
+    [drawn, seed, avatarStyle, ownMouth, styleReady],
   );
 
   // The mouth: the own one, then a frame, then the own one again, and so on.

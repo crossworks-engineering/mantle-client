@@ -254,6 +254,36 @@ test('a reply to an assistant runs a turn, and the live card shows it working', 
   await expect(page.getByTestId('bubble-next')).toHaveCount(0);
 });
 
+test('the mouth moves on a face that was shown before its style was loaded', async ({ page }) => {
+  // The avatar style's drawings are loaded on demand. A slow link: hold them
+  // until the talking face is on the screen.
+  let held = 0;
+  let send!: () => void;
+  const gate = new Promise<void>((resolve) => (send = resolve));
+  await page.route(/dicebear_styles_dist_lorelei/, async (route) => {
+    held += 1;
+    await gate;
+    await route.continue();
+  });
+  await bubblesOn(page);
+  await signIn(page, 'admin');
+  await settled(page);
+
+  api.chats.replyStarts(MOCK_AGENT.slug);
+  api.chats.replyEnds(MOCK_AGENT.slug, 'I have finished the report.');
+  await expect(card(page)).toContainText('I have finished the report.');
+  await quickReply(page, 'Now list the new features');
+  await expect(live(page)).toHaveAttribute('data-state', 'running');
+  const face = page.getByTestId('bubble-face');
+  await expect(face).toHaveAttribute('data-talking', 'true');
+  // The hold is real: the style was asked for, and no mouth can show yet.
+  expect(held).toBeGreaterThan(0);
+  await expect(face).toHaveAttribute('data-frame', '0');
+
+  send();
+  await expect.poll(() => face.getAttribute('data-frame')).not.toBe('0');
+});
+
 test('a failed turn stays on the live card until it is closed', async ({ page }) => {
   await bubblesOn(page);
   await signIn(page, 'admin');

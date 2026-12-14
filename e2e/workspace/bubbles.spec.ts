@@ -326,6 +326,36 @@ test('on the chat screen: no card, the row is highlighted, leaving shows the car
   await expect(card(page)).toContainText('Hello there');
 });
 
+test('a line that comes while the list is first read still shows in its row', async ({ page }) => {
+  await bubblesOn(page);
+  await signIn(page, 'admin');
+  await settled(page);
+
+  // A slow link: the chat screen asks for the list and the answer waits.
+  const asks = (path: string) => api.asked('admin').filter((r) => r === `GET ${path}`).length;
+  const before = {
+    list: asks('/api/messenger/conversations'),
+    stream: asks('/api/messenger/stream'),
+    unread: asks('/api/messenger/unread'),
+  };
+  const sendList = api.chats.holdList();
+  await page.goto('/chats');
+  await expect.poll(() => asks('/api/messenger/conversations')).toBeGreaterThan(before.list);
+  await expect.poll(() => asks('/api/messenger/stream')).toBeGreaterThan(before.stream);
+  await expect.poll(() => asks('/api/messenger/unread')).toBeGreaterThan(before.unread);
+
+  // The line comes after the list was read and before its answer arrives.
+  // The page hears it on the stream: it asks for the unread count again.
+  const unread = asks('/api/messenger/unread');
+  api.chats.say(CHAT, 'Hello there');
+  await expect.poll(() => asks('/api/messenger/unread')).toBeGreaterThan(unread);
+  sendList();
+
+  // The answer in flight was read before the line: the list is read again.
+  const row = page.getByTestId('chat-row').filter({ hasText: 'Hello there' });
+  await expect(row).toHaveAttribute('data-highlighted', 'true');
+});
+
 test('with the side window open: no card, no toast, and the row is highlighted in its list', async ({
   page,
 }) => {

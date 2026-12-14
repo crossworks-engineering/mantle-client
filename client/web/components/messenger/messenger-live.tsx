@@ -10,7 +10,7 @@
  * fetches after the highest seq it holds.
  */
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { subscribeRealtime } from '@/components/realtime/use-realtime';
 import { messengerKeys } from '@/lib/messenger/api';
 import {
@@ -59,9 +59,16 @@ export function MessengerLiveSync({ enabled = true }: { enabled?: boolean }) {
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!enabled) return;
+    // Read again. A first read still in flight was asked before this event,
+    // and invalidateQueries keeps a fetch of a query that has no data yet: its
+    // answer would stand as fresh, without the line. So that fetch stops first.
+    const readAgain = (queryKey: QueryKey) =>
+      void queryClient
+        .cancelQueries({ queryKey, predicate: (q) => q.state.data === undefined })
+        .then(() => queryClient.invalidateQueries({ queryKey }));
     const refreshList = () => {
-      void queryClient.invalidateQueries({ queryKey: messengerKeys.list });
-      void queryClient.invalidateQueries({ queryKey: messengerKeys.unread });
+      readAgain(messengerKeys.list);
+      readAgain(messengerKeys.unread);
     };
     const gap = () => {
       refreshList();

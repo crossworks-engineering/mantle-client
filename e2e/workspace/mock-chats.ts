@@ -141,6 +141,9 @@ export type MockChats = {
   toThread(handle: string, site?: string): string;
   /** A line as given (a system line with an event, a line with files). */
   addLine(chat: string, line: Partial<MockChatLine>): void;
+  /** A slow link: from now, each list answer is read at once, as a brain
+   *  reads its rows, and sent only when the returned function is called. */
+  holdList(): () => void;
   /** Serve the routes this module owns. False: not one of them. */
   handle(
     req: IncomingMessage,
@@ -190,6 +193,8 @@ export function createMockChats(): MockChats {
   const emit = (streams: Set<ServerResponse>, event: unknown) => {
     for (const s of streams) s.write(`data: ${JSON.stringify(event)}\n\n`);
   };
+  // holdList: the list answers wait on this.
+  let listGate: Promise<void> | null = null;
 
   const chats: MockChats = {
     on: false,
@@ -392,6 +397,14 @@ export function createMockChats(): MockChats {
       cursors.set(slug, Date.parse(createdAt));
       return createdAt;
     },
+    holdList() {
+      let send!: () => void;
+      listGate = new Promise<void>((resolve) => (send = resolve));
+      return () => {
+        listGate = null;
+        send();
+      };
+    },
     readElsewhere(chat) {
       const row = rowOf(chat);
       row.unread = 0;
@@ -432,7 +445,10 @@ export function createMockChats(): MockChats {
         return true;
       }
       if (method === 'GET' && path === '/api/messenger/conversations') {
-        json(res, 200, { rows: rowsNow() });
+        // Read now: a line said while the answer waits is not in it.
+        const rows = structuredClone(rowsNow());
+        await listGate;
+        json(res, 200, { rows });
         return true;
       }
       if (method === 'GET' && path === '/api/messenger/directory') {
