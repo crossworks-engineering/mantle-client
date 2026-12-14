@@ -1,7 +1,9 @@
 # Bun for the developer tools
 
-The developer tools run on Node by default, and on Bun beside it. Node stays
-the default and the required gate (`pnpm verify`, `verify.yml`). The Bun path
+The rule (Jason, 2026-12-14): Bun runs the client, Node runs the tools. What
+ships runs on Bun (the box host) or in a browser. The developer tools run on
+Node, and Node is the required gate (`pnpm verify`, `verify.yml`). They also
+run on Bun beside it, as an optional lane. The Bun path
 gives the same results, checked test by test and file by file. It is faster
 for tests, builds and the dev server's start, and slower for pages in a
 browser under `next dev` (numbers below).
@@ -71,7 +73,7 @@ version yourself (`bun.sh` refuses any other).
   So 109 of 1186 files (the HTML pages) differ; each page is about 230 bytes
   larger. The `deps` stage would also have to run pnpm's install, with its
   build scripts, on Bun. The gain is about 3 s of a 38 s build. Not worth
-  shipping bytes that differ from the desktop build.
+  shipping bytes that differ from the build the Node gate checks.
 - **The desktop shell.** The Electron shell was removed on 2026-11-25; the
   Tauri shell (`client/tauri`) has no JS runtime.
 - **The Playwright runner.** Playwright supports Node only. It did run the 30

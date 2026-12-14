@@ -1,21 +1,24 @@
 # mantle-client: repo guidance
 
-## Runtime: Bun first
+## Runtime: Bun runs the client, Node runs the tools
 
-The brain (the mantle repo) runs on Bun on every box since 2026-11-03, and
-this repo's box image already serves the static UI on Bun (`Dockerfile`,
-final stage; `client/host`). Node stays the fallback only, until the review
-on 2026-11-10 (plan: mantle dev-brain page 06966c22).
+Settled by Jason on 2026-12-14 (dev brain task aaa7a4db). The brain went Bun
+only on 2026-11-07; this repo has no Node fallback left to review.
 
-- New code must work on Bun. Until Node is dropped it must also keep working
-  on Node; do not add a path that works on one runtime only.
-- The developer tools run on both: `pnpm dev:bun`, `pnpm build:bun`,
-  `pnpm test:bun`, `pnpm verify:bun` beside the Node commands
-  (`docs/bun-tooling.md`). A change that only passes on Node is not done:
-  check it with the `:bun` command too, and the Bun lane
-  (`.github/workflows/bun-lane.yml`) on push.
-- The Tauri desktop app lives in `client/tauri` (Rust, its own README);
-  the Electron app in `client/desktop`.
+- What ships runs on Bun or in a browser, never on Node. The box image runs
+  the static UI with `bun server.mjs` (`Dockerfile`, final stage;
+  `client/host`). `client/web` is browser code. The Tauri shell
+  (`client/tauri`, Rust, its own README) has no JS runtime. The Electron app
+  was removed on 2026-11-25 (last at commit 680c78fa).
+- The developer tools run on Node: pnpm, `pnpm dev`, the image build stages,
+  the Playwright runner and the required gate (`pnpm verify`, `verify.yml`).
+  Do not move one of them to Bun without Jason's word.
+- `client/host` must work on Bun. Check a change there with
+  `pnpm verify:bun` and `pnpm build:bun`.
+- The `:bun` tool commands and the Bun lane (`.github/workflows/bun-lane.yml`)
+  stay, as an optional lane that keeps the tools able to run on Bun
+  (`docs/bun-tooling.md`). A red Bun lane is a finding to look at, not a
+  merge gate.
 
 ## Commits
 
