@@ -351,12 +351,15 @@ describe('dragging', () => {
     expect(dropPosition(0.9, 'folder')).toBe('after');
   });
 
-  it('never nests a folder in itself, below itself, or past the third level', () => {
+  it('never nests a folder in itself, below itself, or past the fifth level', () => {
     const a = folder('a', 'files.a');
     expect(canNestFolder(a, a)).toBe(false);
     expect(canNestFolder(a, folder('b', 'files.a.b'))).toBe(false);
     expect(canNestFolder(a, folder('x', 'files.ab'))).toBe(true);
-    expect(canNestFolder(a, folder('d', 'files.x.y.z'))).toBe(false);
+    // A folder at level 3 or 4 takes one more level. A folder at level 5 is full.
+    expect(canNestFolder(a, folder('d', 'files.x.y.z'))).toBe(true);
+    expect(canNestFolder(a, folder('e', 'files.x.y.z.w'))).toBe(true);
+    expect(canNestFolder(a, folder('f', 'files.x.y.z.w.v'))).toBe(false);
     expect(canNestFolder(a, null)).toBe(true);
   });
 

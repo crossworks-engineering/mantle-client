@@ -99,6 +99,16 @@ const KIND_META: Record<AiWorkerKind, { label: string; description: string }> = 
     label: 'Scan reader',
     description: 'Reads scanned PDF pages. Needs a key for the provider of its model.',
   },
+  reranker: {
+    label: 'Reranker',
+    description: 'Puts the passages a search found in the best order.',
+  },
+  // Retired in the brain (2026-12-10): no code asks it and no new worker of
+  // it is made. The kind stays in the type for the rows that have it.
+  doclang_reader: {
+    label: 'DocLang reader (retired)',
+    description: 'Retired. No worker of this kind runs.',
+  },
 };
 
 // Note: this is a plain string[] (not a Record key set), so TS doesn't
@@ -122,6 +132,10 @@ const KIND_ORDER: AiWorkerKind[] = [
   'search',
   'search_advanced',
   'decider',
+  // 'reranker' is not listed: this screen has no form for its settings
+  // (`pool`, `timeout_ms`) yet. The brain makes the worker and switches it;
+  // `ai_worker_set` over MCP turns it off.
+  // 'doclang_reader' is retired in the brain. Hidden here.
 ];
 
 type Selection = { mode: 'edit'; id: string } | { mode: 'create'; kind: AiWorkerKind } | null;

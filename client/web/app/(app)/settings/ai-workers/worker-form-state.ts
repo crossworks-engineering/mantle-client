@@ -98,6 +98,10 @@ export const PROVIDER_FOR_KIND: Record<AiWorkerKind, string> = {
   // picture-reading model.
   translator: 'openrouter',
   scan_reader: 'openrouter',
+  // The brain ships the reranker on OpenRouter (the rerank endpoint).
+  reranker: 'openrouter',
+  // Retired kind. Its route was the owner's own endpoint.
+  doclang_reader: 'custom',
 };
 
 /** Suggested model per kind, used as the placeholder. */
@@ -130,6 +134,10 @@ export const MODEL_HINT_FOR_KIND: Record<AiWorkerKind, string> = {
   // The model reads the PICTURE of each scanned page, so it must take
   // images. The brain's shipped model (OpenRouter catalog, 2026-12-12).
   scan_reader: 'anthropic/claude-haiku-5.5',
+  // The brain's shipped rerank model (mantle manifest, RERANKER_MODEL).
+  reranker: 'cohere/rerank-5-fast',
+  // Retired kind: the model it had (mantle manifest, DOCLANG_READER_MODEL).
+  doclang_reader: 'ibm-granite/granite-docling-v2-500m',
 };
 
 /** The model a NEW worker's field opens with. Only the Scan reader opens
