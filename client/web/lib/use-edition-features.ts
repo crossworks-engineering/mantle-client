@@ -14,13 +14,15 @@ const NONE: ReadonlySet<string> = new Set();
  * say "off" while the shell loads.
  */
 export function useEditionFeaturesLoaded(): ReadonlySet<string> | null {
-  const { data } = useQuery({
+  const { data, isError } = useQuery({
     queryKey: ['shell'],
     queryFn: () => apiFetch<Shell>('/api/shell'),
     enabled: false,
     select: (d: Shell) => editionFeaturesOf(d),
   });
-  return data ?? null;
+  // A shell that failed to load says nothing is on, so a screen does not
+  // wait for it for ever.
+  return data ?? (isError ? NONE : null);
 }
 
 /** The switches that are on; none until the shell is read, so an edition
