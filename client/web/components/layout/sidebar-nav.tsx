@@ -40,7 +40,9 @@ import { withCompanySignIn } from '@/lib/sso-setup';
 import { useFleetShown } from '@/lib/use-fleet-shown';
 import { withFleet } from '@/lib/fleet';
 import { useSyncOff } from '@/lib/use-sync-off';
+import { withEditionFeatures } from '@/lib/edition-features';
 import { withSync } from '@/lib/sync';
+import { useEditionFeatures } from '@/lib/use-edition-features';
 import { useSecretsOffered } from '@/lib/use-secrets-offered';
 import { withSecrets } from '@/lib/secrets-screen';
 import {
@@ -109,6 +111,7 @@ export function SidebarNav({
   // Email and contacts: hidden only while the brain says the
   // Sync service is off (lib/sync.ts).
   const syncOff = useSyncOff();
+  const editionOn = useEditionFeatures();
   // Secrets: offered as the brain says (the keys area, or `secrets` among
   // the shell's tree kinds; lib/secrets-screen.ts).
   const secretsShown = useSecretsOffered();
@@ -116,7 +119,10 @@ export function SidebarNav({
   const scopes = navScopes(fleetShown);
   const groups: NavGroup[] = withFleet(
     withCompanySignIn(
-      withSecrets(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), secretsShown),
+      withSecrets(
+        withEditionFeatures(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), editionOn),
+        secretsShown,
+      ),
       ssoSetupShown,
     ),
     fleetShown,

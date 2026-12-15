@@ -80,6 +80,9 @@ export const PATH_AREAS: ReadonlyArray<readonly [prefix: string, area: Area | nu
   ['/files', null],
   ['/notes', null],
   ['/pages', null],
+  // The Bulletin board (an edition feature, lib/edition-features.ts): its
+  // routes serve members.
+  ['/bulletin', null],
   ['/draw', null],
   // Present canvases are workspace items, like drawings: a member opens
   // the ones its workspaces read.

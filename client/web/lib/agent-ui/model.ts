@@ -149,6 +149,7 @@ export const APP_SHELL_ROUTES: ReadonlySet<string> = new Set([
   'admin',
   'apps',
   'assistant',
+  'bulletin',
   'changelog',
   'chats',
   'contacts',

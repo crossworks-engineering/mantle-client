@@ -4,6 +4,25 @@ An edition is a private layer on base. It is built from one base tag, and it
 only adds files. Base stays the same with or without an edition: a build with
 no edition is plain MantleOS, exactly as before.
 
+## An edition feature's screen lives here
+
+The client half of an edition feature (its screen, its menu item and its
+client tests) is in this repo, hidden by the feature's switch (owner,
+2026-12-15; mantle docs/editions.md, "Edition switches"). So one client
+serves every box, the desktop app (which builds the client in) shows the
+screen on an edition box, and an edition box runs the public client image.
+The server half (routes, tools) stays in the edition.
+
+The brain sends its switches in `GET /api/shell` `features.edition`. The
+one list here is `EDITION_FEATURE_HREFS` in `client/web/lib/edition-features.ts`:
+each screen and its switch key. The sidebar and the search palette show an
+edition screen only when the brain says `true` for its key; a base box, or
+a brain before the field, sends none, so nothing shows. The screen itself
+says so when its switch is off. Its path gets its row in `PATH_AREAS`
+(`client/web/lib/workspaces.ts`) as any base screen does.
+
+The Bulletin board is the first: `/bulletin`, switch `bulletin`.
+
 ## The one stub
 
 An edition may replace one base file in this repo:
@@ -41,7 +60,7 @@ Settings tab, an item in the group it joins (an item in Workspace shows
 under the Work tab, to those logins only).
 
 - **Open paths.** The stub's `openPaths` names the edition screens every
-  login may open (for example `['/bulletin']`). `areaForPath` reads them
+  login may open (for example `['/reports']`). `areaForPath` reads them
   after the base rows and before its settings fallback, so a path a base
   row holds keeps that row's area. None in base. A stub written before the
   field has none (`EDITION_OPEN_PATHS` in `edition-added.ts` reads it).
