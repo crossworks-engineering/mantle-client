@@ -12,7 +12,10 @@ import {
   FOLDER_INDEXING_MANAGE_TEXT,
   dismissDialog,
   fileFolderHref,
+  isPagePicture,
+  isTiffMime,
   pictureFileId,
+  unreadHint,
   slugify,
   sumDerivedCounts,
 } from './files-shared';
@@ -361,7 +364,38 @@ describe('pictureFileId: the file whose bytes show a file', () => {
 
   it('no picture: another type with no preview (an older brain sends none)', () => {
     expect(pictureFileId({ id: 'f3', mimeType: 'application/acad' })).toBeNull();
-    expect(pictureFileId({ id: 'f4', mimeType: 'application/pdf' })).toBeNull();
     expect(pictureFileId({ id: 'f5', mimeType: '' })).toBeNull();
+    expect(pictureFileId({ id: 'f6', mimeType: 'application/zip' })).toBeNull();
+  });
+
+  it('a PDF shows itself: the brain draws its page 1', () => {
+    expect(pictureFileId({ id: 'f4', mimeType: 'application/pdf' })).toBe('f4');
+    expect(isPagePicture('application/pdf')).toBe(true);
+  });
+
+  it("a TIFF shows its reader's render when it has one, else itself", () => {
+    expect(pictureFileId({ id: 't1', mimeType: 'image/tiff', preview: { fileId: 'p1' } })).toBe(
+      'p1',
+    );
+    expect(pictureFileId({ id: 't2', mimeType: 'image/tiff' })).toBe('t2');
+    expect(isTiffMime('IMAGE/TIFF; x=1')).toBe(true);
+    expect(isTiffMime('image/png')).toBe(false);
+    expect(isPagePicture('image/tiff')).toBe(true);
+    expect(isPagePicture('image/png')).toBe(false);
+  });
+});
+
+describe('unreadHint: the sentence where a preview would be', () => {
+  const hint = 'It is locked with a password, so its drawing was not read.';
+
+  it('a file read in part or not read says its sentence', () => {
+    expect(unreadHint({ state: 'partial', reason: 'smf_password', hint })).toBe(hint);
+    expect(unreadHint({ state: 'failed', reason: 'encrypted_pdf', hint })).toBe(hint);
+  });
+
+  it('a file read whole, or one with no sentence, says none', () => {
+    expect(unreadHint({ state: 'indexed', hint })).toBeNull();
+    expect(unreadHint({ state: 'partial' })).toBeNull();
+    expect(unreadHint(undefined)).toBeNull();
   });
 });

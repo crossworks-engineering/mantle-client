@@ -69,12 +69,36 @@ export type FileRow = {
 /** The image file that shows a file the browser cannot show by itself. */
 export type FilePreview = { fileId: string };
 
-/** The file whose bytes are this file's picture: the file itself for an
- *  image, its preview (a drawing's render) for another type, null for none.
- *  The viewer loads that file's `?raw=1`, a grid tile its `?thumb=1`. */
+/** A TIFF: an image no browser but Safari shows. */
+export function isTiffMime(mimeType: string): boolean {
+  return /^image\/tiff?$/i.test((mimeType || '').split(';')[0]!.trim());
+}
+
+/** A file whose own thumbnail is a picture of its page 1, which the brain
+ *  draws (a PDF, a TIFF): it shows whole in a tile, as a sheet, not cut to
+ *  fill it as a photo. */
+export function isPagePicture(mimeType: string): boolean {
+  return isTiffMime(mimeType) || (mimeType || '').split(';')[0]!.trim() === 'application/pdf';
+}
+
+/** The file whose `?thumb=1` is this file's picture in a list: the file
+ *  itself for an image and for a PDF (its page 1), its preview (a drawing's
+ *  render by its reader) for another type, null for none. A TIFF that is a
+ *  scanned drawing has both: its reader's render wins, since it is drawn of
+ *  a sheet of any size. A brain that makes no thumbnail of a type answers
+ *  404, and the tile shows the type icon. */
 export function pictureFileId(f: Pick<FileRow, 'id' | 'mimeType' | 'preview'>): string | null {
-  if ((f.mimeType || '').startsWith('image/')) return f.id;
+  const mime = f.mimeType || '';
+  if (isTiffMime(mime)) return f.preview?.fileId ?? f.id;
+  if (mime.startsWith('image/') || isPagePicture(mime)) return f.id;
   return f.preview?.fileId ?? null;
+}
+
+/** The sentence of a file whose content was not read, or read in part (a
+ *  file locked with a password): shown where its preview would be. */
+export function unreadHint(x: FileExtraction | undefined): string | null {
+  if (!x?.hint) return null;
+  return x.state === 'failed' || x.state === 'partial' ? x.hint : null;
 }
 
 /** The read state of a file's content. `indexingApplied` is the indexing

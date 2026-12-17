@@ -38,7 +38,7 @@ import { FileDataView } from './file-data';
 import { FileDoclangView, useDoclangOf } from './file-doclang';
 import { readDoclangView, withDoclangView } from './file-doclang-model';
 import { ExtractionNote } from './extraction-badge';
-import type { FileExtraction, FilePreview } from './files-shared';
+import { isTiffMime, unreadHint, type FileExtraction, type FilePreview } from './files-shared';
 import { readDbView, withDbView } from './file-data-model';
 import { RunPipelineDialog } from './run-pipeline-dialog';
 import type { RunTarget } from '@/lib/pipeline-run';
@@ -594,7 +594,11 @@ export function FileEditor({
  * Inline preview for non-text files. Images (incl. SVG logos), PDFs, video, and
  * audio render from the raw asset route (served `content-disposition: inline`);
  * a drawing shows the picture its reader drew (`file.preview`, an image file
- * of its own); everything else falls back to a download card. A picture
+ * of its own); a TIFF, which no browser but Safari shows, shows that picture
+ * when it is a scanned drawing, and else the brain's copy of it (`?view=1`),
+ * which stays when the original does not load; everything else falls back to
+ * a download card, with the sentence
+ * of a file that was not read (one locked with a password). A picture
  * zooms and pans (ZoomImage), and a large one shows its small copy
  * (`?view=1`) until the original has loaded. SVG renders
  * via `<img>`, which never executes embedded scripts, so it's safe to show.
@@ -608,7 +612,10 @@ function FilePreviewBody({ file }: { file: FileRow }) {
   const [failedPreview, setFailedPreview] = useState<string | null>(null);
   const preview = file.preview && failedPreview !== file.preview.fileId ? file.preview : null;
   const mime = file.mimeType || '';
-  const isImage = mime.startsWith('image/');
+  const isTiff = isTiffMime(mime);
+  // A scanned drawing as a TIFF shows its reader's render (below), drawn of
+  // a sheet of any size.
+  const isImage = mime.startsWith('image/') && !(isTiff && preview);
   const isPdf = mime === 'application/pdf';
   const isVideo = mime.startsWith('video/');
   const isAudio = mime.startsWith('audio/');
@@ -621,7 +628,11 @@ function FilePreviewBody({ file }: { file: FileRow }) {
         <ZoomImage
           key={file.id}
           full={src}
-          small={wantsSmallFirst(file) ? toAsset(`/api/files/files/${file.id}?view=1`) : null}
+          // A TIFF always asks for the copy: most browsers show no TIFF, and
+          // the copy (a WebP) stays when the original does not load.
+          small={
+            wantsSmallFirst(file) || isTiff ? toAsset(`/api/files/files/${file.id}?view=1`) : null
+          }
           alt={file.filename}
           onError={() => setFailedPreview(file.id)}
         />
@@ -684,7 +695,9 @@ function FilePreviewBody({ file }: { file: FileRow }) {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-sm text-muted-foreground">
-      <p>Preview not available for this file type.</p>
+      <p className="max-w-md text-center">
+        {unreadHint(file.extraction) ?? 'Preview not available for this file type.'}
+      </p>
       <Button asChild size="sm">
         <a href={src} download={file.filename}>
           <Download /> Download {file.filename}

@@ -18,7 +18,7 @@ import { WorkspaceChips } from '@/components/share/workspace-chips';
 import { HistoryMark } from '@/components/file-history/history-mark';
 import { ExtractionBadge } from './extraction-badge';
 import { FileStatusBadge } from './file-status-badge';
-import { fmtRelative, fmtSize, pictureFileId, type FileRow } from './files-shared';
+import { fmtRelative, fmtSize, isPagePicture, pictureFileId, type FileRow } from './files-shared';
 
 type FileItemProps = {
   file: FileRow;
@@ -46,7 +46,7 @@ const contextMenu = (onMenu: () => void) => (e: React.MouseEvent) => {
 };
 
 /** A thumbnail tile. A file with a picture (an image, or a drawing with its
- *  reader's render: pictureFileId) loads ?thumb=1 (cached 512px JPEG
+ *  reader's render, or a PDF by its page 1: pictureFileId) loads ?thumb=1 (cached 512px JPEG
  *  server-side); a 404 (render failed) flips the tile to the type icon. The
  *  box is top-left, the menu top-right, the status badge at the thumbnail's
  *  foot, so none of them cover another. */
@@ -71,9 +71,9 @@ export function FileTile({
   const described = describeFile(f.mimeType, f.filename);
   const TypeIcon = described.icon;
   const hasPicture = thumbUrl !== null;
-  // The file is its own picture (an image), as pictureFileId reads it; any
-  // other picture is the render of a drawing.
-  const ownPicture = pictureFileId(f) === f.id;
+  // A photo is its own picture and fills the tile. A drawing's render and a
+  // page (a PDF's or a TIFF's page 1) show whole.
+  const photo = pictureFileId(f) === f.id && !isPagePicture(f.mimeType);
   return (
     <div className="group relative" onContextMenu={contextMenu(onMenu)}>
       <RowButton
@@ -104,9 +104,9 @@ export function FileTile({
               alt=""
               loading="lazy"
               draggable={false}
-              // A photo fills the tile; a drawing's render shows whole, so
-              // the sheet reads at a glance.
-              className={cn('h-full w-full', ownPicture ? 'object-cover' : 'object-contain')}
+              // A photo fills the tile; a drawing's render and a page show
+              // whole, so the sheet reads at a glance.
+              className={cn('h-full w-full', photo ? 'object-cover' : 'object-contain')}
               onError={(e) => {
                 // Swap to the icon fallback: hide the img, reveal the sibling icon span.
                 e.currentTarget.style.display = 'none';
