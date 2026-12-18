@@ -35,8 +35,8 @@ describe('which side of the one MCP screen a login reads', () => {
     expect(mcpSourceFor('member', true)).toBe('own');
   });
 
-  it('an admin without Settings is refused, no shell waits', () => {
-    expect(mcpSourceFor('admin', false)).toBe('refused');
+  it('an admin without Settings reads its own, no shell waits', () => {
+    expect(mcpSourceFor('admin', false)).toBe('own');
     expect(mcpSourceFor(null, true)).toBeNull();
   });
 

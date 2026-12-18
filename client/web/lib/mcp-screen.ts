@@ -9,7 +9,8 @@
  *  - `brain`: an Admin user with the Settings area reads GET
  *    /api/mcp-settings (the box switch, the connector URL, every connected
  *    client), disconnects with DELETE /api/mcp-clients/:id;
- *  - `own`: any other user reads GET /api/member/mcp (its own connection
+ *  - `own`: any other user (a member, or an Admin user without the
+ *    Settings area) reads GET /api/member/mcp (its own connection
  *    info, the data sources of its workspaces, the clients IT connected),
  *    disconnects with DELETE /api/member/mcp/clients/:id.
  *
@@ -130,17 +131,16 @@ export function claudeCodeOauthCommand(connectorUrl: string): string {
 /**
  * Which side of the one screen a login reads: the brain's for an Admin user
  * with the Settings area (the brain classes /api/mcp-settings,
- * /api/mcp-clients and /api/mcp-status as `settings`), its own for a member.
- * An Admin user without the area is told so (`refused`); null while the
- * shell has not answered. A brain that names no role reads as an admin's.
+ * /api/mcp-clients and /api/mcp-status as `settings`), its own for every
+ * other login: a member, and an Admin user without the area (owner,
+ * 2026-12-18: MCP is for all users; the brain answers /api/member/mcp to
+ * every login). Null while the shell has not answered. A brain that names no
+ * role reads as an admin's.
  */
-export function mcpSourceFor(
-  role: 'admin' | 'member' | null,
-  settings: boolean,
-): McpSource | 'refused' | null {
+export function mcpSourceFor(role: 'admin' | 'member' | null, settings: boolean): McpSource | null {
   switch (role) {
     case 'admin':
-      return settings ? 'brain' : 'refused';
+      return settings ? 'brain' : 'own';
     case 'member':
       return 'own';
     default:

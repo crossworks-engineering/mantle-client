@@ -1,7 +1,7 @@
 /**
  * /settings/mcp is one screen for every user (workspaces W7b), on the side
  * the login reads: the brain's for an Admin user with Settings, its own for
- * a member. No per-login switch and no Team access list.
+ * every other login. No per-login switch and no Team access list.
  */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -36,20 +36,20 @@ describe('/settings/mcp: one screen, on the side the login reads', () => {
     expect(html).toContain('MCP-SCREEN:brain');
   });
 
-  it('an admin with only the Connectors area is told so', async () => {
+  it('an admin with only the Connectors area reads its own side', async () => {
     const html = await renderFor({ role: 'admin', areas: ['connectors'] });
-    expect(html).toContain('You cannot manage this part of the memory core.');
-    expect(html).not.toContain('MCP-SCREEN');
+    expect(html).toContain('MCP-SCREEN:own');
+    expect(html).not.toContain('MCP-SCREEN:brain');
   });
 
   it('a brain that names no role or areas: the brain side', async () => {
     expect(await renderFor({ siteName: null })).toContain('MCP-SCREEN:brain');
   });
 
-  it('an admin without the Settings area is told so', async () => {
+  it('an admin without the Settings area reads its own side', async () => {
     const html = await renderFor({ role: 'admin', areas: ['users'] });
-    expect(html).toContain('You cannot manage this part of the memory core.');
-    expect(html).not.toContain('MCP-SCREEN');
+    expect(html).toContain('MCP-SCREEN:own');
+    expect(html).not.toContain('MCP-SCREEN:brain');
   });
 
   it('a member gets the same screen on its own side', async () => {
