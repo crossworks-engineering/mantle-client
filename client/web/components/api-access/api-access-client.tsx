@@ -7,7 +7,7 @@
  * Bearer on the public API (/api/v1) and on /api/mcp. The secret is shown
  * once, right after it is made.
  *
- * Every login makes and revokes its own keys. A System user (the keys area)
+ * Every login makes and revokes its own keys. An Admin user (the keys area)
  * also sees, and may revoke, every key on the brain. Not the outbound "API keys" screen
  * (/settings/keys): those are keys this brain uses to call other services.
  */
@@ -164,7 +164,7 @@ export function ApiAccessClient() {
 
   const data = query.data;
   const keys = data ? sortKeys(data.keys) : [];
-  // Name the owner only when the list holds other logins' keys (a System
+  // Name the owner only when the list holds other logins' keys (an Admin
   // user, who holds the keys area, sees every key; everyone else their own).
   const showOwner = new Set(keys.map((k) => k.login.id)).size > 1;
 

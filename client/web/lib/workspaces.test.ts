@@ -60,7 +60,7 @@ import {
   REMOVE_SYSTEM_USERS_ONLY_TEXT,
   SYSTEM_ADD_TEXT,
   SYSTEM_NOT_ADMIN_TEXT,
-  SYSTEM_REMOVE_PAIRED_TEXT,
+  SYSTEM_REMOVE_SESSIONS_TEXT,
   SYSTEM_WORKSPACE_ALL_MODERATE_TEXT,
   ADMIN_WORKSPACE_ALL_MODERATE_TEXT,
   allModerateText,
@@ -158,7 +158,7 @@ describe('areas', () => {
   });
 
   // The admin shell's own screens: any Admin user (holdsAdminSeat chrome).
-  it.each(['/settings/profile', '/settings/sessions', '/changelog'])(
+  it.each(['/changelog', '/settings/audit'])(
     "%s is an Admin user's (users), never a member's",
     (p) => {
       expect(areaForPath(p)).toBe('users');
@@ -166,6 +166,22 @@ describe('areas', () => {
       expect(mayOpenPath([], p)).toBe(false);
     },
   );
+
+  // About the login itself (owner's word, 2026-12-18): every login.
+  it.each(['/settings/profile', '/settings/sessions'])('%s is open to every login', (p) => {
+    expect(areaForPath(p)).toBeNull();
+    expect(mayOpenPath([], p)).toBe(true);
+    expect(mayOpenPath(['users'], p)).toBe(true);
+  });
+
+  // The keys area's screens: every Admin user holds it since brain
+  // migration 0413, so the menu follows the areas the shell names.
+  it.each(['/settings/keys', '/settings/pdf-passwords'])('%s needs the keys area', (p) => {
+    expect(areaForPath(p)).toBe('keys');
+    expect(mayOpenPath(['users', 'keys'], p)).toBe(true);
+    expect(mayOpenPath(['users'], p)).toBe(false);
+    expect(mayOpenPath([], p)).toBe(false);
+  });
 
   // Audit L5: the brain serves entity merge and share links to any Admin user.
   it.each(['/settings/entities', '/settings/shared-links'])(
@@ -905,11 +921,11 @@ describe('the System workspace', () => {
     expect(canArchiveWorkspace(system(true), ['users'])).toBe(false);
   });
 
-  it('the remove confirm warns that what they paired stops working', () => {
+  it('the remove confirm says their sessions and keys end', () => {
     const text = removeUserText(system(true), 'Ann');
-    expect(text).toContain(SYSTEM_REMOVE_PAIRED_TEXT);
+    expect(text).toContain(SYSTEM_REMOVE_SESSIONS_TEXT);
     expect(text).toMatch(/^Ann stops managing/);
-    expect(removeUserText(ws(), 'Ann')).not.toContain(SYSTEM_REMOVE_PAIRED_TEXT);
+    expect(removeUserText(ws(), 'Ann')).not.toContain(SYSTEM_REMOVE_SESSIONS_TEXT);
   });
 
   it('says its refusals in plain words', () => {
@@ -925,7 +941,7 @@ describe('the System workspace', () => {
     for (const t of [
       SYSTEM_ADD_TEXT,
       SYSTEM_NOT_ADMIN_TEXT,
-      SYSTEM_REMOVE_PAIRED_TEXT,
+      SYSTEM_REMOVE_SESSIONS_TEXT,
       REMOVE_SYSTEM_USERS_ONLY_TEXT,
       SYSTEM_WORKSPACE_ALL_MODERATE_TEXT,
     ])

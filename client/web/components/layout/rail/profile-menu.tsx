@@ -312,21 +312,20 @@ export function ProfileMenu({
         {/* In-app agents may drive this window once this is on
             (lib/agent-ui/turn-calls): an Admin user's and a member's. */}
         <AgentUiToggle />
-        {manages ? (
-          <DropdownMenuItem asChild>
-            <Link href="/settings/profile" onClick={onNavigate} className="cursor-pointer">
-              <UserIcon className="size-4" /> Profile
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-        {/* The Profile screen holds the description; a login without it
-            (a member) edits its own here. */}
+        {/* Every login has a Profile screen (owner's word, 2026-12-18): an
+            Admin user the full form, any other login its own things. */}
+        <DropdownMenuItem asChild>
+          <Link href="/settings/profile" onClick={onNavigate} className="cursor-pointer">
+            <UserIcon className="size-4" /> Profile
+          </Link>
+        </DropdownMenuItem>
+        {/* A member's quick way to its description and its company
+            sign-in; both are on its Profile screen too. */}
         {!manages ? (
           <DropdownMenuItem onSelect={() => setDescriptionOpen(true)} className="cursor-pointer">
             <IdCard className="size-4" /> Your description
           </DropdownMenuItem>
         ) : null}
-        {/* A login with no Profile screen finds its company sign-in here. */}
         {!manages && oidc.mode !== 'off' ? (
           <DropdownMenuItem onSelect={() => setCompanyOpen(true)} className="cursor-pointer">
             <Building2 className="size-4" /> Company sign-in
@@ -412,15 +411,13 @@ export function ProfileMenu({
             </a>
           </DropdownMenuItem>
         )}
-        {/* /settings/sessions is an Admin user's (holdsAdminSeat). */}
-        {manages ? (
-          <DropdownMenuItem asChild>
-            <Link href="/settings/sessions" onClick={onNavigate} className="cursor-pointer">
-              <KeyRound className="size-4" /> Manage logins…
-            </Link>
-          </DropdownMenuItem>
-        ) : null}
-        {holdsLogins || manages ? <DropdownMenuSeparator /> : null}
+        {/* /settings/sessions is every login's: the list is this device's. */}
+        <DropdownMenuItem asChild>
+          <Link href="/settings/sessions" onClick={onNavigate} className="cursor-pointer">
+            <KeyRound className="size-4" /> Manage logins…
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
 
         <DropdownMenuItem
           onClick={signOut}

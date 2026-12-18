@@ -168,7 +168,7 @@ export function WorkspaceScreen({
               {isSystemWorkspace(ws) ? (
                 <p>
                   The users of System are Admin users who also manage the memory core&apos;s
-                  settings, assistants, connectors and keys.
+                  settings, assistants and connectors.
                 </p>
               ) : null}
             </HeaderInfoButton>

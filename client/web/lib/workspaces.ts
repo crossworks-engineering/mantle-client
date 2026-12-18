@@ -99,6 +99,12 @@ export const PATH_AREAS: ReadonlyArray<readonly [prefix: string, area: Area | nu
   ['/settings/api-access', null],
   // Every login pairs its own Telegram chat and lists its own chats (W7d).
   ['/settings/telegram', null],
+  // About the login itself (owner's word, 2026-12-18). Profile: an Admin
+  // user gets the full form, any other login its own things only
+  // (settings/(hub)/profile/profile-screen.tsx). Logins on this device has
+  // no route behind it: the list is this browser's.
+  ['/settings/profile', null],
+  ['/settings/sessions', null],
   // Every login chats with its own assistants, in its own threads (W7c).
   ['/assistant', null],
   // Every login chats with the logins it shares a workspace with (Messenger
@@ -123,12 +129,13 @@ export const PATH_AREAS: ReadonlyArray<readonly [prefix: string, area: Area | nu
   ['/settings/tool-groups', 'connectors'],
   ['/settings/tools', 'connectors'],
   ['/settings/peers', 'connectors'],
+  // The keys area is every Admin user's since brain migration 0413
+  // (owner's word, 2026-12-18). PDF passwords are the keys area's on the
+  // brain (/api/pdf-passwords).
   ['/settings/keys', 'keys'],
-  // The admin shell's own screens (holdsAdminSeat): every Admin user. Their
-  // routes are the login's own (/api/profile, /api/changelog; the logins
-  // list is this device's).
-  ['/settings/profile', 'users'],
-  ['/settings/sessions', 'users'],
+  ['/settings/pdf-passwords', 'keys'],
+  // The audit log: every Admin user (the users area, same word).
+  ['/settings/audit', 'users'],
   // Branding stays with every Admin user (System workspace, owner
   // 2026-11-19).
   ['/settings/appearance', 'users'],
@@ -856,10 +863,12 @@ export const ADMIN_ADD_TEXT =
 export const ADMIN_REMOVE_SYSTEM_TEXT =
   'If this person is also a System user, they leave System too.';
 
-/** What the System remove confirm adds: a pairing resolves only while its
- *  login holds the keys area, which leaving System takes away. */
-export const SYSTEM_REMOVE_PAIRED_TEXT =
-  'API tools, connectors, mail accounts and model routes this person paired stop working until someone re-pairs them.';
+/** What the System remove confirm adds: leaving System ends the login's
+ *  sessions and API keys (the brain's rule). What the person paired keeps
+ *  working: a pairing needs the keys area, every Admin user's since brain
+ *  migration 0413. */
+export const SYSTEM_REMOVE_SESSIONS_TEXT =
+  'Their sessions and API keys end, so they sign in again. They stay an Admin user.';
 
 /** What the remove confirm says. Leaving Admin is the change back to a
  *  member login, and it ends that login's sessions. Leaving System takes
@@ -869,7 +878,7 @@ export function removeUserText(
   name: string,
 ): string {
   if (isSystemWorkspace(ws)) {
-    return `${name} stops managing the memory core's settings, assistants, connectors and keys. ${SYSTEM_REMOVE_PAIRED_TEXT}`;
+    return `${name} stops managing the memory core's settings, assistants and connectors. ${SYSTEM_REMOVE_SESSIONS_TEXT}`;
   }
   if (ws.isAdmin) {
     return `${name} stops being an Admin user and cannot manage the memory core. Their sessions end, so they sign in again. ${ADMIN_REMOVE_SYSTEM_TEXT}`;
