@@ -1,18 +1,15 @@
 'use client';
 
 /**
- * Profile form — controlled timezone + locale inputs with a
- * detect-from-browser convenience button.
+ * An Admin user's Profile form: their own things only (photo, avatar,
+ * description, time zone and language, reminders, thinking). The time zone
+ * is a searchable list (TimezoneSelect); Detect fills it from the browser.
+ * The memory core's own names and prompt text left this screen (owner's
+ * word, 2026-12-19): the names are on Appearance (BrainNamesCard), the
+ * prompt text on Agents, Style tab (BrainStyleCard).
  *
- * Both fields are free-text but we pre-populate with browser-detected
- * defaults the first time the user lands here, so the typical flow
- * is "click Detect → click Save" with zero typing. Operators with
- * unusual setups can override by typing the IANA / BCP-47 string
- * directly.
- *
- * Validation lives server-side in updateProfilePreferences (Intl
- * APIs reject garbage). The client surface accepts anything; the
- * action returns a useful error string the user sees in the form.
+ * Validation lives server-side in updateProfilePreferences (Intl APIs
+ * reject garbage); the error string shows in the form.
  */
 
 import { useMemo, useRef, useState } from 'react';
@@ -23,7 +20,6 @@ import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
-import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { Label } from '@mantle/web-ui/ui/label';
 import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Switch } from '@mantle/web-ui/ui/switch';
@@ -44,15 +40,8 @@ import { ProfilePhotoControl } from '@/components/profile-photo-control';
 import { ProfileDescriptionControl } from '@/components/profile-description-control';
 import { Avatar, AvatarFallback } from '@mantle/web-ui/ui/avatar';
 import { agentInitials } from '@/lib/agent-color';
-import { PurposeFieldNote } from '@/components/purpose-field-note';
-import { checkPurpose } from '@/lib/purpose-input';
-import { useIsBrainOwner } from '@/components/workspaces/use-shell-workspaces';
-import { OWNER_ONLY_PROMPT_TEXT, profileSaveBody } from '@/lib/profile-owner-fields';
-// Import the value from the browser-safe LEAF, not the @mantle/content barrel —
-// the barrel pulls backup.ts (node:os) + identity-context (@mantle/db) into the
-// client bundle. The type is erased, so it's safe from the barrel.
-import { PURPOSE_ARCHETYPES } from '@mantle/content-core/onboarding-questions';
-// Same leaf rule as above: thinking-tiers.ts has no imports at all, whereas
+// The browser-safe LEAF, not the @mantle/content barrel (that pulls
+// server code into the client bundle): thinking-tiers.ts has no imports at all, whereas
 // profile-preferences.ts (which re-exports it) pulls in @mantle/db.
 import { THINKING_TIERS, thinkingEffortForBudget } from '@mantle/content-core/thinking-tiers';
 import { THINKING_EFFORT_WARNINGS } from '@/lib/thinking-effort';
@@ -121,10 +110,6 @@ function ProfileForm({ data }: { data: ProfileData }) {
   const { preferences: defaults, fallback: defaultsFallback, reminderAgents, userId } = data;
   const queryClient = useQueryClient();
   const toast = useToast();
-  // The brain's prompt text (the purpose, its speciality and the house
-  // style) is the brain owner's only (W7a): another login does not see or
-  // send it (PUT /api/profile answers 403 when it changes).
-  const owner = useIsBrainOwner();
   const [tz, setTz] = useState(defaults.timezone);
   const [loc, setLoc] = useState(defaults.locale);
   const [reminderAgent, setReminderAgent] = useState(defaults.reminderAgentSlug ?? REMINDER_AUTO);
@@ -147,14 +132,6 @@ function ProfileForm({ data }: { data: ProfileData }) {
   // let a stale second tab wipe the seed or pins another tab had just saved.
   const savedAvatarSeed = useRef(defaults.avatarSeed ?? '');
   const savedAvatarParts = useRef(JSON.stringify(defaults.avatarParts ?? {}));
-  const [purpose, setPurpose] = useState(defaults.purpose ?? '');
-  const purposeCheck = checkPurpose(purpose);
-  const [houseStyle, setHouseStyle] = useState(defaults.houseStyle ?? '');
-  const [siteName, setSiteName] = useState(defaults.siteName ?? '');
-  const [peerName, setPeerName] = useState(defaults.peerName ?? '');
-  const [archetype, setArchetype] = useState(
-    defaults.purposeArchetype ?? PURPOSE_ARCHETYPES[0]!.key,
-  );
   // Default ON: undefined (never set) → on, matching isStreamThoughtsEnabled.
   const [streamThoughts, setStreamThoughts] = useState<boolean>(defaults.streamThoughts !== false);
   // Switch on = 'replace' (single line); off = 'list' (stacking, default).
@@ -198,7 +175,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
       play('success');
       toast.success('Preferences saved');
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
-      // The header wordmark reads siteName from the shell payload.
+      // The header avatar reads the shell payload.
       void queryClient.invalidateQueries({ queryKey: ['shell'] });
     },
     onError: (err) => {
@@ -220,11 +197,6 @@ function ProfileForm({ data }: { data: ProfileData }) {
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    // The server refuses an over-long purpose (400); stop here with the reason.
-    if (owner && purposeCheck.over) {
-      setError('“What this memory core is for” is too long. Keep it to one or two sentences.');
-      return;
-    }
     // Builder pins ride along ONLY when this session changed them ({} = clear;
     // an omitted key leaves the server's copy alone).
     const seedNow = avatar?.seed ?? '';
@@ -232,26 +204,18 @@ function ProfileForm({ data }: { data: ProfileData }) {
     const partsNow = JSON.stringify(avatar?.parts ?? {});
     const partsChanged = partsNow !== savedAvatarParts.current;
     save.mutate(
-      profileSaveBody(
-        {
-          timezone: tz,
-          locale: loc,
-          ...(seedChanged ? { avatarSeed: seedNow } : {}),
-          ...(partsChanged ? { avatarParts: avatar?.parts ?? {} } : {}),
-          reminderAgentSlug: reminderAgent === REMINDER_AUTO ? '' : reminderAgent,
-          reminderChannel,
-          purpose,
-          houseStyle,
-          purposeArchetype: archetype,
-          siteName,
-          peerName,
-          streamThoughts,
-          thoughtTrailMode: replaceTrail ? 'replace' : 'list',
-          persistThoughts,
-          thinkingBudget,
-        },
-        owner,
-      ),
+      {
+        timezone: tz,
+        locale: loc,
+        ...(seedChanged ? { avatarSeed: seedNow } : {}),
+        ...(partsChanged ? { avatarParts: avatar?.parts ?? {} } : {}),
+        reminderAgentSlug: reminderAgent === REMINDER_AUTO ? '' : reminderAgent,
+        reminderChannel,
+        streamThoughts,
+        thoughtTrailMode: replaceTrail ? 'replace' : 'list',
+        persistThoughts,
+        thinkingBudget,
+      },
       {
         onSuccess: () => {
           if (seedChanged) savedAvatarSeed.current = seedNow;
@@ -305,99 +269,6 @@ function ProfileForm({ data }: { data: ProfileData }) {
           // absent reads as none set.
           initial={(defaults as ProfilePreferences & { description?: string }).description ?? ''}
         />
-      </SectionCard>
-
-      <SectionCard title="Header" description="The names in the top bar of this memory core.">
-        <div className="space-y-1.5">
-          <Label htmlFor="siteName">Site name</Label>
-          <Input
-            id="siteName"
-            name="siteName"
-            value={siteName}
-            maxLength={40}
-            onChange={(e) => setSiteName(e.target.value)}
-            placeholder="mantle"
-          />
-          <p className="text-xs text-muted-foreground">
-            Replaces the &ldquo;mantle&rdquo; wordmark at the top left.
-          </p>
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="peerName">Peer name</Label>
-          <Input
-            id="peerName"
-            name="peerName"
-            value={peerName}
-            maxLength={40}
-            onChange={(e) => setPeerName(e.target.value)}
-            placeholder="e.g. Refinery North"
-          />
-          <p className="text-xs text-muted-foreground">Shown in the centre of the header.</p>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title="Style"
-        description={owner ? 'What every assistant is told about this memory core.' : undefined}
-      >
-        {owner ? (
-          <>
-            <div className="space-y-1.5">
-              <Label htmlFor="purposeArchetype">Speciality</Label>
-              <Select value={archetype} onValueChange={setArchetype}>
-                <SelectTrigger id="purposeArchetype">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PURPOSE_ARCHETYPES.map((a) => (
-                    <SelectItem key={a.key} value={a.key}>
-                      {a.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <input type="hidden" name="purposeArchetype" value={archetype} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="purpose">What this memory core is for</Label>
-              <Textarea
-                id="purpose"
-                name="purpose"
-                rows={3}
-                value={purpose}
-                onChange={(e) => setPurpose(e.target.value)}
-                placeholder="A sentence or two on what this memory core is mainly used for."
-                aria-invalid={purposeCheck.over || undefined}
-                aria-describedby="purpose-note purpose-help"
-              />
-              <PurposeFieldNote id="purpose-note" check={purposeCheck} />
-              <p id="purpose-help" className="text-xs text-muted-foreground">
-                Added at the top of every conversation. Blank clears it.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="houseStyle">House style</Label>
-              <Textarea
-                id="houseStyle"
-                name="houseStyle"
-                rows={4}
-                value={houseStyle}
-                maxLength={2000}
-                onChange={(e) => setHouseStyle(e.target.value)}
-                placeholder={
-                  'e.g. Never use em dashes (\u2014). Use a comma, a colon, or parentheses instead.'
-                }
-              />
-              <p className="text-xs text-muted-foreground">
-                Your writing rules, added to every agent&apos;s prompt. Blank clears it.
-              </p>
-            </div>
-          </>
-        ) : (
-          <p className="text-xs text-muted-foreground" data-testid="profile-owner-only">
-            {OWNER_ONLY_PROMPT_TEXT}
-          </p>
-        )}
       </SectionCard>
 
       <SectionCard

@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupCard } from '@mantle/web-ui/ui/radio-group';
 import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { AppearanceContent } from '@/components/appearance/appearance-content';
+import { BrainNamesCard } from '@/components/settings/brain-names-card';
 
 const MODES: Array<{ id: string; label: string; icon: LucideIcon }> = [
   { id: 'light', label: 'Light', icon: Sun },
@@ -171,7 +172,9 @@ export default function AppearancePage() {
         <aside className="shrink-0 lg:w-1/5 lg:min-w-[220px] lg:self-start">
           <Controls />
         </aside>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 space-y-4">
+          {/* The names in the top bar (owner, 2026-12-19: from Profile). */}
+          <BrainNamesCard />
           <AppearanceContent />
         </div>
       </div>

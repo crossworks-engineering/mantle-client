@@ -53,6 +53,7 @@ import { useAvatarStyle } from '@mantle/web-ui/avatar-style-provider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@mantle/web-ui/ui/tabs';
 import { ChatTestButton } from '@/components/settings/chat-test-button';
 import { ModelsTab } from './models-tab';
+import { BrainStyleCard } from '@/components/settings/brain-style-card';
 import {
   BackupRouteSection,
   MemorySection,
@@ -301,16 +302,17 @@ export function AgentsClient() {
   // assistant). One-shot entry point — selection stays client-state after.
   const searchParams = useSearchParams();
   const router = useRouter();
-  // Tab is URL-driven (`?tab=models`) per the settings convention, so the
-  // Models matrix is linkable. Staged changes over there are memory-only —
+  // Tab is URL-driven (`?tab=models`, `?tab=style`) per the settings
+  // convention, so the Models matrix and the Style card are linkable. Staged changes over there are memory-only —
   // switching tabs discards them by design.
-  const tab = searchParams.get('tab') === 'models' ? 'models' : 'agents';
+  const tabParam = searchParams.get('tab');
+  const tab = tabParam === 'models' || tabParam === 'style' ? tabParam : 'agents';
   // While the Models tab is mid-apply the switcher locks: unmounting it would
   // hide per-row progress and silently drop still-staged failures.
   const [modelsBusy, setModelsBusy] = useState(false);
   const onTabChange = (next: string) => {
     if (modelsBusy) return;
-    router.replace(next === 'models' ? '/settings/agents?tab=models' : '/settings/agents', {
+    router.replace(next === 'agents' ? '/settings/agents' : `/settings/agents?tab=${next}`, {
       scroll: false,
     });
   };
@@ -531,9 +533,12 @@ export function AgentsClient() {
               Agents
             </TabsTrigger>
             <TabsTrigger value="models">Models</TabsTrigger>
+            <TabsTrigger value="style" disabled={modelsBusy}>
+              Style
+            </TabsTrigger>
           </TabsList>
         </Tabs>
-        {tab !== 'models' &&
+        {tab === 'agents' &&
           (activeResponder ? (
             <p className="min-w-0 truncate text-xs text-muted-foreground">
               Telegram responder:{' '}
@@ -549,6 +554,14 @@ export function AgentsClient() {
 
       {tab === 'models' ? (
         <ModelsTab agents={agents} apiKeys={apiKeys} onBusyChange={setModelsBusy} />
+      ) : tab === 'style' ? (
+        // What every assistant is told about this memory core (owner,
+        // 2026-12-19: from Profile).
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 scrollbar-thin md:p-6">
+          <div className="max-w-2xl">
+            <BrainStyleCard />
+          </div>
+        </div>
       ) : (
         <>
           <MasterDetail

@@ -1,47 +1,27 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { OWNER_ONLY_PROFILE_KEYS, profileSaveBody } from './profile-owner-fields';
 
-const body = {
-  timezone: 'UTC',
-  purpose: 'x',
-  purposeArchetype: 'general',
-  houseStyle: 'no dashes',
-  siteName: 'Brain',
-};
+const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
 
-describe("the brain owner's prompt text on Profile (W7a)", () => {
-  it('the owner sends it', () => {
-    expect(profileSaveBody(body, true)).toEqual(body);
-  });
-
-  it('anyone else sends everything but it', () => {
-    const out = profileSaveBody(body, false);
-    for (const k of OWNER_ONLY_PROFILE_KEYS) expect(out).not.toHaveProperty(k);
-    expect(out).toEqual({ timezone: 'UTC', siteName: 'Brain' });
-  });
-
-  it('the screen hides the three fields for anyone else and builds its body here', () => {
-    const src = readFileSync(
-      fileURLToPath(
-        new URL('../app/(app)/settings/(hub)/profile/profile-client.tsx', import.meta.url),
-      ),
-      'utf8',
-    );
+describe("the brain owner's prompt text (W7a)", () => {
+  it('lives on the Style card, which shows it to the owner only', () => {
+    const src = read('../components/settings/brain-style-card.tsx');
     expect(src).toContain('const owner = useIsBrainOwner();');
-    expect(src).toContain('profileSaveBody(');
-    expect(src).toMatch(
-      /\{owner \? \(\s*<>\s*<div className="space-y-1.5">\s*<Label htmlFor="purposeArchetype">/,
-    );
+    expect(src).toMatch(/\{!owner \? \(\s*<p[^>]*data-testid="profile-owner-only"/);
+    expect(src).toContain('save.mutate({ purposeArchetype: archetype, purpose, houseStyle })');
+  });
+
+  it("the Profile screen sends none of it, nor the memory core's names (owner, 2026-12-19)", () => {
+    const src = read('../app/(app)/settings/(hub)/profile/profile-client.tsx');
+    for (const key of ['purpose', 'purposeArchetype', 'houseStyle', 'siteName', 'peerName']) {
+      expect(src).not.toMatch(new RegExp(`\\b${key}\\b`));
+    }
   });
 });
 
 describe('onboarding: the purpose and persona steps are the owner’s (W7a)', () => {
-  const src = readFileSync(
-    fileURLToPath(new URL('../app/onboarding/onboarding-client.tsx', import.meta.url)),
-    'utf8',
-  );
+  const src = read('../app/onboarding/onboarding-client.tsx');
 
   it('anyone else continues past them without a save', () => {
     expect(src).toContain('owner={isOwnerShell(shellQuery.data)}');
