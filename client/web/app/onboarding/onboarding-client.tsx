@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { TimezoneSelect } from '@/components/ui/timezone-select';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
@@ -523,11 +524,11 @@ function Wizard({
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field>
-                  <FieldLabel htmlFor="onb-timezone">Timezone</FieldLabel>
-                  <Input
+                  <FieldLabel htmlFor="onb-timezone">Time zone</FieldLabel>
+                  <TimezoneSelect
                     id="onb-timezone"
                     value={timezone}
-                    onChange={(e) => setTimezone(e.target.value)}
+                    onValueChange={setTimezone}
                     placeholder="Africa/Johannesburg"
                     aria-describedby={hintId('onb-timezone')}
                   />

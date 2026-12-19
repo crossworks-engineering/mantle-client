@@ -39,6 +39,7 @@ import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { cn } from '@mantle/web-ui/lib/utils';
 import Link from 'next/link';
 import { AvatarPicker, type AvatarValue } from '@/components/avatar-picker';
+import { TimezoneSelect } from '@/components/ui/timezone-select';
 import { ProfilePhotoControl } from '@/components/profile-photo-control';
 import { ProfileDescriptionControl } from '@/components/profile-description-control';
 import { Avatar, AvatarFallback } from '@mantle/web-ui/ui/avatar';
@@ -409,7 +410,7 @@ function ProfileForm({ data }: { data: ProfileData }) {
       >
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between">
-            <Label htmlFor="timezone">Timezone (IANA)</Label>
+            <Label htmlFor="timezone">Time zone</Label>
             <RowButton
               onClick={detectFromBrowser}
               className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
@@ -418,27 +419,14 @@ function ProfileForm({ data }: { data: ProfileData }) {
               Detect from browser
             </RowButton>
           </div>
-          <Input
+          <TimezoneSelect
             id="timezone"
-            name="timezone"
             value={tz}
-            onChange={(e) => setTz(e.target.value)}
+            onValueChange={setTz}
             placeholder={defaultsFallback.timezone}
-            list="tz-suggestions"
           />
-          <datalist id="tz-suggestions">
-            <option value="UTC" />
-            <option value="Africa/Johannesburg" />
-            <option value="Europe/London" />
-            <option value="Europe/Berlin" />
-            <option value="America/New_York" />
-            <option value="America/Los_Angeles" />
-            <option value="Asia/Singapore" />
-            <option value="Asia/Tokyo" />
-            <option value="Australia/Sydney" />
-          </datalist>
           <p className="text-xs text-muted-foreground">
-            An IANA name, such as <code className="font-mono">Europe/London</code>.
+            Search a city, a region or an offset, such as Johannesburg or +2.
           </p>
         </div>
 

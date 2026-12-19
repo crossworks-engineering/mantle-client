@@ -7,6 +7,7 @@ import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { SectionCard } from '@mantle/web-ui/ui/section-card';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
+import { MemberPersonal } from '@/components/member/member-personal';
 import { MemberPasswordDialog } from '@/components/member/member-password-dialog';
 import { ProfileDescriptionControl } from '@/components/profile-description-control';
 import { useViewerLogin } from '@/components/workspaces/use-shell-workspaces';
@@ -20,7 +21,8 @@ import type { PersonCard } from '@/lib/messenger/dto';
  * The Profile screen of a login with no Admin seat (a member): what is
  * about that login only. Its description (its own card, GET
  * /api/people/:id; PUT /api/profile/description) and its password (POST
- * /api/auth/change-password). Every route here serves every login. The
+ * /api/auth/change-password), and its own time zone, language and avatar
+ * (GET/PUT /api/profile/personal). Every route here serves every login. The
  * memory core's own settings (the site name, the purpose, the reminders)
  * are on the Admin user's Profile screen, never here.
  */
@@ -57,6 +59,7 @@ export function MemberProfile() {
           />
         )}
       </SectionCard>
+      <MemberPersonal name={card.data?.person.name ?? ''} />
       {changePasswordOffered(oidcKnown, companySession) ? (
         <SectionCard
           title="Password"
