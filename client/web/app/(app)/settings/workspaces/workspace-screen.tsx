@@ -103,6 +103,7 @@ import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces
 import { TeamSettingsSections } from '@/components/workspaces/team-settings';
 import { WorkspaceSection as Section } from '@/components/workspaces/workspace-section';
 import { play } from '@/lib/sounds/play';
+import { isBoxLogin, splitBoxLogins } from '@/lib/box-login';
 
 /** A contact is set, but this login does not read contacts. */
 const CONTACT_SET_TEXT = 'Set by an Admin user';
@@ -515,6 +516,12 @@ function ColumnHeader({ control }: { control: string | null }) {
 
 // ── Users ───────────────────────────────────────────────────────────────────
 
+/** Under the boxes heading: what a box in this workspace does. */
+const SHARED_WITH_BOXES_TEXT =
+  'Linked boxes read the items shared here over their link, live. Nothing is copied to them.';
+/** Why a box's Moderator switch is off: a linked box never moderates. */
+const BOX_NOT_MODERATOR_TEXT = 'A linked box is never a Moderator.';
+
 function UsersSection({
   detail,
   manage,
@@ -533,6 +540,30 @@ function UsersSection({
   // On Admin and System there is no Moderator switch (owner, 2026-11-19):
   // the brain keeps every user there ticked. One line says so instead.
   const adminLocked = moderatorLockedByAdmin(ws);
+  const { people, boxes } = splitBoxLogins(users);
+  const row = (u: WorkspaceUser) => {
+    const box = isBoxLogin(u.email);
+    return (
+      <UserRow
+        key={u.loginId}
+        workspaceId={ws.id}
+        user={u}
+        box={box}
+        manage={manage}
+        changeable={manage && canChangeUser(u)}
+        showTick={!adminLocked}
+        tickBlocked={
+          box
+            ? BOX_NOT_MODERATOR_TEXT
+            : canTickModerator(areas)
+              ? null
+              : MODERATOR_TICK_ADMIN_ONLY_TEXT
+        }
+        removeBlocked={removeBlockedReason(ws, u, viewer, areas)}
+        onRemove={() => setRemoving(u)}
+      />
+    );
+  };
   return (
     <Section
       title="Users"
@@ -556,28 +587,24 @@ function UsersSection({
           {allModerateText(ws)}
         </p>
       ) : null}
-      {users.length === 0 ? (
+      {people.length === 0 ? (
         <p className="text-sm text-muted-foreground">No users.</p>
       ) : (
         <div>
           {manage ? <ColumnHeader control={adminLocked ? null : 'Moderator'} /> : null}
-          <ul className="divide-y divide-border">
-            {users.map((u) => (
-              <UserRow
-                key={u.loginId}
-                workspaceId={ws.id}
-                user={u}
-                manage={manage}
-                changeable={manage && canChangeUser(u)}
-                showTick={!adminLocked}
-                tickBlocked={canTickModerator(areas) ? null : MODERATOR_TICK_ADMIN_ONLY_TEXT}
-                removeBlocked={removeBlockedReason(ws, u, viewer, areas)}
-                onRemove={() => setRemoving(u)}
-              />
-            ))}
-          </ul>
+          <ul className="divide-y divide-border">{people.map(row)}</ul>
         </div>
       )}
+      {boxes.length > 0 ? (
+        // Linked boxes that read this workspace: each one is a box login,
+        // added here like a user (lib/box-login.ts).
+        <div data-testid="workspace-boxes">
+          <div className="text-sm font-medium">Shared with boxes</div>
+          <p className="text-xs text-muted-foreground">{SHARED_WITH_BOXES_TEXT}</p>
+          {manage ? <ColumnHeader control={adminLocked ? null : 'Moderator'} /> : null}
+          <ul className="divide-y divide-border">{boxes.map(row)}</ul>
+        </div>
+      ) : null}
       {manage && canAddToWorkspace(ws, areas) ? (
         <AddUser detail={detail} min={userSearchMin(areas)} paged={userSearchPaged(areas)} />
       ) : manage ? (
@@ -602,6 +629,7 @@ function UsersSection({
 function UserRow({
   workspaceId,
   user: u,
+  box,
   manage,
   changeable,
   showTick,
@@ -611,6 +639,8 @@ function UserRow({
 }: {
   workspaceId: string;
   user: WorkspaceUser;
+  /** A linked box's login: its address is not shown (no mail reaches it). */
+  box: boolean;
   manage: boolean;
   /** Its tick and Remove: never on an Admin user kept in Team (a brain
    *  before migration 0286). */
@@ -658,7 +688,9 @@ function UserRow({
     >
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{label}</div>
-        {u.name?.trim() ? (
+        {box ? (
+          <div className="truncate text-xs text-muted-foreground">Linked box</div>
+        ) : u.name?.trim() ? (
           <div className="truncate text-xs text-muted-foreground">{u.email}</div>
         ) : null}
         {added ? <div className="truncate text-xs text-muted-foreground">{added}</div> : null}
@@ -793,7 +825,9 @@ function AddUser({
                 <li key={h.loginId} className="flex items-center gap-2 px-2 py-1.5 text-sm">
                   <span className="min-w-0 flex-1 truncate">
                     {name}
-                    {h.name?.trim() ? (
+                    {isBoxLogin(h.email) ? (
+                      <span className="text-muted-foreground"> · linked box</span>
+                    ) : h.name?.trim() ? (
                       <span className="text-muted-foreground"> · {h.email}</span>
                     ) : null}
                   </span>

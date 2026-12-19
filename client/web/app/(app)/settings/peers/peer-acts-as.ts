@@ -9,10 +9,20 @@
  * the peer, it acts as that login is now, in its workspaces). The owner
  * binding is the owner's login: told by the list's `isOwner` row, else by
  * the viewer's own shell when the viewer is the owner.
+ *
+ * "New box login" makes a login of the peer's own and binds it (a box is a
+ * user, lib/box-login.ts): a Moderator then shares a workspace with the box
+ * by adding that login as a user. It needs no user list, so it stays open
+ * without the Users area.
  */
+
+import { isBoxLogin } from '@/lib/box-login';
 
 export const ACTS_AS_NONE = 'none';
 export const ACTS_AS_OWNER = 'owner';
+/** The brain makes a box login for the peer and binds it (the value
+ *  PATCH /api/peers/:id takes). */
+export const ACTS_AS_NEW_BOX = 'new-box';
 
 /** A login as GET /api/users lists it (the MCP logins list is gone, W7b). */
 export type ActsAsLogin = {
@@ -33,7 +43,7 @@ export type ActsAsOption = { value: string; label: string };
 
 /** The hint under the select for an Admin user without the Users area. */
 export const ACTS_AS_NEEDS_USERS =
-  'Choosing a member login needs the Users area. Nobody and Owner stay open.';
+  'Choosing a member login needs the Users area. Nobody, Owner and New box login stay open.';
 
 /** The label of a bound login the list does not name. */
 export const ACTS_AS_UNLISTED = 'Another login';
@@ -67,8 +77,14 @@ export function actsAsValue(access: ActsAsBinding, ownerId: string | null): stri
   return actsAsOwner(access, ownerId) ? ACTS_AS_OWNER : (access.actsAsLoginId ?? ACTS_AS_NONE);
 }
 
-/** Every choice of the select, in order: nobody, the owner, the member
- *  logins the list names, then the bound login when it names none. */
+/** The label of one listed login: a box login says box, any other member. */
+function loginLabel(l: ActsAsLogin): string {
+  return `${l.displayName || l.email} (${isBoxLogin(l.email) ? 'box' : 'member'})`;
+}
+
+/** Every choice of the select, in order: nobody, the owner, a new box
+ *  login, the member logins the list names, then the bound login when it
+ *  names none. */
 export function actsAsOptions(
   users: readonly ActsAsLogin[] | undefined,
   access: ActsAsBinding,
@@ -78,7 +94,8 @@ export function actsAsOptions(
   const options: ActsAsOption[] = [
     { value: ACTS_AS_NONE, label: 'Nobody (share only)' },
     { value: ACTS_AS_OWNER, label: 'Owner (admin)' },
-    ...others.map((l) => ({ value: l.id, label: `${l.displayName || l.email} (member)` })),
+    { value: ACTS_AS_NEW_BOX, label: 'New box login' },
+    ...others.map((l) => ({ value: l.id, label: loginLabel(l) })),
   ];
   const bound = actsAsOwner(access, ownerId) ? null : access.actsAsLoginId;
   if (bound && !options.some((o) => o.value === bound)) {

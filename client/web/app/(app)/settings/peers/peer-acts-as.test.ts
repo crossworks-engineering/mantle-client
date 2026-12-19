@@ -26,6 +26,7 @@ describe('the Acts as choices of a peer', () => {
     expect(opts).toEqual([
       { value: 'none', label: 'Nobody (share only)' },
       { value: 'owner', label: 'Owner (admin)' },
+      { value: 'new-box', label: 'New box login' },
       { value: 'm1', label: 'Member One (member)' },
       { value: 'm3', label: 'p@example.test (member)' },
     ]);
@@ -35,8 +36,8 @@ describe('the Acts as choices of a peer', () => {
   it('keeps the bound login as "Another login" when the list is not readable', () => {
     // An Admin user without the Users area: GET /api/users is not asked.
     const opts = actsAsOptions(undefined, { actsAsLoginId: 'm9' }, null);
-    expect(opts.map((o) => o.value)).toEqual(['none', 'owner', 'm9']);
-    expect(opts[2]).toEqual({ value: 'm9', label: 'Another login' });
+    expect(opts.map((o) => o.value)).toEqual(['none', 'owner', 'new-box', 'm9']);
+    expect(opts[3]).toEqual({ value: 'm9', label: 'Another login' });
   });
 
   it('keeps the bound login when the list does not name it', () => {
@@ -45,9 +46,22 @@ describe('the Acts as choices of a peer', () => {
   });
 
   it('adds no fallback for a listed login, the owner or nobody', () => {
-    expect(actsAsOptions([member], { actsAsLoginId: 'm1' }, null)).toHaveLength(3);
-    expect(actsAsOptions([], { actsAsLoginId: 'a1' }, 'a1')).toHaveLength(2);
-    expect(actsAsOptions([], { actsAsLoginId: null }, null)).toHaveLength(2);
+    expect(actsAsOptions([member], { actsAsLoginId: 'm1' }, null)).toHaveLength(4);
+    expect(actsAsOptions([], { actsAsLoginId: 'a1' }, 'a1')).toHaveLength(3);
+    expect(actsAsOptions([], { actsAsLoginId: null }, null)).toHaveLength(3);
+  });
+
+  it('names a box login as a box, and offers a new one even when bound to one', () => {
+    const box: ActsAsLogin = {
+      ...member,
+      id: 'b1',
+      displayName: 'Site box',
+      email: 'box-b1@box.invalid',
+    };
+    const opts = actsAsOptions([member, box], { actsAsLoginId: 'b1' }, null);
+    expect(opts.find((o) => o.value === 'b1')).toEqual({ value: 'b1', label: 'Site box (box)' });
+    expect(opts.some((o) => o.value === 'new-box')).toBe(true);
+    expect(actsAsValue({ actsAsLoginId: 'b1' }, null)).toBe('b1');
   });
 
   it('asks GET /api/users only once the areas are known and hold users', () => {

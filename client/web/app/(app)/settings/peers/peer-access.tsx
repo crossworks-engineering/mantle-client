@@ -14,7 +14,7 @@
  * the column where it was chosen.
  */
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, TriangleAlert } from 'lucide-react';
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
@@ -43,6 +43,7 @@ import { useViewerAreas, useViewerLogin } from '@/components/workspaces/use-shel
 import { revealPatchToken, type PeerPatchAnswer } from './peer-patch';
 import {
   ACTS_AS_NEEDS_USERS,
+  ACTS_AS_NEW_BOX,
   ACTS_AS_NONE,
   ACTS_AS_OWNER,
   actsAsOptions,
@@ -64,6 +65,7 @@ import {
 import { FlagRow, PeerColumnHeading } from './peer-section';
 import { TokenReveal, type Reveal } from './peer-tokens';
 import { play } from '@/lib/sounds/play';
+import { isBoxLogin } from '@/lib/box-login';
 
 const RISKY_COUNT = RISKY_TOOL_GROUPS.reduce((n, g) => n + g.tools.length, 0);
 /** Names the catalog lists; a saved name outside it shows under Other. */
@@ -103,6 +105,8 @@ export function usePeerLogins(access: ActsAsBinding) {
     /** What the select shows for the saved binding. */
     label: options.find((o) => o.value === value)?.label ?? 'Nobody (share only)',
     asOwner: actsAsOwner(access, ownerId),
+    /** The peer acts as a box login the list names. */
+    asBox: isBoxLogin(logins.data?.users.find((u) => u.id === access.actsAsLoginId)?.email),
   };
 }
 
@@ -132,6 +136,7 @@ export function PeerToolAccess({
   const [saving, setSaving] = useState(false);
   const [confirmOwner, setConfirmOwner] = useState(false);
   const logins = usePeerLogins(access);
+  const queryClient = useQueryClient();
 
   const save = async (body: Record<string, unknown>, optimistic?: Partial<PeerAccess>) => {
     setSaving(true);
@@ -140,6 +145,9 @@ export function PeerToolAccess({
     try {
       const answer = await apiSend<PeerPatchAnswer>(`/api/peers/${peerId}`, 'PATCH', body);
       saved = true;
+      // A new box login: the user list names it once read again.
+      if (body.actsAs === ACTS_AS_NEW_BOX)
+        void queryClient.invalidateQueries({ queryKey: ['users'] });
       // Before the reload: the token is shown once, so a failed list read must not lose it.
       const minted = revealPatchToken(answer, onRevealNew);
       const { peers } = await apiFetch<{ peers: (PeerAccess & { id: string })[] }>('/api/peers');
@@ -168,6 +176,9 @@ export function PeerToolAccess({
   const actsAsHint = bound
     ? 'Changing it usually turns Write and the risky tools off again.'
     : 'Nobody: they read only what you share, and cannot call tools here.';
+  const boxHint = logins.asBox
+    ? 'To share a workspace with this box, add its login as a user in Settings > Workspaces.'
+    : 'New box login: the box gets a login of its own, in no workspace yet.';
 
   return (
     <div className="space-y-4">
@@ -202,6 +213,7 @@ export function PeerToolAccess({
         <FieldDescription>
           {logins.asOwner ? actsAsHint : `${actsAsHint} Owner makes a new token for them.`}
         </FieldDescription>
+        <FieldDescription>{boxHint}</FieldDescription>
         {logins.needsUsers ? <FieldDescription>{ACTS_AS_NEEDS_USERS}</FieldDescription> : null}
       </Field>
       {reveal ? (

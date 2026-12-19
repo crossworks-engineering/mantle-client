@@ -24,6 +24,7 @@ import {
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { ListCard, ListCardMeta } from '@mantle/web-ui/ui/list-card';
 import { Badge } from '@mantle/web-ui/ui/badge';
+import { isBoxLogin } from '@/lib/box-login';
 import { Button } from '@mantle/web-ui/ui/button';
 import {
   Dialog,
@@ -205,13 +206,20 @@ function LoginCard({
             Anchor
           </Badge>
         )}
+        {isBoxLogin(user.email) && (
+          <Badge variant="outline" className="shrink-0" title="A linked box acts as this login">
+            Box
+          </Badge>
+        )}
       </div>
       <ListCardMeta>
-        {user.displayName
-          ? user.email
-          : user.lastLoginAt
-            ? `Last login ${formatDateTime(user.lastLoginAt)}`
-            : 'Never signed in'}
+        {isBoxLogin(user.email)
+          ? 'Linked box'
+          : user.displayName
+            ? user.email
+            : user.lastLoginAt
+              ? `Last login ${formatDateTime(user.lastLoginAt)}`
+              : 'Never signed in'}
       </ListCardMeta>
     </ListCard>
   );
