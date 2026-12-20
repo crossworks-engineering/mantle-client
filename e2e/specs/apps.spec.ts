@@ -263,6 +263,18 @@ test.describe('apps', () => {
   test('old links land on the folder view', async ({ ownerApi, ownerPage }) => {
     await withApp(ownerApi, async (app) => {
       await ownerPage.setViewportSize({ width: 1600, height: 900 });
+      // DIAGNOSTIC (draft PR 17, not for merge): every navigation and
+      // console line while the old link resolves.
+      const t0 = Date.now();
+      ownerPage.on('framenavigated', (f) => {
+        if (f === ownerPage.mainFrame()) console.log(`[diag +${Date.now() - t0}ms] nav ${f.url()}`);
+      });
+      ownerPage.on('console', (m) =>
+        console.log(`[diag +${Date.now() - t0}ms] console.${m.type()} ${m.text().slice(0, 300)}`),
+      );
+      ownerPage.on('pageerror', (e) =>
+        console.log(`[diag +${Date.now() - t0}ms] pageerror ${e.message.slice(0, 300)}`),
+      );
       // The paged list's params are dropped; `?selected=` opens the app at its
       // own address.
       await ownerPage.goto(`/apps?page=2&sort=title&selected=${app.id}`);
