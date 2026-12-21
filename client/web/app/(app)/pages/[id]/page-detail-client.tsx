@@ -12,6 +12,7 @@ import {
   GitCommitHorizontal,
   GitCompareArrows,
   Highlighter,
+  History,
   Loader2,
   Undo2,
 } from 'lucide-react';
@@ -62,6 +63,7 @@ import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import { useFlushOnLeave } from '@mantle/web-ui/use-flush-on-leave';
 import { commitFailedSound } from '@/lib/sounds/events';
 import { play } from '@/lib/sounds/play';
+import { PageHistorySheet } from '@/components/page-history/page-history-sheet';
 
 /** Still on the wire and still stored, but this route no longer reads it: the
  *  narrow/wide toggle was replaced by the draggable measure (`MeasurePane`).
@@ -173,6 +175,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
   const [committing, setCommitting] = useState(false);
   // Deleting a page deletes that one page: pages do not nest (folder phase 7).
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const docRef = useRef<JSONContent>(initialDoc);
   const editorRef = useRef<Editor | null>(null);
@@ -803,6 +806,15 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
   // typing) — the whole-draft escape hatch the assist panel used to host. Leaves
   // review mode; the draft watcher remounts the editor on the fresh draft.
   const [reverting, setReverting] = useState(false);
+  /** Before a version restore: save what the debounce still holds, and
+   *  wait out a save on the wire, so the brain sees the draft (a restore
+   *  over it asks first). */
+  const flushDraftNow = useCallback(async () => {
+    if (draftTimer.current) clearTimeout(draftTimer.current);
+    if (!readOnly) await saveDraftRef.current();
+    while (saveInFlightRef.current) await new Promise((r) => setTimeout(r, 50));
+  }, [readOnly]);
+
   const revertDraft = useCallback(async () => {
     if (reverting) return;
     setReverting(true);
@@ -913,6 +925,12 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
           },
         ]
       : []),
+    {
+      key: 'history',
+      label: 'History: the versions earlier publishes replaced',
+      icon: <History />,
+      onSelect: () => setHistoryOpen(true),
+    },
     ...(isAdminUser ? [download] : []),
   ];
   const header = (
@@ -1134,6 +1152,13 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
         )}
       </CanvasEmbedHost>
 
+      <PageHistorySheet
+        page={{ id: initial.id, title }}
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        beforeRestore={flushDraftNow}
+        onRestored={() => onAiChanged([])}
+      />
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
