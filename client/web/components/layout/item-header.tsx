@@ -742,7 +742,8 @@ function itemLink(): string {
   return url.toString();
 }
 
-function InfoBody({ info }: { info: HeaderInfo }) {
+/** The Info popover's body; a kind's own panel shows it on its About tab. */
+export function InfoBody({ info }: { info: HeaderInfo }) {
   const rows: { label: string; value: ReactNode }[] = [];
   if (info.path) rows.push({ label: 'Location', value: info.path.join(' / ') || 'Top level' });
   if (info.tags && info.tags.length > 0) {

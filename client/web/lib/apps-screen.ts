@@ -9,7 +9,7 @@
  * the switches).
  */
 import { apiFetch } from '@mantle/web-ui/api-fetch';
-import type { AppDetail, AppRestoreMode } from '@mantle/client-types';
+import type { AppDetail, AppRestoreMode, AppSnapshot } from '@mantle/client-types';
 import {
   SNAPSHOT_COPY_NOTE,
   isItemWorkspaceRefusal,
@@ -167,4 +167,25 @@ export function restoreErrorText(
   const fallback = 'Could not restore.';
   if (mode !== 'data') return appCodeErrorText(err, fallback, { copy });
   return err instanceof Error && err.message ? err.message : fallback;
+}
+
+/** Who made a history row, in words. */
+const ACTOR_LABEL: Record<AppSnapshot['actor'], string> = {
+  owner: 'you',
+  agent: 'the assistant',
+  mcp: 'an MCP client',
+  system: 'MantleOS',
+  member: 'a team member',
+};
+
+/** A history row as a brain from 0.804.49 sends it: the person who made it,
+ *  as the reader may see them. Local until the contract pin moves. */
+export type EntryWho = AppSnapshot & { actorName?: string | null };
+
+/** "by Pat", "by Pat, through MCP", else the kind of actor alone. */
+export function whoMadeIt(e: EntryWho): string {
+  const kind = ACTOR_LABEL[e.actor] ?? e.actor;
+  if (!e.actorName) return `by ${kind}`;
+  if (e.actor === 'agent' || e.actor === 'mcp') return `by ${e.actorName}, through ${kind}`;
+  return `by ${e.actorName}`;
 }

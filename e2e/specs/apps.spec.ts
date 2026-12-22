@@ -2,11 +2,12 @@ import type { APIRequestContext, Page } from '@playwright/test';
 
 import { expect, test } from '../lib/fixtures';
 import { ARTIFACTS_DIR } from '../lib/env';
-import { openFromTree, treeRow } from '../lib/tree';
+import { clickUntilOpen } from '../lib/hydration';
+import { openFromTree, startAppsOnFolders, treeRow } from '../lib/tree';
 
 /**
- * `/apps`, on the folder view every workspace has since 2026-10-09: the item
- * tree in the list column (its folder menus, "New app inside", the search in
+ * `/apps`, on the Gallery it starts on (the first block), then on the folder
+ * view every workspace has since 2026-10-09: the item tree in the list column (its folder menus, "New app inside", the search in
  * `?q=`), the picked app at its address (`/apps/<id>`) under the standard item header, and the
  * app's own screen at /apps/<id>.
  *
@@ -65,8 +66,44 @@ async function openView(page: Page, view: string) {
   await page.getByRole('menuitem', { name: new RegExp(`^${view}`) }).click();
 }
 
+test.describe('apps gallery', () => {
+  test.skip(({ topology }) => topology === 'same-origin', 'owner UI lives on the client app');
+
+  test('starts on the cards, opens an app with its Info panel, and keeps the view picked', async ({
+    ownerApi,
+    ownerPage,
+  }) => {
+    await withApp(ownerApi, async (app) => {
+      await ownerPage.setViewportSize({ width: 1600, height: 900 });
+      await ownerPage.goto('/apps');
+      const search = ownerPage.getByRole('searchbox', { name: 'Search apps' });
+      await expect(search).toBeVisible();
+      await expect(ownerPage.locator('[data-testid="list"]')).toHaveCount(0);
+
+      const card = ownerPage.getByRole('main').getByRole('button', { name: app.title });
+      await clickUntilOpen(card, ownerPage.getByTestId('app-item-header'));
+      await expect.poll(() => new URL(ownerPage.url()).pathname).toBe(`/apps/${app.id}`);
+
+      await ownerPage.getByRole('button', { name: 'About this app' }).click();
+      const panel = ownerPage.getByRole('dialog');
+      await panel.getByRole('tab', { name: 'History' }).click();
+      await expect(panel.getByRole('button', { name: 'Take snapshot' })).toBeVisible();
+      await ownerPage.screenshot({ path: `${ARTIFACTS_DIR}apps-info-panel.png` });
+      await ownerPage.keyboard.press('Escape');
+
+      await ownerPage.getByRole('button', { name: 'All apps' }).click();
+      await expect(search).toBeVisible();
+      await ownerPage.getByRole('radio', { name: 'Folders' }).click();
+      await expect(ownerPage.locator('[data-testid="list"]')).toBeVisible();
+      await ownerPage.reload();
+      await expect(ownerPage.locator('[data-testid="list"]')).toBeVisible();
+    });
+  });
+});
+
 test.describe('apps', () => {
   test.skip(({ topology }) => topology === 'same-origin', 'owner UI lives on the client app');
+  test.beforeEach(({ ownerApi, ownerPage }) => startAppsOnFolders(ownerApi, ownerPage));
 
   test('focus mode collapses the list WITHOUT unmounting it', async ({ ownerApi, ownerPage }) => {
     await withApp(ownerApi, async (app) => {

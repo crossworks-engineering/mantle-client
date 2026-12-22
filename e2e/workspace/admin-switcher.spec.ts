@@ -166,8 +166,9 @@ const SCREENS = [
     team: KIND_ITEMS.files[1].title,
   },
   {
+    // The Gallery reads the whole tree by its search route.
     path: '/apps',
-    list: '/api/tree/apps',
+    list: '/api/tree/apps/search',
     admin: KIND_ITEMS.apps[0].title,
     team: KIND_ITEMS.apps[1].title,
   },

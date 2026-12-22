@@ -56,7 +56,7 @@ import {
 } from '@mantle/web-ui/ui/dropdown-menu';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { formatBytes } from '@/lib/upload-progress';
-import { restoreBlockedReason, restoreErrorText } from '@/lib/apps-screen';
+import { restoreBlockedReason, restoreErrorText, whoMadeIt } from '@/lib/apps-screen';
 import { play } from '@/lib/sounds/play';
 
 const TRIGGER_LABEL: Record<AppSnapshot['trigger'], string> = {
@@ -68,14 +68,6 @@ const TRIGGER_LABEL: Record<AppSnapshot['trigger'], string> = {
   pre_import: 'Before an import',
   nightly: 'Nightly snapshot',
   pre_mcp_write: 'Before an MCP write',
-};
-
-const ACTOR_LABEL: Record<AppSnapshot['actor'], string> = {
-  owner: 'you',
-  agent: 'the assistant',
-  mcp: 'an MCP client',
-  system: 'MantleOS',
-  member: 'a team member',
 };
 
 const MODE_COPY: Record<AppRestoreMode, { title: string; body: string; action: string }> = {
@@ -367,7 +359,7 @@ function HistoryRow({
   const codeBlocked = restoreBlockedReason('code', codeWhy);
   const facts = [
     formatDateTime(e.createdAt),
-    `by ${ACTOR_LABEL[e.actor] ?? e.actor}`,
+    whoMadeIt(e),
     `${e.fileCount} file${e.fileCount === 1 ? '' : 's'}, ${formatBytes(e.sourceBytes)}`,
     e.hasData && e.dbBytes !== null ? `data ${formatBytes(e.dbBytes)}` : null,
     e.restoredFrom !== null ? `restored from v${e.restoredFrom}` : null,
@@ -388,7 +380,7 @@ function HistoryRow({
             />
           )}
         </div>
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {e.note ? `${TRIGGER_LABEL[e.trigger]} · ` : ''}
           {facts.join(' · ')}
         </p>

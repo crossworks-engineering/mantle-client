@@ -1,5 +1,6 @@
 import { expect, test } from '../lib/fixtures';
 import { ARTIFACTS_DIR } from '../lib/env';
+import { startAppsOnFolders } from '../lib/tree';
 
 /**
  * The scaffold half of phase 2, asserted once for every ported screen instead of
@@ -115,7 +116,12 @@ test.describe('ported master-detail screens', () => {
   test.skip(({ topology }) => topology === 'same-origin', 'owner UI lives on the client app');
 
   for (const screen of SCREENS) {
-    test(`${screen.path} is a real MasterDetail with a persisted width`, async ({ ownerPage }) => {
+    test(`${screen.path} is a real MasterDetail with a persisted width`, async ({
+      ownerApi,
+      ownerPage,
+    }) => {
+      // Apps starts on its Gallery; the scaffold is its folder view.
+      if (screen.path === '/apps') await startAppsOnFolders(ownerApi, ownerPage);
       // Explicit, not `test.use`: `ownerPage` comes from a hand-built context
       // (the split topology seeds a bearer into it), which does not read the
       // fixture's viewport option. Wide enough that widening the detail has

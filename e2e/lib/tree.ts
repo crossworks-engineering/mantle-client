@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { clickUntilOpen } from './hydration';
 
 /**
@@ -37,4 +37,18 @@ export async function openFromTree(
 /** A row of the item tree, found by a substring of its name. */
 export function treeRow(page: Page, name: string): Locator {
   return page.locator('[data-testid="list"]').getByRole('treeitem', { name });
+}
+
+/**
+ * Start `/apps` on its folder view for this login. The screen starts on the
+ * Gallery and keeps the last view a login picked (`appsViewKey`,
+ * client/web/lib/apps-gallery.ts), so a spec about the tree picks it first.
+ */
+export async function startAppsOnFolders(api: APIRequestContext, page: Page) {
+  const res = await api.get('/api/shell');
+  const { loginId } = (await res.json()) as { loginId: string };
+  await page.addInitScript(
+    (key) => window.localStorage.setItem(key, 'folders'),
+    `apps:view:${loginId}`,
+  );
 }

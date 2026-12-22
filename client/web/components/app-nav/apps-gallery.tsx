@@ -68,10 +68,16 @@ async function readList(ws: string | null): Promise<GalleryListRow[]> {
 export function AppsGallery({
   onOpen,
   onCreate,
+  query: q,
+  onQueryChange: setQ,
   view,
   onView,
 }: {
   onOpen: (id: string) => void;
+  /** The search text: the tree's own (`?q=`), so a link and a switch to
+   *  Folders keep it. */
+  query: string;
+  onQueryChange: (q: string) => void;
   /** The "New app" step; absent where the login may not make one. */
   onCreate?: () => void;
   view: AppsView;
@@ -89,7 +95,6 @@ export function AppsGallery({
     queryFn: () => readList(ws),
   });
 
-  const [q, setQ] = useState('');
   const [tag, setTag] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set());
 
@@ -183,7 +188,8 @@ export function AppsGallery({
           <p className="py-16 text-center text-sm text-muted-foreground">No app matches.</p>
         ) : (
           sections.map((s) => {
-            const all = open.has(s.key) || q.trim() !== '' || tag !== null;
+            // The top level has no heading to hold "Show all": it shows all.
+            const all = s.path.length === 0 || open.has(s.key) || q.trim() !== '' || tag !== null;
             const cards = all ? s.cards : s.cards.slice(0, GALLERY_SECTION_CARDS);
             return (
               <section

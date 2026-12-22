@@ -1,6 +1,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 
 import { expect, test } from '../lib/fixtures';
+import { startAppsOnFolders } from '../lib/tree';
 
 /**
  * The item header contract (2026-10-21), on every kind: an item opened at its
@@ -214,6 +215,8 @@ test.describe('item header on every kind', () => {
     }) => {
       test.setTimeout(120_000);
       await ownerPage.setViewportSize({ width: 1600, height: 900 });
+      // Apps starts on its Gallery, which has no folders beside the app.
+      if (kind.section === 'apps') await startAppsOnFolders(ownerApi, ownerPage);
       const made = await kind.create(ownerApi);
       try {
         // Read: its own address.

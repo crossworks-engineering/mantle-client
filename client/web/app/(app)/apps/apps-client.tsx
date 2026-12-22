@@ -74,6 +74,7 @@ import { AppsGallery } from '@/components/app-nav/apps-gallery';
 import { appsViewKey, parseAppsView, type AppsView } from '@/lib/apps-gallery';
 import { usePersistedState } from '@/lib/use-persisted-state';
 import { AppItemHeader } from '@/components/app-nav/app-item-header';
+import { AppInfoSheet } from '@/components/app-nav/app-info-sheet';
 import { play } from '@/lib/sounds/play';
 import dynamic from 'next/dynamic';
 import { PaneLoading } from '@/components/layout/pane-loading';
@@ -262,16 +263,21 @@ export function AppsClient() {
     view === 'gallery' ? (
       appOpen ? (
         <div className="flex h-full min-h-0 flex-col">
-          <div className="border-b px-2 py-1">
-            <Button variant="ghost" size="sm" onClick={() => select(null)}>
-              <ArrowLeft />
-              All apps
-            </Button>
-          </div>
+          {/* Focus mode hides the row, as it hides the folders. */}
+          {zen ? null : (
+            <div className="border-b px-2 py-1">
+              <Button variant="ghost" size="sm" onClick={() => select(null)}>
+                <ArrowLeft />
+                All apps
+              </Button>
+            </div>
+          )}
           <div className="min-h-0 flex-1">{detail}</div>
         </div>
       ) : (
         <AppsGallery
+          query={treeQuery}
+          onQueryChange={setTreeQuery}
           view={view}
           onView={setView}
           onOpen={(id) => {
@@ -415,6 +421,18 @@ function AppPreview({
   // The login's caps on the app (W6b fix round): no Grant Access or Delete
   // without mayManage, no Open (the editor) without mayEdit.
   const access = itemAccess(app);
+  // The Info panel (About, History, Activity) is an Admin's, as the editor
+  // is; a member keeps the Info popover. A restore there reloads the app.
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [runKey, setRunKey] = useState(0);
+  const info = {
+    description: app.description ?? app.summary ?? undefined,
+    rows: [
+      ...(admin ? [{ label: 'Data', value: <AppTreePills id={app.id} /> }] : []),
+      ...(app.isHub ? [{ label: 'Home app', value: 'Members see it as their home.' }] : []),
+      ...(wasInTrash(app) ? [{ label: 'Note', value: APP_WAS_IN_TRASH }] : []),
+    ],
+  };
 
   return (
     // `h-full`, not `flex-1`: MasterDetail's detail wrapper is a block, so a
@@ -450,16 +468,19 @@ function AppPreview({
             ? { href: itemHref('apps', app.id, true), label: 'Open app' }
             : { disabled: true, label: 'Open app' }
         }
-        info={{
-          description: app.description ?? app.summary ?? undefined,
-          rows: [
-            ...(admin ? [{ label: 'Data', value: <AppTreePills id={app.id} /> }] : []),
-            ...(app.isHub ? [{ label: 'Home app', value: 'Members see it as their home.' }] : []),
-            ...(wasInTrash(app) ? [{ label: 'Note', value: APP_WAS_IN_TRASH }] : []),
-          ],
-        }}
+        info={info}
+        onInfo={admin ? () => setInfoOpen(true) : undefined}
         infoLabel="About this app"
       />
+      {admin ? (
+        <AppInfoSheet
+          app={app}
+          info={info}
+          open={infoOpen}
+          onOpenChange={setInfoOpen}
+          onRestored={() => setRunKey((k) => k + 1)}
+        />
+      ) : null}
       {/* Below `md` the panes stack and the detail has no height of its own,
           so the app is given most of the screen there. */}
       <div data-testid="app-preview-run" className="h-[75dvh] min-h-0 md:h-auto md:flex-1">
@@ -468,6 +489,7 @@ function AppPreview({
           // beside the iframe; a throw in any of them must not take the list.
           <SurfaceErrorBoundary label="this app" resetKeys={[app.id]}>
             <AppSandbox
+              key={runKey}
               appId={app.id}
               {...ownerAppSandboxProps(app.id)}
               confirmTool={admin ? confirmTool : undefined}
