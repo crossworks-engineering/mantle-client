@@ -9,7 +9,7 @@
     "e2e:same": "playwright test --project=same-origin",
     "e2e:split": "playwright test --project=split",
     "e2e:workspace": "playwright test -c playwright.workspace.config.ts",
-    "typecheck": "bun check"
+    "typecheck": "bun check --no-script"
   },
   "devDependencies": {
     "@mantle/client-types": "npm:@crossworks/client-types@0.804.18",

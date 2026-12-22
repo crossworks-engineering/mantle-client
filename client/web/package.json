@@ -10,7 +10,7 @@
     "dev": "next dev",
     "prebuild": "bun run excalidraw-assets && bun run boot",
     "build": "next build",
-    "typecheck": "bun check"
+    "typecheck": "bun check --no-script"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
