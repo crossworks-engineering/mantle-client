@@ -52,6 +52,58 @@ export function isPackLogoVersion(version: string | null | undefined): boolean {
   return typeof version === 'string' && /^p[0-9a-f]{8}$/.test(version);
 }
 
+/**
+ * The product's own marks a settings pack may bring (mantle docs/editions.md,
+ * "The settings pack"): the wordmark for light and for dark mode, the square
+ * one of the update notice (and its dark variant), and the small icon. They
+ * stand where the MantleOS marks show; the box's own logo is another thing.
+ */
+export const PRODUCT_MARKS = ['light', 'dark', 'square', 'square-dark', 'icon'] as const;
+export type ProductMark = (typeof PRODUCT_MARKS)[number];
+export type ProductMarks = Partial<Record<ProductMark, string>>;
+
+/** The pack's marks by name, each with its version, off the public
+ *  appearance. Read defensively, as `readBrandFields` is: a brain before the
+ *  field, or an odd value, gives none, and the MantleOS marks show. */
+export function readProductMarks(a: BrainAppearance | null | undefined): ProductMarks {
+  const raw = ((a ?? {}) as Record<string, unknown>).productMarks;
+  if (!raw || typeof raw !== 'object') return {};
+  const out: ProductMarks = {};
+  for (const mark of PRODUCT_MARKS) {
+    const v = (raw as Record<string, unknown>)[mark];
+    if (typeof v === 'string' && isPackLogoVersion(v)) out[mark] = v;
+  }
+  return out;
+}
+
+/** Where the brain serves a mark: public, and sha-addressed by `v`. */
+export function productMarkPath(mark: ProductMark, version: string): string {
+  return `/api/appearance/logo?variant=product-${mark}&v=${version}`;
+}
+
+/**
+ * The two pictures (light mode, dark mode) a place shows, as brain paths, or
+ * null for the edition's own mark. A pack with only one of a pair shows it in
+ * both modes, and a pack with no icon shows its square one: never one
+ * product's mark beside another's.
+ */
+export function productArt(
+  marks: ProductMarks,
+  place: 'wordmark' | 'square' | 'icon',
+): { light: string; dark: string } | null {
+  const path = (...names: ProductMark[]): string | null => {
+    const mark = names.find((n) => marks[n]);
+    return mark ? productMarkPath(mark, marks[mark]!) : null;
+  };
+  const pair =
+    place === 'wordmark'
+      ? { light: path('light', 'dark'), dark: path('dark', 'light') }
+      : place === 'square'
+        ? { light: path('square', 'square-dark'), dark: path('square-dark', 'square') }
+        : { light: path('icon', 'square'), dark: path('icon', 'square-dark', 'square') };
+  return pair.light && pair.dark ? { light: pair.light, dark: pair.dark } : null;
+}
+
 /** Trimmed non-empty string, or null. Anything else (number, object, '') is
  *  treated as absent rather than coerced — a half-typed payload must not put
  *  `[object Object]` on the login screen. */

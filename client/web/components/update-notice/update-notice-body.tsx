@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { EDITION } from '@mantle/web-ui/edition';
+import { ProductImg } from '@/components/layout/rail/product-img';
 import { STAGE, type NoticePhase } from '@/lib/update-notice/state';
 
 export const NOTICE_HEADING = 'Update In Progress';
@@ -9,7 +10,7 @@ export const NOTICE_TEXT =
   'We are adding features and fixing bugs. This takes a few minutes. Thanks for your understanding.';
 
 /**
- * What the update notice shows: the MantleOS logo, the heading, the text and
+ * What the update notice shows: the product's square logo, the heading, the text and
  * a bar that mimics progress. No button, no link, nothing to answer. The bar
  * creeps toward its stage's mark with a long ease-out (it slows and never
  * quite stops), and runs to the end when the update is done. Under reduced
@@ -31,11 +32,9 @@ export function UpdateNoticeBody({ phase }: { phase: Exclude<NoticePhase, 'off'>
 
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <ProductImg
+        place="square"
         src={EDITION.marks.stacked}
-        alt=""
-        aria-hidden
         width={160}
         height={160}
         className="mantle-notice-breathe h-36 w-auto object-contain"

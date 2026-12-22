@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   appearanceFontAttrs,
   appearanceFontVars,
@@ -6,7 +6,7 @@ import {
   type BrainAppearance,
 } from '@mantle/web-ui/appearance';
 import { COLOR_THEMES } from '@mantle/share-ui/lib/themes';
-import { applyAppearance, brandDocumentTitle, guardLoad } from './boot-apply';
+import { applyAppearance, brandDocumentTitle, guardLoad, syncTabIcon } from './boot-apply';
 
 /** Just enough of <html> for applyAppearance: attributes and style props. */
 function fakeDoc(initial: Record<string, string> = {}) {
@@ -58,6 +58,54 @@ describe('brandDocumentTitle', () => {
     expect(brandDocumentTitle('Notes · Acme', 'Acme')).toBe('Notes · Acme');
     expect(brandDocumentTitle('Something else', 'Acme')).toBe('Something else');
     expect(brandDocumentTitle('Notes · MantleOS', 'MantleOS')).toBe('Notes · MantleOS');
+  });
+});
+
+describe('syncTabIcon', () => {
+  const link = (href: string) => {
+    const attrs = new Map([
+      ['href', href],
+      ['type', 'image/svg+xml'],
+      ['sizes', '48x48'],
+    ]);
+    return {
+      attrs,
+      getAttribute: (k: string) => attrs.get(k) ?? null,
+      setAttribute: (k: string, v: string) => void attrs.set(k, v),
+      removeAttribute: (k: string) => void attrs.delete(k),
+    };
+  };
+  const run = (appearance: unknown) => {
+    const links = [link('/favicon.ico'), link('/icon.svg')];
+    let changed = () => {};
+    vi.stubGlobal(
+      'MutationObserver',
+      class {
+        constructor(fn: () => void) {
+          changed = fn;
+        }
+        observe() {}
+      },
+    );
+    const doc = { head: { querySelectorAll: () => links } } as unknown as Document;
+    syncTabIcon(doc, appearance as BrainAppearance);
+    vi.unstubAllGlobals();
+    return { links, changed: () => changed() };
+  };
+
+  it("points every icon link at the pack's icon, also the ones Next adds later", () => {
+    const { links, changed } = run({ productMarks: { icon: 'p00000004' } });
+    links.push(link('/icon.svg'));
+    changed();
+    for (const l of links) {
+      expect(l.attrs.get('href')).toContain('variant=product-icon&v=p00000004');
+      expect(l.attrs.has('type')).toBe(false);
+      expect(l.attrs.has('sizes')).toBe(false);
+    }
+  });
+
+  it('leaves the tab alone with no pack mark', () => {
+    expect(run({ siteName: 'Acme' }).links[1]!.attrs.get('href')).toBe('/icon.svg');
   });
 });
 

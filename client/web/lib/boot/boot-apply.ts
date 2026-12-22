@@ -28,8 +28,8 @@ import {
   resolveAppearanceAttrs,
   type BrainAppearance,
 } from '@mantle/web-ui/appearance';
-import { brandTitle, FALLBACK_NAME, readBrandFields } from '../brand';
-import { runtimeAppearance } from '@mantle/web-ui/runtime-env';
+import { brandTitle, FALLBACK_NAME, productArt, readBrandFields, readProductMarks } from '../brand';
+import { runtimeAppearance, serverUrl } from '@mantle/web-ui/runtime-env';
 import { guardRedirect } from '../route-guard';
 import { PRESENCE_PREF, readPref } from '@mantle/web-ui/ui-prefs';
 
@@ -73,6 +73,28 @@ export function syncBrandTitle(doc: Document, appearance: BrainAppearance | null
   });
 }
 
+/** The tab icon of a brain whose settings pack brings its own mark. Only the
+ *  href changes, never the node, which is React's; Next puts its own icon
+ *  links back on a navigation, so this watches, as the title does. */
+export function syncTabIcon(doc: Document, appearance: BrainAppearance | null): void {
+  const art = productArt(readProductMarks(appearance), 'icon');
+  if (!art) return;
+  const href = serverUrl(art.light);
+  const fix = () => {
+    for (const link of doc.head.querySelectorAll(
+      'link[rel~="icon"], link[rel="apple-touch-icon"]',
+    )) {
+      if (link.getAttribute('href') === href) continue;
+      // The static file's own type and size do not describe the pack's.
+      link.removeAttribute('type');
+      link.removeAttribute('sizes');
+      link.setAttribute('href', href);
+    }
+  };
+  fix();
+  new MutationObserver(fix).observe(doc.head, { childList: true });
+}
+
 /** True when the load was sent elsewhere: the caller stops there. */
 export function guardLoad(loc: Location, present: boolean): boolean {
   const to = guardRedirect(loc.pathname, loc.search, present);
@@ -97,6 +119,11 @@ export function boot(doc: Document): void {
     syncBrandTitle(doc, appearance);
   } catch {
     // The fallback name stays in the tab.
+  }
+  try {
+    syncTabIcon(doc, appearance);
+  } catch {
+    // The edition's icon stays in the tab.
   }
 }
 

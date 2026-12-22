@@ -1,5 +1,6 @@
 import { EDITION } from '@mantle/web-ui/edition';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { ProductImg } from './product-img';
 
 /**
  * The MantleOS brand art. Since 2026-10-17 there is ONE brand: the old
@@ -17,7 +18,8 @@ import { cn } from '@mantle/web-ui/lib/utils';
  * (components/update-notice/update-notice-body.tsx).
  *
  * The paths come from the edition slot (@mantle/web-ui/edition), today's
- * MantleOS files in base.
+ * MantleOS files in base. A box whose settings pack brings its own product
+ * marks shows those instead, everywhere (product-img.tsx).
  *
  * ONE file per mark, not a light/dark pair like the old Jackdaw art: the
  * MantleOS art is drawn in its own warm colours, with no ink that has to flip
@@ -43,11 +45,9 @@ export function MantleBadge({
 }) {
   return (
     <span className={cn('contents', visibility)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <ProductImg
+        place="icon"
         src={EDITION.marks.icon}
-        alt=""
-        aria-hidden
         width={32}
         height={32}
         className={cn('object-contain', className)}
@@ -67,8 +67,8 @@ export function MantleLogo({
 }) {
   return (
     <span className={cn('contents', visibility)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <ProductImg
+        place="wordmark"
         src={EDITION.marks.wordmark}
         alt={EDITION.productName}
         width={166}

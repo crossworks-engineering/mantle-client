@@ -38,6 +38,11 @@ The stub holds five things, and five hooks read them:
   under `client/web/public/`. The rail marks
   (`components/layout/rail/mantle-mark.tsx`) and the update notice read them.
   An edition adds its own files there and points the stub at them.
+  A box's settings pack may bring its own product marks (mantle
+  docs/editions.md, "The settings pack"): they come on the public appearance
+  as `productMarks` and win over these at every place
+  (`components/layout/rail/product-img.tsx`), the tab icon included
+  (`lib/boot/boot-apply.ts`).
 - **Menu groups.** Each edition group is placed right after the group its
   `after` names (`NAV_GROUPS` in `packages/web-ui/src/layout/nav-items.ts`).
   Base groups keep their order. A group whose label the list already has is

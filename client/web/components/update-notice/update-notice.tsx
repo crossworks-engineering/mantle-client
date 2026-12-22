@@ -1,11 +1,23 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@mantle/web-ui/ui/dialog';
+import { runtimeAppearance, serverUrl } from '@mantle/web-ui/runtime-env';
+import { productArt, readProductMarks } from '@/lib/brand';
 import { useUpdateNotice } from '@/lib/update-notice/use-update-notice';
 import { NOTICE_HEADING, NOTICE_TEXT, UpdateNoticeBody } from './update-notice-body';
 
 /** Swallow a close request: the notice goes only when the update is done. */
 const stay = (e: Event) => e.preventDefault();
+
+/** Fetch the settings pack's square mark while the brain still answers: the
+ *  notice shows while it is down, and the brain is what serves it. The
+ *  answer is cached as immutable, so the notice then has it. */
+function keepNoticeArt(): void {
+  const art = productArt(readProductMarks(runtimeAppearance()), 'square');
+  if (!art) return;
+  for (const path of new Set([art.light, art.dark])) new Image().src = serverUrl(path);
+}
 
 /**
  * The "Update In Progress" notice: full screen, above everything (menus sit
@@ -20,6 +32,7 @@ const stay = (e: Event) => e.preventDefault();
  */
 export function UpdateNotice() {
   const { phase } = useUpdateNotice();
+  useEffect(keepNoticeArt, []);
   if (phase === 'off') return null;
   return (
     <Dialog open modal>
