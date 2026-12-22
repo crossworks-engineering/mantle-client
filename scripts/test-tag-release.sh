@@ -13,7 +13,7 @@
 # hook, and asks origin (git ls-remote) whether both landed at HEAD.
 set -uo pipefail
 # Drop every GIT_* variable first. Run from a git hook (pre-push runs pnpm
-# verify, whose vitest runs this via scripts/tag-release.test.ts), git exports
+# verify, whose tests run this via scripts/tag-release.test.ts), git exports
 # GIT_DIR and friends for the REAL repo, and any git command in here would
 # then write to it, not to a temp repo.
 while IFS= read -r gv; do unset "$gv"; done < <(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p')

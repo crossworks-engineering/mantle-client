@@ -63,9 +63,9 @@ jobs:
           deep="$(scripts/bun.sh pnpm exec node -p 'process.versions.bun ?? "NOT BUN"')"
           echo "node under bun.sh and pnpm: $deep"
           test "$deep" = "$want"
-          scripts/bun.sh vitest run scripts/bun-runtime.test.ts
+          scripts/bun.sh test scripts/bun-runtime.test.ts
 
-      # typecheck, lint, format:check and vitest, every one of them on Bun.
+      # typecheck, lint, format:check and the tests, every one of them on Bun.
       - name: Verify on Bun
         run: pnpm verify:bun
 

@@ -7,8 +7,6 @@ import {
   relativeUpdatedAt,
 } from './search-palette-helpers';
 import { NODE_TYPE_ICONS, nodeTypeIcon } from './node-type-icons';
-// Relative, not `@/…`: the root vitest config has no path alias (type-only
-// `@/` imports in the sources are erased and don't hit the resolver).
 import { SEARCH_NODE_TYPES } from '@mantle/web-ui/search-query';
 import type { NavItem } from '@mantle/web-ui/layout/nav-items';
 

@@ -1,8 +1,10 @@
 # Bun for the developer tools
 
 The rule (Jason, 2026-12-14): Bun runs the client, Node runs the tools. What
-ships runs on Bun (the box host) or in a browser. The developer tools run on
-Node, and Node is the required gate (`pnpm verify`, `verify.yml`). They also
+ships runs on Bun (the box host) or in a browser. The tests run on Bun too, on
+`bun test` (Jason, 2026-12-22; vitest is gone), so you need Bun on your path at
+the version in `.bun-version`. The other developer tools run on Node in the
+required gate (`pnpm verify`, `verify.yml`). They also
 run on Bun beside it, as an optional lane. The Bun path
 gives the same results, checked test by test and file by file. It is faster
 for tests, builds and the dev server's start, and slower for pages in a
@@ -18,14 +20,14 @@ about the tools only.
 | `pnpm install`                                            | (the same)               | pnpm installs for both. See below why.      |
 | `pnpm dev`                                                | `pnpm dev:bun`           | `next dev` (slower pages on Bun, see below) |
 | `pnpm -C client/web build`<br>`pnpm -C client/host build` | `pnpm build:bun`         | the static export and the host bundle       |
-| `pnpm test`                                               | `pnpm test:bun`          | vitest                                      |
-| `pnpm verify`                                             | `pnpm verify:bun`        | typecheck, lint, format check, vitest       |
+| `pnpm test`                                               | (the same)               | `bun test` (`bunfig.toml`, `test-setup.ts`) |
+| `pnpm verify`                                             | `pnpm verify:bun`        | typecheck, lint, format check, tests        |
 | `pnpm e2e:workspace`                                      | `pnpm e2e:workspace:bun` | the workspace specs, `next dev` on Bun      |
 
 Every `:bun` script goes through `scripts/bun.sh`. It refuses a Bun other than
 the one `.bun-version` pins, then runs `bun run --bun <script>`. That puts a
 `node` that is Bun first on PATH, so every process the script starts (the
-nested `pnpm -r`, tsc, eslint, prettier, vitest and its workers, next and its
+nested `pnpm -r`, tsc, eslint, prettier, next and its
 build workers, the esbuild scripts) runs on Bun too. This was checked by
 reading `/proc/<pid>/exe` of every process under `scripts/bun.sh` during a
 run: Bun only, no Node (esbuild and Turbopack are native binaries either
@@ -35,8 +37,7 @@ starts `scripts/bun.sh`. `bun run --bun` also points `NODE` and
 
 Each run checks it too: `scripts/bun.sh` sets `MANTLE_EXPECT_RUNTIME=bun`,
 and then these fail unless they run on the pinned Bun:
-`vitest.config.ts` (vitest, for `verify:bun` and `test:bun`, with or without
-a file filter), `scripts/bun-runtime.test.ts` (also the `node` on PATH),
+`scripts/bun-runtime.test.ts` (`verify:bun`: the `node` on PATH),
 `client/web/next.config.ts` (`next dev` and `next build`, for
 `dev:bun`, `build:bun` and `e2e:workspace:bun`) and
 `client/host/scripts/build.mjs` (`build:bun`). Other tools a script starts are
@@ -51,7 +52,7 @@ a file directly. Neither happens here, checked on 1.4.4: the scripts that
 missing package is an error, not an install. `scripts/bun.sh` refuses to run
 when the root `node_modules` is missing. A root `bunfig.toml` would not
 help: Bun reads it from the working directory only, and most `:bun` scripts
-run in `client/web`.
+run in `client/web`. (The root one there is now is for `bun test` only.)
 
 Install Bun: `scripts/install-bun.sh <dir>` on Linux x64. It checks a pinned
 sha256. Only Linux x64 is pinned here; on another machine, install that exact
@@ -82,8 +83,9 @@ version yourself (`bun.sh` refuses any other).
 
 ## Proof of parity
 
-- `pnpm verify` and `pnpm verify:bun`: both exit 0, the same tests pass. A
-  test-by-test compare of vitest's JSON reports shows no test that differs.
+- `pnpm verify` and `pnpm verify:bun`: both exit 0, the same tests pass. While
+  the tests ran on vitest, a test-by-test compare of its JSON reports showed no
+  test that differed between Node and Bun.
 - The builds: `pnpm compare:export <node-out> <bun-out>`
   (`client/web/scripts/compare-export.mjs`). It replaces each build's random
   build id first; two Node builds are then byte-equal. A Node and a Bun build:
@@ -121,7 +123,7 @@ node_modules.
 | `pnpm install` (pnpm for both)            | 3.4 s  | (pnpm) |
 | `bun install`, for the record, not used   |        | 0.7 s  |
 | `verify` (typecheck, lint, format, tests) | 37.3 s | 31.6 s |
-| `test` (vitest, 2681 tests)               | 6.6 s  | 5.5 s  |
+| `test` (2681 tests, vitest at the time)   | 6.6 s  | 5.5 s  |
 | static build (`client/web` and host)      | 38.7 s | 35.8 s |
 | `next dev` cold start, `/env.js` answers  | 2.4 s  | 0.9 s  |
 | `next dev` cold start, first `/login`     | 5.1 s  | 3.4 s  |

@@ -3,7 +3,7 @@ import { formatMonthYear } from '@mantle/web-ui/lib/format-datetime';
 import type { SearchChunkHit, SearchNodeHit } from '@mantle/client-types';
 
 /**
- * Pure logic behind the ⌘K search palette, split out for colocated vitest —
+ * Pure logic behind the ⌘K search palette, split out for colocated tests —
  * the component itself stays render-only.
  */
 

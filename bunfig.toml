@@ -1,0 +1,4 @@
+[test]
+preload = ["./test-setup.ts"]
+# The Playwright specs (`pnpm e2e`), and other checkouts inside this one.
+pathIgnorePatterns = ["e2e/**/*.spec.ts", ".claude/**"]

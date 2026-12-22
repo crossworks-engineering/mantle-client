@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-// Relative, not `@/`: the unit test imports this file, and vitest has no alias.
 import { setNavHold } from './nav-guard';
 
 /**

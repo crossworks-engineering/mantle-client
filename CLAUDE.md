@@ -10,8 +10,13 @@ only on 2026-11-07; this repo has no Node fallback left to review.
   `client/host`). `client/web` is browser code. The Tauri shell
   (`client/tauri`, Rust, its own README) has no JS runtime. The Electron app
   was removed on 2026-11-25 (last at commit 680c78fa).
-- The developer tools run on Node: pnpm, `pnpm dev`, the image build stages,
-  the Playwright runner and the required gate (`pnpm verify`, `verify.yml`).
+- The tests run on Bun, on `bun test` (Jason, 2026-12-22; vitest is gone):
+  `pnpm test [path]`. Test files still import from `'vitest'`: that name is a
+  module inside Bun. You need Bun on your path at the version in
+  `.bun-version`.
+- The other developer tools run on Node: pnpm, `pnpm dev`, the image build
+  stages, the Playwright runner and the rest of the required gate
+  (`pnpm verify`, `verify.yml`: tsc, eslint, prettier).
   Do not move one of them to Bun without Jason's word.
 - `client/host` must work on Bun. Check a change there with
   `pnpm verify:bun` and `pnpm build:bun`.

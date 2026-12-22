@@ -72,7 +72,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # typecheck (all four workspaces) → lint → format:check → vitest.
+      # The tests run on Bun (`bun test`); the other parts of the gate run on
+      # Node. The pinned version with a pinned checksum, not a third-party action.
+      - name: Install Bun
+        run: |
+          scripts/install-bun.sh "$RUNNER_TEMP/bun-bin"
+          echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
+
+      # typecheck (all four workspaces) → lint → format:check → bun test.
       # Deliberately the script, not its four parts: whatever `pnpm verify`
       # grows to mean stays what CI enforces.
       - name: Verify

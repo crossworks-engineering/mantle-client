@@ -2,10 +2,9 @@
  * Pure helpers backing `<ModelSelect>` — sort, badge formatters, the small
  * predicates used to decide whether a pricing pill should render.
  *
- * Lives in a separate file from `model-select.tsx` so vitest can cover the
- * formatting + sort invariants without dragging the React JSX imports
- * (which would chain through `@/components/ui/command` and friends, paths
- * vitest's root config doesn't resolve).
+ * Lives in a separate file from `model-select.tsx` so a test can cover the
+ * formatting + sort invariants without dragging in the React component
+ * (`@/components/ui/command` and friends).
  */
 import type { ExplorerModel } from '@mantle/client-types';
 

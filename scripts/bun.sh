@@ -8,7 +8,7 @@ set -euo pipefail
 #   scripts/bun.sh --cwd client/web dev      a script of one workspace
 #
 # `bun run --bun` puts a `node` that is Bun first on PATH for the script and
-# for every process it starts, so the nested `pnpm -r`, tsc, eslint, vitest
+# for every process it starts, so the nested `pnpm -r`, tsc, eslint
 # and next all run on Bun too. pnpm stays the package manager: install with
 # `pnpm install` as always (docs/bun-tooling.md says why).
 #
@@ -37,9 +37,8 @@ fi
 # both to the real node, and `bun run --bun` replaces both with its own
 # Bun-as-node (checked on 1.4.4), so no nested tool can find Node through them.
 # MANTLE_EXPECT_RUNTIME=bun makes these fail unless they run on the pinned
-# Bun: vitest.config.ts and scripts/bun-runtime.test.ts (verify:bun,
-# test:bun), client/web's next.config.ts (dev:bun, build:bun,
-# e2e:workspace:bun) and client/host's scripts/build.mjs (build:bun). Other
-# tools a script starts are not checked one by one.
+# Bun: scripts/bun-runtime.test.ts (verify:bun), client/web's next.config.ts
+# (dev:bun, build:bun, e2e:workspace:bun) and client/host's scripts/build.mjs
+# (build:bun). Other tools a script starts are not checked one by one.
 export MANTLE_EXPECT_RUNTIME=bun
 exec bun run --bun "$@"

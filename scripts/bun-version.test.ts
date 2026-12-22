@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * .bun-version is the one place the Bun version is stated (docs/bun-tooling.md).
- * The box image runs Bun too, and scripts/install-bun.sh (the Bun lane's
- * install) holds the checksum for one version, so all three must agree: a
+ * The box image runs Bun too, and scripts/install-bun.sh (what CI installs
+ * from) holds the checksum for one version, so all three must agree: a
  * Node and Bun compare made on one Bun says nothing about another.
  */
 const ROOT = join(__dirname, '..');
@@ -32,9 +32,11 @@ describe('the Bun version', () => {
     expect(pin?.[1]).toBe(pinned);
   });
 
-  it('is installed by the Bun lane through install-bun.sh only', () => {
-    const lane = read('.github/workflows/bun-lane.yml');
-    expect(lane).toContain('scripts/install-bun.sh');
-    expect(lane).not.toMatch(/setup-bun|bun\.sh\/install/);
+  it('is installed in CI through install-bun.sh only', () => {
+    for (const name of ['verify.yml', 'bun-lane.yml']) {
+      const workflow = read(`.github/workflows/${name}`);
+      expect(workflow, name).toContain('scripts/install-bun.sh');
+      expect(workflow, name).not.toMatch(/setup-bun|bun\.sh\/install/);
+    }
   });
 });

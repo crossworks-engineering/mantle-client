@@ -114,7 +114,7 @@ export function effectOf(ev: MessengerStreamEvent): LiveEffect {
   }
 }
 
-/** The timers the watchdog runs on (vitest's fake timers stand in). */
+/** The timers the watchdog runs on (a test's fake timers stand in). */
 export type WatchdogClock = {
   now: () => number;
   setInterval: (fn: () => void, ms: number) => unknown;

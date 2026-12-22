@@ -15,8 +15,8 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write \"{client,packages,e2e,scripts}/**/*.{ts,tsx,mjs,cjs}\" \"*.{ts,tsx,mjs,cjs}\"",
     "format:check": "prettier --check \"{client,packages,e2e,scripts}/**/*.{ts,tsx,mjs,cjs}\" \"*.{ts,tsx,mjs,cjs}\"",
-    "test": "vitest run",
-    "verify": "pnpm -r typecheck && pnpm lint && pnpm format:check && vitest run",
+    "test": "bun --no-env-file test --isolate=modules --parallel --timeout=15000 --only-failures",
+    "verify": "pnpm -r typecheck && pnpm lint && pnpm format:check && pnpm test",
     "themes:pull": "echo 'themes are generated in the mantle repo (packages/share-ui) and consumed from @crossworks/share-ui'",
     "dev:fe": "scripts/dev-frontend.sh",
     "version:bump": "node scripts/bump-version.mjs",
@@ -28,7 +28,6 @@
     "e2e:workspace": "pnpm -C e2e e2e:workspace",
     "dev:bun": "scripts/bun.sh --cwd client/web dev",
     "build:bun": "scripts/bun.sh --cwd client/web build && scripts/bun.sh --cwd client/host build",
-    "test:bun": "scripts/bun.sh test",
     "verify:bun": "scripts/bun.sh verify",
     "e2e:workspace:bun": "E2E_NEXT_RUNTIME=bun pnpm -C e2e e2e:workspace",
     "compare:export": "node client/web/scripts/compare-export.mjs"
@@ -36,13 +35,13 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@next/eslint-plugin-next": "~16.4.6",
+    "bun-types": "1.5.0",
     "eslint": "^10.13.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.13.0",
     "prettier": "^3.9.10",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1",
-    "vitest": "^5.0.5"
+    "typescript-eslint": "^8.72.1"
   }
 }
