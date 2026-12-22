@@ -9,7 +9,7 @@ set -euo pipefail
 # unpack to the same binary as the oven/bun image of that version (the box
 # image's base). Move PINNED together with .bun-version:
 # scripts/bun-version.test.ts fails while they name different versions.
-PINNED="1.4.5 94559b3b528995a49452f9f2404cec74f2efd7d06e0a000a8cd214b02c3666eb"
+PINNED="1.5.0 a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e"
 
 dest="${1:?usage: scripts/install-bun.sh <dir>}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

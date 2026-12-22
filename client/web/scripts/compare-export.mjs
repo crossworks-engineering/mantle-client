@@ -45,11 +45,12 @@ const UNSAFE_BODY = /<!--|<\/?script/i;
 /**
  * The script pairs a reprint may differ by, as sha256 of the A body and of the
  * B body. There is one: the next-themes theme script (next-themes 0.4.6 under
- * Next 16.4.3), as a Node build prints it (A) and as a Bun 1.4.4 build prints
- * it (B). Two Node and Bun build pairs were compared with --show-reprints:
- * each differs on 109 HTML pages, all by this one pair. Both bodies were
- * checked to be the same program, once, by hand: esbuild's full minify prints
- * them to the same code. esbuild is not the rule here, the hashes are.
+ * Next 16.4.3), as a Node build prints it (A) and as a Bun build prints it (B,
+ * the same on Bun 1.4.4 and 1.5.0). Two Node and Bun build pairs were compared
+ * with --show-reprints: each differs on 109 HTML pages, all by this one pair.
+ * Both bodies were checked to be the same program, once, by hand: esbuild's
+ * full minify prints them to the same code. esbuild is not the rule here, the
+ * hashes are.
  * Re-pin when next-themes, Next or .bun-version moves: build both, read both
  * bodies with --show-reprints, check them again, then replace the hashes.
  */
