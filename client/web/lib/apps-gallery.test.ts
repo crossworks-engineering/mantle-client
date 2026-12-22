@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  appCoverPath,
   appsViewKey,
   galleryTags,
   gallerySections,
@@ -63,6 +64,21 @@ describe('galleryTags', () => {
   it('ranks by use, then by name', () => {
     expect(galleryTags(list)).toEqual(['daily', 'electrical']);
     expect(galleryTags(list, 1)).toEqual(['daily']);
+  });
+});
+
+describe('the header picture', () => {
+  it('is on a card only when the app has one, and a new one has a new path', () => {
+    const at = '2026-12-22T10:00:00.000Z';
+    const cards = gallerySections(
+      [row('a', 'A'), row('b', 'B')],
+      [{ ...list[0]!, coverAt: at }, list[1]!],
+    ).flatMap((s) => s.cards);
+    expect(cards.map((c) => c.cover)).toEqual([
+      `/api/apps/a/cover?v=${encodeURIComponent(at)}`,
+      null,
+    ]);
+    expect(appCoverPath('a', { coverAt: null })).toBeNull();
   });
 });
 

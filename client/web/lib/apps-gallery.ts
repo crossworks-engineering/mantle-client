@@ -33,6 +33,8 @@ export type GalleryCard = {
   blurb: string | null;
   tags: string[];
   updatedAt: string;
+  /** The header picture's path, else null: the icon on its tint. */
+  cover: string | null;
 };
 
 /** One section: a folder (its path, top-down) and its apps, by name. */
@@ -60,7 +62,17 @@ export type GalleryListRow = {
   description: string | null;
   summary: string | null;
   tags: string[];
-};
+} & WithCover;
+
+/** An app row as a brain with header pictures sends it: when the picture was
+ *  set, or null. Absent from an older brain. Local until the contract pin
+ *  moves. */
+export type WithCover = { coverAt?: string | null };
+
+/** The path of an app's header picture, or null when it has none. The time
+ *  is in it, so a new picture shows at once. */
+export const appCoverPath = (id: string, app: WithCover | undefined): string | null =>
+  app?.coverAt ? `/api/apps/${id}/cover?v=${encodeURIComponent(app.coverAt)}` : null;
 
 const byTitle = (a: { title: string }, b: { title: string }) =>
   a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
@@ -88,6 +100,7 @@ export function gallerySections(
       blurb: more?.description?.trim() || more?.summary?.trim() || null,
       tags: more?.tags ?? [],
       updatedAt: row.updatedAt,
+      cover: appCoverPath(row.id, more),
     };
     if (filter.tag && !card.tags.includes(filter.tag)) continue;
     if (q && !matches(card, q)) continue;

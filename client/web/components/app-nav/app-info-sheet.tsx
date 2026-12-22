@@ -2,7 +2,8 @@
 
 /**
  * An app's Info panel (apps gallery plan, phase 2): a side sheet beside the
- * running app with three tabs. About holds what the Info popover held. History
+ * running app with three tabs. About holds the header picture of the app's
+ * card and what the Info popover held. History
  * is the editor's History line (versions and snapshots, who made each and
  * when, restore with its warning and its undo snapshot). Activity is the
  * access log. The panel is for an Admin, as the editor is; others keep the
@@ -21,6 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@mantle/web-ui/ui/tabs
 import { AppAccessLog } from '@mantle/web-ui/app-sandbox/access-log';
 import type { AppDetail } from '@mantle/client-types';
 import { InfoBody, type HeaderInfo } from '../layout/item-header';
+import { AppCoverEditor } from './app-cover-editor';
 import { AppHistory } from './app-history';
 import { appCodeWhy } from '@/lib/apps-screen';
 import { itemAccess } from '@/lib/item-access';
@@ -71,6 +73,7 @@ export function AppInfoSheet({
             value="about"
             className="mt-0 min-h-0 flex-1 overflow-y-auto p-4 text-sm scrollbar-thin"
           >
+            <AppCoverEditor app={app} />
             <InfoBody info={info} />
           </TabsContent>
           <TabsContent

@@ -6,7 +6,7 @@
  * place of the folder tree; the Folders view is one click away and the last
  * view a person picks is kept for them (Jason, 2026-12-22).
  *
- * A card: the app's header (its icon, large, on its own tint), its name, two
+ * A card: the app's header (its picture, else its icon on its own tint), its name, two
  * lines of its description and how fresh it is. Click opens the app, running.
  * With no app at all, the screen says so and offers the first step
  * (EmptyState).
@@ -15,6 +15,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FolderTree, LayoutGrid, Plus, Search } from 'lucide-react';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
+import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
@@ -246,7 +247,7 @@ function AppCard({ card, onOpen }: { card: GalleryCard; onOpen: (id: string) => 
       onClick={() => onOpen(card.id)}
       className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card text-start text-card-foreground shadow-xs transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
     >
-      <AppCover icon={card.icon} color={card.color} />
+      <AppCover icon={card.icon} color={card.color} cover={card.cover} />
       <span className="flex flex-1 flex-col gap-1 px-4 pt-3 pb-4">
         <span className="truncate font-semibold">{card.title}</span>
         <span
@@ -264,16 +265,24 @@ function AppCard({ card, onOpen }: { card: GalleryCard; onOpen: (id: string) => 
 }
 
 /** The card's header: the app's icon, large, on its own tint (Jason's
- *  pick 2: no model call, so every app looks complete from day one). */
+ *  pick 2: no model call, so every app looks complete from day one). With a
+ *  header picture, the picture covers it; one that does not load leaves the
+ *  icon. */
 export function AppCover({
   icon,
   color,
+  cover,
   className,
 }: {
   icon: string | null;
   color: GalleryCard['color'];
+  cover: string | null;
   className?: string;
 }) {
+  const assetUrl = useAssetUrl();
+  const src = cover ? assetUrl(cover) : null;
+  // By address: a new picture, or a new token, is tried again.
+  const [failed, setFailed] = useState<string | null>(null);
   return (
     <span
       aria-hidden
@@ -292,6 +301,16 @@ export function AppCover({
         size="lg"
         className="relative size-16 rounded-2xl shadow-md ring-4 ring-background/70 [&_svg]:size-8 text-3xl"
       />
+      {src && failed !== src ? (
+        // eslint-disable-next-line @next/next/no-img-element -- the brain serves it, sized already
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(src)}
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : null}
     </span>
   );
 }
