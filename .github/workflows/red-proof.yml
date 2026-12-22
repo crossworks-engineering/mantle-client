@@ -1,0 +1,47 @@
+# One-off proof, not for main. "control" must be green and each PLANTED job must
+# be RED, in the one step that owns the fault. "old" is main with tsc, eslint and
+# prettier; "new" is step 4 with Bun's own tools. No secret, nothing published.
+name: red-proof
+on:
+  push:
+    branches: ['claude/project-thread-5iamw0']
+permissions:
+  contents: read
+jobs:
+  proof:
+    name: ${{ matrix.tools }} / ${{ matrix.case == 'control' && 'control (must be green)' || format('PLANTED {0} (must be red)', matrix.case) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        tools: [old, new]
+        case: [control, type-package, type-web, own-rule, ts-rule, hook-rule, format]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.tools == 'old' && '69c886fd3a2cf6cbe835c4e034eab6e2a3fde122' || '76eabb5608b8a9fb25f0223f701aa32d30e4678b' }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Install Bun
+        run: |
+          scripts/install-bun.sh "$RUNNER_TEMP/bun-bin"
+          echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Plant the fault
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          git fetch -q --depth=1 origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:scripts/red-proof.sh" > "$RUNNER_TEMP/plant.sh"
+          bash "$RUNNER_TEMP/plant.sh" "$CASE"
+      - name: Typecheck
+        run: bun run --filter '*' typecheck
+      - name: Lint
+        if: success() || failure()
+        run: bun run lint
+      - name: Format check
+        if: success() || failure()
+        run: bun run format:check
