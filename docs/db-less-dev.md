@@ -10,7 +10,7 @@ This is the topology delivered by the frontend/backend split, described in
 
 ```
 ┌─────────────── laptop ───────────────┐      ┌────────── brain (box) ──────────┐
-│  client/web (pnpm dev:fe)            │      │  full stack: web API, Postgres, │
+│  client/web (bun run dev:fe)            │      │  full stack: web API, Postgres, │
 │  · serves the owner UI bundle        │      │  RustFS, workers, Caddy/HTTPS   │
 │  · MANTLE_SERVER_ORIGIN → remote     │      │                                 │
 │  · NO database, NO session secret    │      │  MANTLE_API_CORS_ORIGINS        │
@@ -58,26 +58,26 @@ Create `client/web/.env.detached.local` (git-ignored) with a single line:
 MANTLE_REMOTE=https://brain.example.com
 ```
 
-That's it, no tokens, no credentials in the file. `pnpm dev:fe` reads
+That's it, no tokens, no credentials in the file. `bun run dev:fe` reads
 `MANTLE_REMOTE` and runs `client/web` with `MANTLE_SERVER_ORIGIN` pointed at it;
 you authenticate interactively on the login page.
 
 > **Legacy file auto-migrates.** Before the member carve the owner UI lived in
 > `server/web`, and config sat at `server/web/.env.detached.local` (with token
 > and credential lines). If that legacy file exists and the new one doesn't,
-> `pnpm dev:fe` copies the `MANTLE_REMOTE` line over to
+> `bun run dev:fe` copies the `MANTLE_REMOTE` line over to
 > `client/web/.env.detached.local` on first run and ignores the rest, the
 > bearer-minting config is no longer used.
 
 ## 3. Run it
 
 ```bash
-pnpm dev:fe                 # default port 3000
-pnpm dev:fe --port 3001     # extra args pass through to `next dev`
+bun run dev:fe                 # default port 3000
+bun run dev:fe --port 3001     # extra args pass through to `next dev`
 ```
 
 `scripts/dev-frontend.sh` sources `MANTLE_REMOTE`, exports it as
-`MANTLE_SERVER_ORIGIN`, and execs `pnpm -C client/web dev`. Open the app, **sign
+`MANTLE_SERVER_ORIGIN`, and execs `bun run --cwd client/web dev`. Open the app, **sign
 in on the login page** with the remote memory core's credentials, the client mints
 and stores its own bearer (localStorage) and every data fetch goes browser →
 remote from there. For a second instance beside another dev server, pass

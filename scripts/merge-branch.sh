@@ -83,7 +83,7 @@ fi
 echo "→ version bump ($kind) on main"
 node scripts/bump-version.mjs "$kind"
 next="$(node -p "require('./package.json').version")"
-git add package.json client/web/package.json
+git add package.json client/web/package.json bun.lock
 git commit -m "release: v$next"
 
 cat <<EOF

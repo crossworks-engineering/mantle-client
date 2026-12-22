@@ -271,7 +271,7 @@ Two more traps when copying upstream source verbatim:
 
 Adopting upstream's CSS-layer styling wholesale is a **separate, large
 decision** — it would have to be reconciled with the generated theme system
-(`pnpm themes:build` in `packages/share-ui`). Don't start it incidentally.
+(`bun run themes:build` in `packages/share-ui`). Don't start it incidentally.
 
 Shared app-level patterns (`components/`):
 
@@ -1363,7 +1363,7 @@ as deep links** even after a master-detail supersedes the in-app navigation
 
 ## 13. Workflow
 
-- **Typecheck before committing:** `pnpm --filter @mantle/web run typecheck`
+- **Typecheck before committing:** `bun run --filter @mantle/web typecheck`
   (and `--filter @mantle/content` etc. if you touched a shared package).
 - Work in a git worktree; auto commit + ff-merge into `main` after each change.
   **Don't push unless asked.** Commit messages end with the project's

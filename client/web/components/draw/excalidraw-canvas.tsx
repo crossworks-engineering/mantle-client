@@ -13,7 +13,7 @@
  *   synced into public/ by scripts/copy-excalidraw-assets.mjs. A self-hosted
  *   instance must never reach for the package CDN. Upstream appends esm.sh
  *   to every font face's sources even with the path set, which our font-src
- *   reports as a violation per face; the package patch in pnpm-workspace.yaml
+ *   reports as a violation per face; the package patch (patches/)
  *   keeps it out, and e2e/specs/draw-fonts.spec.ts holds that line.
  * - Font subsetting (export, Commit's SVG snapshot) runs on the main thread.
  *   Upstream's worker URL is its chunk's import.meta.url, which Turbopack
@@ -105,7 +105,7 @@ export function ExcalidrawCanvas({
         // feature and it closes every door at once: the "Text to diagram" menu
         // item, both command-palette commands (including "Mermaid to
         // Excalidraw"), and the diagram-to-code plugin. The package itself is
-        // replaced by a stub in pnpm-workspace.yaml, because Excalidraw loads
+        // replaced by a stub in package.json, because Excalidraw loads
         // it through a dynamic import that a hidden button would not remove.
         // See stubs/mermaid-to-excalidraw/README.md.
         aiEnabled={false}

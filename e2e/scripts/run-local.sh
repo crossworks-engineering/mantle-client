@@ -78,7 +78,7 @@ up() {
 
   echo "→ owner UI on :$client_port against that brain (log: $client_log)"
   # Next 16 permits only ONE dev server per project DIRECTORY — not per port.
-  # A `pnpm dev` stack holding client/web therefore makes this one exit at once,
+  # A `bun run dev` stack holding client/web therefore makes this one exit at once,
   # and the only symptom is the useless 120s "did not become ready" below, with
   # the real reason ("Another next dev server is already running") buried in the
   # client log. Fail fast and name the process instead.
@@ -106,14 +106,14 @@ up() {
   # loads, and which may point at a different brain) cannot decide which brain
   # the run tests. Explicit process env beats .env.local in Next.
   #
-  # setsid gives the pnpm→next chain its own process GROUP so teardown can kill
-  # the whole tree; killing just the pnpm wrapper leaves next alive, which is
+  # setsid gives the bun→next chain its own process GROUP so teardown can kill
+  # the whole tree; killing just the bun wrapper leaves next alive, which is
   # the stale-port failure mode above.
   ( setsid env \
       PORT="$client_port" \
       MANTLE_SERVER_ORIGIN="$E2E_SERVER_URL" \
       NODE_ENV=development \
-      pnpm -C client/web dev >"$client_log" 2>&1 & echo $! >"$client_pid_file" )
+      bun run --cwd client/web dev >"$client_log" 2>&1 & echo $! >"$client_pid_file" )
 
   for i in $(seq 1 120); do
     # /env.js, not /: it is the route that proves the runtime config the split
@@ -164,11 +164,11 @@ run_tests() {
   # SPLIT ONLY, and that is not a limitation being papered over: the owner UI
   # here runs on its own origin in front of a brain on another, which IS the
   # split topology. The `same-origin` project means one origin serving both,
-  # which this repo cannot produce locally — run `pnpm -C e2e e2e:same`
+  # which this repo cannot produce locally — run `bun run --cwd e2e e2e:same`
   # against a box deployed that way if you need it.
   E2E_SERVER_URL="$E2E_SERVER_URL" \
   E2E_CLIENT_URL="${E2E_CLIENT_URL:-$client_url}" \
-    pnpm -C e2e e2e:split
+    bun run --cwd e2e e2e:split
 }
 
 down() {

@@ -157,7 +157,7 @@ RTC configuration from the same connect options).
 
 Point the frontend at a memory core on the calls branch with calls on (never a
 real memory core for test data): `client/web/.env.detached.local` with
-`MANTLE_REMOTE=<brain origin>`, `pnpm dev:fe --port 3002`
+`MANTLE_REMOTE=<brain origin>`, `bun run dev:fe --port 3002`
 (`docs/db-less-dev.md`), open `/chats`. Two tabs of one login prove the
 tabs channel (the second tab never rings for the first's call, and swaps
 the device when it joins); two logins on two origins prove the ring.

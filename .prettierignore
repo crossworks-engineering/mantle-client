@@ -7,4 +7,4 @@ client/web/public/_mantle/
 dist/
 out/
 coverage/
-pnpm-lock.yaml
+bun.lock

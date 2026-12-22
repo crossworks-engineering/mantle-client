@@ -130,7 +130,7 @@ export function OverviewClient() {
           secondary={
             dupes.redundant === 0
               ? 'no duplicates'
-              : `${dupes.groups} link${dupes.groups === 1 ? '' : 's'} · run pnpm dedupe:edges`
+              : `${dupes.groups} link${dupes.groups === 1 ? '' : 's'} · bun run dedupe:edges`
           }
           accent={dupes.redundant > 0 ? 'amber' : 'emerald'}
         />
@@ -144,7 +144,7 @@ export function OverviewClient() {
             <>
               {dupes.groups} link{dupes.groups === 1 ? '' : 's'} · {dupes.redundant} redundant row
               {dupes.redundant === 1 ? '' : 's'}. Clean with{' '}
-              <code className="font-mono text-xs">pnpm dedupe:edges --apply</code>.
+              <code className="font-mono text-xs">bun run dedupe:edges --apply</code>.
             </>
           }
           bodyClassName="p-0 md:p-0"
@@ -322,7 +322,7 @@ export function OverviewClient() {
                 </span>
                 {coverage.indexed < coverage.total && (
                   <span className="text-xs text-warning-ink">
-                    Run <code>pnpm extract:backfill</code> to catch up.
+                    Run <code>bun run extract:backfill</code> to catch up.
                   </span>
                 )}
               </div>

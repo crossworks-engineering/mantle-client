@@ -13,7 +13,7 @@ import {
  * it writes PNGs to UI_LIFT_SHOTS for a person to look at, and is skipped
  * when that is unset (so the workspace suite does not run it).
  *
- *   UI_LIFT_SHOTS=/some/dir UI_LIFT_TAG=after pnpm e2e:workspace ui-lift-shots
+ *   UI_LIFT_SHOTS=/some/dir UI_LIFT_TAG=after bun run e2e:workspace ui-lift-shots
  */
 const OUT = process.env.UI_LIFT_SHOTS ?? '';
 const TAG = process.env.UI_LIFT_TAG || 'shot';

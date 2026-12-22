@@ -17,7 +17,7 @@ fn main() {
     let routes = Path::new(&manifest_dir).join("../web/out/_mantle/routes.json");
     if !routes.exists() {
         panic!(
-            "The owner UI export is missing ({}). Build it first: pnpm -C client/web build",
+            "The owner UI export is missing ({}). Build it first: bun run --cwd client/web build",
             routes.display()
         );
     }

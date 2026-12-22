@@ -90,7 +90,7 @@ describe('the pick store', () => {
 });
 
 describe('serverThemeWins', () => {
-  // Regression guard for the one thing `pnpm verify` could not see. Removing
+  // Regression guard for the one thing `bun run verify` could not see. Removing
   // the shuffle's PUT left the shell's own adopt repainting the brain's theme
   // over every tick — the screensaver picked a theme, stored it, and appeared
   // to do nothing.

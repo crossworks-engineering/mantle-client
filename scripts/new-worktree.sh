@@ -65,13 +65,13 @@ for env in client/web/.env.detached.local client/web/.env.local .env.local; do
 done
 [ "$copied" = 1 ] || echo "  (no local env to copy — see docs/db-less-dev.md to set one up)"
 
-echo "→ pnpm install (hardlinks from the shared store — usually seconds)"
-( cd "$dir" && pnpm install >/dev/null )
+echo "→ bun install (from Bun's shared cache, usually seconds)"
+( cd "$dir" && bun install >/dev/null )
 
 cat <<EOF
 
 ✓ worktree ready
     cd $dir            # branch $branch, forked from $base
-    pnpm dev:fe                      # detached frontend against MANTLE_REMOTE
+    bun run dev:fe                      # detached frontend against MANTLE_REMOTE
     scripts/rm-worktree.sh $slug     # tear it down when done
 EOF

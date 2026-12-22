@@ -3,8 +3,8 @@
  * The route coverage gate. Walk EVERY screen under client/web/app against a
  * running deployment in a real browser and assert each one actually renders.
  *
- *   pnpm e2e:routes -- https://demo.example              (or E2E_CLIENT_URL)
- *   ROUTES_ONLY=/journal,/traces pnpm e2e:routes -- …   narrow the sweep
+ *   bun run e2e:routes -- https://demo.example              (or E2E_CLIENT_URL)
+ *   ROUTES_ONLY=/journal,/traces bun run e2e:routes -- …   narrow the sweep
  *
  * It was born on the mantle repo's demo branch (P6b of the public demo, where
  * a fixture-driven predecessor had shipped 85 blank screens) and moved here
@@ -94,7 +94,7 @@ try {
   chromium = require(entry).chromium;
   if (!chromium) throw new Error('@playwright/test loaded but exposes no chromium');
 } catch (err) {
-  console.error('✗ cannot load Playwright — run `pnpm -C e2e install` first');
+  console.error('✗ cannot load Playwright — run `bun install` first');
   console.error('  ' + err.message);
   process.exit(2);
 }

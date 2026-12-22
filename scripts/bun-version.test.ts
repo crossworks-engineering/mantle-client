@@ -27,6 +27,13 @@ describe('the Bun version', () => {
     for (const m of images) expect(m[1]).toBe(pinned);
   });
 
+  // `packageManager` names Bun so that an old `pnpm <script>` stops with "This
+  // project is configured to use bun". Without it pnpm installs its own tree
+  // over Bun's first.
+  it('is the version package.json names', () => {
+    expect(JSON.parse(read('package.json')).packageManager).toBe(`bun@${pinned}`);
+  });
+
   it('is the version install-bun.sh holds a checksum for', () => {
     const pin = read('scripts/install-bun.sh').match(/^PINNED="(\S+) ([0-9a-f]{64})"$/m);
     expect(pin?.[1]).toBe(pinned);

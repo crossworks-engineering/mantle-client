@@ -2,9 +2,10 @@
 
 The rule (Jason, 2026-12-14): Bun runs the client, Node runs the tools. What
 ships runs on Bun (the box host) or in a browser. The tests run on Bun too, on
-`bun test` (Jason, 2026-12-22; vitest is gone), so you need Bun on your path at
-the version in `.bun-version`. The other developer tools run on Node in the
-required gate (`pnpm verify`, `verify.yml`). They also
+`bun test` (Jason, 2026-12-22; vitest is gone), and Bun installs the packages
+(`bun install`, `bun.lock`; pnpm is gone). So you need Bun on your path at the
+version in `.bun-version`. The other developer tools run on Node in the
+required gate (`bun run verify`, `verify.yml`). They also
 run on Bun beside it, as an optional lane. The Bun path
 gives the same results, checked test by test and file by file. It is faster
 for tests, builds and the dev server's start, and slower for pages in a
@@ -15,24 +16,23 @@ about the tools only.
 
 ## Commands
 
-| Node (default)                                            | Bun                      | What                                        |
-| --------------------------------------------------------- | ------------------------ | ------------------------------------------- |
-| `pnpm install`                                            | (the same)               | pnpm installs for both. See below why.      |
-| `pnpm dev`                                                | `pnpm dev:bun`           | `next dev` (slower pages on Bun, see below) |
-| `pnpm -C client/web build`<br>`pnpm -C client/host build` | `pnpm build:bun`         | the static export and the host bundle       |
-| `pnpm test`                                               | (the same)               | `bun test` (`scripts/test.ts`)              |
-| `pnpm verify`                                             | `pnpm verify:bun`        | typecheck, lint, format check, tests        |
-| `pnpm e2e:workspace`                                      | `pnpm e2e:workspace:bun` | the workspace specs, `next dev` on Bun      |
+| Node (default)                                                        | Bun                         | What                                        |
+| --------------------------------------------------------------------- | --------------------------- | ------------------------------------------- |
+| `bun install`                                                         | (the same)                  | `docs/dependency-overrides.md` has the pins |
+| `bun run dev`                                                         | `bun run dev:bun`           | `next dev` (slower pages on Bun, see below) |
+| `bun run --cwd client/web build`<br>`bun run --cwd client/host build` | `bun run build:bun`         | the static export and the host bundle       |
+| `bun run test`                                                        | (the same)                  | `bun test` (`scripts/test.ts`)              |
+| `bun run verify`                                                      | `bun run verify:bun`        | typecheck, lint, format check, tests        |
+| `bun run e2e:workspace`                                               | `bun run e2e:workspace:bun` | the workspace specs, `next dev` on Bun      |
 
 Every `:bun` script goes through `scripts/bun.sh`. It refuses a Bun other than
 the one `.bun-version` pins, then runs `bun run --bun <script>`. That puts a
 `node` that is Bun first on PATH, so every process the script starts (the
-nested `pnpm -r`, tsc, eslint, prettier, next and its
+nested scripts, tsc, eslint, prettier, next and its
 build workers, the esbuild scripts) runs on Bun too. This was checked by
 reading `/proc/<pid>/exe` of every process under `scripts/bun.sh` during a
 run: Bun only, no Node (esbuild and Turbopack are native binaries either
-way). The `pnpm` that starts `pnpm verify:bun` is still on Node; it only
-starts `scripts/bun.sh`. `bun run --bun` also points `NODE` and
+way). `bun run --bun` also points `NODE` and
 `npm_node_execpath` at its Bun, so no tool finds Node through them.
 
 Each run checks it too: `scripts/bun.sh` sets `MANTLE_EXPECT_RUNTIME=bun`,
@@ -41,8 +41,8 @@ and then these fail unless they run on the pinned Bun:
 `client/web/next.config.ts` (`next dev` and `next build`, for
 `dev:bun`, `build:bun` and `e2e:workspace:bun`) and
 `client/host/scripts/build.mjs` (`build:bun`). Other tools a script starts are
-not checked one by one; the Bun lane checks the `node` that a nested pnpm
-finds. Only the exact value `bun` asks for a check. A plain `pnpm verify`, a
+not checked one by one; the Bun lane checks the `node` that a
+package's script finds. Only the exact value `bun` asks for a check. A plain `bun run verify`, a
 Node build and the image build do not set the variable, and then nothing is
 checked.
 
@@ -52,7 +52,8 @@ a file directly. Neither happens here, checked on 1.4.4: the scripts that
 missing package is an error, not an install. `scripts/bun.sh` refuses to run
 when the root `node_modules` is missing. A root `bunfig.toml` would not
 help: Bun reads it from the working directory only, and most `:bun` scripts
-run in `client/web`. (The root one there is now is for `bun test` only.)
+run in `client/web`. (The root one there is now is for `bun test` and
+`bun install`.)
 
 Install Bun: `scripts/install-bun.sh <dir>` on Linux x64. It checks a pinned
 sha256. Only Linux x64 is pinned here; on another machine, install that exact
@@ -60,21 +61,12 @@ version yourself (`bun.sh` refuses any other).
 
 ## What stays on Node, and why
 
-- **The installer: pnpm.** `bun install` was tried on a clean copy. It does
-  not keep `pnpm-lock.yaml`'s versions: 119 of 832 packages came out at other
-  versions (for example `next` 16.4.4, where the lock says 16.4.3). It also
-  rewrites `package.json` (adds `workspaces`, `overrides` and
-  `patchedDependencies`). The mantle repo's Bun plan puts the installer last,
-  with its own audit, for the same reason. pnpm can run on Bun inside a
-  `:bun` script: that runs scripts only, it installs nothing.
 - **The image build stages (`deps`, `build`).** A Bun build of the export is
   the same UI but not the same bytes. `next-themes` writes its theme script
   into each page with `Function.prototype.toString()`, and Bun answers that
   with its own printing of the function, not the minified source Node gives.
   So 109 of 1186 files (the HTML pages) differ; each page is about 230 bytes
-  larger. The `deps` stage would also have to run pnpm's install, with its
-  build scripts, on Bun. The gain is about 3 s of a 38 s build. Not worth
-  shipping bytes that differ from the build the Node gate checks.
+  larger. The gain is about 3 s of a 38 s build. Not worth shipping bytes that differ from the build the Node gate checks.
 - **The desktop shell.** The Electron shell was removed on 2026-11-25; the
   Tauri shell (`client/tauri`) has no JS runtime.
 - **The Playwright runner.** Playwright supports Node only. It did run the 30
@@ -83,10 +75,10 @@ version yourself (`bun.sh` refuses any other).
 
 ## Proof of parity
 
-- `pnpm verify` and `pnpm verify:bun`: both exit 0, the same tests pass. While
+- `bun run verify` and `bun run verify:bun`: both exit 0, the same tests pass. While
   the tests ran on vitest, a test-by-test compare of its JSON reports showed no
   test that differed between Node and Bun.
-- The builds: `pnpm compare:export <node-out> <bun-out>`
+- The builds: `bun run compare:export <node-out> <bun-out>`
   (`client/web/scripts/compare-export.mjs`). It replaces each build's random
   build id first; two Node builds are then byte-equal. A Node and a Bun build:
   `server.mjs` byte-equal, the export the same UI (only the theme script
@@ -115,13 +107,12 @@ required check.
 ## Numbers
 
 Workstation, 16 cores, in one container with Node 26.13.0, Bun 1.4.4 and pnpm
-11.1.2; 3 runs each, median. Install is with a warm store and no
+11.1.2 (the installer at the time); 3 runs each, median. Install is with a warm store and no
 node_modules.
 
 | Job                                       | Node   | Bun    |
 | ----------------------------------------- | ------ | ------ |
-| `pnpm install` (pnpm for both)            | 3.4 s  | (pnpm) |
-| `bun install`, for the record, not used   |        | 0.7 s  |
+| install (pnpm, then `bun install`)        | 3.4 s  | 0.7 s  |
 | `verify` (typecheck, lint, format, tests) | 37.3 s | 31.6 s |
 | `test` (2681 tests, vitest at the time)   | 6.6 s  | 5.5 s  |
 | static build (`client/web` and host)      | 38.7 s | 35.8 s |
@@ -136,7 +127,7 @@ tsc's incremental cache was warm for the runs above.
 each page as fast or faster. But every request waits about 10 ms for its
 first byte on Bun, and about 1 ms on Node, whatever the file (a 1.2 MB chunk
 or `favicon.ico`). The 45 files of `/dashboard` (15 MB) then take 0.79 s on
-Bun and 0.08 s on Node, and the workspace specs take longer. So `pnpm dev`
+Bun and 0.08 s on Node, and the workspace specs take longer. So `bun run dev`
 stays the one to use day to day.
 
 The wait is inside Next's dev server when it runs on Bun, not in Bun's

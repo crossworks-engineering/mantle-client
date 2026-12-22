@@ -1,5 +1,5 @@
 // Flat ESLint config for the whole monorepo. Formatting is Prettier's job
-// (see .prettierrc.json / `pnpm format`); ESLint here is purely for *code*
+// (see .prettierrc.json / `bun run format`); ESLint here is purely for *code*
 // correctness — dead code, unsafe patterns, real bugs — never style.
 //
 // Scope is deliberately syntactic (typescript-eslint `recommended`, not the
@@ -247,7 +247,7 @@ export default tseslint.config(
     // every prose-only rule decayed. A structure pass with no gate behind it is
     // a prose rule.
     //
-    // A CEILING, NOT A WARNING COUNT. `pnpm lint` now runs `--max-warnings 0`
+    // A CEILING, NOT A WARNING COUNT. `bun run lint` now runs `--max-warnings 0`
     // — the no-raw-form-control budget that used to occupy it went to zero in
     // v0.6.97 — so a size WARNING could never be emitted at all without failing
     // the build, and raising the cap to make room is what the house rule
@@ -292,7 +292,7 @@ export default tseslint.config(
     //
     // They land as WARN, not error, because the backlog is real (465 warnings
     // the day they landed) and burning it down is its own piece of work. What
-    // stops them being ignored is the ratchet: `pnpm lint` runs with
+    // stops them being ignored is the ratchet: `bun run lint` runs with
     // `--max-warnings 188`, so the count can fall but never rise — a new raw
     // button fails CI today, while the existing ones wait their turn. Lower the
     // cap as it burns down, then promote the rule to `error`, the same path

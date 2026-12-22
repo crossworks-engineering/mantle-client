@@ -1,4 +1,4 @@
-# The gate. Runs `pnpm verify` (typecheck, lint, format, unit tests) — the same
+# The gate. Runs `bun run verify` (typecheck, lint, format, unit tests) — the same
 # command the pre-push hook runs, so CI and a local push agree by construction.
 #
 # Why it exists: until 2026-09 the only two workflows here fired on `v*` tags,
@@ -53,37 +53,28 @@ jobs:
       # is not testable without cutting a tag.
       - uses: actions/checkout@v7
 
-      # No `version:` here on purpose — the action reads packageManager from
-      # package.json (`packageManager`), already the one place this repo states its
-      # pnpm version. Passing it twice is a second place to drift. It must also
-      # stay AHEAD of setup-node, which needs pnpm on PATH to find the store.
-      - uses: pnpm/action-setup@v6
-
-      # setup-node v7 narrowed AUTOMATIC cache detection to npm; `cache: pnpm`
-      # is the explicit input and is unaffected.
+      # For tsc, eslint and prettier. Bun installs, and runs the tests.
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-          cache: pnpm
 
-      # --frozen-lockfile is half the value of this job: it fails when
-      # pnpm-lock.yaml disagrees with any package.json, which is exactly the
-      # drift a local install would paper over.
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # The tests run on Bun (`bun test`); the other parts of the gate run on
-      # Node. The pinned version with a pinned checksum, not a third-party action.
+      # The pinned version with a pinned checksum, not a third-party action.
       - name: Install Bun
         run: |
           scripts/install-bun.sh "$RUNNER_TEMP/bun-bin"
           echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
 
+      # --frozen-lockfile is half the value of this job: it fails when bun.lock
+      # disagrees with any package.json, which is exactly the drift a local
+      # install would paper over.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
       # typecheck (all four workspaces) → lint → format:check → bun test.
-      # Deliberately the script, not its four parts: whatever `pnpm verify`
+      # Deliberately the script, not its four parts: whatever `bun run verify`
       # grows to mean stays what CI enforces.
       - name: Verify
-        run: pnpm verify
+        run: bun run verify
 
   # The workspace specs (e2e/workspace): the one shell for every login against
   # an in-memory brain the specs start themselves, so NO brain, no database
@@ -96,21 +87,24 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-          cache: pnpm
+
+      - name: Install Bun
+        run: |
+          scripts/install-bun.sh "$RUNNER_TEMP/bun-bin"
+          echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       # Playwright's bundled Chromium, like the e2e job (no E2E_BROWSER_CHANNEL).
       - name: Install Playwright Chromium
-        run: pnpm -C e2e exec playwright install --with-deps chromium
+        run: bun run --cwd e2e playwright install --with-deps chromium
 
       - name: e2e (workspace, mock API)
-        run: pnpm e2e:workspace
+        run: bun run e2e:workspace
 
       - name: Upload traces
         if: failure()
@@ -165,19 +159,22 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-          cache: pnpm
+
+      - name: Install Bun
+        run: |
+          scripts/install-bun.sh "$RUNNER_TEMP/bun-bin"
+          echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       # Chromium only: every spec here drives the owner UI, and the two engines
       # we do not assert on would double the install for nothing.
       - name: Install Playwright Chromium
-        run: pnpm -C e2e exec playwright install --with-deps chromium
+        run: bun run --cwd e2e playwright install --with-deps chromium
 
       # ── Build the brain ────────────────────────────────────────────────
       # The published server image is the same one the fleet runs, so this
@@ -336,7 +333,7 @@ jobs:
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
           # NOT skipped: the browser sidecar above is exactly what it needs.
           E2E_SKIP_PDF: ${{ vars.E2E_SKIP_PDF }}
-        run: pnpm e2e
+        run: bun run e2e
 
       # The brain's own log is the other half of a failure; the traces below are
       # only what the browser saw.

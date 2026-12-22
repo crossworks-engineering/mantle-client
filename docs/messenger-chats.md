@@ -390,7 +390,7 @@ of those says otherwise.
 
 ## Testing
 
-Unit tests, `pnpm test` (pure functions, no DOM):
+Unit tests, `bun run test` (pure functions, no DOM):
 
 - `lib/messenger/transcript.test.ts`: the seq window, paging, the unbroken
   run, refetch placement, the cut detection, the outbox, the rows drawn, the
@@ -414,7 +414,7 @@ Unit tests, `pnpm test` (pure functions, no DOM):
   subscriber.
 
 By hand, two logins chatting live: run a throwaway memory core on the messenger
-branch (never a real one for test data), point `pnpm dev:fe --port <port>`
+branch (never a real one for test data), point `bun run dev:fe --port <port>`
 at it (`docs/db-less-dev.md`), and sign in a second login on a second origin
 (a second port: a production `next start` of the same tree works, since the
 two origins keep separate sessions). Check: a message moves the other side's

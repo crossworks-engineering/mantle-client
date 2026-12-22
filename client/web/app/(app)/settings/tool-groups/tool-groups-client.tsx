@@ -479,7 +479,8 @@ export function ToolGroupsClient() {
                           <p className="text-xs text-muted-foreground">Loading tools…</p>
                         ) : availableTools.length === 0 ? (
                           <p className="text-xs text-muted-foreground">
-                            No tools registered yet. Start <code>pnpm dev</code> to seed built-ins.
+                            No tools registered yet. Start <code>bun run dev</code> to seed
+                            built-ins.
                           </p>
                         ) : (
                           <ToolPicker

@@ -3,8 +3,7 @@
 # default and the required gate; this lane says where Bun differs.
 # docs/bun-tooling.md has the why and the numbers.
 #
-# pnpm installs, as in every other workflow: Bun only RUNS the tools here.
-# Bun's own installer does not keep pnpm-lock.yaml's versions (see the doc).
+# Bun installs, as in every other workflow; here it runs the tools too.
 #
 # It runs on main and on Bun branches, and by hand, not on every pull request:
 # a red here is a fact about Bun, and it must not block ordinary work while
@@ -33,11 +32,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-          cache: pnpm
 
       # The pinned version with a pinned checksum (scripts/install-bun.sh), not
       # an install script and not a third-party action.
@@ -47,7 +44,7 @@ jobs:
           echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       # What bun.sh starts, and the `node` it puts on PATH, must be the pinned
       # Bun: the step fails otherwise, and so does the test, since bun.sh sets
@@ -58,22 +55,22 @@ jobs:
           have="$(scripts/bun.sh node -p 'process.versions.bun ?? "NOT BUN"')"
           echo "node under bun.sh: $have (.bun-version: $want)"
           test "$have" = "$want"
-          # One level deeper, as verify:bun runs lint and tsc: bun.sh, then
-          # pnpm, then the node that pnpm finds.
-          deep="$(scripts/bun.sh pnpm exec node -p 'process.versions.bun ?? "NOT BUN"')"
-          echo "node under bun.sh and pnpm: $deep"
+          # One level deeper, as verify:bun runs lint and tsc: the node that a
+          # script of a package finds.
+          deep="$(scripts/bun.sh --cwd client/web node -p 'process.versions.bun ?? "NOT BUN"')"
+          echo "node under bun.sh in a package: $deep"
           test "$deep" = "$want"
           scripts/bun.sh test scripts/bun-runtime.test.ts
 
       # typecheck, lint, format:check and the tests, every one of them on Bun.
       - name: Verify on Bun
-        run: pnpm verify:bun
+        run: bun run verify:bun
 
       # The same export twice, once per runtime, from a clean .next each time.
       - name: Build on Node
         run: |
-          pnpm -C client/web build
-          pnpm -C client/host build
+          bun run --cwd client/web build
+          bun run --cwd client/host build
           mv client/web/out "$RUNNER_TEMP/out-node"
           cp client/host/dist/server.mjs "$RUNNER_TEMP/server-node.mjs"
 
@@ -87,7 +84,7 @@ jobs:
           rm -rf client/web/public/_mantle client/web/public/excalidraw-assets
 
       - name: Build on Bun
-        run: pnpm build:bun
+        run: bun run build:bun
 
       # The host bundle must be byte-equal. The export must be the same UI:
       # equal after the random build id, apart from the theme script pair
@@ -104,7 +101,7 @@ jobs:
             echo "::error::server.mjs differs between the Node and the Bun build"
             failed=1
           fi
-          if pnpm compare:export "$RUNNER_TEMP/out-node" client/web/out --expect-reprint; then
+          if bun run compare:export "$RUNNER_TEMP/out-node" client/web/out --expect-reprint; then
             echo "export: the same UI, reprinted on Bun"
           else
             echo "::error::the Node and the Bun export are not the same UI"
@@ -124,11 +121,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-          cache: pnpm
 
       - name: Install Bun
         run: |
@@ -136,13 +131,13 @@ jobs:
           echo "$RUNNER_TEMP/bun-bin" >> "$GITHUB_PATH"
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
 
       - name: Install Playwright Chromium
-        run: pnpm -C e2e exec playwright install --with-deps chromium
+        run: bun run --cwd e2e playwright install --with-deps chromium
 
       - name: e2e (workspace, mock API, next dev on Bun)
-        run: pnpm e2e:workspace:bun
+        run: bun run e2e:workspace:bun
 
       - name: Upload traces
         if: failure()

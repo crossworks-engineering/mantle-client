@@ -25,7 +25,7 @@ passes whatever the app does. Read the authored rules out of `document
 .styleSheets` instead — `shell-layout.spec.ts` does, and the comment there
 explains why.
 
-## The workspace specs (`pnpm e2e:workspace`): no memory core needed
+## The workspace specs (`bun run e2e:workspace`): no memory core needed
 
 `e2e/workspace/` holds specs for the one shell every login uses (phase W5c)
 that run against a memory core held in memory, which the spec starts in its own process
@@ -146,7 +146,7 @@ else is a plain 404.
 CI runs them on every push and pull request (the `e2e-workspace` job in
 `.github/workflows/verify.yml`), with no memory core and nothing configured.
 
-## The route coverage gate (`pnpm e2e:routes`)
+## The route coverage gate (`bun run e2e:routes`)
 
 A different instrument from the suite: `e2e/check-routes.mjs` derives every
 screen from `client/web/app`, opens each one in a real browser against a
@@ -158,9 +158,9 @@ where its fixture-driven predecessor had shipped 85 blank screens; it lives
 here because the route list has to be derived from the screens beside it.
 
 ```sh
-pnpm e2e:routes -- https://demo.example                 # the target admits visitors (demo edge)
-ROUTES_BEARER=<owner token> pnpm e2e:routes -- https://app.example   # split topology: seeds the bearer + presence flag
-ROUTES_ONLY=/journal,/traces pnpm e2e:routes -- …       # narrow the sweep
+bun run e2e:routes -- https://demo.example                 # the target admits visitors (demo edge)
+ROUTES_BEARER=<owner token> bun run e2e:routes -- https://app.example   # split topology: seeds the bearer + presence flag
+ROUTES_ONLY=/journal,/traces bun run e2e:routes -- …       # narrow the sweep
 ```
 
 Dynamic segments are filled from read-only API fixtures (`FIXTURES` in the
@@ -177,10 +177,10 @@ this checkout, puts it on `:3901` in front of the memory core you name, and runs
 suite against that pair.
 
 ```sh
-E2E_SERVER_URL=https://brain.example pnpm e2e        # boot the UI → suite → stop
-E2E_SERVER_URL=… pnpm e2e:up      # keep the UI up while iterating…
-E2E_SERVER_URL=… pnpm e2e:test    # …re-run the suite against it
-pnpm e2e:down                     # stop it
+E2E_SERVER_URL=https://brain.example bun run e2e        # boot the UI → suite → stop
+E2E_SERVER_URL=… bun run e2e:up      # keep the UI up while iterating…
+E2E_SERVER_URL=… bun run e2e:test    # …re-run the suite against it
+bun run e2e:down                     # stop it
 ```
 
 ⚠ **The suite CREATES AND DELETES CONTENT** on whatever brain you name. Point
@@ -189,7 +189,7 @@ it at a throwaway one, never at a memory core anyone relies on.
 ### No brain to point at? Build a throwaway one
 
 The memory core is a mantle checkout. This assumes mantle's dev sidecars are already
-up (`mantle_dev_pg`, `mantle_dev_objectstore`); if they are not, `pnpm start` in
+up (`mantle_dev_pg`, `mantle_dev_objectstore`); if they are not, `bun run start` in
 that repo brings them up. Everything here is deliberately beside the dev memory core rather
 than on top of it: its own database, its own bucket, its own port.
 
@@ -200,20 +200,20 @@ for f in infra/postgres/init/*.sql; do
   docker exec -i mantle_dev_pg psql -U postgres -d mantle_e2e -v ON_ERROR_STOP=1 < "$f"
 done
 # plain S3 calls against the dev RustFS; no `mc` (it went with MinIO)
-S3_BUCKET=mantle-e2e pnpm -C packages/storage objectstore:ensure
+S3_BUCKET=mantle-e2e bun run --cwd packages/storage objectstore:ensure
 
 export DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54323/mantle_e2e'
-pnpm -C packages/db migrate
-pnpm -C server/web pgboss:init
+bun run --cwd packages/db migrate
+bun run --cwd server/web pgboss:init
 
 DATABASE_URL="$DATABASE_URL" S3_BUCKET=mantle-e2e PORT=3900 \
   NEXT_PUBLIC_APP_URL=http://localhost:3900 \
   MANTLE_API_CORS_ORIGINS=http://localhost:3901 \
   MANTLE_CLIENT_ORIGIN=http://localhost:3901 \
-  pnpm -C server/web dev
+  bun run --cwd server/web dev
 ```
 
-Then, back here: `E2E_SERVER_URL=http://localhost:3900 pnpm e2e`. The memory core has
+Then, back here: `E2E_SERVER_URL=http://localhost:3900 bun run e2e`. The memory core has
 no owner, so global-setup creates one through the real signup path.
 
 Things that are easy to get wrong:
@@ -251,13 +251,13 @@ the dev RustFS console (http://localhost:9001, `minio` / `minio12345`) or with
 any S3 client pointed at `http://localhost:9000`.
 
 That combination — owner UI on its own origin, brain on another — _is_ the
-`split` topology, so `pnpm e2e` runs the `split` project. The `same-origin`
+`split` topology, so `bun run e2e` runs the `split` project. The `same-origin`
 project means one origin serving both, which this repo cannot produce locally;
 run it directly against a box deployed that way:
 
 ```sh
 E2E_SERVER_URL=https://box.example.com \
-E2E_EMAIL=owner@example.com E2E_PASSWORD=… pnpm -C e2e e2e:same
+E2E_EMAIL=owner@example.com E2E_PASSWORD=… bun run --cwd e2e e2e:same
 ```
 
 A memory core with no owner yet bootstraps itself through the REAL first-run path:

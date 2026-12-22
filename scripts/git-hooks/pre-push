@@ -22,9 +22,9 @@ cd "$ROOT"
 
 echo "── pre-push: typecheck + tests ──────────────────────────────────────"
 
-if ! pnpm verify; then
+if ! bun run verify; then
   echo
-  echo "✘ pre-push: pnpm verify failed — fix above before pushing."
+  echo "✘ pre-push: bun run verify failed — fix above before pushing."
   echo "  (or push with --no-verify if you have a good reason)"
   exit 1
 fi

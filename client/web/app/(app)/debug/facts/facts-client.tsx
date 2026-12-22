@@ -55,7 +55,7 @@ export function FactsClient({ page, query }: { page: number; query: string }) {
                 <a href="/settings/agents" className="underline">
                   /settings/agents
                 </a>{' '}
-                and ingest some content (or run <code>pnpm extract:backfill</code>).
+                and ingest some content (or run <code>bun run extract:backfill</code>).
               </>
             )}
           </p>

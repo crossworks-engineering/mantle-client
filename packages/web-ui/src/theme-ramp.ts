@@ -19,7 +19,7 @@ import { useColorTheme } from './color-theme-provider';
 
 /** Clean Slate (the default theme) `--chart-1..5`, light mode, used for the
  *  first paint before the live tokens can be read, so the default theme never
- *  flashes. Values are GENERATED (themes/seeds.mjs → `pnpm themes:build`); if
+ *  flashes. Values are GENERATED (themes/seeds.mjs → `bun run themes:build`); if
  *  the ramp recipe changes, refresh them from `:root` in themes.css. */
 export const FALLBACK_RAMP = ['#666ed1', '#ae467f', '#ad5700', '#4b830f', '#00889b'];
 

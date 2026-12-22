@@ -17,7 +17,7 @@ The binding legal texts live alongside this file:
   License Agreement that overrides the FSL's restrictions.
 
 Third-party attribution is carried by each dependency's own license file under
-`node_modules` after `pnpm install`; there is no separate notices file in this
+`node_modules` after `bun install`; there is no separate notices file in this
 repo.
 
 > This explainer is a summary for orientation. Where it differs from `LICENSE.md`

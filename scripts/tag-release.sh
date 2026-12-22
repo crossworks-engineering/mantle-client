@@ -22,7 +22,7 @@ set -euo pipefail
 #   3. HEAD is that version's release commit (subject "release: vX.Y.Z…")
 #   4. the tag vX.Y.Z does not already exist (checked again just before the
 #      tag is made: another session may tag it while verify runs)
-# then runs `pnpm verify` on that tree, creates the tag at that commit only
+# then runs `bun run verify` on that tree, creates the tag at that commit only
 # if it passed, pushes that commit as main + the tag together in one atomic
 # push (the push is what cuts the release: it fires release.yml), and
 # finally asks origin, with git ls-remote, whether main and the tag are both
@@ -47,7 +47,7 @@ set -euo pipefail
 # judged right too.
 #
 # Why the verify runs here and the push skips the pre-push hook: the hook ran
-# the same `pnpm verify` on the same tree, but INSIDE `git push`, after git had
+# the same `bun run verify` on the same tree, but INSIDE `git push`, after git had
 # opened the connection to GitHub and before it sent anything. After minutes
 # of verify GitHub has closed that idle connection, and git dies of SIGPIPE
 # (exit 141) on its first write, saying nothing but ssh's one line
@@ -180,10 +180,10 @@ if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
 fi
 
 if ! $resume; then
-  echo "→ pnpm verify on $short, before the tag exists"
-  if ! pnpm verify; then
+  echo "→ bun run verify on $short, before the tag exists"
+  if ! bun run verify; then
     echo >&2
-    echo "✗ pnpm verify failed on the release commit: NOT tagged, NOT pushed" >&2
+    echo "✗ bun run verify failed on the release commit: NOT tagged, NOT pushed" >&2
     echo "  Fix it on a branch and land it, then rerun. If the failure is the host and" >&2
     echo "  not the tree, rerun on a host that passes: release.yml" >&2
     echo "  publishes from the tag with no test gate, so this verify is the only one." >&2

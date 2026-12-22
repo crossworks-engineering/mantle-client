@@ -1,4 +1,19 @@
 [test]
 preload = ["./test-setup.ts"]
-# The Playwright specs (`pnpm e2e`), and other checkouts inside this one.
+# The Playwright specs (`bun run e2e`), and other checkouts inside this one.
 pathIgnorePatterns = ["e2e/**/*.spec.ts", ".claude/**"]
+
+[install]
+linker = "isolated"
+# A day: a bad release is mostly found within hours. It holds when Bun picks a
+# version; what bun.lock already names installs as it is. The contract packages
+# are ours, and a client release takes the version published that day (Jason,
+# 2026-11-25). Bun takes no scope pattern here, so each one has its name.
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = [
+  "@crossworks/client-types",
+  "@crossworks/content-core",
+  "@crossworks/voice-client",
+  "@crossworks/share-ui",
+  "@crossworks/app-build",
+]

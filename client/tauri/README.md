@@ -146,7 +146,7 @@ as a Tauri-on-Linux dependency until Tauri moves to GTK 4.
 The export must exist before any build (it is embedded, in dev builds too):
 
 ```sh
-pnpm -C client/web build
+bun run --cwd client/web build
 cd client/tauri
 cargo test                  # unit tests, the shared host cases, the ACL test
 scripts/build.sh            # the release build (below)

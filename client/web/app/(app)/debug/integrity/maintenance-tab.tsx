@@ -5,7 +5,7 @@
  * (lib/maintenance/registry.ts), so an admin can run hygiene/remedy/ops
  * tasks without a terminal. Tasks preview (dry-run) or apply via
  * /api/debug/maintenance/run; output polls into the console below while the
- * single-flight run is in progress. Same safety rails as `pnpm maintain`,
+ * single-flight run is in progress. Same safety rails as `bun run maintain`,
  * enforced server-side (spend + retired confirms, env checks).
  */
 
@@ -302,7 +302,7 @@ export function MaintenanceView() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        The <code className="font-mono">pnpm maintain</code> tasks, one at a time. Preview is a
+        The <code className="font-mono">bun run maintain</code> tasks, one at a time. Preview is a
         dry-run.
       </p>
 

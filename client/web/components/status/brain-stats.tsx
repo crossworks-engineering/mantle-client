@@ -70,7 +70,7 @@ export function BrainStats({
 }
 
 /** Duplicate-edge guard. Healthy = clean; a non-zero count flags a regression
- *  in edge writing — the remedy is the one-shot `pnpm dedupe:edges --apply`,
+ *  in edge writing — the remedy is the one-shot `bun run dedupe:edges --apply`,
  *  not a recurring auto-clean (which would mask it). */
 function GraphIntegrityRow({ integrity }: { integrity: GraphIntegrity }) {
   const clean = integrity.duplicateEdgeGroups === 0;
@@ -92,7 +92,8 @@ function GraphIntegrityRow({ integrity }: { integrity: GraphIntegrity }) {
         {integrity.redundantEdgeRows === 1 ? '' : 's'}
       </div>
       <p className="text-muted-foreground">
-        Edge writing may have regressed. Remedy: <code>pnpm dedupe:edges --apply</code> (one-shot).
+        Edge writing may have regressed. Remedy: <code>bun run dedupe:edges --apply</code>{' '}
+        (one-shot).
       </p>
     </div>
   );

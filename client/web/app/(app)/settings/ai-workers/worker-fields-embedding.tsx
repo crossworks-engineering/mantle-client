@@ -216,7 +216,7 @@ export function EmbeddingFields({
             <code className="font-mono">vector({COLUMN_DIMS})</code> column (nodes, entities, facts,
             content_chunks) plus a full re-embed. Not a button — drop into{' '}
             <code className="font-mono">psql</code> and use{' '}
-            <code className="font-mono">pnpm re-embed</code>.
+            <code className="font-mono">bun run re-embed</code>.
           </p>
         </div>
       )}

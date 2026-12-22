@@ -1,5 +1,5 @@
 /**
- * `pnpm test [part of a path ...] [bun test flags ...]`: the tests, on `bun test`.
+ * `bun run test [part of a path ...] [bun test flags ...]`: the tests, on `bun test`.
  * Which files hold tests, and what runs before each one, is in bunfig.toml.
  *
  * `bun test` passes a test file that holds no test at all, as when the list a

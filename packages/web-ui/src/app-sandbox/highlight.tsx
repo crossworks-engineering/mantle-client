@@ -9,7 +9,7 @@
  *
  * The lowlight hast tree is walked into React directly (a tiny recursive
  * renderer) rather than via hast-util-to-jsx-runtime, so we don't lean on a
- * transitive dependency that pnpm wouldn't hoist for this package.
+ * transitive dependency that the isolated install does not give this package.
  */
 import { Fragment, type ReactNode } from 'react';
 import { common, createLowlight } from 'lowlight';

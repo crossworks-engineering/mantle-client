@@ -11,15 +11,19 @@ only on 2026-11-07; this repo has no Node fallback left to review.
   (`client/tauri`, Rust, its own README) has no JS runtime. The Electron app
   was removed on 2026-11-25 (last at commit 680c78fa).
 - The tests run on Bun, on `bun test` (Jason, 2026-12-22; vitest is gone):
-  `pnpm test [path]`. Test files still import from `'vitest'`: that name is a
+  `bun run test [path]`. Test files still import from `'vitest'`: that name is a
   module inside Bun. You need Bun on your path at the version in
   `.bun-version`.
-- The other developer tools run on Node: pnpm, `pnpm dev`, the image build
+- Bun is the package manager too (`bun install`, `bun.lock`; Jason,
+  2026-12-22). pnpm is gone: `packageManager` names Bun, so an old `pnpm`
+  command stops with a message. `docs/dependency-overrides.md` says why each
+  override and patch is there.
+- The other developer tools run on Node: `bun run dev`, the image build
   stages, the Playwright runner and the rest of the required gate
-  (`pnpm verify`, `verify.yml`: tsc, eslint, prettier).
+  (`bun run verify`, `verify.yml`: tsc, eslint, prettier).
   Do not move one of them to Bun without Jason's word.
 - `client/host` must work on Bun. Check a change there with
-  `pnpm verify:bun` and `pnpm build:bun`.
+  `bun run verify:bun` and `bun run build:bun`.
 - The `:bun` tool commands and the Bun lane (`.github/workflows/bun-lane.yml`)
   stay, as an optional lane that keeps the tools able to run on Bun
   (`docs/bun-tooling.md`). A red Bun lane is a finding to look at, not a

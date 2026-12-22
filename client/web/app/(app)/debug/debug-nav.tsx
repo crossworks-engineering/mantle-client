@@ -229,7 +229,7 @@ function useDebugStats(): Record<string, Stat | undefined> {
     const dropped = o.factCap7d.reduce((sum, f) => sum + f.factsDropped, 0);
     stats['/debug/integrity'] =
       o.dupes.redundant > 0
-        ? { text: `${o.dupes.redundant} duplicate edges — run pnpm dedupe:edges`, warn: true }
+        ? { text: `${o.dupes.redundant} duplicate edges: bun run dedupe:edges`, warn: true }
         : {
             text:
               o.coverage.total === 0

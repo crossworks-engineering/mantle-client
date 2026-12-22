@@ -5,7 +5,7 @@ import { MOCK_API_ORIGIN } from './workspace/mock-workspace-api';
  * The workspace specs (phase W5c: one shell for every login): NO brain.
  * Every /api/* request goes to an in-memory brain the spec starts in its own
  * process (workspace/mock-workspace-api.ts), so these run on any machine with
- * this checkout and nothing else: `pnpm e2e:workspace`.
+ * this checkout and nothing else: `bun run e2e:workspace`.
  *
  * The owner UI runs from THIS checkout (next dev) with MANTLE_SERVER_ORIGIN
  * pointed at that mock. `boot` first: next dev serves public/, and the boot
@@ -24,7 +24,7 @@ const baseURL = external || `http://localhost:${PORT}`;
 // Playwright's bundled build (a machine whose browsers lag the package).
 const channel = process.env.E2E_BROWSER_CHANNEL || undefined;
 // E2E_NEXT_RUNTIME=bun runs the boot script and `next dev` on Bun
-// (`pnpm e2e:workspace:bun`, docs/bun-tooling.md). Playwright itself stays on
+// (`bun run e2e:workspace:bun`, docs/bun-tooling.md). Playwright itself stays on
 // Node either way: Bun is not a runtime Playwright supports.
 const runtime = process.env.E2E_NEXT_RUNTIME || 'node';
 if (runtime !== 'node' && runtime !== 'bun') {
@@ -38,7 +38,7 @@ if (runtime === 'bun' && external) {
 const devCommand =
   runtime === 'bun'
     ? `../scripts/bun.sh --cwd ../client/web boot && ../scripts/bun.sh --cwd ../client/web next dev --port ${PORT}`
-    : `pnpm -C ../client/web run boot && pnpm -C ../client/web exec next dev --port ${PORT}`;
+    : `bun run --cwd ../client/web boot && bun run --cwd ../client/web next dev --port ${PORT}`;
 
 export default defineConfig({
   testDir: './workspace',

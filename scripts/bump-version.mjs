@@ -4,10 +4,10 @@
 // never drift.
 //
 // Usage:
-//   pnpm version:bump patch          # 0.6.19 -> 0.6.20
-//   pnpm version:bump minor          # 0.6.19 -> 0.7.0
-//   pnpm version:bump major          # 0.6.19 -> 1.0.0
-//   pnpm version:bump 0.7.0-alpha    # set explicitly (pre-release tag allowed)
+//   bun run version:bump patch          # 0.6.19 -> 0.6.20
+//   bun run version:bump minor          # 0.6.19 -> 0.7.0
+//   bun run version:bump major          # 0.6.19 -> 1.0.0
+//   bun run version:bump 0.7.0-alpha    # set explicitly (pre-release tag allowed)
 //
 // Then commit, and tag with scripts/tag-release.sh (it asserts the release
 // commit before tagging — never `git tag` by hand chained onto a merge).
@@ -30,7 +30,7 @@ const args = process.argv.slice(2);
 const force = args.includes('--force');
 const arg = args.find((a) => !a.startsWith('--'));
 if (!arg) {
-  console.error('usage: pnpm version:bump <patch|minor|major|x.y.z> [--force]');
+  console.error('usage: bun run version:bump <patch|minor|major|x.y.z> [--force]');
   process.exit(1);
 }
 
@@ -76,6 +76,14 @@ for (const file of targets) {
   writeFileSync(file, JSON.stringify(json, null, 2) + '\n');
 }
 
-console.log(`✔ ${current} → ${next}  (updated ${targets.length} package.json files)`);
+// bun.lock holds the version of a workspace package. Left behind, the next
+// `bun install` writes it, and merge-branch.sh refuses a changed tree.
+const lock = join(root, 'bun.lock');
+const entry = /("client\/web": \{\n\s*"name": "[^"]*",\n\s*"version": ")[^"]*"/;
+const text = readFileSync(lock, 'utf8');
+if (!entry.test(text)) throw new Error('bun.lock names no version for client/web');
+writeFileSync(lock, text.replace(entry, `$1${next}"`));
+
+console.log(`✔ ${current} → ${next}  (updated ${targets.length} package.json files and bun.lock)`);
 console.log(`  Next:  git commit -am "release: v${next}"`);
 console.log('         scripts/tag-release.sh   (asserts the release commit, then tags + pushes)');

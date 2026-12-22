@@ -3,7 +3,7 @@ set -euo pipefail
 #
 # dev-frontend.sh — run the owner UI detached against a REMOTE brain, no local
 # database or server. The setup and the CORS requirements live in
-# docs/db-less-dev.md; this script is the `pnpm dev:fe` it describes.
+# docs/db-less-dev.md; this script is the `bun run dev:fe` it describes.
 #
 # Reads MANTLE_REMOTE from client/web/.env.detached.local (one line:
 # MANTLE_REMOTE=https://…), exports it as MANTLE_SERVER_ORIGIN, and execs the
@@ -37,4 +37,4 @@ fi
 
 echo "→ detached frontend against $remote"
 export MANTLE_SERVER_ORIGIN="$remote"
-exec pnpm -C "$root/client/web" dev "$@"
+exec bun run --cwd "$root/client/web" dev "$@"

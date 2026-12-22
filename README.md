@@ -88,17 +88,17 @@ What changed in each client release is in `CHANGELOG.md`.
 
 ## Develop it
 
-Node 26 or newer and pnpm 11.29.0 (`packageManager` in `package.json`). The
-client has no brain of its own, so development means pointing it at a deployed
+Node 26 or newer, and Bun at the version in `.bun-version`: it installs the
+packages and runs the tests. The client has no brain of its own, so development means pointing it at a deployed
 one:
 
 ```sh
-pnpm install
-pnpm dev:fe       # owner UI on :3000 against MANTLE_REMOTE
-pnpm verify       # typecheck + lint + format + tests
+bun install
+bun run dev:fe       # owner UI on :3000 against MANTLE_REMOTE
+bun run verify       # typecheck + lint + format + tests
 ```
 
-`pnpm dev:fe` reads one line from `client/web/.env.detached.local`
+`bun run dev:fe` reads one line from `client/web/.env.detached.local`
 (git-ignored) and exports it as `MANTLE_SERVER_ORIGIN`:
 
 ```
@@ -109,17 +109,17 @@ The brain must list your dev origin in `MANTLE_API_CORS_ORIGINS` (for example
 `http://localhost:3000`); the wildcard is refused on `/api/auth/**`, so the
 explicit origin is required. Setup and troubleshooting: `docs/db-less-dev.md`.
 
-`pnpm dev` on its own is bare `next dev` with no brain configured: the shell
+`bun run dev` on its own is bare `next dev` with no brain configured: the shell
 renders and every data fetch fails. The Tauri shell builds on its own, see
 `client/tauri/README.md`.
 
-The tools also run on Bun, beside Node: `pnpm dev:bun`, `pnpm build:bun`,
-`pnpm verify:bun` and others. Node stays the default; `docs/bun-tooling.md`
+The tools also run on Bun, beside Node: `bun run dev:bun`, `bun run build:bun`,
+`bun run verify:bun` and others. Node stays the default; `docs/bun-tooling.md`
 has the commands, what stays on Node and why, and the numbers.
 
 ## Layout
 
-- `client/web`: the owner UI (Next.js, built as a static export). `pnpm dev:fe`
+- `client/web`: the owner UI (Next.js, built as a static export). `bun run dev:fe`
   runs it against the brain named by `MANTLE_REMOTE` (see `docs/db-less-dev.md`).
 - `client/host`: the host that serves the static UI on the box
   (`docs/static-ui-host.md`).
@@ -129,10 +129,9 @@ has the commands, what stays on Node and why, and the numbers.
 
 The wire contract is consumed from npm, published by the mantle repo on every
 release: `@crossworks/{client-types,content-core,voice-client,share-ui}`.
-Workspace imports keep the `@mantle/*` names; pnpm overrides map them to the
-published packages. Those overrides live in `pnpm-workspace.yaml`, not in
-`package.json#pnpm`: pnpm 11 reads its settings from the workspace file and
-silently ignores that field.
+Workspace imports keep the `@mantle/*` names; the `overrides` in `package.json`
+map them to the published packages. `docs/dependency-overrides.md` says why each
+override and patch is there.
 
 History note: this repo was extracted from the mantle monorepo on 2026-08-13
 (`git filter-repo`), preserving the full commit history of every file it

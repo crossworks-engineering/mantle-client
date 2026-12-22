@@ -1,6 +1,6 @@
 # Static UI: the host contract
 
-The owner UI (`client/web`) builds to static files: `pnpm -C client/web build`
+The owner UI (`client/web`) builds to static files: `bun run --cwd client/web build`
 writes `client/web/out/`. No server renders it. A **host** serves those files
 and does the few jobs a server used to do.
 

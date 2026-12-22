@@ -9,7 +9,7 @@ import { apiUrl, withAuth } from '@mantle/web-ui/api-fetch';
  *
  * AppSandbox defaults to a page-relative `/api/apps/<id>` and a plain fetch.
  * That only works when the UI and the brain share an origin (the path-routed
- * one-domain box). A detached client (`pnpm dev:fe`, the desktop app) serves
+ * one-domain box). A detached client (`bun run dev:fe`, the desktop app) serves
  * the UI from its own origin, so the relative frame-ticket POST hit the UI's
  * server and 404'd, the preview said "This app isn't available right now",
  * and even a correct URL would have gone without the bearer.

@@ -8,9 +8,8 @@ set -euo pipefail
 #   scripts/bun.sh --cwd client/web dev      a script of one workspace
 #
 # `bun run --bun` puts a `node` that is Bun first on PATH for the script and
-# for every process it starts, so the nested `pnpm -r`, tsc, eslint
-# and next all run on Bun too. pnpm stays the package manager: install with
-# `pnpm install` as always (docs/bun-tooling.md says why).
+# for every process it starts, so the nested scripts, tsc, eslint
+# and next all run on Bun too (docs/bun-tooling.md).
 #
 # The version is checked first. A different Bun can pass or fail for reasons
 # of its own, and the Node and Bun results are only comparable on the one
@@ -28,13 +27,13 @@ if [ "$have" != "$want" ]; then
 fi
 # With no node_modules, Bun resolves a missing import by fetching it from npm
 # (by the package.json range, or latest) and running it, never the lockfile's
-# version. pnpm installs; Bun only runs.
+# version.
 if [ ! -d "$root/node_modules" ]; then
-  echo "bun.sh: no node_modules in $root; run pnpm install first" >&2
+  echo "bun.sh: no node_modules in $root; run bun install first" >&2
   exit 1
 fi
-# Nothing here sets NODE or npm_node_execpath: the outer pnpm (on Node) sets
-# both to the real node, and `bun run --bun` replaces both with its own
+# Nothing here sets NODE or npm_node_execpath: an outer npm or pnpm sets both
+# to the real node, and `bun run --bun` replaces both with its own
 # Bun-as-node (checked on 1.4.4), so no nested tool can find Node through them.
 # MANTLE_EXPECT_RUNTIME=bun makes these fail unless they run on the pinned
 # Bun: scripts/bun-runtime.test.ts (verify:bun), client/web's next.config.ts

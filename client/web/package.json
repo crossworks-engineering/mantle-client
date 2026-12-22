@@ -6,9 +6,9 @@
   "scripts": {
     "excalidraw-assets": "node scripts/copy-excalidraw-assets.mjs",
     "boot": "node scripts/build-boot.mjs",
-    "predev": "pnpm run excalidraw-assets && pnpm run boot",
+    "predev": "bun run excalidraw-assets && bun run boot",
     "dev": "next dev",
-    "prebuild": "pnpm run excalidraw-assets && pnpm run boot",
+    "prebuild": "bun run excalidraw-assets && bun run boot",
     "build": "next build",
     "typecheck": "tsc --noEmit"
   },

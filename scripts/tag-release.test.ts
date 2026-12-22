@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Runs scripts/test-tag-release.sh, the behavioural harness for
- * scripts/tag-release.sh (a local bare repo as origin, a stubbed pnpm, no
- * GitHub), so `pnpm verify` and CI's verify.yml run it on every change.
+ * scripts/tag-release.sh (a local bare repo as origin, a stubbed bun, no
+ * GitHub), so `bun run verify` and CI's verify.yml run it on every change.
  *
  * Under /bin/bash where it exists: 3.2 on a Mac, the oldest bash the script
  * meets. GIT_* is dropped from the spawn: pre-push runs this with GIT_DIR set

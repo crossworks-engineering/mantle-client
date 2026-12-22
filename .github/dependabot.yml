@@ -8,13 +8,13 @@
 # below.
 version: 2
 updates:
-  # The pnpm workspace (one lockfile at the root for client/*, packages/*, e2e).
+  # The Bun workspace (one lockfile at the root for client/*, packages/*, e2e).
   # lockfile-only: stay inside the manifest ranges, as a manual refresh does. A
   # new major or a range change is a decision, not a weekly pull request.
   # cooldown: a version must be 3 days old before it is proposed, on top of
-  # pnpm's own 1-day minimumReleaseAge (the keyv/cacheable releases of
+  # Bun's 1-day minimumReleaseAge in bunfig.toml (the keyv/cacheable releases of
   # 2026-08-04 were malicious and pulled within hours).
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
@@ -25,7 +25,7 @@ updates:
     open-pull-requests-limit: 3
     ignore:
       # The wire contract moves with the mantle release that publishes it
-      # (exact pins in pnpm-workspace.yaml `overrides`), never on its own.
+      # (exact pins in the `overrides` of package.json), never on its own.
       - dependency-name: '@crossworks/*'
       - dependency-name: '@mantle/*'
     groups:

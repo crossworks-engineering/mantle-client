@@ -14,7 +14,7 @@ tauri_cli="2.12.4"
 
 if [ ! -f "$export_dir/_mantle/routes.json" ] || [ ! -f "$export_dir/_mantle/csp.txt" ]; then
   echo "The owner UI export is missing ($export_dir)." >&2
-  echo "Build it first: pnpm -C client/web build" >&2
+  echo "Build it first: bun run --cwd client/web build" >&2
   exit 1
 fi
 

@@ -13,7 +13,7 @@ Two halves, both needed:
   own prop for it. That removes the "Text to diagram" menu item, the two
   command-palette commands including "Mermaid to Excalidraw", and the
   diagram-to-code plugin.
-- **The package is gone** — an override in `pnpm-workspace.yaml` points
+- **The package is gone** — an override in `package.json` points
   `@excalidraw/mermaid-to-excalidraw` at this directory. Excalidraw reaches it
   through a dynamic `import()`, so hiding the UI alone would still have left
   the real package installed and its ~640 KB lazy chunk emitted.

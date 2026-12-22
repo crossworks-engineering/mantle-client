@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
  * and then the `node` its tools find on PATH must be that Bun too.
  * next.config.ts and the host build check the variable inside the tool, so a
  * dev:bun, build:bun or e2e:workspace:bun on Node fails. In a plain
- * `pnpm verify`, where `node` is Node, this file proves those checks fail on
+ * `bun run verify`, where `node` is Node, this file proves those checks fail on
  * it, and that next.config.ts does nothing when the variable is unset.
  */
 const ROOT = join(__dirname, '..');

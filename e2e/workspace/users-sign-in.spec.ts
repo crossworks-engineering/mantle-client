@@ -7,7 +7,7 @@ import { LOGINS, signIn, startMockWorkspaceApi, type MockWorkspaceApi } from './
  * or not, when, Remove link with its confirm, the Outside person switch) and
  * Change email, on the in-memory brain (mock-login-sign-in.ts).
  *
- * Screenshots for a review: USERS_SHOTS=/some/dir pnpm e2e:workspace users-sign-in
+ * Screenshots for a review: USERS_SHOTS=/some/dir bun run e2e:workspace users-sign-in
  */
 const SHOTS = process.env.USERS_SHOTS;
 const shot = async (page: Page, name: string) => {
