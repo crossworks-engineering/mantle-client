@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AppWindow, Trash2, Pencil } from 'lucide-react';
+import { AppWindow, ArrowLeft, LayoutGrid, Trash2, Pencil } from 'lucide-react';
 import { apiSend } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
@@ -65,7 +65,14 @@ import {
   appsUrlId,
   wasInTrash,
 } from '@/lib/apps-screen';
-import { useIsAdminUser, useIsBrainOwner } from '@/components/workspaces/use-shell-workspaces';
+import {
+  useIsAdminUser,
+  useIsBrainOwner,
+  useShellWorkspaces,
+} from '@/components/workspaces/use-shell-workspaces';
+import { AppsGallery } from '@/components/app-nav/apps-gallery';
+import { appsViewKey, parseAppsView, type AppsView } from '@/lib/apps-gallery';
+import { usePersistedState } from '@/lib/use-persisted-state';
 import { AppItemHeader } from '@/components/app-nav/app-item-header';
 import { play } from '@/lib/sounds/play';
 import dynamic from 'next/dynamic';
@@ -91,6 +98,11 @@ type DeleteTarget = { id: string; title: string };
  * screen, /apps/<id>, as an editor is for a page or a drawing.
  *
  * The trash sits at the foot of the list.
+ *
+ * Gallery (brain task f06dfc45): the same apps as cards by folder, full
+ * width, in place of the tree. Everyone starts there; the last view a person
+ * picks is kept for that login (Jason, 2026-12-22). An app opened from the
+ * Gallery fills the screen, under a row back to the cards.
  */
 export function AppsClient() {
   const searchParams = useSearchParams();
@@ -117,6 +129,14 @@ export function AppsClient() {
 
   // The item tree of apps and folders (docs/folder-tree.md).
   const [treeQuery, setTreeQuery] = useTreeSearch();
+
+  // Gallery or Folders, kept per login in this browser.
+  const loginId = useShellWorkspaces()?.loginId ?? null;
+  const [view, setView] = usePersistedState<AppsView>(
+    appsViewKey(loginId),
+    'gallery',
+    parseAppsView,
+  );
 
   // An old link (the paged list's `sort` and `page`, a `?selected=`) is
   // rewritten in place, so the address bar says what the screen shows.
@@ -192,90 +212,133 @@ export function AppsClient() {
     }
   }
 
-  const newButton = <NewButton onClick={() => openCreate()} title="New app" />;
+  const newButton = (
+    <>
+      <Button
+        variant="outline"
+        size="icon-sm"
+        aria-label="Gallery view"
+        title="Gallery view"
+        onClick={() => setView('gallery')}
+      >
+        <LayoutGrid />
+      </Button>
+      <NewButton onClick={() => openCreate()} title="New app" />
+    </>
+  );
+
+  // The open app's pane, the same in both views.
+  const detail =
+    !member && address.editing && address.id ? (
+      // The editor, beside the folders; it owns its header.
+      <div className="h-full min-h-0">
+        <AppDetailClient key={address.id} id={address.id} />
+      </div>
+    ) : active ? (
+      <AppPreview
+        key={active.id}
+        app={active}
+        shares={shareMarksOf(active, openedRow)}
+        admin={admin}
+        confirmTool={toolConfirm.confirmTool}
+        onDelete={() => setDeleteTarget({ id: active.id, title: active.title })}
+        onDuplicate={() => void duplicate(active.id)}
+      />
+    ) : selectedId && activeQuery.isPending ? (
+      <div className="flex h-full items-center justify-center">
+        <Spinner />
+      </div>
+    ) : (
+      <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
+        <div className="flex flex-col items-center gap-2">
+          <AppWindow className="size-8 opacity-50" aria-hidden />
+          {selectedId ? 'This app could not be loaded.' : 'Select an app.'}
+        </div>
+      </div>
+    );
+  const appOpen = member ? !!selectedId : !!address.id;
+
+  const gallery =
+    view === 'gallery' ? (
+      appOpen ? (
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="border-b px-2 py-1">
+            <Button variant="ghost" size="sm" onClick={() => select(null)}>
+              <ArrowLeft />
+              All apps
+            </Button>
+          </div>
+          <div className="min-h-0 flex-1">{detail}</div>
+        </div>
+      ) : (
+        <AppsGallery
+          view={view}
+          onView={setView}
+          onOpen={(id) => {
+            setOpenedRow(null);
+            select(id);
+          }}
+          onCreate={() => openCreate()}
+        />
+      )
+    ) : null;
 
   return (
     <>
-      <MasterDetail
-        id="apps"
-        defaultListSize="340px"
-        // The detail is an app viewport, not a measure of reading text, so it
-        // takes the slack. Capping it at the 672px default would shrink the
-        // only thing the pane is for.
-        detailFills
-        // Focus mode. The list COLLAPSES rather than unmounting, so the search
-        // box, scroll position and page survive the round trip (see the prop's
-        // note in master-detail.tsx).
-        listCollapsed={zen}
-        itemOpen={!!address.id}
-        onBack={address.close}
-        list={
-          <div className="flex h-full min-h-0 flex-col">
-            <div className="flex min-h-0 flex-1 flex-col">
-              <aside className="flex h-full min-h-0 flex-col">
-                <ItemTree
-                  kind="apps"
-                  adapter={appsAdapter}
-                  selectedItemId={selectedId}
-                  query={treeQuery}
-                  onQueryChange={setTreeQuery}
-                  searchPlaceholder="Find apps and folders by name…"
-                  actions={newButton}
-                  newItemInFolder={{ label: 'app', icon: AppWindow, onCreate: openCreate }}
-                  onOpenItem={(item) => {
-                    setOpenedRow(item);
-                    select(item.id);
-                  }}
-                  itemActions={(item) =>
-                    itemAccess(item).manage ? (
-                      <DropdownMenuItem
-                        className="text-destructive-ink focus:text-destructive-ink"
-                        onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
-                      >
-                        <Trash2 />
-                        Delete…
-                      </DropdownMenuItem>
-                    ) : null
-                  }
-                  // A share or a move changes the level the open app is read
-                  // at: its header badge follows.
-                  onChanged={() => void queryClient.invalidateQueries({ queryKey: ['apps'] })}
-                />
-              </aside>
-            </div>
-            {admin ? <RecentlyDeletedApps /> : null}
-          </div>
-        }
-        detail={
-          !member && address.editing && address.id ? (
-            // The editor, beside the folders; it owns its header.
-            <div className="h-full min-h-0">
-              <AppDetailClient key={address.id} id={address.id} />
-            </div>
-          ) : active ? (
-            <AppPreview
-              key={active.id}
-              app={active}
-              shares={shareMarksOf(active, openedRow)}
-              admin={admin}
-              confirmTool={toolConfirm.confirmTool}
-              onDelete={() => setDeleteTarget({ id: active.id, title: active.title })}
-              onDuplicate={() => void duplicate(active.id)}
-            />
-          ) : selectedId && activeQuery.isPending ? (
-            <div className="flex h-full items-center justify-center">
-              <Spinner />
-            </div>
-          ) : (
-            <div className="flex h-full items-center justify-center p-10 text-center text-sm text-muted-foreground">
-              <div className="flex flex-col items-center gap-2">
-                <AppWindow className="size-8 opacity-50" aria-hidden />
-                {selectedId ? 'This app could not be loaded.' : 'Select an app.'}
+      {gallery ?? (
+        <MasterDetail
+          id="apps"
+          defaultListSize="340px"
+          // The detail is an app viewport, not a measure of reading text, so it
+          // takes the slack. Capping it at the 672px default would shrink the
+          // only thing the pane is for.
+          detailFills
+          // Focus mode. The list COLLAPSES rather than unmounting, so the search
+          // box, scroll position and page survive the round trip (see the prop's
+          // note in master-detail.tsx).
+          listCollapsed={zen}
+          itemOpen={!!address.id}
+          onBack={address.close}
+          list={
+            <div className="flex h-full min-h-0 flex-col">
+              <div className="flex min-h-0 flex-1 flex-col">
+                <aside className="flex h-full min-h-0 flex-col">
+                  <ItemTree
+                    kind="apps"
+                    adapter={appsAdapter}
+                    selectedItemId={selectedId}
+                    query={treeQuery}
+                    onQueryChange={setTreeQuery}
+                    searchPlaceholder="Find apps and folders by name…"
+                    actions={newButton}
+                    newItemInFolder={{ label: 'app', icon: AppWindow, onCreate: openCreate }}
+                    onOpenItem={(item) => {
+                      setOpenedRow(item);
+                      select(item.id);
+                    }}
+                    itemActions={(item) =>
+                      itemAccess(item).manage ? (
+                        <DropdownMenuItem
+                          className="text-destructive-ink focus:text-destructive-ink"
+                          onSelect={() => setDeleteTarget({ id: item.id, title: item.title })}
+                        >
+                          <Trash2 />
+                          Delete…
+                        </DropdownMenuItem>
+                      ) : null
+                    }
+                    // A share or a move changes the level the open app is read
+                    // at: its header badge follows.
+                    onChanged={() => void queryClient.invalidateQueries({ queryKey: ['apps'] })}
+                  />
+                </aside>
               </div>
+              {admin ? <RecentlyDeletedApps /> : null}
             </div>
-          )
-        }
-      />
+          }
+          detail={detail}
+        />
+      )}
 
       {fileConfirm}
       {toolConfirm.dialog}
