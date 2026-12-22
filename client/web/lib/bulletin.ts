@@ -107,8 +107,14 @@ export function boardToOpen(
   );
 }
 
+/** The most cards a board holds, as the brain keeps it. */
+const MAX_CARDS = 60;
+const UUID_RE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const isId = (v: unknown): v is string => typeof v === 'string' && UUID_RE.test(v);
+
 /** Another box's answer as a board; null when it is not one. Checked, since
- *  another box wrote it: a card this client cannot show is left out. */
+ *  another box wrote it: a card this client cannot show is left out, an id
+ *  is a UUID (links are made of it), and a board has no more than its most. */
 export function sharedBoardOf(answer: unknown): BulletinBoard | null {
   const b = answer as Partial<BulletinBoard> | null | undefined;
   if (!Array.isArray(b?.cards) || !texts(b.title, b.intro, b.workspace?.name)) return null;
@@ -117,12 +123,15 @@ export function sharedBoardOf(answer: unknown): BulletinBoard | null {
     cards: (b.cards as unknown[])
       .filter((v): v is BulletinCard => {
         const c = v as Partial<BulletinCard> | null;
-        return !!c && texts(c.id, c.title, c.summary, c.at, c.kind) && isBulletinKind(c.kind!);
+        return (
+          !!c && isId(c.id) && texts(c.title, c.summary, c.at, c.kind) && isBulletinKind(c.kind!)
+        );
       })
+      .slice(0, MAX_CARDS)
       .map((c) => ({
         ...c,
         label: BULLETIN_LABELS.find((l) => l === c.label) ?? null,
-        cover: typeof c.cover === 'string' ? c.cover : null,
+        cover: isId(c.cover) ? c.cover : null,
         mime: typeof c.mime === 'string' ? c.mime : null,
         draft: false,
       })),

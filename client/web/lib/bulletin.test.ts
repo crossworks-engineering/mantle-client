@@ -97,8 +97,11 @@ describe("another box's board", () => {
     moderator: false,
   };
 
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
   it('is read as it came', () => {
-    expect(sharedBoardOf({ ...board, cards: [card('a')] })?.cards).toEqual([card('a')]);
+    const cards = [card(id(1), { cover: id(2) })];
+    expect(sharedBoardOf({ ...board, cards })?.cards).toEqual(cards);
   });
 
   it('is no board when its shape is not one', () => {
@@ -116,8 +119,16 @@ describe("another box's board", () => {
   });
 
   it('leaves out a card it cannot show, and a type it does not know', () => {
-    const odd = [null, 'x', { ...card('b'), kind: 'app' }, { ...card('c'), title: {} }];
-    const typed = { ...card('d'), label: 'Gossip', cover: 7, mime: {} };
-    expect(sharedBoardOf({ ...board, cards: [...odd, typed] })?.cards).toEqual([card('d')]);
+    const odd = [null, 'x', { ...card(id(1)), kind: 'app' }, { ...card(id(2)), title: {} }];
+    const typed = { ...card(id(3)), label: 'Gossip', cover: 7, mime: {} };
+    expect(sharedBoardOf({ ...board, cards: [...odd, typed] })?.cards).toEqual([card(id(3))]);
+  });
+
+  it('takes no id that is not one, and no more cards than a board holds', () => {
+    const bad = [card('../admin'), card(`${id(1)}/x`)];
+    const path = card(id(2), { cover: '../../x' });
+    expect(sharedBoardOf({ ...board, cards: [...bad, path] })?.cards).toEqual([card(id(2))]);
+    const cards = Array.from({ length: 70 }, (_, n) => card(id(n)));
+    expect(sharedBoardOf({ ...board, cards })?.cards).toEqual(cards.slice(0, 60));
   });
 });
