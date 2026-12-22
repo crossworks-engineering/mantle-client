@@ -28,7 +28,7 @@ about the tools only.
 Every `:bun` script goes through `scripts/bun.sh`. It refuses a Bun other than
 the one `.bun-version` pins, then runs `bun run --bun <script>`. That puts a
 `node` that is Bun first on PATH, so every process the script starts (the
-nested scripts, tsc, eslint, prettier, next and its
+nested scripts, next and its
 build workers, the esbuild scripts) runs on Bun too. This was checked by
 reading `/proc/<pid>/exe` of every process under `scripts/bun.sh` during a
 run: Bun only, no Node (esbuild and Turbopack are native binaries either
@@ -121,7 +121,9 @@ node_modules.
 | workspace specs (30, `next dev` under it) | 112 s  | 183 s  |
 
 The first `verify` of a fresh copy takes longer on both (61 s and 32 s):
-tsc's incremental cache was warm for the runs above.
+the type check's cache was warm for the runs above. (Measured with tsc, eslint
+and prettier; since step 4 of the Bun 1.5 move both commands run `bun check`,
+`bun lint` and `bun fmt`.)
 
 **`next dev` on Bun is slower in a browser.** It starts faster and renders
 each page as fast or faster. But every request waits about 10 ms for its

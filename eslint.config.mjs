@@ -1,10 +1,10 @@
-// Flat ESLint config for the whole monorepo. Formatting is Prettier's job
-// (see .prettierrc.json / `bun run format`); ESLint here is purely for *code*
+// Flat ESLint config for the whole monorepo; `bun lint` reads it and runs it.
+// Formatting is `bun fmt`'s job (.prettierrc.json); the lint is purely for *code*
 // correctness — dead code, unsafe patterns, real bugs — never style.
 //
 // Scope is deliberately syntactic (typescript-eslint `recommended`, not the
 // type-checked `recommendedTypeChecked`): it needs no per-file type program, so
-// `eslint .` stays fast enough for a pre-commit / CI gate. The type-aware rules
+// the lint stays fast enough for a pre-commit / CI gate. The type-aware rules
 // (no-floating-promises, no-misused-promises) and ratcheting the `warn` rules
 // below up to `error` are documented follow-ups once the base gate has settled.
 import js from '@eslint/js';
@@ -148,14 +148,14 @@ export default tseslint.config(
       'server/web/public/share-runtime/**',
       'server/web/server/route-manifest.gen.ts',
       // Local Docker-stack runtime bind-mounts (gitignored; often root-owned
-      // mode 700 — must be pruned so `eslint .` doesn't die on EACCES).
+      // mode 700 — must be pruned so the lint doesn't die on EACCES).
       'data/**',
       // Sibling git worktrees live under .claude/ in the integrator clone
       // (gitignored). Each worktree lints itself; never lint them from here.
       '.claude/**',
       // The pre-v0.202 tree (apps/web, apps/api, apps/mcp, apps/agent) was
       // renamed to server/* + client/*. A leftover apps/ is untracked AND
-      // ungitignored, so `eslint .` walks it and parses its minified
+      // ungitignored, so the lint walks it and parses its minified
       // app-runtime bundles as source — 752 errors from a directory that is
       // not part of the repo. That turned the pre-push gate into a wolf-cry
       // (v0.206.3 had to be pushed from a worktree). Deleted 2026-07-27; this
@@ -163,7 +163,7 @@ export default tseslint.config(
       'apps/**',
       // Agent-tooling trees (.agents/, .codex/, .github/{agents,hooks,skills}).
       // Same wolf-cry as apps/** above: these carry minified vendor bundles that
-      // `eslint .` parses as source — 2,428 errors on main, 2026-08-04, entirely
+      // the lint parses as source — 2,428 errors on main, 2026-08-04, entirely
       // from .agents/skills/impeccable + .github/skills/impeccable. Note these
       // are ALREADY gitignored and that is NOT sufficient: flat config does not
       // read .gitignore, so the ignore has to be repeated here.
@@ -178,7 +178,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     rules: {
-      // noUnusedLocals is OFF in tsconfig, so ESLint is the only thing catching
+      // noUnusedLocals is OFF in tsconfig, so the lint is the only thing catching
       // dead variables/imports. Allow intentional `_`-prefixed throwaways.
       // Backlog burned down (audit #4) — now `error` so CI blocks new dead code.
       '@typescript-eslint/no-unused-vars': [

@@ -55,7 +55,7 @@ jobs:
           have="$(scripts/bun.sh node -p 'process.versions.bun ?? "NOT BUN"')"
           echo "node under bun.sh: $have (.bun-version: $want)"
           test "$have" = "$want"
-          # One level deeper, as verify:bun runs lint and tsc: the node that a
+          # One level deeper, as verify:bun runs the type check: the node that a
           # script of a package finds.
           deep="$(scripts/bun.sh --cwd client/web node -p 'process.versions.bun ?? "NOT BUN"')"
           echo "node under bun.sh in a package: $deep"

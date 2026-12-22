@@ -149,7 +149,7 @@
     "./version": "./src/version.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "peerDependencies": {
     "react": "^19.2.7",
@@ -196,7 +196,6 @@
     "@types/katex": "^0.16.8",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^6.0.3"
+    "@types/react-dom": "^19.3.0"
   }
 }

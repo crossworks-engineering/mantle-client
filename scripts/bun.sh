@@ -8,8 +8,8 @@ set -euo pipefail
 #   scripts/bun.sh --cwd client/web dev      a script of one workspace
 #
 # `bun run --bun` puts a `node` that is Bun first on PATH for the script and
-# for every process it starts, so the nested scripts, tsc, eslint
-# and next all run on Bun too (docs/bun-tooling.md).
+# for every process it starts, so the nested scripts
+# and next run on Bun too (docs/bun-tooling.md).
 #
 # The version is checked first. A different Bun can pass or fail for reasons
 # of its own, and the Node and Bun results are only comparable on the one

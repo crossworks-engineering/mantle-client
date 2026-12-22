@@ -1,5 +1,5 @@
-# Generated files. Prettier does not read .gitignore, so anything generated has
-# to be listed here too or `format:check` fails the moment a tool rewrites it.
+# Generated files. Listed here too, so that `format:check` never depends on
+# what .gitignore says.
 client/web/next-env.d.ts
 client/web/public/app-runtime/
 client/web/public/_mantle/

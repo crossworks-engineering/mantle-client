@@ -53,7 +53,8 @@ jobs:
       # is not testable without cutting a tag.
       - uses: actions/checkout@v7
 
-      # For tsc, eslint and prettier. Bun installs, and runs the tests.
+      # For the web build's tools only: the type check, the lint, the format check
+      # and the tests run on Bun, and Bun installs.
       - uses: actions/setup-node@v7
         with:
           node-version: 26

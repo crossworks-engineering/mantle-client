@@ -18,9 +18,12 @@ only on 2026-11-07; this repo has no Node fallback left to review.
   2026-12-22). pnpm is gone: `packageManager` names Bun, so an old `pnpm`
   command stops with a message. `docs/dependency-overrides.md` says why each
   override and patch is there.
+- The type check, the lint and the format are Bun's too (Jason, 2026-12-22):
+  `bun check`, `bun lint` on `eslint.config.mjs` and `eslint-rules/`, `bun fmt`
+  on `.prettierrc.json`. Start them with `bun run typecheck`, `bun run lint` and
+  `bun run format`.
 - The other developer tools run on Node: `bun run dev`, the image build
-  stages, the Playwright runner and the rest of the required gate
-  (`bun run verify`, `verify.yml`: tsc, eslint, prettier).
+  stages and the Playwright runner.
   Do not move one of them to Bun without Jason's word.
 - `client/host` must work on Bun. Check a change there with
   `bun run verify:bun` and `bun run build:bun`.

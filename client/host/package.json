@@ -10,11 +10,10 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node dist/server.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "esbuild": "^0.28.2",
-    "typescript": "^6.0.3"
+    "esbuild": "^0.28.2"
   }
 }
