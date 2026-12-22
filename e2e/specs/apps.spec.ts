@@ -2,7 +2,6 @@ import type { APIRequestContext, Page } from '@playwright/test';
 
 import { expect, test } from '../lib/fixtures';
 import { ARTIFACTS_DIR } from '../lib/env';
-import { clickUntilOpen } from '../lib/hydration';
 import { openFromTree, startAppsOnFolders, treeRow } from '../lib/tree';
 
 /**
@@ -81,7 +80,11 @@ test.describe('apps gallery', () => {
       await expect(ownerPage.locator('[data-testid="list"]')).toHaveCount(0);
 
       const card = ownerPage.getByRole('main').getByRole('button', { name: app.title });
-      await clickUntilOpen(card, ownerPage.getByTestId('app-item-header'));
+      // One click, not clickUntilOpen: the card goes away when the app opens,
+      // so a second click would wait for a card that is not there. A card is
+      // drawn from the page's own read, so it is live once it shows.
+      await card.click();
+      await expect(ownerPage.getByTestId('app-item-header')).toBeVisible();
       await expect.poll(() => new URL(ownerPage.url()).pathname).toBe(`/apps/${app.id}`);
 
       await ownerPage.getByRole('button', { name: 'About this app' }).click();
