@@ -91,9 +91,9 @@ jobs:
   # already holds a `next dev` on client/web, and Next allows one per directory.
   e2e-workspace:
     runs-on: ubuntu-24.04
-    # 265 specs: about 12 min on a fast machine (the first `next dev` compile
-    # of each route is in it), more on a slow runner. Raise this with the suite.
-    timeout-minutes: 30
+    # 372 specs: 20 to 29 min, by the speed of the runner (the first `next dev`
+    # compile of each route is in it). Raise this with the suite.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -143,8 +143,9 @@ jobs:
   e2e:
     runs-on: ubuntu-24.04
     # The suite is one worker, no parallelism (specs share one brain and would
-    # race each other's fixtures), plus a few minutes to build the brain.
-    timeout-minutes: 30
+    # race each other's fixtures), plus a few minutes to build the brain: 18 to
+    # 29 min, by the speed of the runner.
+    timeout-minutes: 45
 
     # Postgres must be the pgvector image: the schema has vector columns and
     # plain postgres fails the migration with an error that does not mention
