@@ -15,7 +15,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write \"{client,packages,e2e,scripts}/**/*.{ts,tsx,mjs,cjs}\" \"*.{ts,tsx,mjs,cjs}\"",
     "format:check": "prettier --check \"{client,packages,e2e,scripts}/**/*.{ts,tsx,mjs,cjs}\" \"*.{ts,tsx,mjs,cjs}\"",
-    "test": "bun --no-env-file test --isolate=modules --parallel --timeout=15000 --only-failures",
+    "test": "bun --no-env-file scripts/test.ts",
     "verify": "pnpm -r typecheck && pnpm lint && pnpm format:check && pnpm test",
     "themes:pull": "echo 'themes are generated in the mantle repo (packages/share-ui) and consumed from @crossworks/share-ui'",
     "dev:fe": "scripts/dev-frontend.sh",

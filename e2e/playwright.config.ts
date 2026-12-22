@@ -26,11 +26,6 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   timeout: 60_000,
-  // The owner UI is `next dev`, and a slow GitHub runner is several times
-  // slower than a fast one. An old link that moves twice (`?selected=` to
-  // `?id=` to `/apps/<id>`) then needs more than expect's 5 s default. The
-  // same limit as playwright.workspace.config.ts.
-  expect: { timeout: 15_000 },
   use: {
     baseURL: CLIENT_URL,
     trace: 'retain-on-failure',

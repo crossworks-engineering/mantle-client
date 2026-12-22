@@ -20,7 +20,7 @@ about the tools only.
 | `pnpm install`                                            | (the same)               | pnpm installs for both. See below why.      |
 | `pnpm dev`                                                | `pnpm dev:bun`           | `next dev` (slower pages on Bun, see below) |
 | `pnpm -C client/web build`<br>`pnpm -C client/host build` | `pnpm build:bun`         | the static export and the host bundle       |
-| `pnpm test`                                               | (the same)               | `bun test` (`bunfig.toml`, `test-setup.ts`) |
+| `pnpm test`                                               | (the same)               | `bun test` (`scripts/test.ts`)              |
 | `pnpm verify`                                             | `pnpm verify:bun`        | typecheck, lint, format check, tests        |
 | `pnpm e2e:workspace`                                      | `pnpm e2e:workspace:bun` | the workspace specs, `next dev` on Bun      |
 

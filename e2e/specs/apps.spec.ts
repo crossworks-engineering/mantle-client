@@ -266,11 +266,16 @@ test.describe('apps', () => {
       // The paged list's params are dropped; `?selected=` opens the app at its
       // own address.
       await ownerPage.goto(`/apps?page=2&sort=title&selected=${app.id}`);
+      // Two client redirects, each one a round trip to `next dev`: on a slow
+      // CI runner the address lands well after the default 5 seconds.
       await expect
-        .poll(() => {
-          const u = new URL(ownerPage.url());
-          return `${u.pathname}${u.search}`;
-        })
+        .poll(
+          () => {
+            const u = new URL(ownerPage.url());
+            return `${u.pathname}${u.search}`;
+          },
+          { timeout: 30_000 },
+        )
         .toBe(`/apps/${app.id}`);
       await expect(
         ownerPage.locator('[data-testid="detail"]').getByRole('heading', { name: app.title }),
