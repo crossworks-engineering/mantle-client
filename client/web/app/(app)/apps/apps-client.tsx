@@ -257,7 +257,11 @@ export function AppsClient() {
         </div>
       </div>
     );
-  const appOpen = member ? !!selectedId : !!address.id;
+  // A card opens its app at the click: the address follows, and may take
+  // seconds on a slow machine. Once it has changed, it alone says what is open.
+  const [opening, setOpening] = useState(false);
+  useEffect(() => setOpening(false), [address.id]);
+  const appOpen = member ? !!selectedId : !!address.id || opening;
 
   const gallery =
     view === 'gallery' ? (
@@ -266,7 +270,14 @@ export function AppsClient() {
           {/* Focus mode hides the row, as it hides the folders. */}
           {zen ? null : (
             <div className="border-b px-2 py-1">
-              <Button variant="ghost" size="sm" onClick={() => select(null)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setOpening(false);
+                  select(null);
+                }}
+              >
                 <ArrowLeft />
                 All apps
               </Button>
@@ -282,6 +293,7 @@ export function AppsClient() {
           onView={setView}
           onOpen={(id) => {
             setOpenedRow(null);
+            setOpening(true);
             select(id);
           }}
           onCreate={() => openCreate()}

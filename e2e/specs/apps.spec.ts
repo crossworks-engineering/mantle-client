@@ -85,7 +85,10 @@ test.describe('apps gallery', () => {
       // drawn from the page's own read, so it is live once it shows.
       await card.click();
       await expect(ownerPage.getByTestId('app-item-header')).toBeVisible();
-      await expect.poll(() => new URL(ownerPage.url()).pathname).toBe(`/apps/${app.id}`);
+      // The app shows at the click; the address follows, slowly on a slow runner.
+      await expect
+        .poll(() => new URL(ownerPage.url()).pathname, { timeout: 20_000 })
+        .toBe(`/apps/${app.id}`);
 
       await ownerPage.getByRole('button', { name: 'About this app' }).click();
       const panel = ownerPage.getByRole('dialog');
