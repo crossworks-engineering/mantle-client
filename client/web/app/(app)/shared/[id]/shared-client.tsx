@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Boxes, ExternalLink } from 'lucide-react';
+import { cn } from '@mantle/web-ui/lib/utils';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { Tabs, TabsList, TabsTrigger } from '@mantle/web-ui/ui/tabs';
@@ -12,15 +13,18 @@ import { SetPageTitle } from '@/components/layout/page-title';
 import { useSharedBoxes } from '@/components/shared/shared-queries';
 import { useRouteParams } from '@/lib/route-params';
 import {
+  BULLETIN_TAB,
+  SHARED_TABS,
   itemOnBox,
   sharedHref,
   sharedRefOf,
   sharedTabOf,
   type SharedBox,
   type SharedRef,
-  type SharedTab,
+  type SharedScreen,
   type SharedWorkspace,
 } from '@/lib/shared-boxes';
+import { SharedBulletin, useSharedBulletin } from './shared-bulletin';
 import { SharedFiles } from './shared-files';
 import { SharedItem } from './shared-item';
 import { SharedSearchBox, SharedSearchResults } from './shared-search';
@@ -28,7 +32,14 @@ import { SharedNotes, SharedPages } from './shared-lists';
 
 /** Where the screen stands: all of it is in the address, so Back works and
  *  a link opens the same view. */
-export type SharedPlace = { tab: SharedTab; folder: string | null; q: string; item: string | null };
+export type SharedPlace = {
+  tab: SharedScreen;
+  folder: string | null;
+  q: string;
+  item: string | null;
+  /** The front page, when a card of it opened the item: where Back goes. */
+  from: typeof BULLETIN_TAB | null;
+};
 
 /** What every part of the screen needs. */
 export type SharedView = {
@@ -39,7 +50,12 @@ export type SharedView = {
   go: (to: Partial<SharedPlace>) => void;
 };
 
-const TAB_LABELS: Record<SharedTab, string> = { files: 'Files', pages: 'Pages', notes: 'Notes' };
+const TAB_LABELS: Record<SharedScreen, string> = {
+  bulletin: 'Bulletin',
+  files: 'Files',
+  pages: 'Pages',
+  notes: 'Notes',
+};
 
 export function SharedClient() {
   const { id } = useRouteParams<{ id?: string }>('/shared/[id]');
@@ -94,14 +110,17 @@ function SharedWorkspaceView({
 }) {
   const router = useRouter();
   const params = useSearchParams();
+  const bulletin = useSharedBulletin(at);
+  const hasBulletin = (bulletin.data?.cards.length ?? 0) > 0;
   const place: SharedPlace = useMemo(
     () => ({
-      tab: sharedTabOf(params.get('tab')),
+      tab: sharedTabOf(params.get('tab'), hasBulletin),
       folder: params.get('folder'),
       q: params.get('q') ?? '',
       item: params.get('item'),
+      from: params.get('from') === BULLETIN_TAB ? BULLETIN_TAB : null,
     }),
-    [params],
+    [params, hasBulletin],
   );
   const go = (to: Partial<SharedPlace>, replace = false) => {
     const q = new URLSearchParams();
@@ -112,10 +131,20 @@ function SharedWorkspaceView({
     else router.push(href);
   };
   const view: SharedView = { at, box, place, go };
+  // The first tab waits for the box's word on its front page.
+  const asked = params.get('tab');
+  const deciding = bulletin.isLoading && (asked === null || asked === BULLETIN_TAB);
+  const tabs: SharedScreen[] = hasBulletin ? [BULLETIN_TAB, ...SHARED_TABS] : [...SHARED_TABS];
   const holders = box.workspaces.map((w) => w.name).join(', ');
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div
+      className={cn(
+        'flex h-full min-h-0 flex-col',
+        // The Bulletin's own colour, under the bars too.
+        place.tab === BULLETIN_TAB && 'bg-card',
+      )}
+    >
       <SetPageTitle title={workspace.name} />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-info/10 px-6 py-2 text-sm text-info-ink">
         <p className="min-w-0 flex-1 basis-72">
@@ -124,7 +153,11 @@ function SharedWorkspaceView({
           {holders && ` Linked to: ${holders}.`}
         </p>
         <a
-          href={itemOnBox(box, place.tab, place.item ?? undefined)}
+          href={itemOnBox(
+            box,
+            place.tab,
+            (place.tab === BULLETIN_TAB ? at.ws : place.item) ?? undefined,
+          )}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex shrink-0 items-center gap-1.5 font-medium hover:underline"
@@ -135,28 +168,36 @@ function SharedWorkspaceView({
       </div>
       {place.item ? (
         <SharedItem key={place.item} {...view} id={place.item} />
+      ) : deciding ? (
+        <div className="flex justify-center p-10">
+          <Spinner />
+        </div>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-3 border-b border-border px-6 py-3">
-            <Tabs value={place.tab} onValueChange={(tab) => go({ tab: tab as SharedTab })}>
+            <Tabs value={place.tab} onValueChange={(tab) => go({ tab: tab as SharedScreen })}>
               <TabsList>
-                {Object.entries(TAB_LABELS).map(([tab, label]) => (
+                {tabs.map((tab) => (
                   <TabsTrigger key={tab} value={tab}>
-                    {label}
+                    {TAB_LABELS[tab]}
                   </TabsTrigger>
                 ))}
               </TabsList>
             </Tabs>
-            <SharedSearchBox
-              key={place.tab}
-              value={place.q}
-              onSearch={(q) => go({ q }, true)}
-              placeholder={`Search ${TAB_LABELS[place.tab].toLowerCase()} in ${workspace.name}…`}
-            />
+            {place.tab !== BULLETIN_TAB && (
+              <SharedSearchBox
+                key={place.tab}
+                value={place.q}
+                onSearch={(q) => go({ q }, true)}
+                placeholder={`Search ${TAB_LABELS[place.tab].toLowerCase()} in ${workspace.name}…`}
+              />
+            )}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
-            {place.q ? (
-              <SharedSearchResults {...view} />
+            {place.tab === BULLETIN_TAB ? (
+              bulletin.data && <SharedBulletin {...view} board={bulletin.data} />
+            ) : place.q ? (
+              <SharedSearchResults {...view} tab={place.tab} />
             ) : place.tab === 'files' ? (
               <SharedFiles {...view} />
             ) : place.tab === 'pages' ? (

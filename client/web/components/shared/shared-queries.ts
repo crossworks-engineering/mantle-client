@@ -5,6 +5,7 @@ import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
 import { Boxes } from 'lucide-react';
 import { ApiError, apiFetch } from '@mantle/web-ui/api-fetch';
 import type { NavGroup } from '@mantle/web-ui/layout/nav-items';
+import { useSharedName } from '@/lib/use-edition-features';
 import {
   sharedMenu,
   sharedReadUrl,
@@ -79,13 +80,15 @@ export function useSharedBoxes(): {
   });
 }
 
-/** The Shared group of the menu; null while no box shares a workspace. */
-export function useSharedNav(): NavGroup | null {
+/** The Shared group of the menu, under the edition's own name for it when it
+ *  has one (`title`); null while no box shares a workspace. */
+export function useSharedNav(): (NavGroup & { title?: string }) | null {
   const { states } = useSharedBoxes();
+  const title = useSharedName() ?? undefined;
   return useMemo(() => {
     const rows = sharedMenu(states);
     return rows.length > 0
-      ? { label: 'Shared', items: rows.map((r) => ({ ...r, icon: Boxes })) }
+      ? { label: 'Shared', title, items: rows.map((r) => ({ ...r, icon: Boxes })) }
       : null;
-  }, [states]);
+  }, [states, title]);
 }

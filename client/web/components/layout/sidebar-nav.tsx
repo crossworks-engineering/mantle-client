@@ -60,7 +60,8 @@ type NavItem = BaseNavItem & { badge?: number; entry?: string; look?: NavFavorit
 
 const FAVORITES = 'Favorites';
 
-type NavGroup = BaseNavGroup & { items: NavItem[] };
+/** `title`: the heading, where it is not the label the code keys on. */
+type NavGroup = BaseNavGroup & { items: NavItem[]; title?: string };
 
 export function SidebarNav({
   pendingApprovals,
@@ -478,7 +479,7 @@ function NavGroupBlock({
       {/* Hidden at icon-rail width, where a text label has nowhere to go. The
           group's items still render — losing the heading is not losing them. */}
       <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground group-data-[nav-collapsed=true]/shell:hidden">
-        {group.label}
+        {group.title ?? group.label}
       </p>
       {sortable && onMove ? (
         <FavoritesSortable

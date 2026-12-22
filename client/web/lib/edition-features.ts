@@ -12,9 +12,7 @@
 
 /** Each edition screen and the switch that shows it. A local list: the
  *  switch keys are the edition's, so the contract carries no list of them. */
-export const EDITION_FEATURE_HREFS: ReadonlyMap<string, string> = new Map([
-  ['/bulletin', 'bulletin'],
-]);
+export const EDITION_FEATURE_HREFS: ReadonlyMap<string, string> = new Map([['/bulletin', 'atlas']]);
 
 /** `features.edition` on GET /api/shell, until the pinned contract package
  *  (@mantle/client-types) carries it. */
@@ -27,6 +25,14 @@ export function editionFeaturesOf(shell: unknown): ReadonlySet<string> {
   const edition = features?.edition;
   if (!edition || typeof edition !== 'object') return new Set();
   return new Set(Object.keys(edition).filter((k) => edition[k] === true));
+}
+
+/** What the edition calls the menu's Shared group (`features.sharedName`);
+ *  null when it names none. */
+export function sharedNameOf(shell: unknown): string | null {
+  const name = (shell as { features?: { sharedName?: unknown } | null } | null)?.features
+    ?.sharedName;
+  return typeof name === 'string' && name.trim() ? name.trim() : null;
 }
 
 /** The switch an href needs: the screen itself or one under it. */

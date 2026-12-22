@@ -50,7 +50,8 @@ export type SharedTool =
   | 'page_get'
   | 'note_list'
   | 'note_get'
-  | 'search';
+  | 'search'
+  | 'bulletin_read';
 
 // ── Addresses ───────────────────────────────────────────────────────────────
 
@@ -114,16 +115,24 @@ export function sharedAssetPath(ref: SharedRef, stored: string): string | null {
 export const SHARED_TABS = ['files', 'pages', 'notes'] as const;
 export type SharedTab = (typeof SHARED_TABS)[number];
 
-export function sharedTabOf(value: string | null): SharedTab {
+/** The front page, before the kinds, while the workspace has one to show
+ *  (lib/bulletin.ts). */
+export const BULLETIN_TAB = 'bulletin';
+export type SharedScreen = SharedTab | typeof BULLETIN_TAB;
+
+/** The tab an address names; without one, the front page when there is one. */
+export function sharedTabOf(value: string | null, bulletin = false): SharedScreen {
+  if (bulletin && (value === null || value === BULLETIN_TAB)) return BULLETIN_TAB;
   return SHARED_TABS.find((t) => t === value) ?? 'files';
 }
 
 /** A box's address, with no slash at its end. */
 export const boxBase = (box: Pick<SharedBox, 'url'>) => box.url.replace(/\/+$/, '');
 
-/** An item's page on its own box. */
-export function itemOnBox(box: Pick<SharedBox, 'url'>, tab: SharedTab, id?: string): string {
+/** An item's page on its own box; for the Bulletin, `id` is its workspace. */
+export function itemOnBox(box: Pick<SharedBox, 'url'>, tab: SharedScreen, id?: string): string {
   const base = boxBase(box);
+  if (id && tab === BULLETIN_TAB) return `${base}/bulletin?workspace=${id}`;
   if (!id) return `${base}/${tab}`;
   return tab === 'files' ? `${base}/files?file=${id}` : `${base}/${tab}/${id}`;
 }

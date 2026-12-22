@@ -1,62 +1,123 @@
 import { describe, expect, it } from 'vitest';
-import { NAV_GROUPS } from '@mantle/web-ui/layout/nav-items';
-import { areaForPath } from './workspaces';
-import { bulletinNotice, bulletinOpen, type BulletinCard } from './bulletin';
+import {
+  boardLayout,
+  boardToOpen,
+  bulletinHref,
+  labelsOf,
+  sharedBoardOf,
+  showsFilter,
+  type BulletinCard,
+  type BulletinEntry,
+} from './bulletin';
 
-const card: BulletinCard = {
-  id: 'r 1',
-  title: 'Safety week',
-  type: 'News',
-  date: '2026-12-01',
-  summary: null,
-  cover: null,
-  pinned: false,
+const card = (id: string, over: Partial<BulletinCard> = {}): BulletinCard => ({
+  id,
   kind: 'page',
-  url: 'https://source.example/s/pagetoken1',
-};
+  title: id,
+  summary: '',
+  label: null,
+  pinned: false,
+  draft: false,
+  at: '2026-12-01T00:00:00.000Z',
+  cover: null,
+  mime: null,
+  ...over,
+});
+const many = (n: number, over: Partial<BulletinCard> = {}) =>
+  Array.from({ length: n }, (_, i) => card(`c${i}`, over));
+const ids = (cards: BulletinCard[]) => cards.map((c) => c.id);
 
-describe('the Bulletin board', () => {
-  it('reads a page in the app, and opens a present or a link in a new tab', () => {
-    expect(bulletinOpen(card)).toEqual({ inApp: true, href: '/bulletin?item=r%201' });
-    expect(
-      bulletinOpen({ ...card, kind: 'present', url: 'https://source.example/s/presenttok' }),
-    ).toEqual({
-      inApp: false,
-      href: 'https://source.example/s/presenttok',
-    });
-    expect(bulletinOpen({ ...card, kind: 'link', url: 'https://intranet.example/news' })).toEqual({
-      inApp: false,
-      href: 'https://intranet.example/news',
-    });
+describe('how a board falls into place', () => {
+  it('has no lead when it is empty, and one lead alone', () => {
+    expect(boardLayout([], false).lead).toBeNull();
+    const one = boardLayout(many(1), false);
+    expect(one.lead?.id).toBe('c0');
+    expect([one.beside, one.pictures, one.list]).toEqual([[], [], []]);
   });
 
-  it('shows a notice for no feed, a source that is down, and an empty feed', () => {
-    expect(bulletinNotice({ state: 'unset' })).toMatch(/No bulletin feed is set/);
-    expect(
-      bulletinNotice({
-        state: 'down',
-        source: 'https://source.example',
-        reason: 'The source box did not answer.',
-      }),
-    ).toBe(
-      'The bulletin could not be read from https://source.example. The source box did not answer. Try again later.',
-    );
-    expect(bulletinNotice({ state: 'ok', source: 'https://source.example', cards: [] })).toBe(
-      'The bulletin has no items yet.',
-    );
-    expect(
-      bulletinNotice({ state: 'ok', source: 'https://source.example', cards: [card] }),
-    ).toBeNull();
+  it('puts three beside the lead, and the others under it', () => {
+    const l = boardLayout(many(7), false);
+    expect(ids(l.beside)).toEqual(['c1', 'c2', 'c3']);
+    expect(ids(l.list)).toEqual(['c4', 'c5', 'c6']);
   });
 
-  it('sits in the Workspace menu, after Pages', () => {
-    const hrefs = NAV_GROUPS.find((g) => g.label === 'Workspace')!.items.map((i) => i.href);
-    expect(hrefs.indexOf('/bulletin')).toBe(hrefs.indexOf('/pages') + 1);
+  it('makes picture cards only when they fill a row', () => {
+    const two = many(8).map((c, i) => (i === 4 || i === 6 ? { ...c, cover: 'x' } : c));
+    expect(boardLayout(two, false).pictures).toEqual([]);
+    expect(boardLayout(two, false).list).toHaveLength(4);
+    const three = two.map((c, i) => (i === 7 ? { ...c, cover: 'x' } : c));
+    expect(ids(boardLayout(three, false).pictures)).toEqual(['c4', 'c6', 'c7']);
+    expect(ids(boardLayout(three, false).list)).toEqual(['c5']);
   });
 
-  // Every login may open /bulletin: its routes serve members, so the menu
-  // item shows to them too (when the switch is on, lib/edition-features.ts).
-  it('every login may open /bulletin', () => {
-    expect(areaForPath('/bulletin')).toBeNull();
+  it('loses no card and shows none twice', () => {
+    for (const n of [0, 1, 2, 3, 7, 60]) {
+      const cards = many(n).map((c, i) => (i % 2 ? { ...c, cover: 'x' } : c));
+      const l = boardLayout(cards, true);
+      const shown = [...(l.lead ? [l.lead] : []), ...l.beside, ...l.pictures, ...l.list];
+      expect(ids(shown).sort()).toEqual(ids(cards).sort());
+    }
+  });
+
+  it('offers the types only where a choice helps', () => {
+    const mixed = many(5).map((c, i) => card(c.id, { label: i ? 'Update' : 'News' }));
+    expect(labelsOf([...mixed].reverse())).toEqual(['News', 'Update']);
+    expect(showsFilter(mixed)).toBe(true);
+    expect(showsFilter(mixed.slice(0, 4))).toBe(false);
+    expect(showsFilter(many(9, { label: 'News' }))).toBe(false);
+  });
+});
+
+describe('the Bulletin screen', () => {
+  const entry = (id: string, on: boolean): BulletinEntry => ({ id, name: id, on, moderator: true });
+  const boards = [entry('a', false), entry('b', true), entry('c', true)];
+
+  it('opens the asked board, else the current one, else one that is on', () => {
+    expect(boardToOpen(boards, 'c', 'a')?.id).toBe('c');
+    expect(boardToOpen(boards, 'gone', 'a')?.id).toBe('a');
+    expect(boardToOpen(boards, null, null)?.id).toBe('b');
+    expect(boardToOpen([entry('a', false)], null, 'z')?.id).toBe('a');
+    expect(boardToOpen([], null, null)).toBeUndefined();
+  });
+
+  it('opens each kind on its own screen', () => {
+    expect(bulletinHref({ kind: 'page', id: '1' })).toBe('/pages/1');
+    expect(bulletinHref({ kind: 'note', id: '1' })).toBe('/notes/1');
+    expect(bulletinHref({ kind: 'file', id: '1' })).toBe('/files?file=1');
+    expect(bulletinHref({ kind: 'present', id: '1' })).toBe('/present/1');
+  });
+});
+
+describe("another box's board", () => {
+  const board = {
+    workspace: { id: 'w', name: 'W' },
+    on: true,
+    title: '',
+    intro: '',
+    moderator: false,
+  };
+
+  it('is read as it came', () => {
+    expect(sharedBoardOf({ ...board, cards: [card('a')] })?.cards).toEqual([card('a')]);
+  });
+
+  it('is no board when its shape is not one', () => {
+    for (const bad of [
+      null,
+      undefined,
+      'text',
+      {},
+      { cards: [] },
+      { ...board, cards: {} },
+      { ...board, title: 1, cards: [] },
+    ]) {
+      expect(sharedBoardOf(bad)).toBeNull();
+    }
+  });
+
+  it('leaves out a card it cannot show, and a type it does not know', () => {
+    const odd = [null, 'x', { ...card('b'), kind: 'app' }, { ...card('c'), title: {} }];
+    const typed = { ...card('d'), label: 'Gossip', cover: 7, mime: {} };
+    expect(sharedBoardOf({ ...board, cards: [...odd, typed] })?.cards).toEqual([card('d')]);
   });
 });

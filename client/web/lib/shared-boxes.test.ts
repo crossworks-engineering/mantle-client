@@ -11,6 +11,7 @@ import {
   sharedPageDoc,
   sharedReadUrl,
   sharedRefOf,
+  sharedTabOf,
   sharedWorkspacesOf,
   withShared,
   type SharedBox,
@@ -64,6 +65,23 @@ describe('the address of a shared workspace', () => {
   it('opens an item on its own box', () => {
     expect(itemOnBox(box(), 'pages', FILE)).toBe(`https://site.example.com/pages/${FILE}`);
     expect(itemOnBox(box(), 'files')).toBe('https://site.example.com/files');
+  });
+});
+
+describe('the tabs of a shared workspace', () => {
+  it('opens on the Bulletin when there is one, else on Files', () => {
+    expect(sharedTabOf(null, true)).toBe('bulletin');
+    expect(sharedTabOf(null)).toBe('files');
+    expect(sharedTabOf('pages', true)).toBe('pages');
+    // A link to a Bulletin that is no more.
+    expect(sharedTabOf('bulletin')).toBe('files');
+    expect(sharedTabOf('gossip', true)).toBe('files');
+  });
+
+  it("opens the Bulletin's own screen on its box", () => {
+    expect(itemOnBox({ url: 'https://box.example/' }, 'bulletin', 'w')).toBe(
+      'https://box.example/bulletin?workspace=w',
+    );
   });
 });
 

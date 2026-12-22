@@ -105,8 +105,8 @@ export const ADDED_NAV_ITEMS: ReadonlyArray<{ group: string; after: string; item
     item: { name: 'Status', href: '/status', icon: Activity },
   },
   {
-    // The Bulletin board: an edition feature, hidden unless the brain's
-    // `bulletin` switch is on (client/web/lib/edition-features.ts).
+    // The workspaces' Bulletins: an edition feature, hidden unless the brain's
+    // `atlas` switch is on (client/web/lib/edition-features.ts).
     group: 'Workspace',
     after: '/pages',
     item: { name: 'Bulletin', href: '/bulletin', icon: Megaphone },

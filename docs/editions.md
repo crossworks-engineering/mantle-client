@@ -21,7 +21,9 @@ a brain before the field, sends none, so nothing shows. The screen itself
 says so when its switch is off. Its path gets its row in `PATH_AREAS`
 (`client/web/lib/workspaces.ts`) as any base screen does.
 
-The Bulletin board is the first: `/bulletin`, switch `bulletin`.
+The workspaces' Bulletin is the first: `/bulletin`, switch `atlas`. The same
+switch adds a Bulletin tab to a shared workspace (`/shared/[id]`), and
+`features.sharedName` names the menu's Shared group.
 
 ## The one stub
 

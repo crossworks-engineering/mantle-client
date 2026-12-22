@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import type { Shell } from '@mantle/client-types';
-import { editionFeaturesOf } from '@/lib/edition-features';
+import { editionFeaturesOf, sharedNameOf } from '@/lib/edition-features';
 
 const NONE: ReadonlySet<string> = new Set();
 
@@ -29,4 +29,15 @@ export function useEditionFeaturesLoaded(): ReadonlySet<string> | null {
  *  menu item never shows before the brain says it is on. */
 export function useEditionFeatures(): ReadonlySet<string> {
   return useEditionFeaturesLoaded() ?? NONE;
+}
+
+/** What the edition calls the menu's Shared group; null for "Shared". */
+export function useSharedName(): string | null {
+  const { data } = useQuery({
+    queryKey: ['shell'],
+    queryFn: () => apiFetch<Shell>('/api/shell'),
+    enabled: false,
+    select: (d: Shell) => sharedNameOf(d),
+  });
+  return data ?? null;
 }

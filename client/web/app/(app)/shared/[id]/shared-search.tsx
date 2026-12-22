@@ -33,14 +33,14 @@ export function SharedSearchBox({
 }
 
 /** What the other box's own search finds in this workspace, by meaning. */
-export function SharedSearchResults(view: SharedView) {
-  const { at, box, place, go } = view;
+export function SharedSearchResults(view: SharedView & { tab: SharedTab }) {
+  const { at, box, place, tab, go } = view;
   const query = useQuery(
-    sharedQuery<SharedRow[]>(at, 'search', { q: place.q, type: TYPE_OF[place.tab], limit: 50 }),
+    sharedQuery<SharedRow[]>(at, 'search', { q: place.q, type: TYPE_OF[tab], limit: 50 }),
   );
   if (!query.data) return <SharedReadState query={query} boxName={box.name} />;
   if (query.data.length === 0) return <SharedNone>Nothing found for “{place.q}”.</SharedNone>;
-  const Icon = KIND_ICONS[place.tab];
+  const Icon = KIND_ICONS[tab];
   return (
     <SharedCards
       rows={query.data}

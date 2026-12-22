@@ -58,7 +58,7 @@ function Frame({
   className?: string;
   children: ReactNode;
 }) {
-  const back = new URLSearchParams({ tab: place.tab });
+  const back = new URLSearchParams({ tab: place.from ?? place.tab });
   if (place.folder) back.set('folder', place.folder);
   if (place.q) back.set('q', place.q);
   return (

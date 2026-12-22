@@ -80,8 +80,8 @@ export const PATH_AREAS: ReadonlyArray<readonly [prefix: string, area: Area | nu
   ['/files', null],
   ['/notes', null],
   ['/pages', null],
-  // The Bulletin board (an edition feature, lib/edition-features.ts): its
-  // routes serve members.
+  // The workspaces' Bulletins (an edition feature, lib/edition-features.ts):
+  // the brain shows a login the boards of its own workspaces.
   ['/bulletin', null],
   // A workspace another box shares (lib/shared-boxes.ts): the brain lists the
   // boxes the login's own workspaces hold.

@@ -1,65 +1,184 @@
 /**
- * The Bulletin board's answers (the brain's GET /api/bulletin and
- * GET /api/bulletin/items/<id>), and how a card opens. An edition feature:
- * its routes are the edition's, on an edition box whose `bulletin` switch is
- * on (lib/edition-features.ts), so the shapes are not in the published
- * client types.
+ * A workspace's Bulletin (mantle docs/bulletin.md): the shapes the brain
+ * answers, and how a board falls into place. No DOM, no fetch.
+ *
+ *  - GET /api/bulletin                 the workspaces with a board
+ *  - GET /api/bulletin?workspace=<id>  one board
+ *  - PUT /api/bulletin                 change one (a Moderator)
+ *
+ * A shared workspace's board is the same shape, read from its own box with
+ * the `bulletin_read` tool (lib/shared-boxes.ts). An edition feature behind
+ * the `atlas` switch (lib/edition-features.ts), so the shapes are not in the
+ * published client types.
  */
-import type { ComponentProps } from 'react';
-import type { PageOutline } from '@mantle/web-ui/page-outline';
+import type { AppTint } from '@mantle/client-types/app-nav';
 
-export type BulletinKind = 'page' | 'present' | 'link';
+/** What a card may be called, in the order the screens list them, each with
+ *  its colour. */
+export const BULLETIN_TINTS = {
+  News: 'blue',
+  Training: 'green',
+  Update: 'violet',
+  Presentation: 'red',
+  Procedure: 'amber',
+  Lesson: 'teal',
+} as const satisfies Record<string, AppTint>;
+export type BulletinLabel = keyof typeof BULLETIN_TINTS;
+export const BULLETIN_LABELS = Object.keys(BULLETIN_TINTS) as BulletinLabel[];
+
+/** The items a card may name. */
+export type BulletinKind = 'page' | 'note' | 'file' | 'present';
+const KINDS: readonly string[] = ['page', 'note', 'file', 'present'] satisfies BulletinKind[];
+export const isBulletinKind = (kind: string): kind is BulletinKind => KINDS.includes(kind);
+
+/** How long a card stays, in days; 0: until it is taken off. */
+export const BULLETIN_DAYS = [
+  { days: 30, label: '30 days' },
+  { days: 90, label: '90 days' },
+  { days: 365, label: '1 year' },
+  { days: 0, label: 'Until removed' },
+] as const;
 
 export type BulletinCard = {
+  /** The item. */
   id: string;
-  title: string;
-  type: string | null;
-  date: string | null;
-  summary: string | null;
-  cover: string | null;
-  pinned: boolean;
   kind: BulletinKind;
-  url: string;
-};
-
-export type BulletinBoard =
-  | { state: 'unset' }
-  | { state: 'down'; source: string; reason: string }
-  | { state: 'ok'; source: string; cards: BulletinCard[] };
-
-export type BulletinPage = {
-  kind: 'page';
-  id: string;
   title: string;
-  icon: string | null;
-  width: 'narrow' | 'wide';
-  /** Cleaned on the brain by an allow list: safe to show as is. */
-  html: string;
-  /** The page outline's entries (@mantle/content-core page-toc). */
-  toc: ComponentProps<typeof PageOutline>['entries'];
-  url: string;
+  /** The card's own words, else the item's summary. */
+  summary: string;
+  label: BulletinLabel | null;
+  pinned: boolean;
+  /** Only a Moderator sees it. */
+  draft: boolean;
+  /** When it was put up (ISO). */
+  at: string;
+  /** The id of an image file. */
+  cover: string | null;
+  mime: string | null;
 };
 
-/** What a click on a card does: read a page here, or open its public link
- *  in a new tab. A present opens in a new tab because the source box allows
- *  no other site to frame its canvas, and this app frames only its own
- *  brain (lib/csp.ts frame-src). */
-export function bulletinOpen(
-  card: Pick<BulletinCard, 'id' | 'kind' | 'url'>,
-): { inApp: true; href: string } | { inApp: false; href: string } {
-  if (card.kind === 'page')
-    return { inApp: true, href: `/bulletin?item=${encodeURIComponent(card.id)}` };
-  return { inApp: false, href: card.url };
+export type BulletinSettings = {
+  /** Off, only a Moderator sees the board. */
+  on: boolean;
+  /** '' is the workspace's own name. */
+  title: string;
+  intro: string;
+  hidden: BulletinLabel[];
+  order: 'pinned' | 'newest';
+  /** The item that leads; null: the first of the order. */
+  lead: string | null;
+  days: number;
+};
+
+export type BulletinBoard = {
+  workspace: { id: string; name: string };
+  on: boolean;
+  title: string;
+  intro: string;
+  moderator: boolean;
+  /** The lead first, then in order. */
+  cards: BulletinCard[];
+  /** A Moderator's. */
+  settings?: BulletinSettings;
+};
+
+export type BulletinEntry = { id: string; name: string; on: boolean; moderator: boolean };
+
+/** The body of PUT /api/bulletin. */
+export type BulletinChange = Partial<BulletinSettings> & {
+  workspace: string;
+  card?: { id: string; remove?: boolean } & Partial<
+    Pick<BulletinCard, 'label' | 'summary' | 'pinned' | 'draft'>
+  >;
+};
+
+/** The board to open: the one the address names, else the current
+ *  workspace's, else the first that is on, else the first. */
+export function boardToOpen(
+  boards: readonly BulletinEntry[],
+  asked: string | null,
+  current: string | null,
+): BulletinEntry | undefined {
+  return (
+    boards.find((b) => b.id === asked) ??
+    boards.find((b) => b.id === current) ??
+    boards.find((b) => b.on) ??
+    boards[0]
+  );
 }
 
-/** The board's notice, or null when it has cards to show. */
-export function bulletinNotice(board: BulletinBoard): string | null {
-  if (board.state === 'unset') {
-    return 'No bulletin feed is set for this box yet. An Admin sets the feed link below, or with the bulletin_feed tool.';
-  }
-  if (board.state === 'down') {
-    return `The bulletin could not be read from ${board.source}. ${board.reason} Try again later.`;
-  }
-  if (board.cards.length === 0) return 'The bulletin has no items yet.';
-  return null;
+/** Another box's answer as a board; null when it is not one. Checked, since
+ *  another box wrote it: a card this client cannot show is left out. */
+export function sharedBoardOf(answer: unknown): BulletinBoard | null {
+  const b = answer as Partial<BulletinBoard> | null | undefined;
+  if (!Array.isArray(b?.cards) || !texts(b.title, b.intro, b.workspace?.name)) return null;
+  return {
+    ...(b as BulletinBoard),
+    cards: (b.cards as unknown[])
+      .filter((v): v is BulletinCard => {
+        const c = v as Partial<BulletinCard> | null;
+        return !!c && texts(c.id, c.title, c.summary, c.at, c.kind) && isBulletinKind(c.kind!);
+      })
+      .map((c) => ({
+        ...c,
+        label: BULLETIN_LABELS.find((l) => l === c.label) ?? null,
+        cover: typeof c.cover === 'string' ? c.cover : null,
+        mime: typeof c.mime === 'string' ? c.mime : null,
+        draft: false,
+      })),
+  };
+}
+const texts = (...values: unknown[]) => values.every((v) => typeof v === 'string');
+
+/** Where a card's item opens on this box. */
+export function bulletinHref({ kind, id }: Pick<BulletinCard, 'kind' | 'id'>): string {
+  if (kind === 'file') return `/files?file=${id}`;
+  return kind === 'present' ? `/present/${id}` : `/${kind}s/${id}`;
+}
+
+// ── How a board falls into place ────────────────────────────────────────────
+
+/** The types a board's cards carry, in the list's order. */
+export function labelsOf(cards: readonly BulletinCard[]): BulletinLabel[] {
+  return BULLETIN_LABELS.filter((l) => cards.some((c) => c.label === l));
+}
+
+/** The type buttons: only where a choice helps. */
+export function showsFilter(cards: readonly BulletinCard[]): boolean {
+  return labelsOf(cards).length > 1 && cards.length > 4;
+}
+
+/** The most cards beside the lead, and the fewest pictures that make a row
+ *  of picture cards. */
+const BESIDE = 3;
+const PICTURE_ROW = 3;
+
+export type BoardLayout = {
+  lead: BulletinCard | null;
+  /** Beside the lead. */
+  beside: BulletinCard[];
+  /** Under it: cards with a picture, when enough of them fill a row... */
+  pictures: BulletinCard[];
+  /** ...and every other card, in a list. */
+  list: BulletinCard[];
+  /** Whether the cards name their type: not when all are of one. */
+  labels: boolean;
+};
+
+/**
+ * The places of the cards, so a board reads well with one item or sixty,
+ * with pictures or none. `cards` come in the board's order, the lead first.
+ */
+export function boardLayout(cards: readonly BulletinCard[], labels: boolean): BoardLayout {
+  const [lead = null, ...others] = cards;
+  const more = others.slice(BESIDE);
+  const withPicture = more.filter((c) => c.cover !== null);
+  const pictures = withPicture.length >= PICTURE_ROW ? withPicture : [];
+  return {
+    lead,
+    beside: others.slice(0, BESIDE),
+    pictures,
+    list: more.filter((c) => !pictures.includes(c)),
+    labels,
+  };
 }
