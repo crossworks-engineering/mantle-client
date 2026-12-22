@@ -16,6 +16,7 @@ import {
   Database,
   Download,
   EllipsisVertical,
+  FileDiff,
   GitCommitHorizontal,
   RotateCcw,
   Trash2,
@@ -57,7 +58,9 @@ import {
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { formatBytes } from '@/lib/upload-progress';
 import { restoreBlockedReason, restoreErrorText, whoMadeIt } from '@/lib/apps-screen';
+import { entryBefore } from '@/lib/app-compare';
 import { play } from '@/lib/sounds/play';
+import { AppCompareDialog, type CompareSides } from './app-compare-dialog';
 
 const TRIGGER_LABEL: Record<AppSnapshot['trigger'], string> = {
   publish: 'Published',
@@ -134,6 +137,7 @@ export function AppHistory({
   );
   const [deleting, setDeleting] = useState<AppSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
+  const [comparing, setComparing] = useState<CompareSides | null>(null);
 
   const q = useQuery({
     queryKey: historyKey(appId),
@@ -193,23 +197,61 @@ export function AppHistory({
     }
   }
 
+  /** Save an answer as a file. A plain link carries no credential on the
+   *  split client: fetch it. */
+  async function save(path: string, type: string | null, name: string) {
+    const res = await fetch(apiUrl(path), withAuth());
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(body?.error ?? `download failed (${res.status})`);
+    }
+    // An older brain does not know `format=git` and sends its app package.
+    if (type && res.headers.get('content-type') !== type) {
+      void res.body?.cancel();
+      throw new Error('This needs a newer MantleOS server.');
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${appTitle.replace(/[^\w.-]+/g, '_').slice(0, 60) || 'app'}${name}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
   async function download(entry: AppSnapshot) {
     try {
-      // A plain link carries no credential on the split client: fetch it.
-      const res = await fetch(
-        apiUrl(`/api/apps/${appId}/snapshots/${entry.id}/download`),
-        withAuth(),
+      await save(
+        `/api/apps/${appId}/snapshots/${entry.id}/download`,
+        null,
+        `-v${entry.seq}.sqlite`,
       );
-      if (!res.ok) throw new Error(`download failed (${res.status})`);
-      const url = URL.createObjectURL(await res.blob());
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${appTitle.replace(/[^\w.-]+/g, '_').slice(0, 60) || 'app'}-v${entry.seq}.sqlite`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
     } catch {
       toast.error('Could not download the snapshot.');
     }
+  }
+
+  /** Every published version as a git commit, code only: `git clone` opens it. */
+  async function downloadGit() {
+    setBusy(true);
+    try {
+      // `data=0`: an older brain, which sends its package, leaves the data out.
+      await save(
+        `/api/apps/${appId}/export?format=git&data=0`,
+        'application/x-git-bundle',
+        '.bundle',
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not download the versions.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** What the draft would change; with no draft, what the newest entry did. */
+  function firstCompare(): CompareSides {
+    if (hasDraft) return { from: 'live', to: 'draft' };
+    const seqs = (q.data?.snapshots ?? []).map((e) => e.seq);
+    return { from: entryBefore(seqs, Math.max(...seqs)) ?? 'live', to: 'live' };
   }
 
   const replacesWork =
@@ -226,10 +268,29 @@ export function AppHistory({
           Every publish adds a version. A snapshot also keeps a copy of the app&apos;s data, so you
           can put both back.
         </p>
-        <Button size="sm" variant="outline" onClick={() => setTaking(true)} disabled={busy}>
-          <Camera />
-          Take snapshot
-        </Button>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button size="sm" variant="outline" onClick={() => setTaking(true)} disabled={busy}>
+            <Camera />
+            Take snapshot
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size="icon-sm" variant="ghost" disabled={busy} aria-label="History tools">
+                <EllipsisVertical />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setComparing(firstCompare())}>
+                <FileDiff />
+                Compare versions
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => void downloadGit()}>
+                <GitCommitHorizontal />
+                Download the versions (git)
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       {q.isPending ? (
@@ -253,12 +314,30 @@ export function AppHistory({
               busy={busy}
               codeWhy={codeWhy}
               onRestore={(mode) => setRestoring({ entry: e, mode })}
+              onCompare={() =>
+                setComparing({
+                  from:
+                    entryBefore(
+                      q.data.snapshots.map((x) => x.seq),
+                      e.seq,
+                    ) ?? 'live',
+                  to: `v${e.seq}`,
+                })
+              }
               onDownload={() => void download(e)}
               onDelete={() => setDeleting(e)}
             />
           ))}
         </ul>
       )}
+
+      <AppCompareDialog
+        appId={appId}
+        entries={q.data?.snapshots ?? []}
+        hasDraft={hasDraft}
+        sides={comparing}
+        onSides={setComparing}
+      />
 
       <Dialog open={taking} onOpenChange={setTaking}>
         {taking && (
@@ -345,6 +424,7 @@ function HistoryRow({
   busy,
   codeWhy,
   onRestore,
+  onCompare,
   onDownload,
   onDelete,
 }: {
@@ -352,6 +432,7 @@ function HistoryRow({
   busy: boolean;
   codeWhy: string | null;
   onRestore: (mode: AppRestoreMode) => void;
+  onCompare: () => void;
   onDownload: () => void;
   onDelete: () => void;
 }) {
@@ -397,6 +478,11 @@ function HistoryRow({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={onCompare}>
+            <FileDiff />
+            See what changed
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           {codeBlocked ? (
             // Why the code restores are dimmed: a disabled item takes no
             // pointer, so the reason is said in the menu itself.

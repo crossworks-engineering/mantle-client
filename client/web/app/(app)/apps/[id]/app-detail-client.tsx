@@ -43,6 +43,7 @@ import { AppSandbox } from '@mantle/share-ui/app-sandbox';
 import { ownerAppSandboxProps } from '@/lib/owner-app-sandbox';
 import { useAppToolConfirm } from '@/components/app-nav/use-app-tool-confirm';
 import { AppHistory } from '@/components/app-nav/app-history';
+import { AppPublishDialog } from '@/components/app-nav/app-publish-dialog';
 import { AppLoader } from '@/components/app-nav/app-loader';
 import { SurfaceErrorBoundary } from '@mantle/web-ui/ui/error-boundary';
 import { AppAccessLog } from '@mantle/web-ui/app-sandbox/access-log';
@@ -264,14 +265,24 @@ function AppDetailView({ app }: { app: AppDetail }) {
     }
   }
 
+  // Publish: the note box, then, for a draft someone else wrote, one question.
+  const [publishing, setPublishing] = useState(false);
+  const [otherAuthor, setOtherAuthor] = useState<{
+    note: string | null;
+    who: string | null;
+  } | null>(null);
+
   /** Go live: the route compiles the draft itself and promotes it only on a
    *  clean build, so the live source and the live bundle always agree. */
-  async function commit() {
+  async function commit(note: string | null, confirmOtherAuthor = false) {
     if (dirty && !(await saveDraft())) return;
     setBusy('commit');
     setBuildErrors([]);
     try {
-      await apiSend(`/api/apps/${app.id}/publish`, 'POST');
+      await apiSend(`/api/apps/${app.id}/publish`, 'POST', {
+        ...(note ? { note } : {}),
+        ...(confirmOtherAuthor ? { confirmOtherAuthor } : {}),
+      });
       play('commit');
       toast.success('Published. The live app is updated.');
       await queryClient.invalidateQueries({ queryKey: APPS_KEY });
@@ -284,6 +295,14 @@ function AppDetailView({ app }: { app: AppDetail }) {
         setBuildErrors(errors);
         play('danger');
         toast.error(`${errors.length} error(s). Nothing was published.`);
+      } else if (
+        err instanceof ApiError &&
+        err.status === 409 &&
+        err.body?.reason === 'draft_other_author'
+      ) {
+        // Someone else wrote the draft: the brain asks to look at it first.
+        const who = err.body.draftUpdatedByName;
+        setOtherAuthor({ note, who: typeof who === 'string' ? who : null });
       } else {
         play('danger');
         toast.error(appCodeErrorText(err, 'Publish failed.', { copy: isCopy }));
@@ -424,7 +443,7 @@ function AppDetailView({ app }: { app: AppDetail }) {
             <Why why={codeWhy}>
               <Button
                 size="sm"
-                onClick={commit}
+                onClick={() => setPublishing(true)}
                 disabled={busy !== null || !codeAccess || (!app.hasDraft && !dirty)}
                 title={codeWhy ? undefined : 'Compile the draft and make it live'}
               >
@@ -713,6 +732,33 @@ function AppDetailView({ app }: { app: AppDetail }) {
               onClick={() => void saveDraft(true)}
             >
               Save mine over it
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AppPublishDialog
+        open={publishing}
+        onOpenChange={setPublishing}
+        onPublish={(note) => void commit(note)}
+      />
+
+      <AlertDialog open={otherAuthor !== null} onOpenChange={(o) => !o && setOtherAuthor(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Publish someone else&apos;s changes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {otherAuthor?.who
+                ? `${otherAuthor.who} changed this draft last, not you.`
+                : 'This draft may hold changes that are not yours.'}{' '}
+              Publishing puts them live. Look at the draft first: History, Compare versions shows it
+              beside the live app.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Not yet</AlertDialogCancel>
+            <AlertDialogAction onClick={() => otherAuthor && void commit(otherAuthor.note, true)}>
+              Publish it anyway
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
