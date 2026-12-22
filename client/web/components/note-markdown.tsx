@@ -19,9 +19,13 @@ import { noteRefPath } from '@/lib/note-media';
 export function NoteMarkdown({
   content,
   assetPath,
+  linkBase = '',
 }: {
   content: string;
   assetPath: (src: string) => string | null;
+  /** The box a note was read from, when not this one: where its own links
+   *  (`/pages/<id>`) open. */
+  linkBase?: string;
 }) {
   const asset = useAssetUrl();
   const components: Components = {
@@ -37,7 +41,7 @@ export function NoteMarkdown({
     a: ({ href, children, node: _node, ...rest }) => {
       if (typeof href !== 'string' || !noteRefPath(href)) {
         return (
-          <a href={href} {...rest}>
+          <a href={linkBase && /^\/(?!\/)/.test(href ?? '') ? linkBase + href : href} {...rest}>
             {children}
           </a>
         );

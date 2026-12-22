@@ -14,9 +14,7 @@ import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useSurfaceAssist } from '@/components/assistant/use-surface-assist';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import {
-  ArrowDown,
   Folder,
-  ArrowUp,
   ChevronDown,
   ChevronRight,
   CircleQuestionMark,
@@ -121,7 +119,15 @@ import { isPickClick, keepOnScreen, pickClick, withoutPicks } from '@/lib/pick-r
 import { FileDropOverlay, useFileDrop } from './file-drop-zone';
 import { FileRowMenu, SelectionBar } from './files-selection';
 import { MoreFiles, useFolderFiles } from './folder-files';
-import { FileListRow, FileTile } from './files-rows';
+import {
+  FileListRow,
+  FileTable,
+  FileTile,
+  nextFileSort,
+  sortFiles,
+  type FileSort,
+  type FileSortKey,
+} from './files-rows';
 import { HistoryMenuItem, useHistorySheet } from '@/components/file-history/file-history-sheet';
 import { hasHistory, treeItemVersions } from '@/lib/file-history';
 import dynamic from 'next/dynamic';
@@ -235,18 +241,8 @@ function FilesView({
   // client, which is a hydration mismatch, and its unguarded storage access
   // throws outright in a browser set to block site data.
   const [view, switchView] = usePersistedState('files:view', 'list' as const, VIEW_CHOICES);
-  type SortKey = 'name' | 'type' | 'size' | 'modified';
-  const [sort, setSort] = useState<{ key: SortKey; dir: 'asc' | 'desc' }>({
-    key: 'name',
-    dir: 'asc',
-  });
-  const toggleSort = (key: SortKey) =>
-    setSort((prev) =>
-      prev.key === key
-        ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
-        : // Size and recency are usually asked as "biggest / newest first".
-          { key, dir: key === 'size' || key === 'modified' ? 'desc' : 'asc' },
-    );
+  const [sort, setSort] = useState<FileSort>({ key: 'name', dir: 'asc' });
+  const toggleSort = (key: FileSortKey) => setSort((prev) => nextFileSort(prev, key));
   // The left pane's search — see use-file-search.ts for the two behaviours
   // one input drives, and for the stale-response guard.
   // The open folder below the top level: what Access, rename and delete act on.
@@ -321,26 +317,10 @@ function FilesView({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per sort and folder
   }, [partial, sort.key, sort.dir, currentPath]);
-  const sortedFiles = useMemo(() => {
-    if (partial) return files;
-    const dir = sort.dir === 'asc' ? 1 : -1;
-    const label = (f: FileRow) => describeFile(f.mimeType, f.filename).label;
-    return [...files].sort((a, b) => {
-      switch (sort.key) {
-        case 'size':
-          return (a.sizeBytes - b.sizeBytes) * dir;
-        case 'modified':
-          return (Date.parse(a.updatedAt) - Date.parse(b.updatedAt)) * dir;
-        case 'type': {
-          const c = label(a).localeCompare(label(b));
-          // Same type sorts by name so the order is stable and scannable.
-          return (c !== 0 ? c : a.filename.localeCompare(b.filename)) * dir;
-        }
-        default:
-          return a.filename.localeCompare(b.filename, undefined, { numeric: true }) * dir;
-      }
-    });
-  }, [files, sort, partial]);
+  const sortedFiles = useMemo(
+    () => (partial ? files : sortFiles(files, sort)),
+    [files, sort, partial],
+  );
 
   // Which dialog is open — one value, because only one ever is. The six flags
   // this replaces could spell thirty-one states that must never happen, and
@@ -1476,64 +1456,21 @@ function FilesView({
                         ))}
                       </div>
                     ) : (
-                      <table className="w-full text-sm">
-                        <thead className="bg-muted/30 text-xs uppercase tracking-wider text-muted-foreground">
-                          <tr>
-                            <th className="w-8 px-3 py-2">
-                              <Checkbox
-                                aria-label="Select all files"
-                                checked={
-                                  allSelected ? true : someSelected ? 'indeterminate' : false
-                                }
-                                onCheckedChange={(v) => (v ? void selectAll() : clearPick())}
-                              />
-                            </th>
-                            {(
-                              [
-                                ['name', 'Name', 'text-left'],
-                                ['type', 'Type', 'text-left'],
-                                ['size', 'Size', 'text-right'],
-                              ] as const
-                            ).map(([key, label, align]) => (
-                              <th key={key} className={`px-3 py-2 ${align}`}>
-                                <RowButton
-                                  onClick={() => toggleSort(key)}
-                                  className={`inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground ${align === 'text-right' ? 'flex-row-reverse' : ''}`}
-                                >
-                                  {label}
-                                  {sort.key === key &&
-                                    (sort.dir === 'asc' ? (
-                                      <ArrowUp className="size-3" />
-                                    ) : (
-                                      <ArrowDown className="size-3" />
-                                    ))}
-                                </RowButton>
-                              </th>
-                            ))}
-                            <th className="px-3 py-2 text-left">Summary</th>
-                            <th className="px-3 py-2 text-left">
-                              <RowButton
-                                onClick={() => toggleSort('modified')}
-                                className="inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground"
-                              >
-                                Modified
-                                {sort.key === 'modified' &&
-                                  (sort.dir === 'asc' ? (
-                                    <ArrowUp className="size-3" />
-                                  ) : (
-                                    <ArrowDown className="size-3" />
-                                  ))}
-                              </RowButton>
-                            </th>
-                            <th className="w-10 px-3 py-2" aria-label="Actions" />
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border">
-                          {sortedFiles.map((f) => (
-                            <FileListRow key={f.id} {...itemProps(f)} menu={rowMenu(f)} />
-                          ))}
-                        </tbody>
-                      </table>
+                      <FileTable
+                        sort={sort}
+                        onSort={toggleSort}
+                        select={
+                          <Checkbox
+                            aria-label="Select all files"
+                            checked={allSelected ? true : someSelected ? 'indeterminate' : false}
+                            onCheckedChange={(v) => (v ? void selectAll() : clearPick())}
+                          />
+                        }
+                      >
+                        {sortedFiles.map((f) => (
+                          <FileListRow key={f.id} {...itemProps(f)} menu={rowMenu(f)} />
+                        ))}
+                      </FileTable>
                     )}
                     {view !== 'dual' && more && files.length > 0 && (
                       <MoreFiles count={files.length} loading={more.loading} onMore={more.load} />

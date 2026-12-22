@@ -129,6 +129,42 @@ const options = (c: QueryClient) => {
   }
 };
 
+describe('the linked boxes a workspace reads', () => {
+  const box = { kind: 'peer', id: 'p-1', name: 'Site box', write: false } as const;
+  const view = (resources: WorkspaceDetail['resources'], manage: boolean) =>
+    render(
+      createElement(WorkspaceSections, {
+        detail: detail({}, { resources }),
+        manage,
+        areas: manage ? ADMIN_AREAS : [],
+      }),
+      (c) => {
+        c.setQueryData(['peers'], {
+          peers: [
+            { id: 'p-1', displayName: 'Site box' },
+            { id: 'p-2', displayName: 'Head office' },
+          ],
+        });
+      },
+    );
+
+  it('a box has a Remove and no Writable switch: a shared workspace is read only', () => {
+    const html = view([box], true);
+    expect(html).toContain('Reads from boxes');
+    expect(html).toContain('aria-label="Remove Site box"');
+    expect(html).not.toContain('Writable: Site box');
+    expect(html).toContain('id="workspace-add-peer"');
+  });
+
+  it('others see the boxes, and nothing when there are none', () => {
+    const html = view([box], false);
+    expect(html).toContain('Site box');
+    expect(html).not.toContain('Remove Site box');
+    expect(html).not.toContain('Read only</span>');
+    expect(view([], false)).not.toContain('Reads from boxes');
+  });
+});
+
 describe('WorkspaceSections, Admin user view', () => {
   const html = render(
     createElement(WorkspaceSections, { detail: detail(), manage: true, areas: ADMIN_AREAS }),

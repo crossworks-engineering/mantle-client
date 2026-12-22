@@ -39,6 +39,8 @@ import { useSsoSetupShown } from '@/lib/use-sso-setup-shown';
 import { withCompanySignIn } from '@/lib/sso-setup';
 import { useFleetShown } from '@/lib/use-fleet-shown';
 import { withFleet } from '@/lib/fleet';
+import { withShared } from '@/lib/shared-boxes';
+import { useSharedNav } from '@/components/shared/shared-queries';
 import { useSyncOff } from '@/lib/use-sync-off';
 import { withEditionFeatures } from '@/lib/edition-features';
 import { withSync } from '@/lib/sync';
@@ -115,17 +117,22 @@ export function SidebarNav({
   // Secrets: offered as the brain says (the keys area, or `secrets` among
   // the shell's tree kinds; lib/secrets-screen.ts).
   const secretsShown = useSecretsOffered();
+  // Shared: the workspaces other boxes share with this login's workspaces.
+  const sharedNav = useSharedNav();
   const scope = scopeInPlay(storedScope, fleetShown);
   const scopes = navScopes(fleetShown);
-  const groups: NavGroup[] = withFleet(
-    withCompanySignIn(
-      withSecrets(
-        withEditionFeatures(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), editionOn),
-        secretsShown,
+  const groups: NavGroup[] = withShared(
+    withFleet(
+      withCompanySignIn(
+        withSecrets(
+          withEditionFeatures(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), editionOn),
+          secretsShown,
+        ),
+        ssoSetupShown,
       ),
-      ssoSetupShown,
+      fleetShown,
     ),
-    fleetShown,
+    sharedNav,
   ).map((g) => ({
     ...g,
     items: g.items.map((item) =>

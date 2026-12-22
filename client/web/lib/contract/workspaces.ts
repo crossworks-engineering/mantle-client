@@ -96,11 +96,12 @@ export type WorkspaceUser = {
   addedAt: string;
 };
 
-/** A resource kind on the workspace screen (plan 1.4). */
-export type WorkspaceResourceKind = 'assistant' | 'connector';
+/** A resource kind on the workspace screen (plan 1.4). `peer`: a linked box
+ *  whose shared workspaces this workspace's users read. */
+export type WorkspaceResourceKind = 'assistant' | 'connector' | 'peer';
 
-/** One resource: the assistant (an agent id) or a connector (its tool group
- *  slug). `write` is the connector's Write tick: a connector tool that can
+/** One resource: the assistant (an agent id), a connector (its tool group
+ *  slug) or a linked box (its peer id). `write` is the connector's Write tick: a connector tool that can
  *  change data runs only when it is on AND the person asking is a Moderator. */
 export type WorkspaceResource = {
   kind: WorkspaceResourceKind;

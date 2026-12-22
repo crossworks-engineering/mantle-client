@@ -47,7 +47,7 @@ export function noteRefPath(href: string): string | null {
  * picture, the reader draws the alt text.
  */
 export function noteAssetPath(
-  mapAssetPath?: (path: string) => string,
+  mapAssetPath?: (path: string) => string | null,
 ): (src: string) => string | null {
   const map = mapAssetPath ?? ((path: string) => path);
   return (src) => {

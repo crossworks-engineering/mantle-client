@@ -97,8 +97,9 @@ test.describe('apps gallery', () => {
       await ownerPage.screenshot({ path: `${ARTIFACTS_DIR}apps-info-panel.png` });
       await ownerPage.keyboard.press('Escape');
 
+      // The cards come back once the address has changed: as slow as above.
       await ownerPage.getByRole('button', { name: 'All apps' }).click();
-      await expect(search).toBeVisible();
+      await expect(search).toBeVisible({ timeout: 20_000 });
       await ownerPage.getByRole('radio', { name: 'Folders' }).click();
       await expect(ownerPage.locator('[data-testid="list"]')).toBeVisible();
       await ownerPage.reload();

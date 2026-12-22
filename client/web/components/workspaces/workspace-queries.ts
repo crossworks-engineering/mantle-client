@@ -105,18 +105,32 @@ export function useConnectorOptions(id: string, enabled: boolean) {
   });
 }
 
-/** Every workspace call. Each one refreshes the list, the workspace, and the
- *  shell (the switcher names the workspaces). */
+/** The linked boxes of this brain, for the add list (the peers screen's own
+ *  query). */
+export function useLinkedBoxes(enabled: boolean) {
+  return useQuery({
+    queryKey: ['peers'],
+    queryFn: () => apiFetch<{ peers: { id: string; displayName: string }[] }>('/api/peers'),
+    enabled,
+    select: (r) => r.peers.map((p) => ({ slug: p.id, name: p.displayName })),
+  });
+}
+
+/** Every workspace call. Each one refreshes the list, the workspace, the
+ *  shell (the switcher names the workspaces) and the Shared menu. */
 export function useWorkspaceActions() {
   const qc = useQueryClient();
-  const refresh = (id?: string) =>
-    Promise.all([
+  const refresh = (id?: string) => {
+    // Not awaited: it asks the linked boxes, and one may be slow to answer.
+    void qc.invalidateQueries({ queryKey: ['shared'] });
+    return Promise.all([
       qc.invalidateQueries({ queryKey: WORKSPACES_KEY, exact: true }),
       id ? qc.invalidateQueries({ queryKey: workspaceKey(id) }) : null,
       qc.invalidateQueries({ queryKey: ['shell'] }),
       // A workspace's landing page (task d78e7bde) may have changed.
       qc.invalidateQueries({ queryKey: ['member-home'] }),
     ]);
+  };
   const after =
     <T>(id: string | undefined) =>
     async (p: Promise<T>): Promise<T> => {

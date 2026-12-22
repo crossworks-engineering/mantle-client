@@ -177,6 +177,7 @@ export const APP_SHELL_ROUTES: ReadonlySet<string> = new Set([
   'sandboxes',
   'secrets',
   'settings',
+  'shared',
   'status',
   'studio',
   'tables',

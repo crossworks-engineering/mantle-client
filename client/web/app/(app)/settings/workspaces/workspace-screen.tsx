@@ -95,6 +95,7 @@ import {
 import {
   fetchArchivePreview,
   useConnectorOptions,
+  useLinkedBoxes,
   useUserSearch,
   useWorkspaceActions,
   useWorkspaceDetail,
@@ -1029,19 +1030,22 @@ function ResourceSection({
   manage: boolean;
 }) {
   const rows = detail.resources.filter((r) => r.kind === spec.kind);
+  // No boxes and no say in it: nothing to tell.
+  if (spec.kind === 'peer' && rows.length === 0 && !manage) return null;
   return (
-    <Section title={spec.label} labelledBy={`workspace-${spec.kind}`} description={spec.writeHint}>
+    <Section title={spec.label} labelledBy={`workspace-${spec.kind}`} description={spec.hint}>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No {spec.noun}s.</p>
+        <p className="text-sm text-muted-foreground">None yet.</p>
       ) : (
         <div>
-          {manage ? <ColumnHeader control={WRITABLE_LABEL} /> : null}
+          {manage ? <ColumnHeader control={spec.writable ? WRITABLE_LABEL : null} /> : null}
           <ul className="divide-y divide-border">
             {rows.map((r) => (
               <ResourceRow
                 key={`${r.kind}:${r.id}`}
                 workspaceId={detail.workspace.id}
                 resource={r}
+                writable={spec.writable}
                 manage={manage}
               />
             ))}
@@ -1050,6 +1054,7 @@ function ResourceSection({
       )}
       {/* Admin and Team attach connectors here like any workspace (contract 24). */}
       {manage && spec.kind === 'connector' ? <AddConnector detail={detail} spec={spec} /> : null}
+      {manage && spec.kind === 'peer' ? <AddBox detail={detail} spec={spec} /> : null}
     </Section>
   );
 }
@@ -1057,10 +1062,12 @@ function ResourceSection({
 function ResourceRow({
   workspaceId,
   resource: r,
+  writable,
   manage,
 }: {
   workspaceId: string;
   resource: WorkspaceResource;
+  writable: boolean;
   manage: boolean;
 }) {
   const toast = useToast();
@@ -1082,13 +1089,17 @@ function ResourceRow({
 
   return (
     <li
-      className={editable ? cn(WORKSPACE_GRID, 'py-2') : 'flex items-center gap-3 py-2'}
+      className={
+        editable
+          ? cn(writable ? WORKSPACE_GRID : WORKSPACE_GRID_NO_CONTROL, 'py-2')
+          : 'flex items-center gap-3 py-2'
+      }
       data-testid="workspace-resource"
     >
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{r.name}</div>
       </div>
-      {editable ? (
+      {!writable ? null : editable ? (
         <span className="flex justify-center" title={`${WRITABLE_LABEL}: ${r.name}`}>
           <Switch
             id={tickId}
@@ -1127,13 +1138,35 @@ function ResourceRow({
 }
 
 function AddConnector({ detail, spec }: { detail: WorkspaceDetail; spec: ResourceKind }) {
-  const toast = useToast();
-  const actions = useWorkspaceActions();
   // The brain's list: every connector the attach takes, MCP and API alike.
   const options = useConnectorOptions(detail.workspace.id, true);
+  return (
+    <AddResource
+      detail={detail}
+      spec={spec}
+      options={options.data?.map((c) => ({ ...c, tag: connectorKindLabel(c.kind) }))}
+    />
+  );
+}
+
+function AddBox({ detail, spec }: { detail: WorkspaceDetail; spec: ResourceKind }) {
+  return <AddResource detail={detail} spec={spec} options={useLinkedBoxes(true).data} />;
+}
+
+function AddResource({
+  detail,
+  spec,
+  options,
+}: {
+  detail: WorkspaceDetail;
+  spec: ResourceKind;
+  options: { slug: string; name: string; held?: boolean; tag?: string }[] | undefined;
+}) {
+  const toast = useToast();
+  const actions = useWorkspaceActions();
   const [pending, setPending] = useState(false);
-  const addable = addableResources(options.data ?? [], detail.resources, spec.kind);
-  if (!options.data || addable.length === 0) return null;
+  const addable = addableResources(options ?? [], detail.resources, spec.kind);
+  if (addable.length === 0) return null;
 
   const add = async (slug: string) => {
     setPending(true);
@@ -1158,9 +1191,11 @@ function AddConnector({ detail, spec }: { detail: WorkspaceDetail; spec: Resourc
           {addable.map((c) => (
             <SelectItem key={c.slug} value={c.slug}>
               <span>{c.name}</span>
-              <span data-connector-kind className="ml-2 text-xs text-muted-foreground">
-                {connectorKindLabel(c.kind)}
-              </span>
+              {c.tag && (
+                <span data-connector-kind className="ml-2 text-xs text-muted-foreground">
+                  {c.tag}
+                </span>
+              )}
             </SelectItem>
           ))}
         </SelectContent>

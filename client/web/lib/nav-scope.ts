@@ -12,7 +12,7 @@ import type { NavGroup } from '@mantle/web-ui/layout/nav-items';
  *
  *  - `favorites` the login's own short list (nav-favorites.ts): starred
  *                screens and workspace items, in the login's order.
- *  - `work`      the daily surfaces: Workspace and Review, whole.
+ *  - `work`      the daily surfaces: Workspace, Shared and Review, whole.
  *  - `settings`  everything else: every setting and the System group.
  *  - `cc`        the Control Center group, alone. Offered only on a box that
  *                is a Control Center (owner, 2026-11-11).
@@ -56,7 +56,7 @@ const KEY = 'mantle_nav_scope_v1';
 
 /** Groups shown whole under `work`, matched by LABEL, which is what the
  *  shared nav list gives us to key on. */
-const WORK_GROUPS = new Set(['Workspace', 'Review']);
+const WORK_GROUPS = new Set(['Workspace', 'Shared', 'Review']);
 
 /** The one group `cc` shows (CONTROL_CENTER_GROUP in the nav list). */
 const CC_GROUP = 'Control Center';

@@ -83,6 +83,9 @@ export const PATH_AREAS: ReadonlyArray<readonly [prefix: string, area: Area | nu
   // The Bulletin board (an edition feature, lib/edition-features.ts): its
   // routes serve members.
   ['/bulletin', null],
+  // A workspace another box shares (lib/shared-boxes.ts): the brain lists the
+  // boxes the login's own workspaces hold.
+  ['/shared', null],
   ['/draw', null],
   // Present canvases are workspace items, like drawings: a member opens
   // the ones its workspaces read.
@@ -673,8 +676,11 @@ export type ResourceKind = {
   label: string;
   /** One of them, in a sentence. */
   noun: string;
-  /** What the Writable switch means for this type. */
-  writeHint: string;
+  /** What a row gives the workspace's users, and what its Writable switch
+   *  means. */
+  hint: string;
+  /** Its rows have a Writable switch. */
+  writable: boolean;
 };
 
 /** A resource's write column, its switch and its word on the read view
@@ -690,13 +696,20 @@ export const RESOURCE_KINDS: readonly ResourceKind[] = [
     kind: 'connector',
     label: 'Connectors',
     noun: 'connector',
-    writeHint:
-      'Writable on: Moderators can use the tools that change data. Off, or for other users: read tools only.',
+    hint: 'Writable on: Moderators can use the tools that change data. Off, or for other users: read tools only.',
+    writable: true,
+  },
+  {
+    kind: 'peer',
+    label: 'Reads from boxes',
+    noun: 'linked box',
+    hint: 'Everyone here reads what the box shares with this one, live and read only: it shows under Shared in the menu.',
+    writable: false,
   },
 ];
 
-/** The connectors not on the workspace yet: by slug against the
- *  workspace's resources, and none the brain says it holds. */
+/** The connectors or linked boxes not on the workspace yet: by slug (a box's
+ *  id) against the workspace's resources, and none the brain says it holds. */
 export function addableResources<T extends { slug: string; held?: boolean }>(
   all: readonly T[],
   resources: readonly WorkspaceResource[],

@@ -9,7 +9,7 @@
  * that menu; a click opens the file, cmd/ctrl or shift picks.
  */
 import type { ReactNode } from 'react';
-import { ChevronsRight, EyeOff } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronsRight, EyeOff } from 'lucide-react';
 import { KIND_TINT, describeFile } from '@mantle/web-ui/lib/mime-label';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { Checkbox } from '@mantle/web-ui/ui/checkbox';
@@ -22,28 +22,31 @@ import { fmtRelative, fmtSize, isPagePicture, pictureFileId, type FileRow } from
 
 type FileItemProps = {
   file: FileRow;
-  picked: boolean;
+  picked?: boolean;
   /** The folder reads its files by name only (its own or an inherited rule). */
-  folderNameOnly: boolean;
+  folderNameOnly?: boolean;
   onClick: (e: React.MouseEvent) => void;
-  /** The file's box: picks it, Shift picks the range. */
-  onPick: (range: boolean) => void;
+  /** The file's box: picks it, Shift picks the range. Left out: the list is
+   *  read only (a shared workspace) and has no boxes. */
+  onPick?: (range: boolean) => void;
   /** Shift+Space on the box. */
-  onRangeKey: (e: React.KeyboardEvent) => void;
+  onRangeKey?: (e: React.KeyboardEvent) => void;
   /** A right-click opens the file's menu. */
-  onMenu: () => void;
-  /** The file's menu (FileRowMenu). */
-  menu: ReactNode;
+  onMenu?: () => void;
+  /** The file's menu (FileRowMenu); a read only list has none. */
+  menu?: ReactNode;
 };
 
 /** Read by name only: set on the file, or the folder's rule. */
 const nameOnly = (f: FileRow, folderNameOnly: boolean) =>
   f.indexing === 'metadata' || f.indexingApplied === 'metadata' || (!f.indexing && folderNameOnly);
 
-const contextMenu = (onMenu: () => void) => (e: React.MouseEvent) => {
-  e.preventDefault();
-  onMenu();
-};
+const contextMenu = (onMenu: (() => void) | undefined) =>
+  onMenu &&
+  ((e: React.MouseEvent) => {
+    e.preventDefault();
+    onMenu();
+  });
 
 /** A thumbnail tile. A file with a picture (an image, or a drawing with its
  *  reader's render, or a PDF by its page 1: pictureFileId) loads ?thumb=1 (cached 512px JPEG
@@ -52,21 +55,21 @@ const contextMenu = (onMenu: () => void) => (e: React.MouseEvent) => {
  *  foot, so none of them cover another. */
 export function FileTile({
   file: f,
-  picked,
-  folderNameOnly,
+  picked = false,
+  folderNameOnly = false,
   onClick,
   onPick,
   onRangeKey,
   onMenu,
   menu,
   thumbUrl,
-  picking,
+  picking = false,
 }: FileItemProps & {
   /** The thumbnail's URL (with the asset token), of the file's picture
    *  (pictureFileId); null for a file with none. */
   thumbUrl: string | null;
   /** A pick is on: every box shows. */
-  picking: boolean;
+  picking?: boolean;
 }) {
   const described = describeFile(f.mimeType, f.filename);
   const TypeIcon = described.icon;
@@ -139,21 +142,23 @@ export function FileTile({
           </span>
         </span>
       </RowButton>
-      <Checkbox
-        aria-label={`Select ${f.filename}`}
-        checked={picked}
-        onClick={(e) => {
-          e.preventDefault();
-          onPick(e.shiftKey);
-        }}
-        onKeyDown={onRangeKey}
-        className={cn(
-          'absolute left-2 top-2 bg-background shadow-sm',
-          !picked &&
-            !picking &&
-            'opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
-        )}
-      />
+      {onPick && (
+        <Checkbox
+          aria-label={`Select ${f.filename}`}
+          checked={picked}
+          onClick={(e) => {
+            e.preventDefault();
+            onPick(e.shiftKey);
+          }}
+          onKeyDown={onRangeKey}
+          className={cn(
+            'absolute left-2 top-2 bg-background shadow-sm',
+            !picked &&
+              !picking &&
+              'opacity-0 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
+          )}
+        />
+      )}
       {menu}
     </div>
   );
@@ -163,8 +168,8 @@ export function FileTile({
  *  mark after the extension, so the two never meet. */
 export function FileListRow({
   file: f,
-  picked,
-  folderNameOnly,
+  picked = false,
+  folderNameOnly = false,
   onClick,
   onPick,
   onRangeKey,
@@ -181,18 +186,20 @@ export function FileListRow({
       className={cn('group', picked ? 'bg-primary/5' : 'hover:bg-muted/30')}
       onContextMenu={contextMenu(onMenu)}
     >
-      <td className="px-3 py-2">
-        <Checkbox
-          aria-label={`Select ${f.filename}`}
-          checked={picked}
-          onClick={(e) => {
-            // Shift on the box picks the range too.
-            e.preventDefault();
-            onPick(e.shiftKey);
-          }}
-          onKeyDown={onRangeKey}
-        />
-      </td>
+      {onPick && (
+        <td className="px-3 py-2">
+          <Checkbox
+            aria-label={`Select ${f.filename}`}
+            checked={picked}
+            onClick={(e) => {
+              // Shift on the box picks the range too.
+              e.preventDefault();
+              onPick(e.shiftKey);
+            }}
+            onKeyDown={onRangeKey}
+          />
+        </td>
+      )}
       <td className="px-3 py-2">
         <RowButton
           onClick={onClick}
@@ -249,7 +256,87 @@ export function FileListRow({
         {f.summary ?? <span className="italic">—</span>}
       </td>
       <td className="px-3 py-2 text-xs text-muted-foreground">{fmtRelative(f.updatedAt)}</td>
-      <td className="px-3 py-2 text-right">{menu}</td>
+      {menu && <td className="px-3 py-2 text-right">{menu}</td>}
     </tr>
+  );
+}
+
+/** What a file list sorts by. */
+export type FileSortKey = 'name' | 'type' | 'size' | 'modified';
+export type FileSort = { key: FileSortKey; dir: 'asc' | 'desc' };
+
+/** The sort after a click on a column: the other way round, or that column. */
+export function nextFileSort(prev: FileSort, key: FileSortKey): FileSort {
+  return prev.key === key
+    ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+    : // Size and recency are usually asked as "biggest / newest first".
+      { key, dir: key === 'size' || key === 'modified' ? 'desc' : 'asc' };
+}
+
+/** `files` in the order of `sort`; the same type sorts by name, so the order
+ *  is stable and scannable. */
+export function sortFiles(files: readonly FileRow[], sort: FileSort): FileRow[] {
+  const dir = sort.dir === 'asc' ? 1 : -1;
+  const label = (f: FileRow) => describeFile(f.mimeType, f.filename).label;
+  return [...files].sort((a, b) => {
+    switch (sort.key) {
+      case 'size':
+        return (a.sizeBytes - b.sizeBytes) * dir;
+      case 'modified':
+        return (Date.parse(a.updatedAt) - Date.parse(b.updatedAt)) * dir;
+      case 'type': {
+        const c = label(a).localeCompare(label(b));
+        return (c !== 0 ? c : a.filename.localeCompare(b.filename)) * dir;
+      }
+      default:
+        return a.filename.localeCompare(b.filename, undefined, { numeric: true }) * dir;
+    }
+  });
+}
+
+/** The list's table: its head (a click sorts) over the FileListRow rows. */
+export function FileTable({
+  sort,
+  onSort,
+  select,
+  children,
+}: {
+  sort: FileSort;
+  onSort: (key: FileSortKey) => void;
+  /** The box over the rows' own boxes. Left out: a read only list, whose
+   *  rows have no box and no menu. */
+  select?: ReactNode;
+  children: ReactNode;
+}) {
+  const column = (key: FileSortKey, label: string, right = false) => (
+    <th className={cn('px-3 py-2', right ? 'text-right' : 'text-left')}>
+      <RowButton
+        onClick={() => onSort(key)}
+        className={cn(
+          'inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground',
+          right && 'flex-row-reverse',
+        )}
+      >
+        {label}
+        {sort.key === key &&
+          (sort.dir === 'asc' ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
+      </RowButton>
+    </th>
+  );
+  return (
+    <table className="w-full text-sm">
+      <thead className="bg-muted/30 text-xs uppercase tracking-wider text-muted-foreground">
+        <tr>
+          {select && <th className="w-8 px-3 py-2">{select}</th>}
+          {column('name', 'Name')}
+          {column('type', 'Type')}
+          {column('size', 'Size', true)}
+          <th className="px-3 py-2 text-left">Summary</th>
+          {column('modified', 'Modified')}
+          {select && <th className="w-10 px-3 py-2" aria-label="Actions" />}
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-border">{children}</tbody>
+    </table>
   );
 }
