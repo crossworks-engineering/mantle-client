@@ -15,7 +15,7 @@ export type MockChatLine = {
   id: string;
   conversationId: string;
   seq: number;
-  authorKind: 'login' | 'agent' | 'system';
+  authorKind: 'login' | 'agent' | 'system' | 'remote';
   authorId: string | null;
   authorName: string | null;
   via: null;
@@ -32,6 +32,9 @@ export type MockChatLine = {
   deletedAt: string | null;
   createdAt: string;
   reactions: unknown[];
+  /** My line to another box: how far it got, and why it failed. */
+  delivery?: 'sending' | 'sent' | 'delivered' | 'failed' | null;
+  deliveryError?: string | null;
 };
 
 type MockRow = {
@@ -54,7 +57,21 @@ type MockRow = {
   solo?: boolean;
   /** The box's Announcements group (CC broadcast): read-only. */
   announcements?: boolean;
+  /** A direct chat with a person on another box. */
+  far?: MockFarPerson;
 };
+
+/** A person on another box, as the directory lists them. */
+export type MockFarPerson = { id: string; name: string; site: string; email: string };
+
+const farParticipant = (p: MockFarPerson) => ({
+  kind: 'remote',
+  id: p.id,
+  name: p.name,
+  site: p.site,
+  admin: false,
+  leftAt: null,
+});
 
 /** A request this login sent, as the brain got it (fleet chat specs). */
 type Sent = { chat: string; req: Record<string, unknown> };
@@ -122,6 +139,8 @@ export type MockChats = {
   /** The reactions this login has on now, `chat:seq:emoji`. */
   reactionsOn: Set<string>;
   threadReads: { agentSlug: string; at: string | null }[];
+  /** The people of the company's other boxes (the Switchboard). */
+  far: MockFarPerson[];
   /** Fleet chat: the box's IT desks show in the directory (site IT). */
   desks: boolean;
   /** Each send's whole body (POST /api/messenger/c/:id/messages). */
@@ -206,6 +225,7 @@ export function createMockChats(): MockChats {
     reacted: [],
     reactionsOn: new Set(),
     readOnly: new Set(),
+    far: [],
     desks: false,
     sentRequests: [],
     patched: [],
@@ -452,7 +472,9 @@ export function createMockChats(): MockChats {
         return true;
       }
       if (method === 'GET' && path === '/api/messenger/directory') {
-        // The agents with a thread, and Ann (New chat's pick list).
+        // The agents with a thread, Ann, and who is on another box (New
+        // chat's pick list). An email finds its person only when typed whole.
+        const q = (url.searchParams.get('q') ?? '').toLowerCase();
         const entries = [
           ...chats.rows
             .filter((r) => r.agentSlug)
@@ -464,6 +486,15 @@ export function createMockChats(): MockChats {
               slug: r.agentSlug,
             })),
           { kind: 'login', id: 'ann-id', name: 'Ann', online: false },
+          ...chats.far
+            .filter((p) => p.email === q || `${p.name} ${p.site}`.toLowerCase().includes(q))
+            .map((p) => ({
+              kind: 'remote',
+              id: p.id,
+              name: p.name,
+              site: p.site,
+              online: false,
+            })),
           ...chats.rows
             .filter((r) => r.kind === 'group' && r.handle)
             .map((r) => ({
@@ -492,6 +523,19 @@ export function createMockChats(): MockChats {
             : []),
         ];
         json(res, 200, { entries });
+        return true;
+      }
+      // A direct chat with a person on another box, made once.
+      if (method === 'POST' && path === '/api/messenger/conversations') {
+        const { participants } = JSON.parse(await readBody(req)) as { participants: string[] };
+        const p = chats.far.find((x) => x.id === participants[0]);
+        if (!p) return false;
+        const id = p.id.split('/')[1]!;
+        if (!chats.rows.some((r) => r.id === id)) {
+          chats.addChat(id, p.name);
+          Object.assign(rowOf(id), { far: p, participants: [farParticipant(p)] });
+        }
+        json(res, 200, { conversation: { id }, created: true });
         return true;
       }
       if (method === 'GET' && path === '/api/messenger/unread') {
@@ -567,15 +611,17 @@ export function createMockChats(): MockChats {
             agentId: null,
             participants: row.solo
               ? [{ kind: 'login', id: 'me', name: 'Me', admin: true, leftAt: null }]
-              : [
-                  {
-                    kind: 'login',
-                    id: 'ann-id',
-                    name: row.kind === 'group' ? 'Ann' : row.title,
-                    admin: false,
-                    leftAt: null,
-                  },
-                ],
+              : row.far
+                ? [farParticipant(row.far)]
+                : [
+                    {
+                      kind: 'login',
+                      id: 'ann-id',
+                      name: row.kind === 'group' ? 'Ann' : row.title,
+                      admin: false,
+                      leftAt: null,
+                    },
+                  ],
             me: {
               admin: true,
               lastReadSeq: 0,

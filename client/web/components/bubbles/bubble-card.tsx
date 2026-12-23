@@ -218,7 +218,7 @@ export function Bubble({
         className="absolute -left-3 -top-3 rounded-full ring-2 ring-card"
       />
       <div className="absolute right-1.5 top-1.5 flex">
-        {person ? (
+        {person && !card.box ? (
           <Button
             variant="ghost"
             size="icon-2xs"

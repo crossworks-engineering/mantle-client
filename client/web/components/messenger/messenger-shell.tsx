@@ -40,6 +40,7 @@ import {
   openChatId,
   shouldPop,
 } from '@/lib/messenger/notify';
+import { boxOfChat } from '@/lib/messenger/remote';
 import { chatLineSound } from '@/lib/sounds/events';
 import { play } from '@/lib/sounds/play';
 import { CallRinger } from '@/components/calls/call-ringer';
@@ -147,7 +148,7 @@ function MessengerNotices() {
       const page = await messengerApi.messages(c, { afterSeq: seq - 1, limit: 1 });
       const message = page.messages.find((m) => m.seq === seq);
       if (!message || !shouldPop({ message, me, muted: row.muted, onScreen: false })) return;
-      const text = noticeText(message, row.kind === 'group' ? row.title : null);
+      const text = noticeText(message, row.kind === 'group' ? row.title : null, boxOfChat(row));
       const href = `/chats/${encodeURIComponent(c)}`;
       const shell = desktopShell();
       const route = noticeRoute({

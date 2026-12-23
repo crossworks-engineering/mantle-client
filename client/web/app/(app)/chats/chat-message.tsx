@@ -35,6 +35,7 @@ import { attachmentPath } from '@/lib/messenger/api';
 import { fleetCard, formatBytes, lineChips } from '@/lib/messenger/fleet';
 import { bubbleTime, viaChip } from '@/lib/messenger/format';
 import { callLine } from '@/lib/calls/ring';
+import { deliveryOf } from '@/lib/messenger/remote';
 import { splitMentions } from '@/lib/messenger/mentions';
 import { sendableBody, type OutboxLine } from '@/lib/messenger/transcript';
 
@@ -72,7 +73,8 @@ function Row({
 
 /** What a reader may do to a message (M2): react, and edit or delete. */
 export type MessageActions = {
-  onReact: (emoji: string) => void;
+  /** Absent in a chat with another box: a reaction does not reach it. */
+  onReact?: (emoji: string) => void;
   /** Answer this line (the send carries `replyToSeq`). */
   onReply?: () => void;
   /** Save to Files: one of the line's files into a folder. */
@@ -194,6 +196,7 @@ export function ChatMessage({
   }
   const deleted = message.deletedAt !== null;
   const Tick = read ? CheckCheck : Check;
+  const delivery = deliveryOf(message);
   const tools =
     actions && !deleted && !editing ? <MessageTools mine={mine} actions={actions} /> : null;
   // A line sent through a credential on the author's account is marked on
@@ -244,8 +247,8 @@ export function ChatMessage({
           {message.reactions.map((r) => (
             <RowButton
               key={r.emoji}
-              onClick={() => actions?.onReact(r.emoji)}
-              disabled={!actions}
+              onClick={() => actions?.onReact?.(r.emoji)}
+              disabled={!actions?.onReact}
               aria-pressed={r.mine}
               className={cn(
                 'inline-flex h-6 items-center gap-1 rounded-full border px-2 text-xs transition-colors',
@@ -265,15 +268,35 @@ export function ChatMessage({
         {bubbleTime(message.createdAt)}
         {message.editedAt && !deleted ? <span>· edited</span> : null}
         {mine && !deleted ? (
-          <Tick
-            className={cn('size-3.5', read ? 'text-success-ink' : 'text-muted-foreground')}
-            role="img"
-            aria-label={read ? 'Read' : 'Sent'}
-          />
+          delivery ? (
+            <DeliveryMark delivery={delivery} />
+          ) : (
+            <Tick
+              className={cn('size-3.5', read ? 'text-success-ink' : 'text-muted-foreground')}
+              role="img"
+              aria-label={read ? 'Read' : 'Sent'}
+            />
+          )
         ) : null}
       </span>
     </Row>
   );
+}
+
+/** How far my line to another box got: a clock on this box, one tick at the
+ *  hub, two on the other box, or why it did not go. */
+function DeliveryMark({ delivery }: { delivery: NonNullable<ReturnType<typeof deliveryOf>> }) {
+  if (delivery.state === 'failed') {
+    return (
+      <span className="flex items-center gap-1 text-destructive-ink" data-testid="chat-undelivered">
+        <AlertCircle className="size-3.5 shrink-0" aria-hidden />
+        {delivery.label}
+      </span>
+    );
+  }
+  const Mark =
+    delivery.state === 'delivered' ? CheckCheck : delivery.state === 'sent' ? Check : Clock;
+  return <Mark className="size-3.5" role="img" aria-label={delivery.label} />;
 }
 
 /** The line a reply answers, small, over the reply's bubble. */
@@ -418,16 +441,18 @@ function MessageTools({ mine, actions }: { mine: boolean; actions: MessageAction
           <Reply />
         </Button>
       ) : null}
-      <EmojiPicker
-        set="chat"
-        align={mine ? 'end' : 'start'}
-        onSelect={actions.onReact}
-        trigger={
-          <Button variant="ghost" size="icon-xs" aria-label="React">
-            <SmilePlus />
-          </Button>
-        }
-      />
+      {actions.onReact ? (
+        <EmojiPicker
+          set="chat"
+          align={mine ? 'end' : 'start'}
+          onSelect={actions.onReact}
+          trigger={
+            <Button variant="ghost" size="icon-xs" aria-label="React">
+              <SmilePlus />
+            </Button>
+          }
+        />
+      ) : null}
       {more ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

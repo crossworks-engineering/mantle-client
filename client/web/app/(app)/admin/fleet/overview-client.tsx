@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, CircleCheck, Cpu, KeyRound, Radar, TriangleAlert } from 'lucide-react';
+import {
+  ArrowRight,
+  CircleCheck,
+  Cpu,
+  KeyRound,
+  MessagesSquare,
+  Radar,
+  TriangleAlert,
+} from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { CopyBlock, CopyButton } from '@mantle/web-ui/ui/copy-button';
 import { ListCard, ListCardSnippet, ListCardTitle } from '@mantle/web-ui/ui/list-card';
@@ -41,6 +49,8 @@ import {
   useDefaultModel,
 } from './default-model';
 import { ModePill, useSelfSso } from './sso/sso-client';
+import { SWITCHBOARD_CARD, SwitchboardPane, useFleetSwitchboard } from './switchboard';
+import { switchboardCardLine } from '@/lib/switchboard';
 
 const SUMMARY = 'summary';
 
@@ -200,12 +210,17 @@ function Overview({ data }: { data: FleetOverview }) {
   const open = issues.find((i) => i.id === param) ?? null;
   const modelOpen = param === DEFAULT_MODEL_CARD;
   const { state: model } = useDefaultModel();
+  const switchboard = useFleetSwitchboard();
+  const switchboardOpen = switchboard.offered && param === SWITCHBOARD_CARD;
   return (
     <MasterDetail
       id="cc-overview"
       list={
         <ListPane title="Control Center">
-          <ListCard selected={!open && !modelOpen} onClick={() => setParam(SUMMARY)}>
+          <ListCard
+            selected={!open && !modelOpen && !switchboardOpen}
+            onClick={() => setParam(SUMMARY)}
+          >
             <div className="flex items-center gap-2">
               <Radar className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <ListCardTitle>Fleet setup</ListCardTitle>
@@ -226,6 +241,15 @@ function Overview({ data }: { data: FleetOverview }) {
             <ListCardSnippet>{defaultModelLine(model)}</ListCardSnippet>
           </ListCard>
           <SelfSsoCard />
+          {switchboard.offered && (
+            <ListCard selected={switchboardOpen} onClick={() => setParam(SWITCHBOARD_CARD)}>
+              <div className="flex items-center gap-2">
+                <MessagesSquare className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ListCardTitle>Switchboard</ListCardTitle>
+              </div>
+              <ListCardSnippet>{switchboardCardLine(switchboard.query.data)}</ListCardSnippet>
+            </ListCard>
+          )}
           <p className="px-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Needs you ({issues.length})
           </p>
@@ -262,6 +286,8 @@ function Overview({ data }: { data: FleetOverview }) {
           <Issue issue={open} />
         ) : modelOpen ? (
           <DefaultModelPane />
+        ) : switchboardOpen ? (
+          <SwitchboardPane />
         ) : (
           <Summary data={data} issues={issues} />
         )

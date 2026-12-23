@@ -96,6 +96,16 @@ describe('cardFromMessage', () => {
     expect(c?.author.photoVersion).toBe('v1');
   });
 
+  it('names the box of a person on another one', () => {
+    const far = { kind: 'remote', id: 'far/eve', name: 'Eve', site: 'Site North' };
+    const c = cardFromMessage(
+      message({ authorKind: 'remote' as never, authorId: null, authorName: 'Eve' }),
+      row({ participants: [far as never] }),
+      'me',
+    );
+    expect(c).toMatchObject({ title: 'Eve (Site North)', box: 'Site North' });
+  });
+
   it('makes no card of my own line, a system line or a deleted line', () => {
     expect(cardFromMessage(message({ authorId: 'me' }), row(), 'me')).toBeNull();
     expect(cardFromMessage(message({ authorKind: 'system' }), row(), 'me')).toBeNull();

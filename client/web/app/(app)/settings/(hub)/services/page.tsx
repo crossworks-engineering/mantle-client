@@ -1,5 +1,6 @@
 import { SetPageTitle } from '@/components/layout/page-title';
 import { ServicesClient } from './services-client';
+import { SwitchboardCard } from './switchboard-card';
 
 /**
  * /settings/services — start and stop the box's optional services
@@ -13,6 +14,7 @@ export default async function ServicesPage() {
     <div className="space-y-4 p-4 md:p-6">
       <SetPageTitle title="Services" />
       <ServicesClient />
+      <SwitchboardCard />
     </div>
   );
 }

@@ -53,14 +53,15 @@ export const NOTICE_LINE_MAX = 120;
 
 /** A notice's words: the author ("Ann via Claude Code" for a line sent
  *  through a credential; never on a system line), the group, then the
- *  first line. */
+ *  first line. `box` names the box of an author on another one. */
 export function noticeText(
   message: Pick<MessengerMessage, 'authorName' | 'body'> &
     Partial<Pick<MessengerMessage, 'authorKind' | 'via'>>,
   groupTitle: string | null,
+  box: string | null = null,
 ): { title: string; body: string } {
   const author = authorVia(
-    message.authorName ?? 'Someone',
+    `${message.authorName ?? 'Someone'}${box ? ` (${box})` : ''}`,
     message.authorKind === 'system' ? null : message.via,
   );
   const first = (message.body.split('\n').find((l) => l.trim()) ?? '').trim();

@@ -15,6 +15,7 @@
 import type { AssistantTimelineRow } from '@mantle/client-types';
 import type { MessengerListRow, MessengerMessage } from '@/lib/messenger/dto';
 import { noticeText, shouldPop } from '@/lib/messenger/notify';
+import { boxOfChat } from '@/lib/messenger/remote';
 import { personText, type BubbleText } from './person-text';
 import type { ItemLink } from './reply-text';
 
@@ -33,6 +34,8 @@ export type BubbleCard = {
   text: string;
   cut: boolean;
   note: string | null;
+  /** The author's box, when it is another one: no reaction goes there. */
+  box?: string | null;
   /** An assistant's reply: what the turn did, from the brain's tally. */
   facts?: string | null;
   /** An assistant's reply: the items it links to, to open from the card. */
@@ -105,7 +108,8 @@ export function cardFromMessage(
   me: string | null,
 ): BubbleCard | null {
   if (!shouldPop({ message, me, muted: row.muted, onScreen: false })) return null;
-  const words = noticeText(message, row.kind === 'group' ? row.title : null);
+  const box = boxOfChat(row);
+  const words = noticeText(message, row.kind === 'group' ? row.title : null, box);
   const author = row.participants.find((p) => p.id === message.authorId);
   return {
     key: cardKey(row.id, message.seq),
@@ -114,6 +118,7 @@ export function cardFromMessage(
     order: message.seq,
     at: Date.parse(message.createdAt) || 0,
     title: words.title,
+    box,
     ...personText(message.body),
     agentSlug: null,
     author: {

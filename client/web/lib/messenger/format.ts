@@ -9,6 +9,7 @@ import {
   formatWeekday,
 } from '@mantle/web-ui/lib/format-datetime';
 import type { MessengerListRow, MessengerMessage, MessengerParticipant } from './dto';
+import { boxOf } from './remote';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -82,14 +83,14 @@ export function otherPeople(
   return participants.filter((p) => p.id !== myLoginId && p.leftAt === null);
 }
 
-/** The direct chat's other login, or null for a group (or a chat with
- *  myself). */
+/** The direct chat's other person, on this box or another; null for a group
+ *  (or a chat with myself). */
 export function directPeer(
   row: Pick<MessengerListRow, 'kind' | 'participants'>,
   myLoginId: string | null,
 ): MessengerParticipant | null {
   if (row.kind !== 'direct') return null;
-  return row.participants.find((p) => p.id !== myLoginId && p.kind === 'login') ?? null;
+  return row.participants.find((p) => p.id !== myLoginId && p.kind !== 'agent') ?? null;
 }
 
 /** My own name in a chat (to tell my own last line). */
@@ -219,8 +220,8 @@ export function rowMatches(
   return !!row.preview?.text.toLowerCase().includes(q);
 }
 
-/** Under a chat's name in its header: "Online", "Offline", or a group's
- *  head count. */
+/** Under a chat's name in its header: "Online", "Offline", the box of a
+ *  person on another box, or a group's head count. */
 export function presenceLine(
   row: Pick<MessengerListRow, 'kind' | 'participants'>,
   myLoginId: string | null,
@@ -233,6 +234,8 @@ export function presenceLine(
   }
   const peer = directPeer(row, myLoginId);
   if (!peer) return '';
+  const box = boxOf(peer);
+  if (box) return `On ${box}`;
   return online.has(peer.id) ? 'Online' : 'Offline';
 }
 

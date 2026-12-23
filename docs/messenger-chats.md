@@ -188,6 +188,29 @@ is the avatar its owner chose in Appearance, drawn by `ChatAvatar` from
 A chat's voice call (the Call button in the header, the ring, the call
 dock, the call lines in the transcript) is its own page: `docs/messenger-calls.md`.
 
+## Chats with other boxes
+
+On a box of a company's network (the memory core's `docs/switchboard.md`,
+Enterprise Edition), a direct chat may be with a person on another box:
+
+- **New message** adds the section "People on other boxes". It asks the
+  memory core as the reader types (after 250 ms), so an email typed in full
+  finds its person; the memory core never sends an address.
+- The box's name stands beside the person's name: on the list row, the head
+  of the chat and in Details.
+- My own line shows how far it got (`lib/messenger/remote.ts`): a clock
+  (sending), one tick (sent), two ticks (delivered), or "Not delivered" with
+  the reason.
+- Such a chat has no reactions, mentions, handles, typing or calls, and its
+  person shows no "online".
+- **The switches.** Admin > Fleet > Overview has the company switch and each
+  box's place (`admin/fleet/switchboard.tsx`), on the Control Center. Settings >
+  Services has this box's own ("Chats with other boxes",
+  `services/switchboard-card.tsx`). Both show only while the box's edition
+  switch `switchboard` is on.
+- The shapes are kept here (`lib/switchboard.ts`, `lib/messenger/remote.ts`)
+  until the contract pin moves past them.
+
 ## Outside the screen
 
 `components/messenger/messenger-shell.tsx`, mounted once by the shell:

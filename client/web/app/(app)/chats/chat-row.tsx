@@ -7,6 +7,7 @@ import { cn } from '@mantle/web-ui/lib/utils';
 import { ChatAvatar } from '@/components/messenger/chat-avatar';
 import { useReadByAll } from '@/components/messenger/messenger-live';
 import type { MessengerListRow } from '@/lib/messenger/dto';
+import { boxOf } from '@/lib/messenger/remote';
 import { groupLook, type ChatFace, type FaceOf } from '@/lib/messenger/faces';
 import {
   directPeer,
@@ -55,6 +56,7 @@ export function ChatRow({
   const now = useMinute();
   const peer = directPeer(row, me);
   const line = previewLine(row, me);
+  const box = boxOf(peer);
   const others = otherPeople(row.participants, me).map((p) => p.id);
   const readByAll = useReadByAll(row.id, others);
   const read = line?.mine && row.lastSeq !== null && readByAll >= row.lastSeq;
@@ -96,9 +98,13 @@ export function ChatRow({
           the avatar's height (1rem + 2 x 0.875rem, 44 px at the default
           size), top-aligned with the time whatever the preview's length. */}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium leading-4">{row.title}</span>
+        <span className="block truncate text-sm font-medium leading-4">
+          {row.title}
+          {box ? <span className="font-normal text-muted-foreground"> · {box}</span> : null}
+        </span>
         <span className="line-clamp-2 text-[0.8125rem] leading-3.5 text-muted-foreground [overflow-wrap:anywhere]">
-          {line?.mine ? (
+          {/* No tick for another box: its reader sends no read mark. */}
+          {line?.mine && !box ? (
             <Tick
               className={cn(
                 'mr-1 inline size-3 align-[-2px]',

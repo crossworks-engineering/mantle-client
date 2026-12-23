@@ -65,8 +65,15 @@ import {
   threadTarget,
 } from '@/lib/messenger/fleet';
 import { openChat, raiseChat } from '@/lib/messenger/open-chat';
-import { authorVia, otherPeople, presenceLine, stampLabel } from '@/lib/messenger/format';
+import {
+  authorVia,
+  directPeer,
+  otherPeople,
+  presenceLine,
+  stampLabel,
+} from '@/lib/messenger/format';
 import { groupLook } from '@/lib/messenger/faces';
+import { isRemote } from '@/lib/messenger/remote';
 import { shouldSendTyping, typingLine } from '@/lib/messenger/live';
 import {
   EMPTY_TRANSCRIPT,
@@ -726,7 +733,10 @@ export function ChatRoom({
   // the list's row. A change in Details shows here once the chat is fetched
   // again (Details itself shows it at once).
   const look = group ? groupLook(conversation ?? row) : null;
-  const peer = group ? null : (others.find((p) => p.kind === 'login') ?? null);
+  const peer = directPeer({ kind: group ? 'group' : 'direct', participants: people }, me);
+  // A chat with another box takes text and files: no reaction, no mention,
+  // no handle and no call, and nobody there sees me type.
+  const far = !!peer && isRemote(peer.kind);
   /** A message's author in a group: the participant (an author who left
    *  still has a row) and the face they chose. */
   const authorFace = (m: MessengerMessage) => {
@@ -753,8 +763,8 @@ export function ChatRoom({
     staleTime: 60_000,
   });
   const addresses = useMemo(
-    () => addressPicks(directoryQuery.data ?? [], id),
-    [directoryQuery.data, id],
+    () => (far ? [] : addressPicks(directoryQuery.data ?? [], id)),
+    [directoryQuery.data, id, far],
   );
   const site = deskSite(directoryQuery.data ?? []);
   const alone = group && people.filter((p) => p.leftAt === null).length === 1;
@@ -1107,7 +1117,9 @@ export function ChatRoom({
                             left
                               ? undefined
                               : {
-                                  onReact: (emoji) => react(it.message.seq, emoji),
+                                  onReact: far
+                                    ? undefined
+                                    : (emoji) => react(it.message.seq, emoji),
                                   onReply: readOnly ? undefined : () => startReply(it.message),
                                   onSaveFile: setSaving,
                                   onEdit: it.mine ? () => setEditingSeq(it.message.seq) : undefined,
@@ -1195,8 +1207,8 @@ export function ChatRoom({
                         void send(body, mentions, newClientMsgId(), extra)
                       }
                       canSend={!routePending}
-                      onTyping={onTyping}
-                      people={others}
+                      onTyping={far ? undefined : onTyping}
+                      people={far ? [] : others}
                       draftKey={id}
                       id={composerId}
                       addresses={addresses}

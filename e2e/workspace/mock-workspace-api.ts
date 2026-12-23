@@ -7,6 +7,7 @@ import { newMockStatus, statusAnswer, type MockStatus } from './mock-status';
 import { newMockSsoSetup, ssoSetupAnswer, type MockSsoSetup } from './mock-sso-setup';
 import { loginSignInAnswer, newMockLoginSignIn, type MockLoginSignIn } from './mock-login-sign-in';
 import { fleetAnswer, type MockFleet } from './mock-fleet';
+import { switchboardAnswer, type MockSwitchboard } from './mock-switchboard';
 
 /**
  * An in-memory brain for the workspace specs (phase W5c: one shell for every
@@ -279,6 +280,9 @@ export type MockWorkspaceApi = {
   /** The Control Center's Fleet (mock-fleet.ts); null: not a Control
    *  Center, every Fleet route answers 404. */
   fleet: MockFleet | null;
+  /** The edition's Switchboard (mock-switchboard.ts); null: its switch is
+   *  off, and the shell does not name it. */
+  switchboard: MockSwitchboard | null;
   /** A login's disable and archive, by login id, as the Users screen reads
    *  them (GET /api/users) and PATCH /api/users/:id { disabled } sets them. */
   loginState: Record<string, { disabledAt: string | null; archivedAt: string | null }>;
@@ -431,6 +435,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     ssoSetup: newMockSsoSetup(),
     loginSignIn: newMockLoginSignIn(),
     fleet: null,
+    switchboard: null,
     loginState: {},
     loginPatches: [],
     updateNotice: { on: false, version: 'mock' },
@@ -551,7 +556,10 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     navFavorites: state.favorites[role] ?? [],
     navFavoriteItems: favoriteItemsOf(role),
     ...(state.noAutoTables === undefined ? {} : { noAutoTables: state.noAutoTables }),
-    features: { sync: state.sync },
+    features: {
+      sync: state.sync,
+      ...(state.switchboard ? { edition: { switchboard: true } } : {}),
+    },
     onboarded: state.onboarded,
     displayName: LOGINS[role].name,
     email: LOGINS[role].email,
@@ -1141,7 +1149,10 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     // The pool list too: the Fleet's pool entry form reads it; and the
     // Default Model's catalog.
     const fleetPath =
-      path.startsWith('/api/fleet') || path === '/api/model-pools' || path === '/api/models';
+      path.startsWith('/api/fleet') ||
+      path === '/api/model-pools' ||
+      path === '/api/models' ||
+      path === '/api/switchboard';
     if (!fleetPath && !(patch && method === 'PATCH')) return false;
     const body =
       method === 'GET' || method === 'DELETE'
@@ -1161,7 +1172,9 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
       return (json(res, 200, { ok: true }), true);
     }
     const query = new URL(req.url ?? '/', MOCK_API_ORIGIN).searchParams;
-    const answer = fleetAnswer(state.fleet, path, method, body, query);
+    const answer =
+      (state.switchboard && switchboardAnswer(state.switchboard, path, method, body)) ??
+      fleetAnswer(state.fleet, path, method, body, query);
     if (!answer) return false;
     return (json(res, answer.status, answer.body), true);
   };

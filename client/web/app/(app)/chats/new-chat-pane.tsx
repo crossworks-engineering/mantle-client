@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AtSign,
   Bot,
@@ -38,11 +38,15 @@ import type { MessengerDirectoryEntry, MessengerMention } from '@/lib/messenger/
 import type { ChatFace, FaceOf, GroupLook } from '@/lib/messenger/faces';
 import { addressPicks, type AddressPick } from '@/lib/messenger/fleet';
 import { rowAddress } from '@/lib/messenger/format';
+import { boxOf, isRemote } from '@/lib/messenger/remote';
 import { infoCounter, infoToSend } from '@/lib/messenger/group-info';
 import { newClientMsgId } from '@/lib/messenger/transcript';
 import { draftStorageKey } from '@/app/(app)/assistant/assistant-thread-state';
 import { ChatComposer } from './chat-composer';
 import { ColumnSearch } from './column-search';
+
+/** The search asks the brain this long after the last key. */
+const SEARCH_DEBOUNCE_MS = 250;
 
 type Filter = 'all' | 'people' | 'agents' | 'groups';
 
@@ -61,7 +65,9 @@ const FILTERS: { id: Filter; label: string; Icon: typeof User }[] = [
  *
  * - A person: picked as the recipient ("To"); Send makes our direct chat (the
  *   brain answers the existing one) and the room sends the line through its
- *   outbox. Open chat goes there without a message.
+ *   outbox. Open chat goes there without a message. A person on another
+ *   box of the company (the Switchboard) is picked the same way, with that
+ *   box's name under theirs.
  * - An agent: its thread opens at once. It is the assistant's own thread, not
  *   a messenger chat: a line typed here becomes that composer's draft (its
  *   own session draft, when it has none), sent from there.
@@ -139,6 +145,26 @@ export function NewChatPane({
         .sort((a, b) => a.name.localeCompare(b.name)),
     [directory],
   );
+  // The people of the company's other boxes. The directory lists the first of
+  // them; a search asks the brain, which also knows an email typed in full.
+  const listed = useMemo(() => (directory ?? []).filter((e) => isRemote(e.kind)), [directory]);
+  const [asked, setAsked] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setAsked(q), SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [q]);
+  const found = useQuery({
+    queryKey: [...messengerKeys.directory, asked],
+    queryFn: () => messengerApi.directory(asked),
+    enabled: listed.length > 0 && asked !== '',
+    staleTime: 60_000,
+  });
+  const shownRemote =
+    q === ''
+      ? listed
+      : asked === q && found.data
+        ? found.data.filter((e) => isRemote(e.kind))
+        : listed.filter((e) => matches(e) || !!boxOf(e)?.toLowerCase().includes(q));
   // Fleet chat: the box's handles and IT desks. A pick opens the group (a
   // member) or my own "To @qa" thread, where every line goes to the address.
   const addresses = useMemo(() => addressPicks(directory ?? []), [directory]);
@@ -241,7 +267,7 @@ export function NewChatPane({
       <li key={`${e.kind}:${e.id}`}>
         <RowButton
           onClick={() => pickRow(e)}
-          aria-pressed={e.kind === 'login' ? chosen : undefined}
+          aria-pressed={e.kind === 'agent' ? undefined : chosen}
           className={cn(
             'flex w-full items-center gap-3 rounded-md px-2 py-2 text-left transition-colors',
             chosen ? 'bg-accent text-accent-foreground' : 'hover:bg-foreground/[0.06]',
@@ -256,8 +282,10 @@ export function NewChatPane({
           />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium">{e.name}</span>
-            {e.description ? (
-              <span className="block truncate text-xs text-muted-foreground">{e.description}</span>
+            {(boxOf(e) ?? e.description) ? (
+              <span className="block truncate text-xs text-muted-foreground">
+                {boxOf(e) ?? e.description}
+              </span>
             ) : null}
           </span>
           {chosen ? (
@@ -331,6 +359,7 @@ export function NewChatPane({
         ) : null}
         {filter !== 'people' ? section('Agents', shownAgents) : null}
         {filter !== 'agents' ? section('People', shownPeople) : null}
+        {filter !== 'agents' ? section('People on other boxes', shownRemote) : null}
         {filter === 'all' && shownAddresses.length > 0 ? (
           <section aria-label="Handles and IT desks" className="space-y-1">
             <h3 className="px-2 pt-2 text-xs font-medium text-muted-foreground">
@@ -342,8 +371,8 @@ export function NewChatPane({
         {(filter === 'agents'
           ? shownAgents
           : filter === 'people'
-            ? shownPeople
-            : [...shownAgents, ...shownPeople, ...shownAddresses]
+            ? [...shownPeople, ...shownRemote]
+            : [...shownAgents, ...shownPeople, ...shownRemote, ...shownAddresses]
         ).length === 0 ? (
           <p className="px-2 py-6 text-center text-sm text-muted-foreground">
             {q
@@ -531,6 +560,9 @@ export function NewChatPane({
               <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-border py-0.5 pl-0.5 pr-1 font-medium">
                 <ChatAvatar name={to.name} face={face(to)} size="xs" />
                 <span className="truncate">{to.name}</span>
+                {boxOf(to) ? (
+                  <span className="truncate font-normal text-muted-foreground">{boxOf(to)}</span>
+                ) : null}
                 <Button
                   variant="ghost"
                   size="icon-2xs"

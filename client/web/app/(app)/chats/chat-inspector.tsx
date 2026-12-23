@@ -43,6 +43,8 @@ import { useChatFaces } from '@/components/messenger/chat-faces';
 import { messengerApi, messengerKeys } from '@/lib/messenger/api';
 import type { MessengerConversation } from '@/lib/messenger/dto';
 import { groupLook, type GroupLook } from '@/lib/messenger/faces';
+import { directPeer } from '@/lib/messenger/format';
+import { boxOf } from '@/lib/messenger/remote';
 import {
   canEditInfo,
   infoChanged,
@@ -243,7 +245,7 @@ export function ChatInspector({
     if (!infoEditable) setEditingInfo(false);
   }, [infoEditable]);
 
-  const peer = group ? null : people.find((p) => p.id !== me && p.kind === 'login');
+  const peer = directPeer(conversation, me);
   const avatar = (
     <ChatAvatar
       name={title}
@@ -505,7 +507,7 @@ export function ChatInspector({
                 name={p.name}
                 kind={p.kind === 'agent' ? 'agent' : 'person'}
                 face={faceOf({
-                  kind: p.kind,
+                  kind: p.kind === 'agent' ? 'agent' : 'login',
                   id: p.id,
                   avatar: p.avatar,
                   photoVersion: p.photoVersion,
@@ -518,9 +520,9 @@ export function ChatInspector({
                   {p.name}
                   {p.id === me ? <span className="text-muted-foreground"> (you)</span> : null}
                 </span>
-                {p.description ? (
+                {(boxOf(p) ?? p.description) ? (
                   <span className="block truncate text-xs text-muted-foreground">
-                    {p.description}
+                    {boxOf(p) ?? p.description}
                   </span>
                 ) : null}
               </span>
