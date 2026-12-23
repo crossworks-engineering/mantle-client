@@ -8,6 +8,7 @@
  *  - GET /api/shared                         the boxes the login's workspaces hold
  *  - GET /api/shared/:box/:tool?args=&ws=    one read of that box
  *  - GET /api/shared/:box/files/:id?...&ws=  a file's bytes, streamed
+ *  - GET, POST /api/shared/:box/apps/:id      an app to adopt (lib/app-adopt.ts)
  *
  * Nothing of it is stored on this box, and every id in it is the other box's:
  * never send one to a route of this brain's own items.
@@ -50,6 +51,7 @@ export type SharedTool =
   | 'page_get'
   | 'note_list'
   | 'note_get'
+  | 'app_list'
   | 'search'
   | 'bulletin_read';
 
@@ -86,7 +88,8 @@ export function sharedReadUrl(
   return `/api/shared/${ref.box}/${tool}${query ? `?${query}` : ''}`;
 }
 
-export type FilePart = 'raw' | 'thumb' | 'view';
+/** `cover` and `preview` are an app's pictures, by the app's id. */
+export type FilePart = 'raw' | 'thumb' | 'view' | 'cover' | 'preview';
 
 /** A shared file's bytes on this brain (sign it with the asset token).
  *  `name`: what a download is called. */
@@ -112,7 +115,7 @@ export function sharedAssetPath(ref: SharedRef, stored: string): string | null {
 }
 
 /** The kinds a shared workspace shows, one tab each. */
-export const SHARED_TABS = ['files', 'pages', 'notes'] as const;
+export const SHARED_TABS = ['files', 'pages', 'notes', 'apps'] as const;
 export type SharedTab = (typeof SHARED_TABS)[number];
 
 /** The front page, before the kinds, while the workspace has one to show

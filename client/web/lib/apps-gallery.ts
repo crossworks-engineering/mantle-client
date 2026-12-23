@@ -80,12 +80,14 @@ const byTitle = (a: { title: string }, b: { title: string }) =>
 /**
  * The sections: the top level first, then each folder by its path. A folder
  * with no app is not a section. `q` (any case) keeps the apps whose title,
- * blurb or a tag holds it; `tag` keeps the apps that carry it.
+ * blurb or a tag holds it; `tag` keeps the apps that carry it. `coverPath`:
+ * where a header picture is read, for apps of another box.
  */
 export function gallerySections(
   rows: GalleryTreeRow[],
   list: GalleryListRow[],
   filter: { q?: string; tag?: string | null } = {},
+  coverPath: typeof appCoverPath = appCoverPath,
 ): GallerySection[] {
   const extra = new Map(list.map((r) => [r.id, r]));
   const q = filter.q?.trim().toLowerCase() ?? '';
@@ -100,7 +102,7 @@ export function gallerySections(
       blurb: more?.description?.trim() || more?.summary?.trim() || null,
       tags: more?.tags ?? [],
       updatedAt: row.updatedAt,
-      cover: appCoverPath(row.id, more),
+      cover: coverPath(row.id, more),
     };
     if (filter.tag && !card.tags.includes(filter.tag)) continue;
     if (q && !matches(card, q)) continue;

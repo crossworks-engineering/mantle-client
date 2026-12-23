@@ -33,6 +33,7 @@ import {
   gallerySections,
   type AppsView,
   type GalleryCard,
+  type GallerySection,
   type GalleryListRow,
   type GalleryTreeRow,
 } from '@/lib/apps-gallery';
@@ -97,7 +98,6 @@ export function AppsGallery({
   });
 
   const [tag, setTag] = useState<string | null>(null);
-  const [open, setOpen] = useState<Set<string>>(new Set());
 
   const sections = useMemo(
     () => gallerySections(tree.data ?? [], list.data ?? [], { q, tag }),
@@ -188,50 +188,73 @@ export function AppsGallery({
         ) : sections.length === 0 ? (
           <p className="py-16 text-center text-sm text-muted-foreground">No app matches.</p>
         ) : (
-          sections.map((s) => {
-            // The top level has no heading to hold "Show all": it shows all.
-            const all = s.path.length === 0 || open.has(s.key) || q.trim() !== '' || tag !== null;
-            const cards = all ? s.cards : s.cards.slice(0, GALLERY_SECTION_CARDS);
-            return (
-              <section
-                key={s.key}
-                aria-label={s.path.join(' / ') || 'Apps'}
-                className="flex flex-col gap-4"
-              >
-                {s.path.length > 0 ? (
-                  <div className="flex items-baseline justify-between gap-3 border-b pb-2">
-                    <h2 className="truncate text-lg font-semibold">
-                      {s.path.length > 1 ? (
-                        <span className="font-normal text-muted-foreground">
-                          {s.path.slice(0, -1).join(' / ')} /{' '}
-                        </span>
-                      ) : null}
-                      {s.path[s.path.length - 1]}
-                    </h2>
-                    {s.cards.length > cards.length ? (
-                      <Button
-                        variant="link"
-                        size="2xs"
-                        onClick={() => setOpen(new Set(open).add(s.key))}
-                      >
-                        Show all {s.cards.length}
-                      </Button>
-                    ) : null}
-                  </div>
-                ) : null}
-                <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-5">
-                  {cards.map((c) => (
-                    <li key={c.id}>
-                      <AppCard card={c} onOpen={onOpen} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })
+          <GallerySections
+            sections={sections}
+            showAll={q.trim() !== '' || tag !== null}
+            onOpen={onOpen}
+          />
         )}
       </div>
     </div>
+  );
+}
+
+/** The cards, one section per folder. `showAll`: a search or a tag is on, so
+ *  no section holds cards back. */
+export function GallerySections({
+  sections,
+  showAll,
+  onOpen,
+}: {
+  sections: GallerySection[];
+  showAll: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  return (
+    <>
+      {sections.map((s) => {
+        // The top level has no heading to hold "Show all": it shows all.
+        const all = showAll || s.path.length === 0 || open.has(s.key);
+        const cards = all ? s.cards : s.cards.slice(0, GALLERY_SECTION_CARDS);
+        return (
+          <section
+            key={s.key}
+            aria-label={s.path.join(' / ') || 'Apps'}
+            className="flex flex-col gap-4"
+          >
+            {s.path.length > 0 ? (
+              <div className="flex items-baseline justify-between gap-3 border-b pb-2">
+                <h2 className="truncate text-lg font-semibold">
+                  {s.path.length > 1 ? (
+                    <span className="font-normal text-muted-foreground">
+                      {s.path.slice(0, -1).join(' / ')} /{' '}
+                    </span>
+                  ) : null}
+                  {s.path[s.path.length - 1]}
+                </h2>
+                {s.cards.length > cards.length ? (
+                  <Button
+                    variant="link"
+                    size="2xs"
+                    onClick={() => setOpen(new Set(open).add(s.key))}
+                  >
+                    Show all {s.cards.length}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-5">
+              {cards.map((c) => (
+                <li key={c.id}>
+                  <AppCard card={c} onOpen={onOpen} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </>
   );
 }
 

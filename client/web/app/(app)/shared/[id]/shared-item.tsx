@@ -11,9 +11,11 @@ import { FilePreviewBody } from '@/app/(app)/files/file-preview-body';
 import { fmtSize, type FileRow } from '@/app/(app)/files/files-shared';
 import { PAGE_BODY, solidPane, usePageSolid, useSolidTool } from '@/app/(app)/pages/page-layout';
 import { ItemHeader, type HeaderInfo, type HeaderTool } from '@/components/layout/item-header';
+import { AppTile } from '@/components/app-nav/app-tile';
 import { NoteMarkdown } from '@/components/note-markdown';
 import { PageView } from '@/components/page-editor/page-view';
 import { sharedQuery } from '@/components/shared/shared-queries';
+import { sharedAppQuery } from '@/lib/app-adopt';
 import { noteAssetPath } from '@/lib/note-media';
 import {
   boxBase,
@@ -23,18 +25,21 @@ import {
   sharedPageDoc,
   type DocNode,
 } from '@/lib/shared-boxes';
+import { SharedAppPage } from './shared-apps';
 import type { SharedView } from './shared-client';
 import { SharedReadState } from './shared-parts';
 
 type ItemProps = SharedView & { id: string };
 
-/** One shared file, page or note, read only. */
+/** One shared file, page, note or app, read only. */
 export function SharedItem(props: ItemProps) {
   const { tab } = props.place;
   return tab === 'files' ? (
     <FileItem {...props} />
   ) : tab === 'pages' ? (
     <PageItem {...props} />
+  ) : tab === 'apps' ? (
+    <AppItem {...props} />
   ) : (
     <NoteItem {...props} />
   );
@@ -177,6 +182,22 @@ function PageItem(props: ItemProps) {
       <Prose bare>
         <PageView content={doc} mapAssetPath={picture} fileEmbedPath={embed} />
       </Prose>
+    </Frame>
+  );
+}
+
+function AppItem(props: ItemProps) {
+  const { at, box, id } = props;
+  const query = useQuery(sharedAppQuery({ peerId: at.box, appId: id, ws: at.ws ?? undefined }));
+  const app = query.data;
+  if (!app) return <SharedReadState query={query} boxName={box.name} />;
+  return (
+    <Frame
+      {...props}
+      title={app.title}
+      visual={<AppTile icon={app.icon} color={app.color} size="sm" />}
+    >
+      <SharedAppPage at={at} box={box} app={app} />
     </Frame>
   );
 }

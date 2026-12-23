@@ -24,6 +24,7 @@ import {
   type SharedScreen,
   type SharedWorkspace,
 } from '@/lib/shared-boxes';
+import { SharedApps } from './shared-apps';
 import { SharedBulletin, useSharedBulletin } from './shared-bulletin';
 import { SharedFiles } from './shared-files';
 import { SharedItem } from './shared-item';
@@ -55,6 +56,7 @@ const TAB_LABELS: Record<SharedScreen, string> = {
   files: 'Files',
   pages: 'Pages',
   notes: 'Notes',
+  apps: 'Apps',
 };
 
 export function SharedClient() {
@@ -196,6 +198,8 @@ function SharedWorkspaceView({
           <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin">
             {place.tab === BULLETIN_TAB ? (
               bulletin.data && <SharedBulletin {...view} board={bulletin.data} />
+            ) : place.tab === 'apps' ? (
+              <SharedApps {...view} />
             ) : place.q ? (
               <SharedSearchResults {...view} tab={place.tab} />
             ) : place.tab === 'files' ? (

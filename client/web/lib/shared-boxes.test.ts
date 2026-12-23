@@ -73,6 +73,7 @@ describe('the tabs of a shared workspace', () => {
     expect(sharedTabOf(null, true)).toBe('bulletin');
     expect(sharedTabOf(null)).toBe('files');
     expect(sharedTabOf('pages', true)).toBe('pages');
+    expect(sharedTabOf('apps')).toBe('apps');
     // A link to a Bulletin that is no more.
     expect(sharedTabOf('bulletin')).toBe('files');
     expect(sharedTabOf('gossip', true)).toBe('files');

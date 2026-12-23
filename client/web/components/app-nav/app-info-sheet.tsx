@@ -3,7 +3,8 @@
 /**
  * An app's Info panel (apps gallery plan, phase 2): a side sheet beside the
  * running app with three tabs. About holds the header picture of the app's
- * card and what the Info popover held. History
+ * card, where an adopted app came from, what the Info popover held and the
+ * picture that a linked box sees. History
  * is the editor's History line (versions and snapshots, who made each and
  * when, restore with its warning and its undo snapshot). Activity is the
  * access log. The panel is for an Admin, as the editor is; others keep the
@@ -24,6 +25,8 @@ import type { AppDetail } from '@mantle/client-types';
 import { InfoBody, type HeaderInfo } from '../layout/item-header';
 import { AppCoverEditor } from './app-cover-editor';
 import { AppHistory } from './app-history';
+import { AppOrigin } from './app-origin';
+import { AppPreviewEditor } from './app-preview-editor';
 import { appCodeWhy } from '@/lib/apps-screen';
 import { itemAccess } from '@/lib/item-access';
 
@@ -74,7 +77,9 @@ export function AppInfoSheet({
             className="mt-0 min-h-0 flex-1 overflow-y-auto p-4 text-sm scrollbar-thin"
           >
             <AppCoverEditor app={app} />
+            <AppOrigin app={app} />
             <InfoBody info={info} />
+            <AppPreviewEditor app={app} />
           </TabsContent>
           <TabsContent
             value="history"

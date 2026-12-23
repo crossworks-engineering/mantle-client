@@ -7,8 +7,10 @@ import type { SharedTab } from '@/lib/shared-boxes';
 import type { SharedView } from './shared-client';
 import { SharedCards, SharedNone, SharedReadState, type SharedRow } from './shared-parts';
 
-/** The type its box's `search` calls each tab. */
-const TYPE_OF: Record<SharedTab, string> = { files: 'file', pages: 'page', notes: 'note' };
+/** The type its box's `search` calls each tab. The Apps tab holds every app,
+ *  so it filters its own list. */
+type SearchTab = Exclude<SharedTab, 'apps'>;
+const TYPE_OF: Record<SearchTab, string> = { files: 'file', pages: 'page', notes: 'note' };
 
 /** The search box: it asks the other box once the typing rests. */
 export function SharedSearchBox({
@@ -33,7 +35,7 @@ export function SharedSearchBox({
 }
 
 /** What the other box's own search finds in this workspace, by meaning. */
-export function SharedSearchResults(view: SharedView & { tab: SharedTab }) {
+export function SharedSearchResults(view: SharedView & { tab: SearchTab }) {
   const { at, box, place, tab, go } = view;
   const query = useQuery(
     sharedQuery<SharedRow[]>(at, 'search', { q: place.q, type: TYPE_OF[tab], limit: 50 }),
