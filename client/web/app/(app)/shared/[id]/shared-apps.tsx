@@ -94,8 +94,8 @@ export function SharedAppPage({
         )}
         <dl className="flex flex-col divide-y rounded-xl border text-sm">
           <Fact name="Your copy">
-            It is your own app, and you can change it. {box.name} does not see it, and a change
-            there reaches it only when you ask for it.
+            It is your own app, and you can change it. It starts as a draft, and you publish it.{' '}
+            {box.name} does not see it, and a change there reaches it only when you ask for it.
           </Fact>
           <Fact name="Data">
             {app.hasData

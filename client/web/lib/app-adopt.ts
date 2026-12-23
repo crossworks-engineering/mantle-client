@@ -49,11 +49,13 @@ export type SharedAppPreview = {
   tools: { here: string[]; missing: string[] };
 };
 
+/** The code is in the app's draft: it runs for no one until a publish. */
 export type AdoptAppResponse = {
   id: string;
   title: string;
-  published: boolean;
   buildOk: boolean | null;
+  /** The tools the app has already, which the new code runs with. */
+  heldToolSlugs: string[];
   requestedToolSlugs: string[];
   droppedToolSlugs: string[];
 };

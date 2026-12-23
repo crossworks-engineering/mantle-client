@@ -59,6 +59,7 @@ import { DELETED_APPS_KEY } from '@/lib/space-apps';
 import {
   APP_SHARE_HINT,
   APP_WAS_IN_TRASH,
+  canChangeAppCode,
   appDeleteCopy,
   appDetailQuery,
   appsLegacyHref,
@@ -75,6 +76,8 @@ import { appsViewKey, parseAppsView, type AppsView } from '@/lib/apps-gallery';
 import { usePersistedState } from '@/lib/use-persisted-state';
 import { AppItemHeader } from '@/components/app-nav/app-item-header';
 import { AppInfoSheet } from '@/components/app-nav/app-info-sheet';
+import { PublishAdopted } from '@/components/app-nav/app-origin';
+import type { WithAdopted } from '@/lib/app-adopt';
 import { play } from '@/lib/sounds/play';
 import dynamic from 'next/dynamic';
 import { PaneLoading } from '@/components/layout/pane-loading';
@@ -434,7 +437,10 @@ function AppPreview({
   // without mayManage, no Open (the editor) without mayEdit.
   const access = itemAccess(app);
   // The Info panel (About, History, Activity) is an Admin's, as the editor
-  // is; a member keeps the Info popover. A restore there reloads the app.
+  // is; a member keeps the Info popover, and has About for an app adopted from
+  // another box. A restore there reloads the app.
+  const adopted = (app as AppDetail & WithAdopted).adoptedFrom ?? null;
+  const infoPanel = admin || adopted !== null;
   const [infoOpen, setInfoOpen] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const info = {
@@ -481,12 +487,13 @@ function AppPreview({
             : { disabled: true, label: 'Open app' }
         }
         info={info}
-        onInfo={admin ? () => setInfoOpen(true) : undefined}
+        onInfo={infoPanel ? () => setInfoOpen(true) : undefined}
         infoLabel="About this app"
       />
-      {admin ? (
+      {infoPanel ? (
         <AppInfoSheet
           app={app}
+          editor={admin}
           info={info}
           open={infoOpen}
           onOpenChange={setInfoOpen}
@@ -514,7 +521,22 @@ function AppPreview({
           // visitors; the owner gets the way to fix it.
           <div className="flex h-full flex-col items-center justify-center gap-3 p-10 text-center text-sm text-muted-foreground">
             <AppWindow className="size-8 opacity-50" aria-hidden />
-            {admin ? (
+            {adopted && app.hasDraft && canChangeAppCode(app) ? (
+              <>
+                This copy from {adopted.box} is a draft. It runs for no one until you publish it.
+                <span className="flex gap-2">
+                  <PublishAdopted app={app} />
+                  {admin ? (
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={itemHref('apps', app.id, true)}>
+                        <Pencil />
+                        Look at it first
+                      </Link>
+                    </Button>
+                  ) : null}
+                </span>
+              </>
+            ) : admin ? (
               <>
                 This app has no published build yet. Open it to build and publish it, or ask the
                 assistant to build it.

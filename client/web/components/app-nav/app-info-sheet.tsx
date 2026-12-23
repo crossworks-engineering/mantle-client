@@ -8,7 +8,7 @@
  * is the editor's History line (versions and snapshots, who made each and
  * when, restore with its warning and its undo snapshot). Activity is the
  * access log. The panel is for an Admin, as the editor is; others keep the
- * popover.
+ * popover, and see About alone for an adopted app.
  */
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -38,12 +38,16 @@ export function AppInfoSheet({
   open,
   onOpenChange,
   onRestored,
+  editor,
 }: {
   app: AppDetail;
   /** The About tab: the header's Info popover content. */
   info: HeaderInfo;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The login has the app editor. Without it: About alone, for an adopted
+   *  app's origin and its updates. */
+  editor: boolean;
   /** After a restore: the running app reloads. */
   onRestored: () => void;
 }) {
@@ -54,30 +58,34 @@ export function AppInfoSheet({
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
         <SheetHeader className="border-b border-border px-4 py-3">
           <SheetTitle className="truncate">{app.title || 'Untitled'}</SheetTitle>
-          <SheetDescription>About, history and activity of this app.</SheetDescription>
+          <SheetDescription>
+            {editor ? 'About, history and activity of this app.' : 'About this app.'}
+          </SheetDescription>
         </SheetHeader>
         <Tabs
           value={tab}
           onValueChange={(v) => setTab(v as AppInfoTab)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <TabsList className="mx-4 mt-3 h-8 self-start">
-            <TabsTrigger value="about" className="text-xs">
-              About
-            </TabsTrigger>
-            <TabsTrigger value="history" className="text-xs">
-              History
-            </TabsTrigger>
-            <TabsTrigger value="activity" className="text-xs">
-              Activity
-            </TabsTrigger>
-          </TabsList>
+          {editor ? (
+            <TabsList className="mx-4 mt-3 h-8 self-start">
+              <TabsTrigger value="about" className="text-xs">
+                About
+              </TabsTrigger>
+              <TabsTrigger value="history" className="text-xs">
+                History
+              </TabsTrigger>
+              <TabsTrigger value="activity" className="text-xs">
+                Activity
+              </TabsTrigger>
+            </TabsList>
+          ) : null}
           <TabsContent
             value="about"
             className="mt-0 min-h-0 flex-1 overflow-y-auto p-4 text-sm scrollbar-thin"
           >
-            <AppCoverEditor app={app} />
-            <AppOrigin app={app} />
+            {editor ? <AppCoverEditor app={app} /> : null}
+            <AppOrigin app={app} editor={editor} />
             <InfoBody info={info} />
             <AppPreviewEditor app={app} />
           </TabsContent>

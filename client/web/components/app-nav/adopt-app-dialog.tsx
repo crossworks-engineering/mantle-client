@@ -30,7 +30,6 @@ import {
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { treeKey } from '@/components/item-tree/tree-api';
-import { itemHref } from '@/components/layout/use-item-address';
 import { useListWorkspace } from '@/components/workspaces/use-list-workspace';
 import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces';
 import { adoptApp, adoptTargets, type SharedAppRef } from '@/lib/app-adopt';
@@ -72,9 +71,11 @@ function AdoptForm({ app, title }: { app: SharedAppRef; title: string }) {
       const made = await adoptApp(app, name, ws);
       void queryClient.invalidateQueries({ queryKey: ['apps'] });
       void queryClient.invalidateQueries({ queryKey: treeKey('apps') });
-      if (made.published) toast.success(`“${made.title}” is yours now. It starts empty.`);
-      else toast.info(`“${made.title}” is copied, but it did not build here. See its editor.`);
-      router.push(itemHref('apps', made.id));
+      if (made.buildOk) toast.success(`“${made.title}” is yours now. Publish it to use it.`);
+      else toast.info(`“${made.title}” is copied, but it does not build here yet.`);
+      // The Apps screen, for a member too: `/apps/<id>` is a member's runner,
+      // which runs a published app only.
+      router.push(`/apps?id=${made.id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not adopt this app. Try again.');
       setBusy(false);
@@ -86,7 +87,8 @@ function AdoptForm({ app, title }: { app: SharedAppRef; title: string }) {
       <DialogHeader>
         <DialogTitle>Adopt a copy</DialogTitle>
         <DialogDescription>
-          The copy is a new app here, with no data. You can change it as you like.
+          The copy is a new app here, with no data. It is a draft: it runs for no one until you
+          publish it.
         </DialogDescription>
       </DialogHeader>
       <form

@@ -9,8 +9,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowDownToLine } from 'lucide-react';
-import { ApiError } from '@mantle/web-ui/api-fetch';
+import { ArrowDownToLine, GitCommitHorizontal } from 'lucide-react';
+import { ApiError, apiSend } from '@mantle/web-ui/api-fetch';
 import { formatDate } from '@mantle/web-ui/lib/format-datetime';
 import {
   AlertDialog,
@@ -35,17 +35,65 @@ import {
   type UpdateQuestion,
   type WithAdopted,
 } from '@/lib/app-adopt';
-import { canChangeAppCode } from '@/lib/apps-screen';
+import { appCodeErrorText, canChangeAppCode } from '@/lib/apps-screen';
 import { itemHref } from '@/components/layout/use-item-address';
 
-export function AppOrigin({ app }: { app: AppDetail & WithAdopted }) {
-  return app.adoptedFrom ? <Origin app={app} from={app.adoptedFrom} /> : null;
+/** Publish an adopted app's draft: the one act that makes code from another
+ *  box run here. For a login without the editor; its errors are the brain's
+ *  own words. */
+export function PublishAdopted({ app }: { app: AppDetail }) {
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  // Another login wrote the draft: the brain says who, and the next press
+  // is the yes.
+  const [anyway, setAnyway] = useState(false);
+
+  async function publish() {
+    setBusy(true);
+    try {
+      await apiSend(
+        `/api/apps/${app.id}/publish`,
+        'POST',
+        anyway ? { confirmOtherAuthor: true } : {},
+      );
+      toast.success('Published. The live app is updated.');
+      await queryClient.invalidateQueries({ queryKey: ['apps'] });
+    } catch (err) {
+      if (err instanceof ApiError && err.body?.reason === 'draft_other_author') setAnyway(true);
+      toast.error(appCodeErrorText(err, 'Publish failed.'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Button size="sm" disabled={busy} onClick={() => void publish()}>
+      {busy ? <Spinner /> : <GitCommitHorizontal />}
+      {busy ? 'Building and publishing' : anyway ? 'Publish anyway' : 'Publish'}
+    </Button>
+  );
 }
 
-function Origin({ app, from }: { app: AppDetail & WithAdopted; from: AppAdoptedFrom }) {
+/** `editor`: the login has the app editor, where it compares the draft and
+ *  publishes. */
+export function AppOrigin({ app, editor }: { app: AppDetail & WithAdopted; editor: boolean }) {
+  return app.adoptedFrom ? <Origin app={app} from={app.adoptedFrom} editor={editor} /> : null;
+}
+
+function Origin({
+  app,
+  from,
+  editor,
+}: {
+  app: AppDetail & WithAdopted;
+  from: AppAdoptedFrom;
+  editor: boolean;
+}) {
   const toast = useToast();
   const queryClient = useQueryClient();
   const canUpdate = canChangeAppCode(app);
+  const held = app.manifest?.toolSlugs ?? [];
   const source = useQuery({ ...sharedAppQuery(from), enabled: canUpdate });
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState<UpdateQuestion | null>(null);
@@ -73,16 +121,22 @@ function Origin({ app, from }: { app: AppDetail & WithAdopted; from: AppAdoptedF
       <p>
         Adopted from <span className="font-medium">{from.box}</span> on {formatDate(from.at)}.
       </p>
-      {app.adoptedNextVersion ? (
-        <p className="text-xs text-muted-foreground">
-          A newer version waits in the draft.{' '}
-          <Link
-            href={itemHref('apps', app.id, true)}
-            className="font-medium text-foreground underline underline-offset-2"
-          >
-            Look at it and publish
-          </Link>
-        </p>
+      {app.adoptedNextVersion && canUpdate ? (
+        <>
+          <p className="text-xs text-muted-foreground">
+            A newer version waits in the draft.{' '}
+            {held.length > 0 && `It runs with the tools this app has: ${held.join(', ')}. `}
+            {editor ? (
+              <Link
+                href={itemHref('apps', app.id, true)}
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                Look at it and publish
+              </Link>
+            ) : null}
+          </p>
+          {editor ? null : <PublishAdopted app={app} />}
+        </>
       ) : null}
       {!canUpdate ? null : source.data ? (
         hasNewerVersion(app, source.data) ? (
