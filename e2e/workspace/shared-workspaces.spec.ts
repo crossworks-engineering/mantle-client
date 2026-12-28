@@ -77,6 +77,8 @@ test('shared files show the tree, a folder as a table or thumbnails, and a searc
   await row(page, boxes[1]!, 'Safety', 'files').click();
   const tree = page.getByRole('tree');
   await tree.getByRole('treeitem', { name: 'Drawings' }).click();
+  // The tree shows the file before the folder's own pane has opened.
+  await expect(page.getByRole('heading', { name: 'Drawings' })).toBeVisible();
   await expect(page.getByText('Pump house.png').first()).toBeVisible();
   await shot(page, 'files-list');
   await page.getByRole('button', { name: /^View: / }).click();
