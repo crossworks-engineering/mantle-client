@@ -9,6 +9,8 @@
  *  - GET /api/shared/:box/:tool?args=&ws=    one read of that box
  *  - GET /api/shared/:box/files/:id?...&ws=  a file's bytes, streamed
  *  - GET, POST /api/shared/:box/apps/:id      an app to adopt (lib/app-adopt.ts)
+ *  - /api/shared/:box/presents/:id/frame...   a canvas, run in a frame of this
+ *                                             box (components/shared/shared-canvas.tsx)
  *
  * Nothing of it is stored on this box, and every id in it is the other box's:
  * never send one to a route of this brain's own items.
@@ -87,6 +89,7 @@ export type SharedTool =
   | 'page_get'
   | 'note_get'
   | 'app_list'
+  | 'present_get'
   | 'search'
   | 'bulletin_read'
   | 'kb_read'
@@ -151,6 +154,11 @@ export function sharedFilePath(
   return `/api/shared/${ref.box}/files/${encodeURIComponent(fileId)}?${q.toString()}`;
 }
 
+/** The API base of a shared canvas on this brain: its frame, and the ticket
+ *  the frame opens with, which names the workspace. */
+export const sharedCanvasBase = (ref: SharedRef, id: string): string =>
+  `/api/shared/${ref.box}/presents/${encodeURIComponent(id)}`;
+
 /** The path `/api/files/files/<id>?raw=1` a page or a note stores for a
  *  picture of its own box, as the shared file's path here. Another path of
  *  that box has no route here: null. An address of the web stays. */
@@ -162,7 +170,7 @@ export function sharedAssetPath(ref: SharedRef, stored: string): string | null {
 
 /** The kinds a shared workspace shows, a screen each, in the order of this
  *  box's own menu. */
-export const SHARED_KINDS = ['files', 'notes', 'pages', 'apps'] as const;
+export const SHARED_KINDS = ['files', 'notes', 'pages', 'present', 'apps'] as const;
 export type SharedKind = (typeof SHARED_KINDS)[number];
 
 /** The front page, before the kinds (lib/bulletin.ts). */
@@ -174,6 +182,7 @@ export const SHARED_SCREEN_NAMES: Record<SharedScreen, string> = {
   files: 'Files',
   notes: 'Notes',
   pages: 'Pages',
+  present: 'Present',
   apps: 'Apps',
 };
 
@@ -339,10 +348,11 @@ const link = (text: string, href: string): DocNode => ({
 /**
  * A shared page's document for this box's reader. What it points at is the
  * other box's: a link into that box opens there, and a block that asks a
- * brain for its content (a page card, a folder index, a drawing, a canvas)
- * becomes a link to it there, since this brain has no such item.
+ * brain for its content (a page card, a folder index, a drawing) becomes a
+ * link to it there, since this brain has no such item. A canvas is a link to
+ * the shared Present screen here, which runs it.
  */
-export function sharedPageDoc(node: DocNode, box: Pick<SharedBox, 'url'>): DocNode {
+export function sharedPageDoc(node: DocNode, box: Pick<SharedBox, 'url'>, at: SharedRef): DocNode {
   const base = boxBase(box);
   const id = (v: unknown) => (typeof v === 'string' && v ? encodeURIComponent(v) : null);
   const named = (v: unknown, fallback: string) =>
@@ -356,8 +366,10 @@ export function sharedPageDoc(node: DocNode, box: Pick<SharedBox, 'url'>): DocNo
   if (node.type === 'image') {
     const draw = id(a.drawId);
     if (draw) return link(named(a.alt, 'A drawing'), `${base}/draw/${draw}`);
-    const present = id(a.presentId);
-    if (present) return link(named(a.alt, 'A canvas'), `${base}/present/${present}`);
+    const present = typeof a.presentId === 'string' && a.presentId;
+    if (present) {
+      return link(named(a.alt, 'A canvas'), sharedHref(at, 'present', { item: present }));
+    }
   }
   return {
     ...node,
@@ -371,6 +383,6 @@ export function sharedPageDoc(node: DocNode, box: Pick<SharedBox, 'url'>): DocNo
           }),
         }
       : {}),
-    ...(node.content ? { content: node.content.map((c) => sharedPageDoc(c, box)) } : {}),
+    ...(node.content ? { content: node.content.map((c) => sharedPageDoc(c, box, at)) } : {}),
   };
 }

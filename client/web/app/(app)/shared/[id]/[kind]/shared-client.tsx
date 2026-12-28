@@ -25,7 +25,7 @@ import { SharedApps } from './shared-apps';
 import { SharedBulletin } from './shared-bulletin';
 import { SharedFiles } from './shared-files';
 import { SharedKb, useSharedKbPlace } from './shared-kb';
-import { SharedNotes, SharedPages } from './shared-lists';
+import { SharedNotes, SharedPages, SharedPresents } from './shared-lists';
 
 /** Where the screen stands: all of it is in the address, so Back works and
  *  a link opens the same view. */
@@ -53,6 +53,7 @@ const SCREENS = {
   files: SharedFiles,
   notes: SharedNotes,
   pages: SharedPages,
+  present: SharedPresents,
   apps: SharedApps,
 } satisfies Record<SharedScreen, (view: SharedView) => React.ReactNode>;
 

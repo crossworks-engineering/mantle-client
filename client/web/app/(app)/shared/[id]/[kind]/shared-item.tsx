@@ -27,7 +27,7 @@ import { SharedAppPage } from './shared-apps';
 import type { SharedView } from './shared-client';
 import { SharedReadState } from './shared-parts';
 
-type ItemProps = SharedView & { id: string };
+export type ItemProps = SharedView & { id: string };
 
 /** The item under the header every screen has. */
 function Frame({
@@ -132,7 +132,10 @@ export function PageItem(props: ItemProps) {
     }>(at, 'page_get', { id }),
   );
   const page = query.data;
-  const doc = useMemo(() => page && (sharedPageDoc(page.doc, box) as JSONContent), [page, box]);
+  const doc = useMemo(
+    () => page && (sharedPageDoc(page.doc, box, at) as JSONContent),
+    [page, box, at],
+  );
   const solidTool = useSolidTool();
   // PageView asks for stable functions.
   const picture = useCallback((path: string) => sharedAssetPath(at, path) ?? '', [at]);

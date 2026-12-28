@@ -50,7 +50,7 @@ test('the menu shows a heading for each shared workspace, with the kinds that ho
   await expect(row(page, library, 'App Library', 'pages')).toHaveCount(0);
   await expect(row(page, library, 'App Library', 'bulletin')).toHaveCount(0);
   await expect(nav(page).getByText('Tables only')).toHaveCount(0);
-  for (const screen of ['bulletin', 'files', 'notes', 'pages']) {
+  for (const screen of ['bulletin', 'files', 'notes', 'pages', 'present']) {
     await expect(row(page, training, 'Safety', screen)).toBeVisible();
   }
   await expect(row(page, training, 'Safety', 'apps')).toHaveCount(0);
@@ -92,6 +92,22 @@ test('shared notes open beside their tree', async ({ page }) => {
   await page.getByRole('tree').getByRole('treeitem', { name: 'Weather stops' }).click();
   await expect(page.getByText('Stop at 40 km/h.')).toBeVisible();
   await shot(page, 'notes');
+});
+
+test('a shared canvas runs beside its tree, with its source', async ({ page }) => {
+  await signIn(page, 'admin');
+  await row(page, boxes[1]!, 'Safety', 'present').click();
+  const tree = page.getByRole('tree');
+  await tree.getByRole('button', { name: 'Unfold Lessons' }).click();
+  await expect(tree.getByRole('treeitem', { name: 'Site induction' })).toBeVisible();
+  await tree.getByRole('treeitem', { name: 'Lock out in four steps' }).click();
+  const canvas = page.frameLocator('iframe[title="Lock out in four steps"]');
+  await expect(canvas.getByText(/your lock/)).toBeVisible();
+  // It proved itself, so Full screen has a frame to fill.
+  await expect(page.getByRole('button', { name: 'Full screen' })).toBeEnabled();
+  await shot(page, 'present');
+  await page.getByRole('button', { name: 'Source (read only)' }).click();
+  await expect(page.getByLabel('Canvas source (read only)')).toContainText('<h1>');
 });
 
 test('shared apps show as a gallery and in their folders', async ({ page }) => {

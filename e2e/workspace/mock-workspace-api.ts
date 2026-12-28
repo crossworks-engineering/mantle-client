@@ -7,7 +7,7 @@ import { newMockStatus, statusAnswer, type MockStatus } from './mock-status';
 import { newMockSsoSetup, ssoSetupAnswer, type MockSsoSetup } from './mock-sso-setup';
 import { loginSignInAnswer, newMockLoginSignIn, type MockLoginSignIn } from './mock-login-sign-in';
 import { fleetAnswer, type MockFleet } from './mock-fleet';
-import { sharedAnswer, sharedPicture, type MockSharedBox } from './mock-shared';
+import { sharedAnswer, sharedCanvasFrame, sharedPicture, type MockSharedBox } from './mock-shared';
 import { switchboardAnswer, type MockSwitchboard } from './mock-switchboard';
 
 /**
@@ -1255,6 +1255,13 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     // cookie).
     const picture = sharedPicture(state.shared ?? [], path);
     if (picture) return send(res, 200, 'image/svg+xml', picture);
+    // The frame of a shared canvas opens with its ticket, not a bearer.
+    const canvas = sharedCanvasFrame(state.shared ?? [], method, path, url.searchParams);
+    if (typeof canvas === 'string') {
+      res.setHeader('allow-csp-from', '*');
+      return send(res, 200, 'text/html', canvas);
+    }
+    if (role && canvas) return json(res, 200, canvas);
     if (!role) return json(res, 401, { error: 'Unauthorized' });
 
     if (await state.chats.handle(req, res, url, path, json, cors, readBody)) return;

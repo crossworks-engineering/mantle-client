@@ -92,7 +92,7 @@ describe('the screens of a shared workspace', () => {
     ]);
     expect(sharedScreens({ ...w, items: {} })).toEqual([]);
     // A box that cannot say what it holds.
-    expect(sharedScreens(w)).toEqual(['files', 'notes', 'pages', 'apps']);
+    expect(sharedScreens(w)).toEqual(['files', 'notes', 'pages', 'present', 'apps']);
   });
 
   it('are known by name', () => {
@@ -257,6 +257,7 @@ describe('a shared page', () => {
           { type: 'childPage', attrs: { pageId: FILE, title: 'Valves' } },
           { type: 'folderIndex', attrs: {} },
           { type: 'image', attrs: { drawId: FILE } },
+          { type: 'image', attrs: { presentId: FILE } },
           {
             type: 'paragraph',
             content: [
@@ -267,6 +268,7 @@ describe('a shared page', () => {
         ],
       },
       box(),
+      { box: BOX, ws: WS },
     );
     const hrefs: unknown[] = [];
     const walk = (n: { marks?: { attrs?: Record<string, unknown> }[]; content?: unknown[] }) => {
@@ -279,6 +281,8 @@ describe('a shared page', () => {
       `https://site.example.com/pages/${FILE}`,
       'https://site.example.com/pages',
       `https://site.example.com/draw/${FILE}`,
+      // A canvas runs here.
+      `/shared/${BOX}.${WS}/present?item=${FILE}`,
       'https://site.example.com/notes/1',
       '//e.com',
     ]);

@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { MeasurePane } from '@mantle/web-ui/ui/measure-pane';
 import { solidPane, usePageSolid } from '@/app/(app)/pages/page-layout';
-import { notesAdapter, pagesAdapter } from '@/components/item-tree/kinds/simple';
+import { notesAdapter, pagesAdapter, presentAdapter } from '@/components/item-tree/kinds/simple';
 import { useZenMode } from '@/components/layout/zen-mode';
 import type { SharedView } from './shared-client';
 import { SharedFoldersBar } from './shared-kb';
 import { NoteItem, PageItem } from './shared-item';
+import { PresentItem } from './shared-present';
 import { SharedNone } from './shared-parts';
 import { SharedSearchResults } from './shared-search';
 import { SharedTree } from './shared-tree';
@@ -19,15 +20,18 @@ function Beside({
   children,
 }: {
   view: SharedView;
-  kind: 'pages' | 'notes';
+  kind: keyof typeof NEXT;
   children: ReactNode;
 }) {
   if (view.place.item) return children;
   if (view.place.q) return <SharedSearchResults {...view} kind={kind} />;
-  return (
-    <SharedNone>{kind === 'pages' ? 'Select a page to preview.' : 'Select a note.'}</SharedNone>
-  );
+  return <SharedNone>{NEXT[kind]}</SharedNone>;
 }
+const NEXT = {
+  pages: 'Select a page to preview.',
+  notes: 'Select a note.',
+  present: 'Select a canvas.',
+};
 
 /** The shared pages, laid out as the Pages screen (pages-client.tsx), with
  *  its panes' own sizes. */
@@ -92,6 +96,28 @@ export function SharedNotes(view: SharedView) {
             <NoteItem key={id} {...view} id={id!} />
           </Beside>
         </div>
+      }
+    />
+  );
+}
+
+/** The shared canvases, laid out as the Present screen (present-client.tsx). */
+export function SharedPresents(view: SharedView) {
+  const { zen } = useZenMode();
+  const id = view.place.item;
+  return (
+    <MasterDetail
+      id="present"
+      defaultListSize="360px"
+      detailFills
+      listCollapsed={zen}
+      itemOpen={!!id}
+      onBack={() => view.go({})}
+      list={<SharedTree view={view} kind="present" adapter={presentAdapter} />}
+      detail={
+        <Beside view={view} kind="present">
+          <PresentItem key={id} {...view} id={id!} />
+        </Beside>
       }
     />
   );

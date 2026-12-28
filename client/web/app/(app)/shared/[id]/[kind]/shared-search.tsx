@@ -9,7 +9,18 @@ import { SharedCards, SharedNone, SharedReadState, type SharedRow } from './shar
 /** The type its box's `search` calls each kind. Apps have no search inside:
  *  their screen filters its own list. */
 type SearchKind = Exclude<SharedKind, 'apps'>;
-const TYPE_OF: Record<SearchKind, string> = { files: 'file', pages: 'page', notes: 'note' };
+const TYPE_OF: Record<SearchKind, string> = {
+  files: 'file',
+  pages: 'page',
+  notes: 'note',
+  present: 'present',
+};
+const NOUN: Record<SearchKind, string> = {
+  files: 'files',
+  pages: 'pages',
+  notes: 'notes',
+  present: 'canvases',
+};
 
 /** What the other box's own search finds inside this workspace's items, by
  *  meaning. The tree beside it matches names. */
@@ -27,7 +38,7 @@ export function SharedSearchResults({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ItemHeader
-        title={`Found inside the ${kind}: “${q}”`}
+        title={`Found inside the ${NOUN[kind]}: “${q}”`}
         info={{ description: 'Ranked by meaning across names, summaries and content.' }}
         focus={false}
       />

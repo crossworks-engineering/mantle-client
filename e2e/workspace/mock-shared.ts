@@ -3,7 +3,7 @@
  * workspaces"), made up: GET /api/shared and the reads of a box behind it.
  * Each read answers in the shape of the box's own tool.
  */
-type Kind = 'files' | 'notes' | 'pages' | 'apps';
+type Kind = 'files' | 'notes' | 'pages' | 'present' | 'apps';
 type Folder = { id: string; slug: string; name: string; kind: Kind; color?: string; icon?: string };
 type Item = {
   id: string;
@@ -57,6 +57,7 @@ export function newMockShared(): MockSharedBox[] {
   const guides = folder('pages', 'Guides', 'green');
   const rules = folder('pages', 'Site rules', 'red');
   const talks = folder('notes', 'Toolbox talks', 'amber');
+  const lessons = folder('present', 'Lessons', 'teal');
   const start = id();
   const boxes: MockSharedBox[] = [
     {
@@ -131,7 +132,7 @@ export function newMockShared(): MockSharedBox[] {
         {
           id: '62000000-0000-4000-8000-000000000001',
           name: 'Safety',
-          folders: [guides, rules, talks, manuals, drawings].map((f) =>
+          folders: [guides, rules, talks, lessons, manuals, drawings].map((f) =>
             f === manuals ? { ...f, id: id(), name: 'Procedures', slug: 'procedures' } : f,
           ),
           items: {
@@ -178,6 +179,18 @@ export function newMockShared(): MockSharedBox[] {
                 text: '## Ladders\n\nThree points of contact, **always**.',
               },
               { id: id(), title: 'Weather stops', updatedAt: day(11), text: 'Stop at 40 km/h.' },
+            ],
+            present: [
+              {
+                id: id(),
+                title: 'Lock out in four steps',
+                folder: lessons.id,
+                tags: ['training'],
+                updatedAt: day(22),
+                text: 'A short lesson for new people on site.',
+              },
+              { id: id(), title: 'Site induction', folder: lessons.id, updatedAt: day(14) },
+              { id: id(), title: 'Emergency routes', updatedAt: day(6) },
             ],
           },
           cards: [
@@ -320,6 +333,22 @@ export function sharedAnswer(
       const v = itemsOf('notes').find((x) => x.id === args.id);
       return v ? ok({ ...v, tags: v.tags ?? [], summary: null, createdAt: day(1), content: v.text ?? '' }) : failed('note not found'); // prettier-ignore
     }
+    case 'present_get': {
+      const c = itemsOf('present').find((x) => x.id === args.id);
+      if (!c) return failed('canvas not found');
+      return ok({
+        id: c.id,
+        title: c.title,
+        description: c.text ?? null,
+        summary: null,
+        tags: c.tags ?? [],
+        size: 'fill',
+        libs: [],
+        rev: 3,
+        updated_at: c.updatedAt,
+        ...(args.source ? { source: canvasSource(c.title) } : {}),
+      });
+    }
     case 'app_list':
       return ok(
         itemsOf('apps').map((a) => ({
@@ -335,7 +364,7 @@ export function sharedAnswer(
         })),
       );
     case 'search': {
-      const kind = `${String(args.type)}s`;
+      const kind = args.type === 'present' ? 'present' : `${String(args.type)}s`;
       const q = String(args.q ?? '').toLowerCase();
       return ok(
         itemsOf(kind)
@@ -428,6 +457,44 @@ function kbAnswer(w: Workspace, args: Record<string, unknown>): Answer {
     })),
     changed: found.slice(0, 2),
   });
+}
+
+const canvasSource = (title: string) => `<!doctype html>
+<html><head><title>${title}</title><style>
+  body { margin: 0; height: 100vh; display: grid; align-content: center; gap: 28px; padding: 0 7vw;
+    box-sizing: border-box; background: #10324a; color: #fff; font-family: sans-serif }
+  h1 { font-size: 44px; margin: 0 } p { margin: 0; font-size: 20px; opacity: 0.8 }
+  ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0; margin: 0 }
+  li { list-style: none; background: #1c4a69; border-radius: 12px; padding: 20px; font-size: 20px }
+  b { display: block; font-size: 34px; color: #ffc65c; margin-bottom: 8px }
+</style></head><body>
+<h1>${title}</h1><p>For every job on a pump, a valve or a motor.</p>
+<ol><li><b>1</b>Tell the people in the area</li><li><b>2</b>Stop the machine</li>
+<li><b>3</b>Close it and put on your lock</li><li><b>4</b>Try to start it</li></ol>
+</body></html>`;
+
+/** What the brain answers for a shared canvas's frame ticket and frame: the
+ *  frame proves itself with the ticket's nonce, as the real one does. Null
+ *  for any other path. */
+export function sharedCanvasFrame(
+  boxes: MockSharedBox[],
+  method: string,
+  path: string,
+  query: URLSearchParams,
+): { ticket: string; nonce: string; rev: number; assets: string[] } | string | null {
+  const m = /^\/api\/shared\/([^/]+)\/presents\/([^/]+)\/(frame-ticket|frame)$/.exec(path);
+  const canvas = boxes
+    .find((b) => b.id === m?.[1])
+    ?.workspaces.flatMap((w) => (w.items.present ?? []).map((c) => ({ ...c, ws: w.id })))
+    .find((c) => c.id === m?.[2]);
+  if (!m || !canvas) return null;
+  if (m[3] === 'frame-ticket') {
+    if (method !== 'POST' || query.get('ws') !== canvas.ws) return null;
+    return { ticket: `t-${canvas.id}`, nonce: `n-${canvas.id}`, rev: 3, assets: [] };
+  }
+  if (query.get('t') !== `t-${canvas.id}`) return null;
+  const ready = `addEventListener('load',()=>parent.postMessage({v:1,kind:'ready',n:'n-${canvas.id}'},'*'))`;
+  return `<!doctype html><script>${ready}</script>${canvasSource(canvas.title)}`;
 }
 
 const childrenOf = (items: Item[], folderId: string | undefined) =>

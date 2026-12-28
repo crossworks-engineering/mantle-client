@@ -129,8 +129,8 @@ function SharedPage({ at, box, id, href }: ItemProps & { href: KbHref }) {
   );
   const page = query.data;
   const doc = useMemo(
-    () => (page?.doc ? (sharedPageDoc(page.doc, box) as JSONContent) : null),
-    [page, box],
+    () => (page?.doc ? (sharedPageDoc(page.doc, box, at) as JSONContent) : null),
+    [page, box, at],
   );
   // PageView asks for stable functions.
   const picture = useCallback((path: string) => sharedAssetPath(at, path) ?? '', [at]);
