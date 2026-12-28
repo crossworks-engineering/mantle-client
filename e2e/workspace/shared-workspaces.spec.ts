@@ -101,6 +101,50 @@ test('shared apps show as a gallery and in their folders', async ({ page }) => {
   await shot(page, 'apps-gallery');
 });
 
+test('shared pages open on the knowledge base when the workspace has one', async ({ page }) => {
+  const training = boxes[1]!;
+  const safety = training.workspaces[0]!;
+  const [start, height, confined] = safety.items.pages!;
+  const drawings = safety.folders.find((f) => f.name === 'Drawings')!;
+  // A page links another page of its box: it is read here, beside the menu.
+  start!.link = confined!.id;
+  safety.kb = {
+    title: 'Safety handbook',
+    sections: [
+      { id: 'first', title: 'Before you start', items: [start!.id, height!.id] },
+      { id: 'pictures', title: 'Drawings', folder: drawings.id },
+    ],
+  };
+  await signIn(page, 'admin');
+  await row(page, training, 'Safety', 'pages').click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Safety handbook' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit layout' })).toHaveCount(0);
+  await shot(page, 'kb-home');
+
+  await page.getByRole('link', { name: /Before you start/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Before you start' })).toBeVisible();
+  await page.getByRole('link', { name: 'Start here' }).click();
+  await expect(page.getByRole('heading', { name: 'What to do' })).toBeVisible();
+  await shot(page, 'kb-page');
+  await page.getByRole('link', { name: 'Read more' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Confined spaces' })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/pages\\?kb=${safety.id}&page=${confined!.id}`));
+
+  await page.getByRole('link', { name: 'Safety handbook' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Safety handbook' })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search this knowledge base' }).fill('harness');
+  await expect(page.getByRole('region', { name: 'Search results' })).toContainText(height!.title);
+
+  await page.getByRole('radio', { name: 'Folders' }).click();
+  await page.getByRole('tree').getByRole('treeitem', { name: 'Start here' }).click();
+  await expect(page.getByRole('heading', { name: 'What to do' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Knowledge base' }).click();
+  await page.getByRole('link', { name: /Drawings/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Drawings' })).toBeVisible();
+  await page.getByRole('link', { name: 'Site map.png' }).click();
+  await expect(page.getByRole('link', { name: 'Download' })).toBeVisible();
+});
+
 test('the shared Bulletin and the old addresses open', async ({ page }) => {
   await signIn(page, 'admin');
   const [library, training] = boxes as [MockSharedBox, MockSharedBox];

@@ -37,6 +37,9 @@ export type SharedWorkspace = {
   items?: Record<string, number>;
   /** It has a Bulletin with a card to show (`withBulletins`). */
   bulletin?: boolean;
+  /** Its knowledge base is on (`withKbs`): its Pages open on it. Absent
+   *  while the box has not said. */
+  kb?: boolean;
 };
 
 /** The workspaces in a box's `workspaces_list` answer; null when it is not
@@ -64,6 +67,16 @@ export function withBulletins(workspaces: SharedWorkspace[], answer: unknown): S
   return workspaces.map((w) => (shown.has(w.id) ? { ...w, bulletin: true } : w));
 }
 
+/** The workspaces, each with whether its knowledge base is on, from the box's
+ *  `kb_read` list. No answer: a box from before the knowledge base. */
+export function withKbs(workspaces: SharedWorkspace[], answer: unknown): SharedWorkspace[] {
+  const list = (answer as { workspaces?: unknown } | null | undefined)?.workspaces;
+  const on = new Set(
+    (Array.isArray(list) ? list : []).filter((k) => k?.on === true).map((k) => k.id),
+  );
+  return workspaces.map((w) => ({ ...w, kb: on.has(w.id) }));
+}
+
 /** The reads a screen asks of a box (the brain refuses any other). */
 export type SharedTool =
   | 'workspaces_list'
@@ -76,6 +89,7 @@ export type SharedTool =
   | 'app_list'
   | 'search'
   | 'bulletin_read'
+  | 'kb_read'
   | 'tree_folder_items';
 
 // ── Addresses ───────────────────────────────────────────────────────────────
@@ -168,9 +182,10 @@ export function sharedScreenOf(value: string | null | undefined): SharedScreen |
 }
 
 /** The screens a workspace has something to show on. A box that does not say
- *  what it holds shows every kind. */
-export function sharedScreens({ items, bulletin }: SharedWorkspace): SharedScreen[] {
-  const kinds = SHARED_KINDS.filter((k) => !items || (items[k] ?? 0) > 0);
+ *  what it holds shows every kind. A knowledge base is a view of Pages, also
+ *  one of files alone. */
+export function sharedScreens({ items, bulletin, kb }: SharedWorkspace): SharedScreen[] {
+  const kinds = SHARED_KINDS.filter((k) => !items || (items[k] ?? 0) > 0 || (k === 'pages' && kb));
   return bulletin ? [BULLETIN, ...kinds] : kinds;
 }
 

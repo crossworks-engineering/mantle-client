@@ -22,27 +22,44 @@ export function useKbs() {
   });
 }
 
-export function useKbHome(workspace: string) {
+/** Where one knowledge base is read from: this box, or the box that shares
+ *  it (shared-kb.tsx). */
+export type KbSource = {
+  key: readonly unknown[];
+  home: () => Promise<KbHome>;
+  section: (id: string) => Promise<KbSection>;
+  search: (q: string) => Promise<KbItem[]>;
+  /** A read that failed is not asked again by itself. */
+  retry?: false;
+};
+
+export const ownKb = (workspace: string): KbSource => ({
+  key: homeKey(workspace),
+  home: () => read<KbHome>({ workspace }),
+  section: (section) => read<KbSection>({ workspace, section }),
+  search: (q) => read<{ hits: KbItem[] }>({ workspace, q }).then((r) => r.hits),
+});
+
+export function useKbHome({ key, home, retry }: KbSource) {
+  return useQuery({ queryKey: key, queryFn: home, retry });
+}
+
+export function useKbSection({ key, section, retry }: KbSource, id: string | null) {
   return useQuery({
-    queryKey: homeKey(workspace),
-    queryFn: () => read<KbHome>({ workspace }),
+    queryKey: [...key, 'section', id],
+    queryFn: () => section(id!),
+    enabled: !!id,
+    retry,
   });
 }
 
-export function useKbSection(workspace: string, section: string | null) {
+export function useKbSearch({ key, search, retry }: KbSource, q: string) {
   return useQuery({
-    queryKey: [...homeKey(workspace), 'section', section],
-    queryFn: () => read<KbSection>({ workspace, section: section! }),
-    enabled: !!section,
-  });
-}
-
-export function useKbSearch(workspace: string, q: string) {
-  return useQuery({
-    queryKey: [...homeKey(workspace), 'search', q],
-    queryFn: () => read<{ hits: KbItem[] }>({ workspace, q }).then((r) => r.hits),
+    queryKey: [...key, 'search', q],
+    queryFn: () => search(q),
     enabled: q !== '',
     placeholderData: keepPreviousData,
+    retry,
   });
 }
 

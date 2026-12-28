@@ -8,11 +8,15 @@ import {
   countLabel,
   kbForButton,
   kbHref,
+  kbItemAt,
   kbPlaceOf,
   kbToOpen,
   kindLabel,
   neighbours,
   sectionChoices,
+  sharedKbHitsOf,
+  sharedKbHomeOf,
+  sharedKbSectionOf,
   shownGroups,
   type KbEntry,
   type KbGroup,
@@ -49,6 +53,90 @@ describe('the addresses of a knowledge base', () => {
 
   it('is no knowledge base without a workspace', () => {
     expect(kbPlaceOf(new URLSearchParams('view=folders&page=2'))).toBeNull();
+  });
+});
+
+describe('a link to an item the view can show', () => {
+  const ID = '11111111-1111-4111-8111-111111111111';
+  it('is a page, a present or a file, by its own address', () => {
+    expect(kbItemAt(`/pages/${ID}`)).toEqual({ kind: 'page', id: ID });
+    expect(kbItemAt(`/pages/${ID}?from=x`)).toEqual({ kind: 'page', id: ID });
+    expect(kbItemAt(`/present/${ID}/`)).toEqual({ kind: 'present', id: ID });
+    expect(kbItemAt(`/files?file=${ID}`)).toEqual({ kind: 'file', id: ID });
+  });
+  it('is nothing else', () => {
+    for (const other of ['', '/pages', `/pages/${ID}/history`, `/notes/${ID}`, '/files', 'x']) {
+      expect(kbItemAt(other), other).toBeNull();
+    }
+  });
+});
+
+describe("another box's answer", () => {
+  const good = { ...item('11111111-1111-4111-8111-111111111111'), summary: 'Short.' };
+  const bad = [
+    null,
+    4,
+    { ...good, id: 'x' },
+    { ...good, kind: 'secret' },
+    { ...good, updatedAt: 'soon' },
+  ];
+  const head = {
+    id: 's1',
+    title: 'Permits',
+    description: 'Which one.',
+    icon: 'shield',
+    step: true,
+  };
+
+  it('is a front page of what can be shown here, never with a layout to change', () => {
+    const home = sharedKbHomeOf({
+      workspace: { id: 'w', name: 'Safety' },
+      on: true,
+      title: 'Handbook',
+      intro: 3,
+      moderator: true,
+      settings: {},
+      start: [good, ...bad],
+      changed: 'none',
+      sections: [
+        { ...head, count: 9, top: [good, ...bad] },
+        { ...head, id: 's2', icon: 'rocket', step: 'yes', top: [good] },
+        { ...head, id: 's3', top: bad },
+        { title: 'No id', top: [good] },
+      ],
+    });
+    expect(home).toEqual({
+      workspace: { id: 'w', name: 'Safety' },
+      on: true,
+      title: 'Handbook',
+      intro: '',
+      moderator: false,
+      start: [good],
+      changed: [],
+      sections: [
+        { ...head, count: 9, kinds: ['page'], top: [good] },
+        { ...head, id: 's2', icon: 'book', step: false, count: 1, kinds: ['page'], top: [good] },
+      ],
+    });
+  });
+
+  it('is a section, and the hits of a search', () => {
+    expect(
+      sharedKbSectionOf({
+        section: head,
+        count: 2,
+        groups: [{ name: 4, items: [good, ...bad] }, { name: 'Gone', items: bad }, null],
+      }),
+    ).toMatchObject({ section: head, count: 2, groups: [{ name: null, items: [good] }] });
+    expect(sharedKbHitsOf({ hits: [good, ...bad] })).toEqual([good]);
+  });
+
+  it('is nothing when it is something else', () => {
+    for (const other of [undefined, null, 'x', [], {}, { sections: 4, section: 'a', hits: {} }]) {
+      expect(sharedKbHomeOf(other)).toBeNull();
+      expect(sharedKbSectionOf(other)).toBeNull();
+      expect(sharedKbHitsOf(other)).toBeNull();
+    }
   });
 });
 

@@ -9,6 +9,7 @@ import {
   sharedReadUrl,
   sharedWorkspacesOf,
   withBulletins,
+  withKbs,
   type SharedBox,
   type SharedBoxesResponse,
   type SharedBoxState,
@@ -18,6 +19,7 @@ import {
 } from '@/lib/shared-boxes';
 
 const FIVE_MINUTES = 5 * 60_000;
+const HALF_A_MINUTE = 30_000;
 
 /** One read of a shared workspace, live from its box. */
 export function sharedRead<T>(
@@ -93,15 +95,26 @@ export function useSharedBoxes(): {
       staleTime: FIVE_MINUTES,
     })),
   });
+  // A box from before the knowledge base refuses the read: it has none. A box
+  // that was only busy gives the same null, so that is not kept for long.
+  const kbs = useQueries({
+    queries: list.map((b) => ({
+      queryKey: ['shared', b.id, null, 'kbs'],
+      queryFn: () => sharedRead<unknown>({ box: b.id, ws: null }, 'kb_read').catch(() => null),
+      staleTime: (q: { state: { data?: unknown } }) =>
+        q.state.data === null ? HALF_A_MINUTE : FIVE_MINUTES,
+    })),
+  });
   return {
     states: list.flatMap((box, i) => {
       const asked = workspaces[i]!;
       if (asked.isPending) return [];
       const found = sharedWorkspacesOf(asked.data);
-      return [{ box, workspaces: found && withBulletins(found, bulletins[i]!.data) }];
+      const shown = found && withBulletins(found, bulletins[i]!.data);
+      const kb = kbs[i]!;
+      return [{ box, workspaces: shown && !kb.isPending ? withKbs(shown, kb.data) : shown }];
     }),
-    pending:
-      boxes.isPending || workspaces.some((a) => a.isPending) || bulletins.some((a) => a.isPending),
+    pending: boxes.isPending || [...workspaces, ...bulletins, ...kbs].some((a) => a.isPending),
     error: boxes.isError,
   };
 }

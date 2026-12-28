@@ -5,6 +5,7 @@ import { solidPane, usePageSolid } from '@/app/(app)/pages/page-layout';
 import { notesAdapter, pagesAdapter } from '@/components/item-tree/kinds/simple';
 import { useZenMode } from '@/components/layout/zen-mode';
 import type { SharedView } from './shared-client';
+import { SharedFoldersBar } from './shared-kb';
 import { NoteItem, PageItem } from './shared-item';
 import { SharedNone } from './shared-parts';
 import { SharedSearchResults } from './shared-search';
@@ -45,7 +46,14 @@ export function SharedPages(view: SharedView) {
       listCollapsed={zen}
       itemOpen={!!id}
       onBack={() => view.go({})}
-      list={<SharedTree view={view} kind="pages" adapter={pagesAdapter} />}
+      list={
+        <div className="flex h-full min-h-0 flex-col">
+          {view.workspace.kb && <SharedFoldersBar at={view.at} />}
+          <div className="min-h-0 flex-1">
+            <SharedTree view={view} kind="pages" adapter={pagesAdapter} />
+          </div>
+        </div>
+      }
       detail={
         <div className={`h-full min-h-0 ${id ? solidPane(solid) : ''}`} data-testid="page-pane">
           <Beside view={view} kind="pages">

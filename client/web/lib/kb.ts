@@ -8,6 +8,9 @@
  *  - GET /api/kb?workspace=<id>&section=<id>  a section with its items
  *  - GET /api/kb?workspace=<id>&q=<words>     a search in it
  *  - PUT /api/kb                              change a layout (a Moderator)
+ *
+ * A shared workspace's is the same shape, read live from its own box with
+ * the `kb_read` tool (lib/shared-boxes.ts).
  */
 
 /** The items a section holds. */
@@ -131,13 +134,17 @@ export type KbPlace = {
 
 /** Where a place is, in a workspace's knowledge base:
  *  `/pages?kb=<workspace>&section=<id>&page=<id>`. */
-export function kbHref(workspace: string, place: KbPlace = {}): string {
+export const kbHref = (workspace: string, place: KbPlace = {}): string =>
+  `/pages?${kbParams(workspace, place)}`;
+
+/** The same place on another screen: of a shared workspace, or on its box. */
+export function kbParams(workspace: string, place: KbPlace = {}): URLSearchParams {
   const p = new URLSearchParams({ kb: workspace });
   if (place.edit) p.set('edit', '1');
   if (place.section) p.set('section', place.section);
   if (place.item) p.set(place.item.kind, place.item.id);
   if (place.q) p.set('q', place.q);
-  return `/pages?${p}`;
+  return p;
 }
 
 /** The workspace and the place an address names; null: no knowledge base. */
@@ -154,6 +161,16 @@ export function kbPlaceOf(
     q: params.get('q') ?? '',
     edit: params.get('edit') === '1',
   };
+}
+
+/** The item an address of the app opens, when a knowledge base can show it. */
+export function kbItemAt(address: string): NonNullable<KbPlace['item']> | null {
+  const [, screen, id, file] =
+    /^\/(?:(pages|present)\/([0-9a-f-]{36})\/?(?:[?#]|$)|files\?file=([0-9a-f-]{36}))/i.exec(
+      address,
+    ) ?? [];
+  if (file) return { kind: 'file', id: file };
+  return id ? { kind: screen!.toLowerCase() === 'pages' ? 'page' : 'present', id } : null;
 }
 
 /** The knowledge base Pages opens on: that of the workspace in view, or with
@@ -176,6 +193,101 @@ export function kbForButton(
     others.find((k) => k.on) ??
     others[0]
   );
+}
+
+// ── Another box's answer ────────────────────────────────────────────────────
+
+/* Checked, since another box wrote it: an item this client cannot show is
+ * left out, and an icon it does not know becomes the plain one. */
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+type Loose<T> = { [K in keyof T]?: unknown } | null | undefined;
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+const textOrNull = (v: unknown): string | null => (typeof v === 'string' ? v : null);
+const listOf = <T>(v: unknown, one: (v: never) => T | null): T[] =>
+  Array.isArray(v) ? v.flatMap((x) => one(x as never) ?? []) : [];
+
+function itemOf(v: Loose<KbItem>): KbItem | null {
+  const kind = KB_KINDS.find((k) => k === v?.kind);
+  if (!v || !kind || !UUID.test(text(v.id)) || Number.isNaN(Date.parse(text(v.updatedAt)))) {
+    return null;
+  }
+  return {
+    id: text(v.id),
+    kind,
+    title: text(v.title) || 'Untitled',
+    icon: textOrNull(v.icon),
+    mime: textOrNull(v.mime),
+    size: typeof v.size === 'number' ? v.size : null,
+    updatedAt: text(v.updatedAt),
+    summary: textOrNull(v.summary),
+    section: textOrNull(v.section),
+  };
+}
+
+function headOf(v: Loose<KbSectionHead>): KbSectionHead | null {
+  if (!v || !text(v.id)) return null;
+  return {
+    id: text(v.id),
+    title: text(v.title) || 'Untitled',
+    description: text(v.description),
+    icon: KB_ICONS.find((i) => i === v.icon) ?? 'book',
+    step: v.step === true,
+  };
+}
+
+function cardOf(v: Loose<KbSectionCard>): KbSectionCard | null {
+  const head = headOf(v);
+  const top = listOf(v?.top, itemOf);
+  // With nothing to open here (all of a newer kind), it is no section.
+  if (!head || top.length === 0) return null;
+  const count = typeof v?.count === 'number' ? v.count : top.length;
+  return { ...head, count, kinds: [...new Set(top.map((i) => i.kind))], top };
+}
+
+const workspaceOf = (v: unknown): KbHome['workspace'] => {
+  const w = v as Loose<KbHome['workspace']>;
+  return { id: text(w?.id), name: text(w?.name) };
+};
+
+/** A front page; null when it is not one. Nobody lays it out from here. */
+export function sharedKbHomeOf(answer: unknown): KbHome | null {
+  const h = answer as Loose<KbHome>;
+  if (!Array.isArray(h?.sections)) return null;
+  return {
+    workspace: workspaceOf(h.workspace),
+    on: h.on === true,
+    title: text(h.title),
+    intro: text(h.intro),
+    moderator: false,
+    start: listOf(h.start, itemOf),
+    sections: listOf(h.sections, cardOf),
+    changed: listOf(h.changed, itemOf),
+  };
+}
+
+/** One section; null when it is not one. */
+export function sharedKbSectionOf(answer: unknown): KbSection | null {
+  const s = answer as Loose<KbSection>;
+  const section = headOf(s?.section as Loose<KbSectionHead>);
+  if (!section) return null;
+  const groups = listOf(s?.groups, (g: Loose<KbGroup>) => {
+    const items = listOf(g?.items, itemOf);
+    return items.length ? { name: textOrNull(g?.name), items } : null;
+  });
+  const listed = groups.reduce((n, g) => n + g.items.length, 0);
+  return {
+    workspace: workspaceOf(s?.workspace),
+    section,
+    count: typeof s?.count === 'number' ? s.count : listed,
+    groups,
+  };
+}
+
+/** What a search found; null when it is not that. */
+export function sharedKbHitsOf(answer: unknown): KbItem[] | null {
+  const hits = (answer as { hits?: unknown } | null | undefined)?.hits;
+  return Array.isArray(hits) ? listOf(hits, itemOf) : null;
 }
 
 // ── Words ───────────────────────────────────────────────────────────────────

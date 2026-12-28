@@ -11,11 +11,12 @@ import { useKbs } from './use-kb';
  *  views of Pages. */
 export function PagesViewSwitch({
   view,
-  workspace,
+  ...addresses
 }: {
   view: 'folders' | 'kb';
-  /** Whose knowledge base it opens. */
-  workspace: string;
+  /** Where each view opens. */
+  folders: string;
+  kb: string;
 }) {
   const router = useRouter();
   return (
@@ -24,9 +25,7 @@ export function PagesViewSwitch({
       variant="outline"
       size="sm"
       value={view}
-      onValueChange={(v) =>
-        v && v !== view && router.push(v === 'kb' ? kbHref(workspace) : PAGES_FOLDERS)
-      }
+      onValueChange={(v) => v && v !== view && router.push(addresses[v as keyof typeof addresses])}
       aria-label="View"
     >
       <ToggleGroupItem value="folders">Folders</ToggleGroupItem>
@@ -47,9 +46,14 @@ export function KbFromFolders() {
     (id) => info?.workspaces.find((w) => w.id === id)?.private === true,
   );
   if (!kb) return null;
+  return <FoldersBar folders={PAGES_FOLDERS} kb={kbHref(kb.id)} />;
+}
+
+/** The switch, over the list of folders. */
+export function FoldersBar(addresses: { folders: string; kb: string }) {
   return (
     <div className="flex h-11 shrink-0 items-center border-b border-border px-3">
-      <PagesViewSwitch view="folders" workspace={kb.id} />
+      <PagesViewSwitch view="folders" {...addresses} />
     </div>
   );
 }

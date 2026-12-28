@@ -14,12 +14,19 @@ type Item = {
   text?: string;
   icon?: string;
   color?: string;
+  /** A page's: another page it links to. */
+  link?: string;
 };
 type Workspace = {
   id: string;
   name: string;
   folders: Folder[];
   items: Partial<Record<Kind | 'tables', Item[]>>;
+  /** Its knowledge base: sections, each a folder's items or picked ones. */
+  kb?: {
+    title: string;
+    sections: { id: string; title: string; folder?: string; items?: string[] }[];
+  };
   cards?: { id: string; kind: 'page' | 'note' | 'file'; title: string; summary: string }[];
 };
 export type MockSharedBox = {
@@ -272,6 +279,16 @@ export function sharedAnswer(
         })),
       });
     }
+    case 'kb_read': {
+      if (box.state === 'old') return failed('unknown tool: kb_read');
+      const w = held.find((x) => x.id === args.workspace);
+      if (!w) {
+        return ok({
+          workspaces: held.filter((x) => x.kb).map((x) => ({ id: x.id, name: x.name, on: true })),
+        });
+      }
+      return kbAnswer(w, args);
+    }
     case 'tree_folder_items':
       return box.state === 'old'
         ? failed('unknown tool: tree_folder_items')
@@ -353,6 +370,66 @@ export function sharedPicture(boxes: MockSharedBox[], path: string): string | nu
 </svg>`;
 }
 
+/** The box's `kb_read` of one workspace. */
+function kbAnswer(w: Workspace, args: Record<string, unknown>): Answer {
+  const all = (['pages', 'files'] as const).flatMap((k) =>
+    (w.items[k] ?? []).map((i) => ({ ...i, kind: k === 'pages' ? 'page' : 'file' })),
+  );
+  const sections = (w.kb?.sections ?? []).map((s) => ({
+    ...s,
+    description: '',
+    icon: 'shield',
+    step: true,
+    items: all
+      .filter((i) => (s.folder ? i.folder === s.folder : s.items?.includes(i.id)))
+      .map((i) => ({
+        id: i.id,
+        kind: i.kind,
+        title: i.title,
+        icon: null,
+        mime: i.kind === 'file' ? fileRow(i, '').mimeType : null,
+        size: null,
+        updatedAt: i.updatedAt,
+        summary: i.text ?? null,
+        section: s.id,
+      })),
+  }));
+  const workspace = { id: w.id, name: w.name };
+  const found = sections.flatMap((s) => s.items);
+  if (args.section) {
+    const s = sections.find((x) => x.id === args.section);
+    if (!s) return failed('No such section');
+    return ok({
+      workspace,
+      section: s,
+      count: s.items.length,
+      groups: [{ name: null, items: s.items }],
+    });
+  }
+  if (args.q) {
+    const q = String(args.q).toLowerCase();
+    return ok({
+      workspace,
+      hits: found.filter((i) => `${i.title} ${i.summary}`.toLowerCase().includes(q)),
+    });
+  }
+  return ok({
+    workspace,
+    on: true,
+    title: w.kb?.title ?? '',
+    intro: '',
+    moderator: false,
+    start: found.slice(0, 1),
+    sections: sections.map((s) => ({
+      ...s,
+      count: s.items.length,
+      kinds: [...new Set(s.items.map((i) => i.kind))],
+      top: s.items.slice(0, 3),
+    })),
+    changed: found.slice(0, 2),
+  });
+}
+
 const childrenOf = (items: Item[], folderId: string | undefined) =>
   items.filter((i) => i.folder === folderId);
 
@@ -402,6 +479,20 @@ const pageDoc = (p: Item) => ({
       { type: 'heading', attrs: { level: 2, id: `h${i}` }, content: [{ type: 'text', text }] },
       { type: 'paragraph', content: [{ type: 'text', text: p.text ?? 'No text yet.' }] },
     ]),
+    ...(p.link
+      ? [
+          {
+            type: 'paragraph',
+            content: [
+              {
+                type: 'text',
+                text: 'Read more',
+                marks: [{ type: 'link', attrs: { href: `/pages/${p.link}` } }],
+              },
+            ],
+          },
+        ]
+      : []),
   ],
 });
 

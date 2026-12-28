@@ -15,6 +15,7 @@ import {
   sharedScreens,
   sharedWorkspacesOf,
   withBulletins,
+  withKbs,
   withShared,
   type SharedBox,
 } from './shared-boxes';
@@ -139,6 +140,28 @@ describe('which workspaces have a Bulletin to show', () => {
 
   it('are none when the box has no Bulletins', () => {
     for (const bad of [undefined, null, 'x', {}]) expect(shown(bad)).toEqual([]);
+  });
+});
+
+describe('which workspaces have a knowledge base', () => {
+  const list = [
+    { id: WS, name: 'Safety', items: { files: 2 } },
+    { id: FILE, name: 'Engineering', items: { files: 2 } },
+  ];
+
+  it('are the ones whose box says it is on; their Pages show, also with files alone', () => {
+    const [safety, engineering] = withKbs(list, {
+      workspaces: [{ id: WS, on: true }, { id: FILE, on: false }, null],
+    });
+    expect([safety!.kb, engineering!.kb]).toEqual([true, false]);
+    expect(sharedScreens(safety!)).toEqual(['files', 'pages']);
+    expect(sharedScreens(engineering!)).toEqual(['files']);
+  });
+
+  it('are none when the box is from before it', () => {
+    for (const bad of [undefined, null, 'x', {}]) {
+      expect(withKbs(list, bad).map((w) => w.kb)).toEqual([false, false]);
+    }
   });
 });
 
