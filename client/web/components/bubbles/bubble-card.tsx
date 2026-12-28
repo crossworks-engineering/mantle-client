@@ -3,9 +3,10 @@
 /**
  * One bubble card (Project Bubble Chat, phases 1 to 3): the face, the words,
  * and what the person can do from it. Every action is one existing route, as
- * this login, for the chat the card came from: the X reads, Reply sends with
- * the chat's own send (or the window's own turn, for an assistant), the thumbs
- * up reacts, and an item opens as a click in the chat would.
+ * this login, for the chat the card came from: the X reads, Close all does that
+ * for every card that waits, Reply sends with the chat's own send (or the
+ * window's own turn, for an assistant), the thumbs up reacts, and an item opens
+ * as a click in the chat would.
  */
 import {
   useEffect,
@@ -71,38 +72,48 @@ export function CardDecor({ unread }: { unread: boolean }) {
 /** The longest quick reply. A longer answer belongs in the chat. */
 export const REPLY_MAX = 2000;
 
-/** The X: the card is seen. Shared by the X, the thumbs up and a reply. */
-export function useBubbleClose(card: BubbleCard) {
+/** The X: the cards are seen. Shared by the X, Close all, the thumbs up and a
+ *  reply. */
+function useBubbleClose() {
   const queryClient = useQueryClient();
 
-  const moveCursor = async (to: number) => {
+  const moveCursors = async (reads: readonly { card: BubbleCard; to: number }[]) => {
     // By the list as it is now, not as this tab last heard it.
     const rows = await queryClient.fetchQuery({
       queryKey: messengerKeys.list,
       queryFn: messengerApi.list,
       staleTime: 0,
     });
-    if (!cursorMayMove(rows.find((r) => r.id === card.chat))) return;
-    await (card.agentSlug
-      ? // A thread has no seq: its order is the reply's time in ms. The row's
-        // own time has more digits than that, so step past it.
-        apiSend(READ_PATH, 'POST', readBody(card.agentSlug, new Date(to + 1).toISOString()))
-      : messengerApi.read(card.chat, to));
+    const due = reads.filter(({ card }) => cursorMayMove(rows.find((r) => r.id === card.chat)));
+    if (due.length === 0) return;
+    // One chat's failed read does not hold back the others.
+    await Promise.allSettled(
+      due.map(({ card, to }) =>
+        card.agentSlug
+          ? // A thread has no seq: its order is the reply's time in ms. The row's
+            // own time has more digits than that, so step past it.
+            apiSend(READ_PATH, 'POST', readBody(card.agentSlug, new Date(to + 1).toISOString()))
+          : messengerApi.read(card.chat, to),
+      ),
+    );
     void queryClient.invalidateQueries({ queryKey: messengerKeys.list });
     void queryClient.invalidateQueries({ queryKey: messengerKeys.unread });
     void queryClient.invalidateQueries({ queryKey: CONVERSATIONS_KEY });
   };
 
-  /** Close the card: it is seen. The last card of a chat moves its cursor. */
-  return () => {
-    const to = popBubble(card);
+  /** Close the cards: they are seen. The last card of a chat moves its cursor. */
+  return (cards: readonly BubbleCard[]) => {
+    const reads = cards.flatMap((card) => {
+      const to = popBubble(card);
+      return to === null ? [] : [{ card, to }];
+    });
     // The next card takes the place of this one, and a keyboard stays with it.
     requestAnimationFrame(() =>
       document.querySelector<HTMLElement>('[data-testid="bubble-pop"]')?.focus(),
     );
     // A failed read leaves it unread, and the popped key keeps the card from
     // coming back. A pinned card's close reads nothing (popBubble).
-    if (to !== null) void moveCursor(to).catch(() => {});
+    if (reads.length > 0) void moveCursors(reads).catch(() => {});
   };
 }
 
@@ -119,12 +130,15 @@ function useFresh(ms: number): boolean {
 export function Bubble({
   card,
   more,
+  waiting,
   dragged,
   draft,
   setDraft,
 }: {
   card: BubbleCard;
   more: number;
+  /** The cards Close all closes: every one that is not pinned. */
+  waiting: readonly BubbleCard[];
   dragged: RefObject<boolean>;
   /** The reply field's words, or null while it is closed. The stack holds
    *  them, so the card keeps the front and the words outlive a remount. */
@@ -137,7 +151,8 @@ export function Bubble({
   const faceOf = useChatFaces();
   const pinned = isBubblePinned(card.key);
   const unread = isBubbleUnread(card.key);
-  const close = useBubbleClose(card);
+  const closeCards = useBubbleClose();
+  const close = () => closeCards([card]);
   const fresh = useFresh(TALK_MS);
   const person = !card.agentSlug;
 
@@ -199,13 +214,7 @@ export function Bubble({
             {card.facts}
           </span>
         ) : null}
-        {card.cut || more > 0 ? (
-          <span className={cn('mt-1 block', CARD_NOTE)}>
-            {[card.cut ? 'Open to read more' : null, more > 0 ? `${more} more` : null]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-        ) : null}
+        {card.cut ? <span className={cn('mt-1 block', CARD_NOTE)}>Open to read more</span> : null}
       </RowButton>
       {card.links?.length ? (
         <div className="-mt-1 flex flex-wrap gap-1.5 px-3 pb-3">
@@ -228,6 +237,25 @@ export function Bubble({
       ) : null}
       {draft !== null ? (
         <BubbleReply card={card} text={draft} setText={setDraft} close={close} />
+      ) : null}
+      {more > 0 ? (
+        <div className="-mt-2 flex min-h-6 items-center justify-between pb-2 pl-3 pr-1.5">
+          <span className={CARD_NOTE}>{more} more</span>
+          {/* Not while a reply is open: its words would go with the card. */}
+          {waiting.length > 1 && !replying ? (
+            <Button
+              variant="ghost"
+              size="2xs"
+              onClick={() => closeCards(waiting)}
+              data-bubble-control
+              data-testid="bubble-close-all"
+              aria-label={`Close all ${waiting.length} messages`}
+              title={`Close all ${waiting.length} messages`}
+            >
+              Close all
+            </Button>
+          ) : null}
+        </div>
       ) : null}
       <TalkingAvatar
         talking={fresh}

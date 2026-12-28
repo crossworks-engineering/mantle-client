@@ -35,7 +35,12 @@ import {
   type BubblePlace,
 } from '@/lib/bubbles/place';
 import { getBubbleMode, serverBubbleMode, subscribeBubbleMode } from '@/lib/bubbles/prefs';
-import { getBubbleCards, serverBubbleCards, subscribeBubbles } from '@/lib/bubbles/store';
+import {
+  getBubbleCards,
+  isBubblePinned,
+  serverBubbleCards,
+  subscribeBubbles,
+} from '@/lib/bubbles/store';
 import { NO_WORDS } from '@/lib/bubbles/person-text';
 import { messengerApi, messengerKeys } from '@/lib/messenger/api';
 import { trackPointer } from '@/lib/track-pointer';
@@ -257,6 +262,8 @@ function Stack() {
               key={shown.key}
               card={shown}
               more={more}
+              // A pinned card stays: the person pinned it to keep it.
+              waiting={cards.filter((c) => !isBubblePinned(c.key))}
               dragged={dragged}
               draft={shown.key === replyKey ? (reply?.text ?? '') : null}
               // A close clears only this card's words: a slow send that ends

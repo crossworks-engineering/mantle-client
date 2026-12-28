@@ -252,7 +252,10 @@ Enterprise Edition), a direct chat may be with a person on another box:
   line again through the chat's own routes (the browser keeps the key). A pin
   goes with its close, its unpin, its line or its chat. A pinned card's close
   moves no read cursor: it may be a line read long ago, and the lines around it
-  were not on screen.
+  were not on screen. With two or more cards waiting, the front one has Close
+  all (owner, 2026-12-28): it does what the X does for each of them, so each
+  chat is read by the same rule, five lines included. Pinned cards and a live
+  card stay, and it is not offered while a reply field is open.
 - **The bubble's look** (owner, 2026-12-28). The card shows the background
   chosen for Chat (Settings > Appearance), and none when that is off. An
   unread line has a shiny border, a glint that runs around the ring; a read

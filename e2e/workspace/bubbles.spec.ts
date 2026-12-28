@@ -36,6 +36,7 @@ async function bubblesOn(page: Page) {
 
 const card = (page: Page) => page.getByTestId('bubble-card');
 const closeCard = (page: Page) => page.getByTestId('bubble-pop').click();
+const closeAll = (page: Page) => page.getByTestId('bubble-close-all');
 /** A chat toast's one action. */
 const toastOpen = (page: Page) => page.getByRole('button', { name: 'Open', exact: true });
 
@@ -109,6 +110,60 @@ test('a stack runs newest to oldest, and the cursor moves with the last card', a
 
   await closeCard(page);
   await expect(card(page)).toHaveCount(0);
+  await expect.poll(() => api.chats.reads).toEqual([{ chat: CHAT, seq: 2 }]);
+});
+
+test('Close all closes every card and reads each chat once', async ({ page }) => {
+  await bubblesOn(page);
+  await signIn(page, 'admin');
+  await settled(page);
+
+  api.chats.say(CHAT, 'First line');
+  // One card has its own X, and no Close all.
+  await expect(card(page)).toContainText('First line');
+  await expect(closeAll(page)).toHaveCount(0);
+
+  api.chats.say(CHAT, 'Second line');
+  api.chats.say(GROUP, 'Who has the keys?', { id: 'bob-id', name: 'Bob' });
+  api.chats.replyStarts(MOCK_AGENT.slug);
+  api.chats.replyEnds(MOCK_AGENT.slug, 'I have finished the report.');
+  await expect(card(page)).toContainText('3 more');
+
+  await closeAll(page).click();
+  await expect(card(page)).toHaveCount(0);
+  await expect.poll(() => api.chats.threadReads.length).toBe(1);
+  await expect.poll(() => api.chats.reads.length).toBe(2);
+  expect(api.chats.reads).toContainEqual({ chat: CHAT, seq: 2 });
+  expect(api.chats.reads).toContainEqual({ chat: GROUP, seq: 1 });
+
+  await page.reload();
+  await settled(page);
+  await expect(card(page)).toHaveCount(0);
+});
+
+test('Close all leaves a pinned card, and waits while a reply is open', async ({ page }) => {
+  await bubblesOn(page);
+  await signIn(page, 'admin');
+  await settled(page);
+
+  api.chats.say(GROUP, 'Keep this one', { id: 'bob-id', name: 'Bob' });
+  await expect(card(page)).toContainText('Keep this one');
+  await page.getByTestId('bubble-pin').click();
+  api.chats.say(CHAT, 'First line');
+  await expect(card(page)).toContainText('First line');
+  // Two cards, but only one that is not pinned.
+  await expect(card(page)).toContainText('1 more');
+  await expect(closeAll(page)).toHaveCount(0);
+
+  api.chats.say(CHAT, 'Second line');
+  await expect(card(page)).toContainText('2 more');
+  await page.getByTestId('bubble-reply').click();
+  await expect(closeAll(page)).toHaveCount(0);
+  await page.getByTestId('bubble-reply-input').press('Escape');
+
+  await closeAll(page).click();
+  await expect(card(page)).toContainText('Keep this one');
+  await expect(page.getByTestId('bubble-pin')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => api.chats.reads).toEqual([{ chat: CHAT, seq: 2 }]);
 });
 
