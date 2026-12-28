@@ -87,6 +87,7 @@ import type {
   FilesDialogKind,
 } from './files-shared';
 import { useRealtime } from '@/components/realtime/use-realtime';
+import { useRefreshPace } from '@/components/realtime/use-refresh-pace';
 import { useUploadActions } from '@/components/uploads/upload-provider';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { Button } from '@mantle/web-ui/ui/button';
@@ -404,9 +405,17 @@ function FilesView({
   }, [queryClient]);
 
   // Live updates: a new file/folder (node_ingested) or a finished extraction
-  // (node_indexed) for this owner repaints the list — the summary appears the
-  // moment the extractor writes it, with no manual refresh.
-  useRealtime(['file', 'branch'], refresh);
+  // (node_indexed) for this owner repaints the list, with no manual refresh:
+  // at once for one file, at a steady pace while many are read. The tree
+  // hears the same changes and asks for its own open folders; here its lists
+  // are only marked old, so they are not all asked for twice.
+  const changed = useRefreshPace(() => {
+    startTransition(() => {
+      void queryClient.invalidateQueries({ queryKey: ['files'] });
+      void queryClient.invalidateQueries({ queryKey: ['tree', 'files'], refetchType: 'none' });
+    });
+  });
+  useRealtime(['file', 'branch'], changed);
 
   const navigateFolder = (path: string) => {
     const sp = new URLSearchParams();

@@ -10,6 +10,7 @@ import { Loader2, PanelLeftClose, PanelLeftOpen, Plus, Table2, Trash2, Upload } 
 import { apiFetch, apiSend, ApiError } from '@mantle/web-ui/api-fetch';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { useRealtime } from '@/components/realtime/use-realtime';
+import { useRefreshPace } from '@/components/realtime/use-refresh-pace';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
@@ -137,9 +138,10 @@ export function TablesShell() {
 
   // The WIDTH is `MasterDetail`'s now, under `master-detail:tables`.
 
-  useRealtime(['table'], () => {
+  const changed = useRefreshPace(() => {
     void queryClient.invalidateQueries({ queryKey: ['tables'] });
   });
+  useRealtime(['table'], changed);
 
   const openCreate = (folder: TreeFolder | null = null) => {
     setNewTitle('');

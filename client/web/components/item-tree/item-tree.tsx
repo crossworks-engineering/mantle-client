@@ -86,6 +86,7 @@ import {
 import { AppLookPicker } from '@/components/app-nav/app-look-picker';
 import { DeleteFolderDialog, FolderNameDialog } from '@/components/app-nav/folder-dialogs';
 import { useRealtime } from '@/components/realtime/use-realtime';
+import { useRefreshPace } from '@/components/realtime/use-refresh-pace';
 import { parseFlag, serialiseFlag, usePersistedState } from '@/lib/use-persisted-state';
 import { useShellWorkspaces, useViewerAreas } from '@/components/workspaces/use-shell-workspaces';
 import { holdsAdminSeat } from '@/lib/workspaces';
@@ -457,8 +458,8 @@ export function ItemTree({
   // (an insert, or the extractor finishing with one) refreshes only the
   // folders holding it when they are loaded (a re-index or an edit), else
   // every open folder (it is new, somewhere). Bursts (a folder of uploads)
-  // coalesce into one refetch of what is on screen.
-  const pendingRefresh = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // coalesce into one refetch of what is on screen, and a long stream (a big
+  // ingestion) into one each few seconds (useRefreshPace).
   const pendingKeys = useRef<'all' | Map<string, readonly unknown[]>>(new Map());
   const flushRefresh = useCallback(() => {
     const keys = pendingKeys.current;
@@ -469,6 +470,7 @@ export function ItemTree({
     }
     for (const queryKey of keys.values()) void qc.invalidateQueries({ queryKey, exact: true });
   }, [qc, refresh]);
+  const changed = useRefreshPace(flushRefresh);
   useRealtime(
     ['tree', spec.nodeType],
     (c) => {
@@ -487,17 +489,10 @@ export function ItemTree({
         if (hit.all) pendingKeys.current = 'all';
         else for (const q of hit.keys) pendingKeys.current.set(q.queryHash, q.queryKey);
       }
-      if (pendingRefresh.current) clearTimeout(pendingRefresh.current);
-      pendingRefresh.current = setTimeout(flushRefresh, 300);
+      changed();
     },
     // The stream is the owner's; a reader's tree refreshes as it is opened.
     { enabled: owner },
-  );
-  useEffect(
-    () => () => {
-      if (pendingRefresh.current) clearTimeout(pendingRefresh.current);
-    },
-    [],
   );
 
   /** Run a write, then refresh the tree; a refusal is a toast. */

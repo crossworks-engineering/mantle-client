@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { Button } from '@mantle/web-ui/ui/button';
 import { SectionCard } from '@mantle/web-ui/ui/section-card';
@@ -19,6 +19,7 @@ import {
   AlertDialogTrigger,
 } from '@mantle/web-ui/ui/alert-dialog';
 import { useRealtime } from '@/components/realtime/use-realtime';
+import { useRefreshPace } from '@/components/realtime/use-refresh-pace';
 import { MaintenanceView } from './maintenance-tab';
 import { ListPager } from '@mantle/web-ui/layout/list-pager';
 import {
@@ -282,7 +283,6 @@ function LiveView() {
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [order, setOrder] = useState<'newest' | 'oldest'>('newest');
   const [page, setPage] = useState(1);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(
     async (quiet = false) => {
@@ -321,18 +321,9 @@ function LiveView() {
   }, [report, page]);
 
   // Live updates: any insert (node_ingested) or re-index (node_indexed) of a
-  // tracked type schedules a quiet refetch — debounced so a burst coalesces.
-  const scheduleRefetch = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => void load(true), 500);
-  }, [load]);
-  useRealtime(LIVE_TYPES, scheduleRefetch);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+  // tracked type schedules a quiet refetch, at a steady pace while many land.
+  const changed = useRefreshPace(() => void load(true));
+  useRealtime(LIVE_TYPES, changed);
 
   async function remove(nodeId: string) {
     setDeleting(nodeId);
