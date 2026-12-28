@@ -2,9 +2,10 @@ import type { ComponentProps, ReactNode } from 'react';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import type { TreeKindAdapter } from '@/components/item-tree/kinds/types';
 import { useZenMode } from '@/components/layout/zen-mode';
+import type { SharedKind } from '@/lib/shared-boxes';
 import type { SharedView } from './shared-client';
 import { SharedNone } from './shared-parts';
-import { SharedSearchResults, type SearchKind } from './shared-search';
+import { SharedSearchResults, isSearchKind } from './shared-search';
 import { SharedTree } from './shared-tree';
 
 /** A shared kind as this box's own screen of it is laid out: the tree, and
@@ -22,7 +23,7 @@ export function SharedTreeScreen({
   children,
 }: {
   view: SharedView;
-  kind: SearchKind;
+  kind: SharedKind;
   adapter: TreeKindAdapter;
   next: string;
   layout: Omit<ComponentProps<typeof MasterDetail>, 'list' | 'detail'>;
@@ -51,7 +52,7 @@ export function SharedTreeScreen({
       detail={
         item ? (
           children(item)
-        ) : q ? (
+        ) : q && isSearchKind(kind) ? (
           <SharedSearchResults {...view} kind={kind} />
         ) : (
           <SharedNone>{next}</SharedNone>

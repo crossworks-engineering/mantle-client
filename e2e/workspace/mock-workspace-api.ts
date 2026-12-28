@@ -7,7 +7,13 @@ import { newMockStatus, statusAnswer, type MockStatus } from './mock-status';
 import { newMockSsoSetup, ssoSetupAnswer, type MockSsoSetup } from './mock-sso-setup';
 import { loginSignInAnswer, newMockLoginSignIn, type MockLoginSignIn } from './mock-login-sign-in';
 import { fleetAnswer, type MockFleet } from './mock-fleet';
-import { sharedAnswer, sharedCanvasFrame, sharedPicture, type MockSharedBox } from './mock-shared';
+import {
+  sharedAnswer,
+  sharedCanvasFrame,
+  sharedMapAccept,
+  sharedPicture,
+  type MockSharedBox,
+} from './mock-shared';
 import { switchboardAnswer, type MockSwitchboard } from './mock-switchboard';
 
 /**
@@ -1454,6 +1460,15 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     // Shared secrets (mock-secrets.ts), open to every login.
     if (await state.secrets.handle(req, res, url, path, role, json, readBody)) {
       return;
+    }
+    if (role === 'admin' && method === 'PATCH' && path.startsWith('/api/peers/')) {
+      const answer = sharedMapAccept(
+        state.shared ?? [],
+        method,
+        path,
+        JSON.parse(await readBody(req)),
+      );
+      if (answer) return json(res, answer.status, answer.body);
     }
     // The workspaces other boxes share (mock-shared.ts), open to every login.
     if (path.startsWith('/api/shared')) {

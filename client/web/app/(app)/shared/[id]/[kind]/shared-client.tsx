@@ -32,6 +32,7 @@ import {
   SharedNotes,
   SharedPages,
   SharedPresents,
+  SharedRecall,
   SharedTables,
 } from './shared-lists';
 import { SharedTasks } from './shared-tasks';
@@ -45,6 +46,9 @@ export type SharedPlace = {
   recent: boolean;
   /** Tasks: the board, not the tree. */
   board: boolean;
+  /** Recall: the map as a graph, not its cards; and the open card. */
+  graph: boolean;
+  card: string | null;
   /** The tree's search, which its box writes here (use-tree-search.ts). */
   q: string;
 };
@@ -71,6 +75,7 @@ const SCREENS = {
   apps: SharedApps,
   tasks: SharedTasks,
   events: SharedEvents,
+  recall: SharedRecall,
 } satisfies Record<SharedScreen, (view: SharedView) => React.ReactNode>;
 
 export function SharedClient() {
@@ -109,6 +114,8 @@ function SharedScreenView({
     item: params.get('item'),
     recent: params.get('view') === 'recent',
     board: params.get('view') === 'board',
+    graph: params.get('view') === 'graph',
+    card: params.get('card'),
     q: treeSearchOf(params),
   };
   const kbPlace = useSharedKbPlace(workspace);
@@ -118,20 +125,22 @@ function SharedScreenView({
     item = null,
     recent = false,
     board = false,
+    graph = false,
+    card = null,
   }: Partial<SharedPlace>) =>
     router.push(
       // An item opened from a search keeps the search beside it.
       sharedHref(at, screen, {
         folder,
         item,
-        // The bare address of Pages is the knowledge base, where there is one.
-        view: recent
-          ? 'recent'
-          : board
-            ? 'board'
-            : screen === 'pages' && workspace.kb && !item
-              ? 'folders'
-              : null,
+        card,
+        view:
+          (recent && 'recent') ||
+          (board && 'board') ||
+          (graph && 'graph') ||
+          // The bare address of Pages is the knowledge base, where there is one.
+          (screen === 'pages' && workspace.kb && !item && 'folders') ||
+          null,
         q: item ? place.q : null,
       }),
     );

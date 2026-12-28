@@ -50,7 +50,7 @@ test('the menu shows a heading for each shared workspace, with the kinds that ho
   await expect(row(page, library, 'App Library', 'pages')).toHaveCount(0);
   await expect(row(page, library, 'App Library', 'bulletin')).toHaveCount(0);
   await expect(nav(page).getByText('Contacts only')).toHaveCount(0);
-  for (const screen of ['draw', 'tables', 'formulas', 'tasks', 'events']) {
+  for (const screen of ['draw', 'tables', 'formulas', 'tasks', 'events', 'recall']) {
     await expect(row(page, library, 'Plant work', screen)).toBeVisible();
   }
   for (const screen of ['bulletin', 'files', 'notes', 'pages', 'present']) {
@@ -198,6 +198,39 @@ test('a shared event shows its time and can go to a calendar', async ({ page }) 
   await expect(page.getByText('Pump house')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Add to calendar' })).toBeVisible();
   await shot(page, 'event');
+});
+
+test('a shared Recall map shows its cards and its graph, and an Admin user accepts it', async ({
+  page,
+}) => {
+  await signIn(page, 'admin');
+  await row(page, boxes[0]!, 'Plant work', 'recall').click();
+  await page.getByRole('tree').getByRole('treeitem', { name: 'Pump work' }).click();
+  await expect(page.getByText(/Every pump job starts with the isolation/)).toBeVisible();
+  // An option leads to its card, and Back comes back.
+  await page.getByRole('button', { name: /^Change a seal The seal leaks/ }).click();
+  await expect(page.getByText(/Use the kit for the size/)).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText(/Every pump job starts/)).toBeVisible();
+  const accept = page.getByRole('switch', { name: /Let agents here use this map/ });
+  await expect(accept).not.toBeChecked();
+  await accept.click();
+  await expect(page.getByText('Used by agents here')).toBeVisible();
+  await expect(accept).toBeChecked();
+  expect(boxes[0]!.maps).toHaveLength(1);
+  await page.getByText('The agents here can use this map now.').waitFor({ state: 'hidden' });
+  await shot(page, 'recall');
+  await page.getByRole('tab', { name: 'Graph' }).click();
+  await expect(page.locator('.react-flow__node').first()).toBeVisible();
+  await shot(page, 'recall-graph');
+});
+
+test('a user who is no Admin user reads a shared Recall map, with no switch', async ({ page }) => {
+  await signIn(page, 'member');
+  await row(page, boxes[0]!, 'Plant work', 'recall').click();
+  await page.getByRole('tree').getByRole('treeitem', { name: 'Pump work' }).click();
+  await expect(page.getByText(/Every pump job starts/)).toBeVisible();
+  await expect(page.getByRole('switch')).toHaveCount(0);
 });
 
 test('shared apps show as a gallery and in their folders', async ({ page }) => {

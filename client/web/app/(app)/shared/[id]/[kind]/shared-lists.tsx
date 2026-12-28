@@ -9,6 +9,7 @@ import {
   notesAdapter,
   pagesAdapter,
   presentAdapter,
+  recallAdapter,
   tablesAdapter,
 } from '@/components/item-tree/kinds/simple';
 import type { SharedView } from './shared-client';
@@ -31,6 +32,11 @@ const TableItem = dynamic(() => import('./shared-table').then((m) => m.TableItem
   loading,
 });
 const FormulaItem = dynamic(() => import('./shared-formula').then((m) => m.FormulaItem), {
+  ssr: false,
+  loading,
+});
+
+const RecallItem = dynamic(() => import('./shared-recall').then((m) => m.RecallItem), {
   ssr: false,
   loading,
 });
@@ -172,6 +178,22 @@ export function SharedEvents(view: SharedView) {
       layout={{ id: 'events' }}
     >
       {(id) => <EventItem key={id} {...view} id={id} />}
+    </SharedTreeScreen>
+  );
+}
+
+/** The shared Recall maps, laid out as the Recall screen
+ *  (recall-v2-client.tsx). */
+export function SharedRecall(view: SharedView) {
+  return (
+    <SharedTreeScreen
+      view={view}
+      kind="recall"
+      adapter={recallAdapter}
+      next="Select a map."
+      layout={{ id: 'recall-v2', detailFills: true }}
+    >
+      {(id) => <RecallItem key={id} {...view} id={id} />}
     </SharedTreeScreen>
   );
 }

@@ -1,10 +1,10 @@
 /**
- * The made-up tables, drawings, formulas, tasks and events of the shared
+ * The made-up tables, drawings, formulas, tasks, events and Recall maps of the shared
  * workspaces (mock-shared.ts), each in the answer of the box's own tool.
  */
 import type { Item } from './mock-shared';
 
-export type WorkKind = 'draw' | 'tables' | 'formulas' | 'tasks' | 'events';
+export type WorkKind = 'draw' | 'tables' | 'formulas' | 'tasks' | 'events' | 'recall';
 
 const id = (n: number) => `71000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const DAY = 86_400_000;
@@ -296,6 +296,69 @@ function evaluate({ inputs, target }: Record<string, unknown>) {
   return { value, target, trace: [{ kind: 'expression', id: target, value }] };
 }
 
+const opt = (target: string, label: string, use_when: string) => ({ label, use_when, target });
+const MAP = {
+  id: id(61),
+  slug: 'pump-work',
+  title: 'Pump work',
+  enter_when: 'You plan or do work on a pump at the plant.',
+  cards: [
+    {
+      node: 'start',
+      kind: 'index',
+      title: 'Pump work',
+      use_when: '',
+      body_md: 'Every pump job starts with the isolation. Then follow the card for the job.',
+      options: [
+        opt('isolate', 'Isolate the pump', 'Before you open any part of it'),
+        opt('seal', 'Change a seal', 'The seal leaks or its time is up'),
+        opt('vibration', 'Read the vibration', 'The pump is loud or warm'),
+      ],
+    },
+    {
+      node: 'isolate',
+      kind: 'prompt',
+      title: 'Isolate the pump',
+      use_when: 'Someone asks how to make a pump safe to open',
+      body_md:
+        '1. Stop the motor.\n2. Close the suction and discharge valves.\n3. Put on your lock.',
+      options: [opt('seal', 'Change a seal', 'The pump is isolated')],
+    },
+    {
+      node: 'seal',
+      kind: 'knowledge',
+      title: 'Change a seal',
+      use_when: '',
+      body_md: 'Use the kit for the size of the shaft. **Never** use a seal twice.',
+      options: [],
+    },
+    {
+      node: 'vibration',
+      kind: 'knowledge',
+      title: 'Read the vibration',
+      use_when: '',
+      body_md: 'Above 7 mm/s, stop the pump and call the workshop.',
+      options: [opt('isolate', 'Isolate the pump', 'It is above the limit')],
+    },
+  ].map((c) => ({ ...c, updated_at: inDays(-5) })),
+};
+function card(args: Record<string, unknown>) {
+  const found = MAP.cards.find((c) => c.node === (args.target ?? 'start'));
+  if (args.map !== MAP.id || !found) return 'No Recall map.';
+  const { id: mapId, title, enter_when } = MAP;
+  return {
+    map: MAP.slug,
+    ...found,
+    version: 4,
+    ...(args.cards === true
+      ? {
+          about: { id: mapId, title, enter_when },
+          cards: MAP.cards.map(({ body_md: _body, ...c }) => c),
+        }
+      : {}),
+  };
+}
+
 /** The items of the workspace, as its folders list them. */
 export const workItems = (folder: string): Record<WorkKind, Item[]> => ({
   tables: TABLES.map((t) => ({
@@ -320,6 +383,7 @@ export const workItems = (folder: string): Record<WorkKind, Item[]> => ({
     updatedAt: e.updatedAt,
     meta: { start: e.startsAt },
   })),
+  recall: [{ id: MAP.id, title: MAP.title, updatedAt: inDays(-5) }],
 });
 
 /** The box's answer to a read of one of these; a string is its error, null a
@@ -352,6 +416,9 @@ export function workAnswer(
       const task = here('tasks') && TASKS.find((t) => t.id === args.id);
       return task ? { ...task, files: task === TASKS[0] ? FILES : [] } : 'not found';
     }
+    case 'recall_open':
+    case 'recall_go':
+      return held('recall').length ? card(args) : 'not found';
     case 'event_get':
       return (here('events') && EVENTS.find((e) => e.id === args.id)) || 'not found';
   }

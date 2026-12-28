@@ -7,8 +7,9 @@ import type { SharedView } from './shared-client';
 import { SharedCards, SharedNone, SharedReadState, type SharedRow } from './shared-parts';
 
 /** The type its box's `search` calls each kind. Apps have no search inside:
- *  their screen filters its own list. */
-export type SearchKind = Exclude<SharedKind, 'apps'>;
+ *  their screen filters its own list. Nor have Recall maps: an agent finds
+ *  one by its line, a person by its name. */
+export type SearchKind = Exclude<SharedKind, 'apps' | 'recall'>;
 const TYPE_OF: Record<SearchKind, string> = {
   files: 'file',
   pages: 'page',
@@ -31,6 +32,8 @@ const NOUN: Record<SearchKind, string> = {
   tasks: 'tasks',
   events: 'events',
 };
+
+export const isSearchKind = (kind: SharedKind): kind is SearchKind => kind in TYPE_OF;
 
 /** What the other box's own search finds inside this workspace's items, by
  *  meaning. The tree beside it matches names. */

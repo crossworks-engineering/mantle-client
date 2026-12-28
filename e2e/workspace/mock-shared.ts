@@ -43,6 +43,8 @@ type Workspace = {
 export type MockSharedBox = {
   id: string;
   name: string;
+  /** The Recall maps accepted for the agents here. */
+  maps?: { id: string }[];
   workspaces: Workspace[];
   /** `old`: from before `contents` and `tree_folder_items`. `silent`: down. */
   state?: 'old' | 'silent';
@@ -253,6 +255,7 @@ export function sharedAnswer(
           id: b.id,
           name: b.name,
           url: `https://${b.name.toLowerCase().replace(/\s+/g, '-')}.example.invalid`,
+          maps: b.maps ?? [],
           workspaces: [{ id: 'w', name: 'Team' }],
         })),
       },
@@ -402,6 +405,22 @@ export function sharedAnswer(
   const work = workAnswer(String(m[2]), args, itemsOf);
   if (work !== null) return typeof work === 'string' ? failed(work) : ok(work);
   return failed(`not mocked: ${m[2]}`);
+}
+
+/** PATCH /api/peers/:id with `recallMap`: an Admin user's choice for the
+ *  agents here. Null for any other call. */
+export function sharedMapAccept(
+  boxes: MockSharedBox[],
+  method: string,
+  path: string,
+  body: unknown,
+): Answer | null {
+  const box = boxes.find((b) => method === 'PATCH' && path === `/api/peers/${b.id}`);
+  const map = (body as { recallMap?: { id: string; accept: boolean } } | null)?.recallMap;
+  if (!box || !map) return null;
+  box.maps = (box.maps ?? []).filter((m) => m.id !== map.id);
+  if (map.accept) box.maps.push({ id: map.id });
+  return { status: 200, body: { ok: true } };
 }
 
 /** The bytes of a shared picture: a drawing of its name. Null for any other

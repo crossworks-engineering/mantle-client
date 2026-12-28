@@ -22,6 +22,10 @@ export type SharedBox = {
   name: string;
   /** Its own address, to open an item there. */
   url: string;
+  /** Its Recall maps an Admin user accepted for the agents here (the brain's
+   *  docs/recall.md, "Maps another box shares"). Absent: this brain is from
+   *  before shared maps. */
+  maps?: { id: string }[];
   workspaces: { id: string; name: string }[];
 };
 export type SharedBoxesResponse = { boxes: SharedBox[] };
@@ -97,6 +101,8 @@ export type SharedTool =
   | 'task_list'
   | 'task_get'
   | 'event_get'
+  | 'recall_open'
+  | 'recall_go'
   | 'search'
   | 'bulletin_read'
   | 'kb_read'
@@ -198,6 +204,7 @@ export const SHARED_KINDS = [
   'apps',
   'tasks',
   'events',
+  'recall',
 ] as const;
 export type SharedKind = (typeof SHARED_KINDS)[number];
 
@@ -217,6 +224,7 @@ export const SHARED_SCREEN_NAMES: Record<SharedScreen, string> = {
   apps: 'Apps',
   tasks: 'Tasks',
   events: 'Events',
+  recall: 'Recall',
 };
 
 export function sharedScreenOf(value: string | null | undefined): SharedScreen | null {
