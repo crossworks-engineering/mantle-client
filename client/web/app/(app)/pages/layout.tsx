@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
+import { PagesView } from '@/components/kb/pages-view';
 import { RestoreLastOpened } from '@/components/last-opened/last-opened';
 import { SetPageTitle } from '@/components/layout/page-title';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
@@ -12,6 +13,9 @@ import { PagesClient } from './pages-client';
  * render nothing. The list/tree, tag facets and pagination are client-fetched
  * via `GET /api/pages`, keyed off the URL params (`q`/`tag`/`sort`/`page`)
  * that `PagesClient` reads with useSearchParams, hence the Suspense boundary.
+ *
+ * `PagesView` puts the knowledge base of a workspace in its place: at
+ * `/pages?kb=<workspace>`, and on bare `/pages` when the workspace has one.
  */
 export default function PagesLayout({ children }: { children: ReactNode }) {
   return (
@@ -24,9 +28,11 @@ export default function PagesLayout({ children }: { children: ReactNode }) {
           </div>
         }
       >
-        <RestoreLastOpened section="pages">
-          <PagesClient />
-        </RestoreLastOpened>
+        <PagesView>
+          <RestoreLastOpened section="pages">
+            <PagesClient />
+          </RestoreLastOpened>
+        </PagesView>
       </Suspense>
       {children}
     </>

@@ -26,6 +26,7 @@ import { AccessSlot } from '@/components/share/access-slot';
 import { BackLink } from '@mantle/web-ui/layout/back-link';
 import { useExportTool } from '@/components/export/export-menu';
 import { useIsAdminUser } from '@/components/workspaces/use-shell-workspaces';
+import { PAGES_FOLDERS } from '@/lib/kb';
 import { itemAccess, readOnlyNote } from '@/lib/item-access';
 import { toastMetaSaveFailed } from '@/lib/meta-save';
 import { TagPill } from '@mantle/web-ui/tag-pill';
@@ -143,7 +144,7 @@ export function PageDetailClient({ pageId }: { pageId: string }) {
         <p className="text-muted-foreground">
           {notFound ? 'Page not found.' : 'Failed to load page.'}
         </p>
-        <BackLink href="/pages">Back to pages</BackLink>
+        <BackLink href={PAGES_FOLDERS}>Back to pages</BackLink>
       </div>
     );
   }
@@ -843,7 +844,7 @@ function PageDetailEditor({ initial, backlinks }: { initial: PageDetail; backlin
     toast.success('Page deleted');
     // Drop the list cache so the deleted page is gone when we land back there.
     void queryClient.invalidateQueries({ queryKey: ['pages'] });
-    router.push('/pages');
+    router.push(PAGES_FOLDERS);
   };
 
   // The item header (contract 2026-10-21): the SAME one row as the read

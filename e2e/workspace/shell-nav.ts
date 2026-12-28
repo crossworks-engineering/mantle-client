@@ -135,6 +135,8 @@ export const MEMBER_OPEN: readonly RegExp[] = [
   rx('GET', `/api/draws/${ID}/svg`),
   // The landing page of the current workspace (task d78e7bde).
   rx('GET', `/api/home`),
+  // The knowledge bases of the login's workspaces, a view of Pages.
+  rx('GET', `/api/kb`),
   // What another box shares with the login's workspaces: the menu's Shared
   // group, a read of a shared workspace and a file of it.
   rx('GET', `/api/shared(/[^/]+/([a-z_]+|files/${ID}))?`),

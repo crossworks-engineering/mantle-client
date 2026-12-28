@@ -61,6 +61,8 @@ import { useExportTool } from '@/components/export/export-menu';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import type { PageRow } from '@mantle/client-types';
+import { KbFromFolders } from '@/components/kb/pages-view-switch';
+import { PAGES_FOLDERS } from '@/lib/kb';
 import { play } from '@/lib/sounds/play';
 import { OUTLINE_ASIDE, PAGE_BODY, solidPane, usePageSolid, useSolidTool } from './page-layout';
 
@@ -204,7 +206,7 @@ export function PagesClient() {
     }
     toast.success('Page deleted');
     if (selectedId === deleteTarget.id) setSelectedId(null);
-    if (routeId === deleteTarget.id) router.push('/pages');
+    if (routeId === deleteTarget.id) router.push(PAGES_FOLDERS);
     void queryClient.invalidateQueries({ queryKey: ['pages'] });
     void queryClient.invalidateQueries({ queryKey: treeKey('pages') });
   };
@@ -238,11 +240,12 @@ export function PagesClient() {
           // Back to the list keeps its search and view; only the edit mode goes.
           const rest = new URLSearchParams(searchParams.toString());
           rest.delete('edit');
-          const q = rest.toString();
-          router.push(q ? `/pages?${q}` : '/pages');
+          rest.set('view', 'folders');
+          router.push(`/pages?${rest}`);
         }}
         list={
           <aside className="flex h-full flex-col">
+            <KbFromFolders />
             <ItemTree
               kind="pages"
               adapter={pagesAdapter}
