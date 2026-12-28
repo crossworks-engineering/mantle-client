@@ -291,6 +291,50 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * The unread chat bubble's border (components/bubbles/bubble-card.tsx): a ring
+ * in the theme's primary, with two glints that run around it. The mask cuts the
+ * middle out, so only the ring paints. The glint is the lighter of the theme's
+ * two ends, so it reads as light in both modes. Under reduced motion the clamp
+ * above stops it, and the ring stays, with its glints still.
+ * ------------------------------------------------------------------------- */
+@property --bubble-shine {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes mantle-bubble-shine {
+  to {
+    --bubble-shine: 360deg;
+  }
+}
+
+.mantle-bubble-shine {
+  --glint: color-mix(in oklab, var(--background) 85%, var(--primary));
+  position: absolute;
+  inset: -1px;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--bubble-shine),
+    var(--primary) 0deg,
+    var(--glint) 45deg,
+    var(--primary) 90deg 180deg,
+    var(--glint) 225deg,
+    var(--primary) 270deg 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: mantle-bubble-shine 4s linear infinite;
+}
+
+.dark .mantle-bubble-shine {
+  --glint: color-mix(in oklab, var(--foreground) 85%, var(--primary));
+}
+
+/* ---------------------------------------------------------------------------
  * A link's code, in flight (lib/link-code.ts).
  *
  * /client-signin and /invite render an inline script first that takes a

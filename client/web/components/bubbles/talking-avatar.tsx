@@ -3,11 +3,11 @@
 /**
  * The card's face, talking (Project Bubble Chat, plan section 8). It is the
  * same face as everywhere else (ChatAvatar), with the mouth swapped about 6
- * times a second and a small bob, while `talking`. Only the mouth changes,
+ * times a second and a bounce, while `talking`. Only the mouth changes,
  * from the brain's own style, so it stays the same person; the stored avatar
- * never changes. A photo, a group and a style with one mouth bob only.
+ * never changes. A photo, a group and a style with one mouth bounce only.
  *
- * Reduced motion: no frames and no bob. A hidden tab runs no timer.
+ * Reduced motion: no frames and no bounce. A hidden tab runs no timer.
  */
 import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { useAvatarStyle } from '@mantle/web-ui/avatar-style-provider';
@@ -17,13 +17,23 @@ import { GeneratedAvatar } from '@mantle/web-ui/generated-avatar';
 import { prefersReducedMotion } from '@mantle/web-ui/lib/motion';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { ChatAvatar } from '@/components/messenger/chat-avatar';
-import { TALK_FRAME_MS, mouthFrames } from '@/lib/bubbles/mouths';
+import { TALK_FRAME_MS, TALK_MS, mouthFrames } from '@/lib/bubbles/mouths';
 
-const BOB: Keyframe[] = [
-  { transform: 'translateY(0)' },
-  { transform: 'translateY(-2px)' },
-  { transform: 'translateY(0)' },
+/** One bounce: a crouch, a high jump, a landing that gives, a small hop. It
+ *  slows on the way up and speeds up on the way down, as a ball does. */
+const UP = 'cubic-bezier(0.2, 0.7, 0.4, 1)';
+const DOWN = 'cubic-bezier(0.6, 0, 0.8, 0.3)';
+const BOUNCE: Keyframe[] = [
+  { offset: 0, transform: 'translateY(0) scale(1, 1)' },
+  { offset: 0.1, transform: 'translateY(0) scale(1.12, 0.86)', easing: UP },
+  { offset: 0.38, transform: 'translateY(-16px) scale(0.95, 1.07)', easing: DOWN },
+  { offset: 0.62, transform: 'translateY(0) scale(1.14, 0.84)', easing: UP },
+  { offset: 0.78, transform: 'translateY(-5px) scale(1, 1)', easing: DOWN },
+  { offset: 0.92, transform: 'translateY(0) scale(1.04, 0.96)' },
+  { offset: 1, transform: 'translateY(0) scale(1, 1)' },
 ];
+/** Three whole bounces in the time a new card's face talks. */
+const BOUNCE_MS = TALK_MS / 3;
 
 /** The tab is shown: a hidden one runs no timer. */
 function useShown(): boolean {
@@ -89,12 +99,16 @@ export function TalkingAvatar({
     return () => window.clearInterval(timer);
   }, [moving, frames]);
 
-  // The bob, for every face, a photo too.
+  // The bounce, for every face, a photo too. At the end it finishes the one it
+  // is in, so the face lands and does not snap back from the air.
   useEffect(() => {
     const node = boxRef.current;
     if (!moving || !node || typeof node.animate !== 'function') return;
-    const run = node.animate(BOB, { duration: 900, iterations: Infinity, easing: 'ease-in-out' });
-    return () => run.cancel();
+    const run = node.animate(BOUNCE, { duration: BOUNCE_MS, iterations: Infinity });
+    return () => {
+      const done = Number(run.currentTime ?? 0) / BOUNCE_MS;
+      run.effect?.updateTiming({ iterations: Math.max(1, Math.ceil(done)) });
+    };
   }, [moving]);
 
   const mouth = frame > 0 ? frames[frame - 1] : undefined;
@@ -105,7 +119,7 @@ export function TalkingAvatar({
       data-testid="bubble-face"
       data-talking={moving ? 'true' : undefined}
       data-frame={frame}
-      className={cn('inline-flex', face.className)}
+      className={cn('inline-flex origin-bottom', face.className)}
     >
       {mouth && seed ? (
         <GeneratedAvatar seed={seed} parts={{ ...own, mouth }} size={px} />

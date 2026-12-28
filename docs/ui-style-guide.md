@@ -168,13 +168,15 @@ deeper than their card (`bg-field`), so a field reads as a field on every theme.
 | Field-look controls (`Input`, `Textarea`, `SelectTrigger`, `TagInput`, the date and model pickers, outline `Toggle`) | `bg-field`: the card colour one step deeper (`globals.css`) | the kit components; never re-add a fill at a call site. A field inside another box (a composer) takes `bg-transparent` and the box takes `bg-field` |
 | Tabs (`TabsList` track / active tab)                                                                                 | `bg-muted/60` track, `bg-background/70` active              | the kit's `ui/tabs`                                                                                                                                 |
 | Reader / detail panes                                                                                                | no fill at all                                              | the pane inherits the shell's ground                                                                                                                |
-| Chat bubble (the card outside the chat windows)                                                                      | `bg-card/70` + `backdrop-blur`, no border, `shadow-lg`      | `components/bubbles/bubble-card.tsx`; solid under `prefers-reduced-transparency`                                                                    |
+| Chat bubble (the card outside the chat windows)                                                                      | `bg-card/90` + `backdrop-blur`, the Chat background, a border, `shadow-xl` | `components/bubbles/bubble-card.tsx`; solid under `prefers-reduced-transparency`                                                                    |
 
 - **Floating layers stay opaque**: `popover`, dialogs, dropdown/select menus,
   toasts, tooltips. A menu floating over arbitrary content needs a solid
   ground — translucency there is noise, not continuity. The chat bubble is the
-  owner's one exception: it floats over the work and stays until it is closed,
-  so the work must show through it. The blur keeps its text readable.
+  owner's one exception, and only just: at `/70` with no border it blended into
+  the work (owner, 2026-12-28), so it is `/90`, with the background chosen for
+  Chat and a border. The border shines (`.mantle-bubble-shine`) while the line
+  is unread, and is the plain `border-border` once it is read.
 - **Sticky bars take the blur**: content scrolls UNDER them, and `/60` alone
   would let it fight the bar's own text. `backdrop-blur` + `/60` keeps the
   hue of the backdrop without the legibility fight. (`/80` was tried first

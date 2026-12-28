@@ -19,6 +19,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, Pin, PinOff, Reply, SendHorizontal, ThumbsUp, X } from 'lucide-react';
 import { apiSend } from '@mantle/web-ui/api-fetch';
 import { uuid } from '@mantle/web-ui/lib/secure-context-fallbacks';
+import { AreaBackdrop } from '@mantle/web-ui/area-backdrop';
 import { cn } from '@mantle/web-ui/lib/utils';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Input } from '@mantle/web-ui/ui/input';
@@ -30,7 +31,7 @@ import { READ_PATH, readBody } from '@/lib/assistant-unread';
 import { cursorMayMove, type BubbleCard } from '@/lib/bubbles/cards';
 import { TALK_MS } from '@/lib/bubbles/mouths';
 import { NO_WORDS } from '@/lib/bubbles/person-text';
-import { isBubblePinned, popBubble, togglePinBubble } from '@/lib/bubbles/store';
+import { isBubblePinned, isBubbleUnread, popBubble, togglePinBubble } from '@/lib/bubbles/store';
 import { messengerApi, messengerKeys } from '@/lib/messenger/api';
 import { newClientMsgId } from '@/lib/messenger/transcript';
 import { TalkingAvatar } from './talking-avatar';
@@ -39,9 +40,33 @@ import { TalkingAvatar } from './talking-avatar';
 export const REVEAL =
   'opacity-0 transition-opacity group-hover/bubble:opacity-100 group-has-[:focus-visible]/bubble:opacity-100 [@media(hover:none)]:opacity-100';
 
-/** The card's surface: see-through with a blur, solid where the person asks. */
+/** The card's surface: nearly solid with a blur, solid where the person asks.
+ *  `isolate` holds CardDecor between the fill and the words. */
 export const CARD_SURFACE =
-  'relative rounded-2xl bg-card/70 text-card-foreground shadow-lg backdrop-blur [@media(prefers-reduced-transparency:reduce)]:bg-card';
+  'relative isolate rounded-2xl border bg-card/90 text-card-foreground shadow-xl backdrop-blur data-[unread]:shadow-[0_6px_28px_-2px_color-mix(in_oklab,var(--primary)_45%,transparent)] [@media(prefers-reduced-transparency:reduce)]:bg-card';
+
+/** The strength of the artwork on a card. The Chat area draws at 0.1 over a
+ *  whole panel; on a card this small that cannot be seen. Not higher: at 0.4
+ *  the words fail contrast on a third of the themes with waves. */
+const DECOR_OPACITY = 0.25;
+
+/** The small lines of a card. Not `text-muted-foreground`: it is measured
+ *  against the plain card, and falls too low over the artwork. */
+export const CARD_NOTE = 'text-xs text-card-foreground/80';
+
+/** What makes the card stand out: the background chosen for Chat (Settings >
+ *  Appearance; nothing when it is off), and the shiny border while the line is
+ *  unread. A read card has the plain border of CARD_SURFACE. */
+export function CardDecor({ unread }: { unread: boolean }) {
+  return (
+    <>
+      <AreaBackdrop area="chat" opacity={DECOR_OPACITY} className="-z-10 rounded-2xl" />
+      {unread ? (
+        <span aria-hidden data-testid="bubble-shine" className="mantle-bubble-shine" />
+      ) : null}
+    </>
+  );
+}
 
 /** The longest quick reply. A longer answer belongs in the chat. */
 export const REPLY_MAX = 2000;
@@ -111,6 +136,7 @@ export function Bubble({
   const { openAssistant, openChat } = useDockActions();
   const faceOf = useChatFaces();
   const pinned = isBubblePinned(card.key);
+  const unread = isBubbleUnread(card.key);
   const close = useBubbleClose(card);
   const fresh = useFresh(TALK_MS);
   const person = !card.agentSlug;
@@ -152,8 +178,10 @@ export function Bubble({
       data-testid="bubble-card"
       role="group"
       aria-label={`Message from ${card.title}`}
+      data-unread={unread ? 'true' : undefined}
       className={CARD_SURFACE}
     >
+      <CardDecor unread={unread} />
       <RowButton
         onClick={open}
         data-testid="bubble-open"
@@ -162,19 +190,17 @@ export function Bubble({
       >
         {/* Past the avatar on its left, and clear of the controls on its right. */}
         <span className="block truncate pl-5 pr-20 text-sm font-medium">{card.title}</span>
-        {card.note ? (
-          <span className="block text-xs text-muted-foreground">{card.note}</span>
-        ) : null}
+        {card.note ? <span className={cn('block', CARD_NOTE)}>{card.note}</span> : null}
         <span className="line-clamp-7 whitespace-pre-line text-sm [overflow-wrap:anywhere]">
           {card.text || NO_WORDS}
         </span>
         {card.facts ? (
-          <span data-testid="bubble-facts" className="mt-1 block text-xs text-muted-foreground">
+          <span data-testid="bubble-facts" className={cn('mt-1 block', CARD_NOTE)}>
             {card.facts}
           </span>
         ) : null}
         {card.cut || more > 0 ? (
-          <span className="mt-1 block text-xs text-muted-foreground">
+          <span className={cn('mt-1 block', CARD_NOTE)}>
             {[card.cut ? 'Open to read more' : null, more > 0 ? `${more} more` : null]
               .filter(Boolean)
               .join(' · ')}

@@ -10,6 +10,7 @@ import {
   cardFromReply,
   cardKey,
   chatWindowOpen,
+  cardUnread,
   chatsToSync,
   cursorMayMove,
   linesWanted,
@@ -281,6 +282,27 @@ describe('liveCards, the one rule', () => {
   it('keeps a pinned card through a read and a mute, but not a chat left', () => {
     const rows = [row({ id: 'a', unread: 0, muted: true })];
     expect(liveCards(cards, rows, [], ['a:2', 'b:1']).map((c) => c.key)).toEqual(['a:2']);
+  });
+});
+
+describe('cardUnread, the shiny border', () => {
+  const cards = [card('a', 3), card('a', 1), card('b', 9)];
+
+  it('is unread while the row counts it, and read when the row says 0', () => {
+    expect(cardUnread(card('a', 3), cards, row({ id: 'a', unread: 1 }))).toBe(true);
+    expect(cardUnread(card('a', 3), cards, row({ id: 'a', unread: 0 }))).toBe(false);
+    expect(cardUnread(card('a', 3), cards, undefined)).toBe(false);
+  });
+
+  it('an older pinned line stays read when a new line comes', () => {
+    expect(cardUnread(card('a', 1), cards, row({ id: 'a', unread: 1 }))).toBe(false);
+    expect(cardUnread(card('a', 1), cards, row({ id: 'a', unread: 2 }))).toBe(true);
+  });
+
+  it('counts a popped newer line: the cursor has not moved past it yet', () => {
+    const left = [card('a', 1)];
+    expect(cardUnread(card('a', 1), left, row({ id: 'a', unread: 2 }), ['a:3'])).toBe(true);
+    expect(cardUnread(card('a', 1), left, row({ id: 'a', unread: 1 }), ['a:3'])).toBe(false);
   });
 });
 

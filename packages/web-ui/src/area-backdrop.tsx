@@ -55,7 +55,17 @@ export function areaSeed(area: BackgroundAreaId): string {
   return area;
 }
 
-export function AreaBackdrop({ area, className }: { area: BackgroundAreaId; className?: string }) {
+export function AreaBackdrop({
+  area,
+  className,
+  opacity,
+}: {
+  area: BackgroundAreaId;
+  className?: string;
+  /** For a surface much smaller than the area itself (the chat bubble), where
+   *  the area's own strength is too faint to see. */
+  opacity?: number;
+}) {
   const choice = useAreaBackground(area);
   if (choice === BACKGROUND_OFF) return null;
   const preset = PRESETS[area];
@@ -65,7 +75,7 @@ export function AreaBackdrop({ area, className }: { area: BackgroundAreaId; clas
       seed={areaSeed(area)}
       position={preset.position}
       fade={preset.fade}
-      opacity={preset.opacity}
+      opacity={opacity ?? preset.opacity}
       className={className}
     />
   );

@@ -14,13 +14,14 @@
 import { useEffect, useState, type MouseEvent as ReactMouseEvent, type RefObject } from 'react';
 import { Square, X } from 'lucide-react';
 import { apiSend } from '@mantle/web-ui/api-fetch';
+import { cn } from '@mantle/web-ui/lib/utils';
 import { Button } from '@mantle/web-ui/ui/button';
 import { RowButton } from '@mantle/web-ui/ui/row-button';
 import { useDockActions } from '@/components/assistant/assistant-dock';
 import { useChatFaces } from '@/components/messenger/chat-faces';
 import { liveStatus, liveTail, type LiveTurn } from '@/lib/bubbles/live';
 import type { BubbleText } from '@/lib/bubbles/person-text';
-import { CARD_SURFACE, REVEAL } from './bubble-card';
+import { CARD_NOTE, CARD_SURFACE, CardDecor, REVEAL } from './bubble-card';
 import { TalkingAvatar } from './talking-avatar';
 
 export function LiveBubble({
@@ -89,8 +90,11 @@ export function LiveBubble({
       role="group"
       aria-label={liveStatus(title, live)}
       aria-busy={live.pending}
+      data-unread={done ? 'true' : undefined}
       className={CARD_SURFACE}
     >
+      {/* A finished reply is a new line, as on the card that takes its place. */}
+      <CardDecor unread={done} />
       <RowButton
         onClick={open}
         data-testid="bubble-open"
@@ -99,10 +103,7 @@ export function LiveBubble({
       >
         <span className="block truncate pl-5 pr-14 text-sm font-medium">{title}</span>
         {step ? (
-          <span
-            data-testid="bubble-step"
-            className="block truncate pl-5 pr-14 text-xs text-muted-foreground"
-          >
+          <span data-testid="bubble-step" className={cn('block truncate pl-5 pr-14', CARD_NOTE)}>
             {step}
             <span aria-hidden className="motion-safe:animate-pulse">
               …
@@ -122,7 +123,7 @@ export function LiveBubble({
           </span>
         ) : null}
         {(final?.cut && done) || more > 0 ? (
-          <span className="mt-1 block text-xs text-muted-foreground">
+          <span className={cn('mt-1 block', CARD_NOTE)}>
             {[final?.cut && done ? 'Open to read more' : null, more > 0 ? `${more} more` : null]
               .filter(Boolean)
               .join(' · ')}

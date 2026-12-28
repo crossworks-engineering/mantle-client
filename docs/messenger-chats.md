@@ -253,6 +253,12 @@ Enterprise Edition), a direct chat may be with a person on another box:
   goes with its close, its unpin, its line or its chat. A pinned card's close
   moves no read cursor: it may be a line read long ago, and the lines around it
   were not on screen.
+- **The bubble's look** (owner, 2026-12-28). The card shows the background
+  chosen for Chat (Settings > Appearance), and none when that is off. An
+  unread line has a shiny border, a glint that runs around the ring; a read
+  one, which only a pinned card can be, has the plain border (`cardUnread`).
+  The face bounces while it talks. Under reduced motion the glint and the face
+  stand still, and the ring stays.
 - **Bubbles as a quick working surface** (phase 3). An assistant's card shows
   the reply's lead paragraph (the memory core's `writing_style` skill asks a long
   reply to open with one sentence that says what was done and names the
@@ -271,9 +277,9 @@ Enterprise Edition), a direct chat may be with a person on another box:
   it opens no stream. At the end it shows the finished reply until the reply's
   own card comes (at most 6 seconds); a failed turn stays until it is closed.
   A turn from another tab or channel shows when it is done, as before. The
-  face talks for 3 seconds on a new card: the mouth only, from the memory core's
-  style (`lib/bubbles/mouths.ts`), and not at all under reduced motion or in a
-  hidden tab.
+  face talks for 3 seconds on a new card, with a bounce: only the mouth is
+  redrawn, from the memory core's style (`lib/bubbles/mouths.ts`), and neither
+  runs under reduced motion or in a hidden tab.
 - **Desktop**: inside the desktop shell, while the window is hidden, the
   notice goes to the OS instead (`mantleDesktop.notify`, a click opens the
   chat), and the app badge follows the count (`mantleDesktop.setBadge`: the

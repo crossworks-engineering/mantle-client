@@ -414,7 +414,7 @@ const where = async (page: Page) => {
   return { x: Math.round(box.x), y: Math.round(box.y), w: box.width, h: box.height };
 };
 
-test('the look: see-through with a blur and no border, the avatar on the corner', async ({
+test('the look: nearly solid with a blur and a border, the avatar on the corner', async ({
   page,
 }) => {
   await bubblesOn(page);
@@ -433,15 +433,55 @@ test('the look: see-through with a blur and no border, the avatar on the corner'
       shadow: s.boxShadow,
     };
   });
-  expect(look.alpha).toBeLessThan(1);
+  expect(look.alpha).toBeGreaterThanOrEqual(0.9);
   expect(look.blur).toContain('blur');
-  expect(look.border).toBe('0px');
+  expect(look.border).toBe('1px');
   expect(look.shadow).not.toBe('none');
 
-  const face = (await card(page).locator('span.absolute').first().boundingBox())!;
+  const face = (await page.getByTestId('bubble-face').boundingBox())!;
   const body = (await card(page).boundingBox())!;
   expect(face.x).toBeLessThan(body.x);
   expect(face.y).toBeLessThan(body.y);
+});
+
+test('the border shines while the line is unread, and is plain once it is read', async ({
+  page,
+}) => {
+  await bubblesOn(page);
+  await signIn(page, 'admin');
+  await settled(page);
+
+  api.chats.say(CHAT, 'Keep this line');
+  const shine = page.getByTestId('bubble-shine');
+  await expect(shine).toHaveCSS('animation-name', 'mantle-bubble-shine');
+  await pin(page).click();
+  await expect(shine).toHaveCount(1);
+
+  // Read in another place: the pinned card stays, with the plain border.
+  api.chats.readElsewhere(CHAT);
+  await expect(shine).toHaveCount(0);
+  await expect(card(page)).toContainText('Keep this line');
+  await expect(card(page)).toHaveCSS('border-top-width', '1px');
+});
+
+test('the card shows the background chosen for Chat, and none when it is off', async ({ page }) => {
+  await bubblesOn(page);
+  await signIn(page, 'admin');
+  await settled(page);
+  api.chats.say(CHAT, 'Hello there');
+  await expect(card(page)).toBeVisible();
+  const art = card(page).locator(':scope > span[aria-hidden] > svg');
+  await expect(art).toHaveCount(0);
+
+  // As the server renders it for a memory core that chose one.
+  await page.addInitScript(() =>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.dataset.backgrounds = 'chat=waves';
+    }),
+  );
+  await page.reload();
+  await expect(card(page)).toBeVisible();
+  await expect(art).toHaveCount(1);
 });
 
 test('the controls show on hover, and the pin stays seen while pinned', async ({ page }) => {

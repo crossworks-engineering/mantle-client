@@ -209,6 +209,28 @@ export function liveCards(
 }
 
 /**
+ * Whether a card's own line is still unread. A pinned card stays through a
+ * read, so being on screen does not say it. The row gives a count and no
+ * place, so this counts the lines after it: unread while fewer newer ones are
+ * known than the row has unread. A popped line is still one of them until the
+ * cursor moves.
+ */
+export function cardUnread(
+  card: Pick<BubbleCard, 'key' | 'chat' | 'order'>,
+  cards: readonly BubbleCard[],
+  row: Pick<MessengerListRow, 'unread'> | undefined,
+  popped: readonly string[] = [],
+): boolean {
+  if (!row || row.unread <= 0) return false;
+  const newer = new Set<string>();
+  for (const key of [...cards.map((c) => c.key), ...popped]) {
+    const k = parseKey(key);
+    if (k?.chat === card.chat && k.order > card.order) newer.add(key);
+  }
+  return newer.size < row.unread;
+}
+
+/**
  * Where the read cursor moves after a pop. The stack runs newest to oldest and
  * a cursor only moves forward, so moving it at the first pop would mark the
  * older cards read. So it moves when the LAST card of the chat goes, to the

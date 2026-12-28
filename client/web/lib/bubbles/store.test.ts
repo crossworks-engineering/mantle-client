@@ -7,11 +7,13 @@ import {
   getBubbleCards,
   getPinnedKeys,
   isBubblePinned,
+  isBubbleUnread,
   popBubble,
   putPinnedBubble,
   reconcileBubbles,
   setBubbleChat,
   setBubbleLogin,
+  subscribeBubbles,
   togglePinBubble,
 } from './store';
 
@@ -142,5 +144,30 @@ describe('the bubble store', () => {
     reconcileBubbles([row('a', 1)]);
     setBubbleChat('a', [card('a', 1)]);
     expect(keys()).toEqual(['a:1']);
+  });
+
+  it('a pinned card turns read with its chat, and its listeners hear it', () => {
+    const w = globalThis as { window?: unknown };
+    const had = 'window' in w;
+    const before = w.window;
+    w.window = { addEventListener() {}, removeEventListener() {} };
+    let heard = 0;
+    const stop = subscribeBubbles(() => (heard += 1));
+    try {
+      setBubbleChat('a', [card('a', 1)]);
+      togglePinBubble('a:1');
+      expect(isBubbleUnread('a:1')).toBe(true);
+      heard = 0;
+      reconcileBubbles([row('a', 0), row('b', 1)]);
+      expect(keys()).toEqual(['a:1']);
+      expect(isBubbleUnread('a:1')).toBe(false);
+      expect(heard).toBe(1);
+      reconcileBubbles([row('a', 0), row('b', 1)]);
+      expect(heard).toBe(1);
+    } finally {
+      stop();
+      if (had) w.window = before;
+      else delete w.window;
+    }
   });
 });

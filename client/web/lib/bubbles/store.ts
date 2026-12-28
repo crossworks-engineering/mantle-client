@@ -7,6 +7,7 @@
 import type { MessengerListRow } from '@/lib/messenger/dto';
 import {
   addPopped,
+  cardUnread,
   liveCards,
   parsePopped,
   readAfterPop,
@@ -25,11 +26,22 @@ let pinned: string[] = [];
 let cards: readonly BubbleCard[] = NO_CARDS;
 /** The list as last read: a late read of a chat is judged by it too. */
 let rows: readonly MessengerListRow[] | null = null;
+/** The unread cards' keys, as last told to the listeners. */
+let unreadKeys = '';
 const listeners = new Set<() => void>();
+
+function unreadOf(list: readonly BubbleCard[]): string {
+  const byId = new Map(rows?.map((r) => [r.id, r]));
+  return list
+    .filter((c) => cardUnread(c, list, byId.get(c.chat), popped))
+    .map((c) => c.key)
+    .join(' ');
+}
 
 function changed(next: readonly BubbleCard[]): void {
   if (next.length === 0 && cards.length === 0) return;
   cards = next;
+  unreadKeys = unreadOf(next);
   for (const l of listeners) l();
 }
 
@@ -61,7 +73,8 @@ function writeKeys(storeKey: string, keys: readonly string[]): void {
 function applyRule(): void {
   if (!rows) return;
   const next = liveCards(cards, rows, popped, pinned);
-  if (next.length !== cards.length) changed(next);
+  // A pinned card stays through a read, and its border must still change.
+  if (next.length !== cards.length || unreadOf(next) !== unreadKeys) changed(next);
 }
 
 /** Who is looking. A new login starts with its own popped set and no cards. */
@@ -103,6 +116,11 @@ export function popBubble(card: BubbleCard): number | null {
   const remaining = cards.filter((c) => c.key !== card.key);
   changed(remaining);
   return wasPinned ? null : readAfterPop(card.chat, remaining, popped, pinned);
+}
+
+/** Whether the card's line is unread: it has the shiny border. */
+export function isBubbleUnread(key: string): boolean {
+  return unreadKeys.split(' ').includes(key);
 }
 
 export function isBubblePinned(key: string): boolean {
