@@ -72,6 +72,9 @@ test.describe('apps gallery', () => {
     ownerApi,
     ownerPage,
   }) => {
+    // Two changes of address on `next dev`: each took over 20 seconds on a slow
+    // CI runner, on main too.
+    test.slow();
     await withApp(ownerApi, async (app) => {
       await ownerPage.setViewportSize({ width: 1600, height: 900 });
       await ownerPage.goto('/apps');
@@ -87,7 +90,7 @@ test.describe('apps gallery', () => {
       await expect(ownerPage.getByTestId('app-item-header')).toBeVisible();
       // The app shows at the click; the address follows, slowly on a slow runner.
       await expect
-        .poll(() => new URL(ownerPage.url()).pathname, { timeout: 20_000 })
+        .poll(() => new URL(ownerPage.url()).pathname, { timeout: 60_000 })
         .toBe(`/apps/${app.id}`);
 
       await ownerPage.getByRole('button', { name: 'About this app' }).click();
@@ -99,7 +102,7 @@ test.describe('apps gallery', () => {
 
       // The cards come back once the address has changed: as slow as above.
       await ownerPage.getByRole('button', { name: 'All apps' }).click();
-      await expect(search).toBeVisible({ timeout: 20_000 });
+      await expect(search).toBeVisible({ timeout: 60_000 });
       await ownerPage.getByRole('radio', { name: 'Folders' }).click();
       await expect(ownerPage.locator('[data-testid="list"]')).toBeVisible();
       await ownerPage.reload();
@@ -272,6 +275,7 @@ test.describe('apps', () => {
     ownerApi,
     ownerPage,
   }) => {
+    test.slow();
     await withApp(ownerApi, async (app) => {
       await ownerPage.setViewportSize({ width: 1600, height: 900 });
       await ownerPage.goto('/apps');
@@ -283,7 +287,7 @@ test.describe('apps', () => {
       // The pane shows the app at the click; the address waits for `next dev`,
       // which on a slow CI runner takes longer than the default 5 seconds.
       await expect
-        .poll(() => new URL(ownerPage.url()).pathname, { timeout: 30_000 })
+        .poll(() => new URL(ownerPage.url()).pathname, { timeout: 60_000 })
         .toBe(`/apps/${app.id}`);
       // The header's actions: the pencil edits it at its edit address.
       await expect(detail.getByRole('link', { name: 'Open app' })).toHaveAttribute(
