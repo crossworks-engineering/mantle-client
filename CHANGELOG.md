@@ -1,16 +1,232 @@
 # Changelog
 
-Notable changes per release of MantleOS Desktop: the owner UI, the desktop
-shells and the UI kit in this repo. Releases are tagged `vX.Y.Z`; a tag
-builds the image `titanwest/mantle-client:vX.Y.Z` and the desktop installers
-(a draft GitHub release). Not every version was tagged: an untagged one has
-no image or installers of its own, and its changes ship with the next tag.
-Which brain release a client pairs with is recorded in the mantle repo's
-`client-pair.tag`. The in-app Changelog screen reads the brain's own
-changelog, not this file.
+Notable changes per release of the MantleOS client: the owner UI (web), the
+Tauri desktop preview and the UI kit in this repo. Releases are tagged
+`vX.Y.Z`; a tag builds the image `titanwest/mantle-client:vX.Y.Z`. Not every
+version was tagged: an untagged one has no image of its own, and its changes
+ship with the next tag. The Electron desktop app and its installers were
+removed in v0.17.4. Which brain release a client pairs with is recorded in
+the mantle repo's `client-pair.tag`. The in-app Changelog screen reads the
+brain's own changelog, not this file.
 
 Entries begin at v0.7.0. Earlier history lives in git and in the mantle
 repo's `CHANGELOG.md`.
+
+## v0.18.24: TIFF and PDF previews
+
+- **Added:** Files shows a thumbnail and a view copy for a TIFF and a PDF, and says why a locked file has no preview. Needs brain v0.804.25.
+
+## v0.18.23: the Bulletin board screen
+
+- **Added:** the Bulletin board screen is in the base client. It shows only when the brain's edition switch is on (`features.edition` in the shell).
+- **Fixed:** a shell that failed to load turns no edition screen on, so the screen does not wait for ever.
+
+## v0.18.22: contract 0.804.18
+
+- **Changed:** the contract packages move to 0.804.18: the tree reads five folder levels.
+
+## v0.18.21
+
+- **Changed:** a folder upload keeps five folder levels, not three.
+
+## v0.18.20
+
+- **Changed:** the capacity card follows the new document limits (watch at 40,000, split at 100,000).
+
+## v0.18.19
+
+- **Fixed:** chats: a line that arrives while the list is first read shows, and a face talks once its style loads.
+
+## v0.18.18: box usage
+
+- **Added:** Status has a Use section, and the fleet matrix has a Use column: how much people use each box.
+
+## v0.18.17
+
+- **Docs:** Bun runs the client, Node runs the tools (`CLAUDE.md`).
+
+## v0.18.16
+
+- **Fixed:** the Scan reader test refuses a PDF past the size the route takes, before it is read, and Clear empties the file input.
+
+## v0.18.15: the Scan reader reads the picture
+
+- **Changed:** the Scan reader's model reads the page picture. A new Scan reader opens on its default model, and its texts say what the test reads and which key it needs.
+
+## v0.18.14: page layout
+
+- **Changed:** pages: a solid background switch, the outline and text at the left, and the page width locks to Activity.
+
+## v0.18.13: Users, sign-in link and email
+
+- **Added:** Users shows a login's company sign-in link, with Remove, and an Admin changes a login's email.
+
+## v0.18.12: the UI lift
+
+- **Changed:** solid section cards and solid fields on the settings, admin and work screens. Provider keys are in two tabs.
+
+## v0.18.11: DocLang view
+
+- **Added:** Files shows a read-only view of a PDF's DocLang file.
+
+## v0.18.10
+
+- **Fixed:** the edit area of the markdown editor fills its box. The profile menu shows Agent control with On and Off.
+
+## v0.18.8 and v0.18.9: settings packs
+
+- **Added:** a settings pack's product name stands where the box has no name, and its logo shows until an Admin uploads one.
+- **Added:** an edition screen can open to every login (`openPaths`).
+- **Changed:** the list search box says it finds names.
+
+## v0.18.7
+
+- Test changes only.
+
+## v0.18.6: picture zoom
+
+- **Added:** a picture zooms and pans, and a large one shows its small copy first.
+
+## v0.18.5
+
+- **Fixed:** a page on a listed second site name gets that name as its origin.
+
+## v0.18.4: faster first click
+
+- **Changed:** the always-open streams are asked for at low priority, so the first click on a far link is faster. A font with a fixed URL is revalidated by the hash of its bytes.
+
+## v0.18.3: drawing pictures
+
+- **Added:** a drawing file shows its reader's picture, in the viewer and on its tile.
+
+## v0.18.1 and v0.18.2: the Activity queue strip, edition menu items
+
+- **Added:** the extract queue's counts in the Activity column, with a link to Status.
+- **Added:** menu items in the client's edition slot.
+
+## v0.18.0: the edition slot
+
+- **Added:** the edition slot in the client (`docs/editions.md`).
+
+## v0.17.14
+
+- CI change only.
+
+## v0.17.13: narrow screens and phones
+
+- **Changed:** heavy panes load when an item opens, so the first load is smaller.
+- **Added:** a narrow window or a phone shows one pane at a time, with a Back row. The content keeps its room beside the side columns, and Activity that does not fit becomes a drawer.
+
+## v0.17.12: memory core names and paged folders
+
+- **Changed:** a large folder comes in pages. A sort or a select-all reads the rest of the folder first.
+- **Changed:** the client says memory core and the glossary's screen names. Errors are read by their code, not their text.
+- **Changed:** more types come from the contract packages (0.712.58).
+
+## v0.17.11: the oldest brain is v0.712.38
+
+- **Changed:** the client names the oldest brain it supports, v0.712.38, and drops the code for older brains.
+- **Added:** a Folders and List switch on events, formulas, contacts and Recall. Files keeps Recent and Not read beside Needs attention.
+
+## v0.17.10: product quick wins
+
+- **Changed:** a failed save says so, a failed search shows Retry, and a delete of a PDF password or the network key asks first.
+- **Changed:** one date format for the whole client (en-GB, 24 hour).
+- **Removed:** the Dashboard row in the menu. Status is the one row for that screen.
+- **Changed:** the search palette and the lesson parser load when first used.
+
+## v0.17.9
+
+- **Added:** Settings shows Search languages under the Translator worker.
+
+## v0.17.8: workspace secrets
+
+- **Added:** the Secrets screens for every member. A folder of secrets offers Access, like other kinds.
+
+## v0.17.7
+
+- **Fixed:** the page drag tracker in Files.
+
+## v0.17.6
+
+- **Fixed:** a revealed secret carries `data-secret`, so an agent's look at the screen never reads it.
+
+## v0.17.5
+
+- Test change only.
+
+## v0.17.4: the Electron desktop app is removed
+
+- **Removed:** the Electron desktop shell, its workflow and its packages. An app that is already installed keeps its version (the last published desktop release is v0.7.0) and gets no newer one. MantleOS runs in the browser and on the phone. The Tauri desktop shell (`client/tauri`) is a preview you build from source.
+
+## v0.17.3: tool updates
+
+- **Changed:** Bun 1.4.5, pnpm 11.29.0, and the box image pins oven/bun 1.4.5-slim by digest. Dependabot watches the workspace, the Tauri crates and the workflows.
+
+## v0.17.2: company sign-in label
+
+- **Added:** the company sign-in button label is set from the Fleet page and the box screen.
+- **Added:** company sign-in can be turned on after an unclear Test, behind a warning.
+
+## v0.17.1: provider key status
+
+- **Added:** on a Control Center, provider key status: which provider keys each box holds, when they were set and whether they work, with Test all.
+- **Fixed:** an agent's look at a named box never reads a secret inside it.
+
+## v0.17.0: fleet chat
+
+- **Added:** fleet chat screens: handles, IT desks, files on chat lines and the send screen.
+- **Added:** the Control Center Broadcast screen, and the read-only Announcements chat.
+
+## v0.16.1
+
+- **Fixed:** the area capture paints mini app frames in.
+
+## v0.16.0: archives and waiting jobs
+
+- **Added:** Extract contents for an archive in file Details.
+- **Added:** a file job that waits on the AI provider or the day cap shows Waiting, and says it will try again.
+- **Added:** Settings, Embedding: Books at once.
+
+## v0.15.0: the System workspace
+
+- **Added:** the System workspace in the client. An Admin user outside System keeps the admin shell, and Grant Access does not offer System.
+- **Added:** the Translator and Scan reader AI worker settings.
+
+## v0.14.1
+
+- **Changed:** no Moderator switch on the Admin workspace, one line instead. Contract packages 0.706.2.
+
+## v0.14.0: the Files screen
+
+- **Added:** a status badge on each file, a Details sheet, file History, Reindex and a Needs attention panel.
+- **Added:** one file menu (Open, Details, History, Rename, Move to, Delete) in the list and the grid. Escape clears a pick.
+
+## v0.13.0
+
+- **Added:** a Moderator of a workspace that holds a shared item sees Move for it.
+- **Changed:** the Accounts frame of the Sync service can open Microsoft's sign-in in a new tab.
+
+## v0.12.0: Sync accounts
+
+- **Added:** Settings > Accounts shows the Sync service's own mailbox and feed screens, in a sandboxed frame, while Sync is on.
+- **Added:** a file not read whole says so, and a Not read list.
+
+## v0.11.0: the Sync service gate
+
+- **Removed:** contact shares: the Sharing block, the Shared tab and the contact picker.
+- **Changed:** while the Sync service is off, the client hides Email, Contacts and the linked account screens. The old Accounts, Microsoft, Calendars and Discover screens are gone.
+- **Added:** uploads have Retry failed, and one automatic retry after a dropped connection.
+- **Changed:** Next.js 16.4.6.
+
+## v0.10.1
+
+- CI change only.
+
+## v0.10.0: the Pipelines screen on cards
+
+- **Changed:** the Pipelines screen is a list of cards with a detail, a search and role pills. A pipeline is on in every workspace, with an off switch per workspace.
+- **Added:** an Admin adds an own pipeline from a folder.
 
 ## v0.9.26: Pipelines screen, Run a pipeline, file database viewer, collapse all folders
 
