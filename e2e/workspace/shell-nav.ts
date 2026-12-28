@@ -140,6 +140,8 @@ export const MEMBER_OPEN: readonly RegExp[] = [
   // What another box shares with the login's workspaces: the menu's Shared
   // group, a read of a shared workspace and a file of it.
   rx('GET', `/api/shared(/[^/]+/([a-z_]+|files/${ID}))?`),
+  // Which of the login's workspaces show a Bulletin: the menu's own row.
+  rx('GET', `/api/bulletin`),
   // The app runner (W7e).
   rx('POST', `/api/apps/${ID}/(frame-ticket|db-broker|tool-broker)`),
   rx('GET', `/api/apps/${ID}/frame`),

@@ -280,7 +280,11 @@ test.describe('apps', () => {
       await openFromTree(ownerPage, app.title, heading);
 
       // The URL names it, so a reload or a shared link opens the same app.
-      await expect.poll(() => new URL(ownerPage.url()).pathname).toBe(`/apps/${app.id}`);
+      // The pane shows the app at the click; the address waits for `next dev`,
+      // which on a slow CI runner takes longer than the default 5 seconds.
+      await expect
+        .poll(() => new URL(ownerPage.url()).pathname, { timeout: 30_000 })
+        .toBe(`/apps/${app.id}`);
       // The header's actions: the pencil edits it at its edit address.
       await expect(detail.getByRole('link', { name: 'Open app' })).toHaveAttribute(
         'href',

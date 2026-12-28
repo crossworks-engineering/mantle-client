@@ -102,7 +102,9 @@ test.describe('debug card nav', () => {
     await nav.evaluate((el) => el.setAttribute('data-e2e-mounted', 'once'));
 
     await cards.filter({ hasText: 'Sanity check' }).click();
-    await expect(ownerPage).toHaveURL(/\/debug\/sanity$/);
+    // The first visit compiles the tab in `next dev`: over 5 seconds on a slow
+    // CI runner.
+    await expect(ownerPage).toHaveURL(/\/debug\/sanity$/, { timeout: 30_000 });
 
     await expect(
       cards.filter({ hasText: 'Sanity check' }),
