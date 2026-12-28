@@ -42,11 +42,14 @@ function BoardCard({
   selected,
   onSelect,
   dragging,
+  still,
 }: {
   task: TaskRow;
   selected: boolean;
   onSelect?: () => void;
   dragging?: boolean;
+  /** On a board to read: it does not drag. */
+  still?: boolean;
 }) {
   const done = task.status === 'done';
   const overdue = !!task.dueAt && new Date(task.dueAt) < new Date() && !done;
@@ -56,7 +59,8 @@ function BoardCard({
       asChild
       selected={selected}
       className={cn(
-        'cursor-grab p-3',
+        'p-3',
+        !still && 'cursor-grab',
         task.priority === 'high' && !selected && 'border-destructive',
         dragging && 'opacity-90 shadow-lg',
       )}
@@ -178,11 +182,13 @@ function BoardColumn({
   tasks,
   selectedId,
   onSelect,
+  still,
 }: {
   status: TaskStatus;
   tasks: TaskRow[];
   selectedId: string | null;
   onSelect: (id: string) => void;
+  still: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `${COL_PREFIX}${status}` });
   return (
@@ -204,13 +210,28 @@ function BoardColumn({
         className="relative min-h-0 flex-1 space-y-2 overflow-y-auto p-2 scrollbar-thin"
       >
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-          {tasks.map((t) => (
-            <SortableCard key={t.id} task={t} selected={selectedId === t.id} onSelect={onSelect} />
-          ))}
+          {tasks.map((t) =>
+            still ? (
+              <BoardCard
+                key={t.id}
+                task={t}
+                selected={selectedId === t.id}
+                onSelect={() => onSelect(t.id)}
+                still
+              />
+            ) : (
+              <SortableCard
+                key={t.id}
+                task={t}
+                selected={selectedId === t.id}
+                onSelect={onSelect}
+              />
+            ),
+          )}
         </SortableContext>
         {tasks.length === 0 && (
           <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
-            Drop tasks here
+            {still ? 'No tasks' : 'Drop tasks here'}
           </p>
         )}
       </div>
@@ -221,7 +242,8 @@ function BoardColumn({
 /**
  * Kanban view — one column per status, drag between/within columns. Ordering
  * uses the server's fractional `rank` (mirrored in lib/rank.ts): a drop PATCHes
- * ONE task with `{status, rank}`; the parent owns the optimistic update.
+ * ONE task with `{status, rank}`; the parent owns the optimistic update. No
+ * `onMove`: a board to read, whose cards open and do not drag.
  */
 export function TaskBoard({
   tasks,
@@ -232,7 +254,7 @@ export function TaskBoard({
   tasks: TaskRow[];
   selectedId: string | null;
   onSelect: (id: string) => void;
-  onMove: (move: BoardMove) => void;
+  onMove?: (move: BoardMove) => void;
 }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -309,7 +331,7 @@ export function TaskBoard({
       // Bounds out of order (stale board state) — drop at the column end.
       rank = rankBetween(prevRank, null);
     }
-    onMove({ taskId: task.id, status: targetStatus, rank });
+    onMove?.({ taskId: task.id, status: targetStatus, rank });
   };
 
   return (
@@ -328,6 +350,7 @@ export function TaskBoard({
             tasks={col.tasks}
             selectedId={selectedId}
             onSelect={onSelect}
+            still={!onMove}
           />
         ))}
       </div>

@@ -8,18 +8,28 @@ import { SharedCards, SharedNone, SharedReadState, type SharedRow } from './shar
 
 /** The type its box's `search` calls each kind. Apps have no search inside:
  *  their screen filters its own list. */
-type SearchKind = Exclude<SharedKind, 'apps'>;
+export type SearchKind = Exclude<SharedKind, 'apps'>;
 const TYPE_OF: Record<SearchKind, string> = {
   files: 'file',
   pages: 'page',
   notes: 'note',
+  draw: 'draw',
   present: 'present',
+  tables: 'table',
+  formulas: 'formula',
+  tasks: 'task',
+  events: 'event',
 };
 const NOUN: Record<SearchKind, string> = {
   files: 'files',
   pages: 'pages',
   notes: 'notes',
+  draw: 'drawings',
   present: 'canvases',
+  tables: 'tables',
+  formulas: 'formulas',
+  tasks: 'tasks',
+  events: 'events',
 };
 
 /** What the other box's own search finds inside this workspace's items, by

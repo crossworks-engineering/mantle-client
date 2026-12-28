@@ -36,6 +36,9 @@ import {
 type TaskWithFiles = TaskRow & { files?: TaskFile[] };
 
 const filePath = (taskId: string, fileId: string) => `/api/tasks/${taskId}/files/${fileId}`;
+type FilePart = 'raw' | 'thumb';
+const ownPath = (taskId: string, file: TaskFile, part: FilePart) =>
+  `${filePath(taskId, file.id)}${part === 'thumb' ? '?thumb=1' : ''}`;
 
 /**
  * A task's files and the two writes on them. The files come from the
@@ -128,21 +131,25 @@ export function useTaskFiles(taskId: string) {
  * files as chips, each opening its bytes in a new tab. Attach, and a remove
  * on each file with the confirm every delete has. The task detail shows the
  * same Edit to everyone who opens it, so these show with it; the brain
- * holds the line (who edits the task adds and removes).
+ * holds the line (who edits the task adds and removes). No `write`: the
+ * files to read. `pathOf`: where the bytes are, for a task of another box.
  */
 export function TaskFilesCard({
   taskId,
   files,
-  uploading,
-  onUpload,
-  onRemove,
+  write,
+  pathOf = ownPath,
 }: {
   taskId: string;
   files: TaskFile[];
-  uploading: string | null;
-  onUpload: (files: File[]) => void;
-  onRemove: (fileId: string) => void;
+  write?: {
+    uploading: string | null;
+    upload: (files: File[]) => void;
+    remove: (fileId: string) => void;
+  };
+  pathOf?: (taskId: string, file: TaskFile, part: FilePart) => string;
 }) {
+  const uploading = write?.uploading ?? null;
   const toAsset = useAssetUrl();
   const inputRef = useRef<HTMLInputElement>(null);
   const [removing, setRemoving] = useState<TaskFile | null>(null);
@@ -155,33 +162,37 @@ export function TaskFilesCard({
         <>
           {files.length > 0 && (
             <span className="text-xs tabular-nums text-muted-foreground">
-              {files.length} of {TASK_FILES_MAX}
+              {write ? `${files.length} of ${TASK_FILES_MAX}` : files.length}
             </span>
           )}
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={full || uploading !== null}
-            title={full ? `A task holds ${TASK_FILES_MAX} files.` : undefined}
-            onClick={() => inputRef.current?.click()}
-          >
-            <Paperclip /> Attach
-          </Button>
-          <input
-            ref={inputRef}
-            type="file"
-            accept={TASK_FILE_ACCEPT}
-            multiple
-            className="hidden"
-            aria-hidden
-            tabIndex={-1}
-            onChange={(e) => {
-              onUpload(Array.from(e.target.files ?? []));
-              // Reset so picking the same file again still fires onChange.
-              e.target.value = '';
-            }}
-          />
+          {write && (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={full || uploading !== null}
+                title={full ? `A task holds ${TASK_FILES_MAX} files.` : undefined}
+                onClick={() => inputRef.current?.click()}
+              >
+                <Paperclip /> Attach
+              </Button>
+              <input
+                ref={inputRef}
+                type="file"
+                accept={TASK_FILE_ACCEPT}
+                multiple
+                className="hidden"
+                aria-hidden
+                tabIndex={-1}
+                onChange={(e) => {
+                  write.upload(Array.from(e.target.files ?? []));
+                  // Reset so picking the same file again still fires onChange.
+                  e.target.value = '';
+                }}
+              />
+            </>
+          )}
         </>
       }
     >
@@ -196,9 +207,9 @@ export function TaskFilesCard({
             <TaskFileItem
               key={f.id}
               file={f}
-              href={toAsset(filePath(taskId, f.id))}
-              thumb={toAsset(`${filePath(taskId, f.id)}?thumb=1`)}
-              onRemove={() => setRemoving(f)}
+              href={toAsset(pathOf(taskId, f, 'raw'))}
+              thumb={toAsset(pathOf(taskId, f, 'thumb'))}
+              onRemove={write && (() => setRemoving(f))}
             />
           ))}
         </ul>
@@ -225,7 +236,7 @@ export function TaskFilesCard({
               onClick={() => {
                 const target = removing;
                 setRemoving(null);
-                if (target) onRemove(target.id);
+                if (target) write?.remove(target.id);
               }}
             >
               Remove
@@ -248,13 +259,13 @@ function TaskFileItem({
   file: TaskFile;
   href: string;
   thumb: string;
-  onRemove: () => void;
+  onRemove?: () => void;
 }) {
   const [thumbFailed, setThumbFailed] = useState(false);
   const described = describeFile(file.mimeType, file.filename);
   const TypeIcon = described.icon;
   const label = `${file.filename}, ${formatBytes(file.sizeBytes)}`;
-  const removeButton = (
+  const removeButton = onRemove && (
     <Button
       type="button"
       variant="ghost"
@@ -286,16 +297,18 @@ function TaskFileItem({
             onError={() => setThumbFailed(true)}
           />
         </a>
-        <span className="absolute right-0.5 top-0.5 rounded-md bg-background/80">
-          {removeButton}
-        </span>
+        {removeButton && (
+          <span className="absolute right-0.5 top-0.5 rounded-md bg-background/80">
+            {removeButton}
+          </span>
+        )}
       </li>
     );
   }
 
   return (
     <li
-      className="flex h-8 max-w-full items-center gap-1 rounded-full border border-border pl-2.5 pr-1 text-xs"
+      className="flex h-8 max-w-full items-center gap-1 rounded-full border border-border px-2.5 text-xs has-[button]:pr-1"
       data-testid="task-file"
     >
       <a

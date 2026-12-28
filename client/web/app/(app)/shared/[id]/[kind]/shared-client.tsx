@@ -25,7 +25,16 @@ import { SharedApps } from './shared-apps';
 import { SharedBulletin } from './shared-bulletin';
 import { SharedFiles } from './shared-files';
 import { SharedKb, useSharedKbPlace } from './shared-kb';
-import { SharedNotes, SharedPages, SharedPresents } from './shared-lists';
+import {
+  SharedDraws,
+  SharedEvents,
+  SharedFormulas,
+  SharedNotes,
+  SharedPages,
+  SharedPresents,
+  SharedTables,
+} from './shared-lists';
+import { SharedTasks } from './shared-tasks';
 
 /** Where the screen stands: all of it is in the address, so Back works and
  *  a link opens the same view. */
@@ -34,6 +43,8 @@ export type SharedPlace = {
   item: string | null;
   /** Files: the newest changes in every folder. */
   recent: boolean;
+  /** Tasks: the board, not the tree. */
+  board: boolean;
   /** The tree's search, which its box writes here (use-tree-search.ts). */
   q: string;
 };
@@ -53,8 +64,13 @@ const SCREENS = {
   files: SharedFiles,
   notes: SharedNotes,
   pages: SharedPages,
+  draw: SharedDraws,
   present: SharedPresents,
+  tables: SharedTables,
+  formulas: SharedFormulas,
   apps: SharedApps,
+  tasks: SharedTasks,
+  events: SharedEvents,
 } satisfies Record<SharedScreen, (view: SharedView) => React.ReactNode>;
 
 export function SharedClient() {
@@ -92,18 +108,30 @@ function SharedScreenView({
     folder: params.get('folder'),
     item: params.get('item'),
     recent: params.get('view') === 'recent',
+    board: params.get('view') === 'board',
     q: treeSearchOf(params),
   };
   const kbPlace = useSharedKbPlace(workspace);
   const kb = screen === 'pages' ? kbPlace : null;
-  const go = ({ folder = null, item = null, recent = false }: Partial<SharedPlace>) =>
+  const go = ({
+    folder = null,
+    item = null,
+    recent = false,
+    board = false,
+  }: Partial<SharedPlace>) =>
     router.push(
       // An item opened from a search keeps the search beside it.
       sharedHref(at, screen, {
         folder,
         item,
         // The bare address of Pages is the knowledge base, where there is one.
-        view: recent ? 'recent' : screen === 'pages' && workspace.kb && !item ? 'folders' : null,
+        view: recent
+          ? 'recent'
+          : board
+            ? 'board'
+            : screen === 'pages' && workspace.kb && !item
+              ? 'folders'
+              : null,
         q: item ? place.q : null,
       }),
     );

@@ -1,7 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import type { ExcalidrawInitialDataState } from '@excalidraw/excalidraw/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type {
+  ExcalidrawImperativeAPI,
+  ExcalidrawInitialDataState,
+} from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { BinaryFiles } from '@excalidraw/excalidraw/types';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
@@ -29,8 +32,39 @@ import { loadSceneFiles } from '@/components/draw/scene-files';
  * same rule every non-editor surface follows.
  */
 export function DrawViewer({ drawId }: { drawId: string }) {
+  const load = useCallback(
+    () =>
+      apiFetch<{ draw: StoredScene }>(`/api/draws/${encodeURIComponent(drawId)}`).then(
+        (r) => r.draw,
+      ),
+    [drawId],
+  );
+  return <SceneViewer load={load} />;
+}
+
+/** A drawing's scene as its brain stores it, and the files of its pictures. */
+export type StoredScene = {
+  scene?: { elements?: unknown[]; appState?: Record<string, unknown> } | null;
+  fileRefs?: Record<string, string> | null;
+};
+
+/** That canvas for a scene from anywhere. `filePath`: where a picture's bytes
+ *  are, this box's own files without it. Both must keep their identity, or
+ *  the scene loads again. */
+export function SceneViewer({
+  load,
+  filePath,
+  linksOut,
+}: {
+  load: () => Promise<StoredScene>;
+  filePath?: (fileId: string) => string;
+  /** Every link in it opens in a new tab: a drawing of another box. */
+  linksOut?: boolean;
+}) {
   const [data, setData] = useState<ExcalidrawInitialDataState | null>(null);
   const [error, setError] = useState(false);
+  const api = useRef<ExcalidrawImperativeAPI | null>(null);
+  const fitted = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -39,21 +73,13 @@ export function DrawViewer({ drawId }: { drawId: string }) {
         // restore() is upstream's scene-format migration — the same call the
         // editor makes on load, so an old scene renders as the current version
         // understands it rather than being quietly misdrawn.
-        const [{ draw }, mod] = await Promise.all([
-          apiFetch<{
-            draw: {
-              scene?: { elements?: unknown[]; appState?: Record<string, unknown> } | null;
-              fileRefs?: Record<string, string> | null;
-            };
-          }>(`/api/draws/${encodeURIComponent(drawId)}`),
-          import('@excalidraw/excalidraw'),
-        ]);
+        const [draw, mod] = await Promise.all([load(), import('@excalidraw/excalidraw')]);
         if (cancelled) return;
         const scene = draw.scene ?? {};
         // Scene images live in the files pipeline, never in the scene blob; the
         // editor's own loader rehydrates them, so reuse it rather than drawing
         // empty frames where the screenshots are.
-        const fileList = await loadSceneFiles(draw.fileRefs ?? {});
+        const fileList = await loadSceneFiles(draw.fileRefs ?? {}, filePath);
         if (cancelled) return;
         const files: BinaryFiles = {};
         for (const f of fileList) files[f.id] = f;
@@ -81,7 +107,7 @@ export function DrawViewer({ drawId }: { drawId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [drawId]);
+  }, [load, filePath]);
 
   if (error) {
     return (
@@ -97,5 +123,21 @@ export function DrawViewer({ drawId }: { drawId: string }) {
       </div>
     );
   }
-  return <ExcalidrawCanvas initialData={data} viewMode />;
+  return (
+    <ExcalidrawCanvas
+      initialData={data}
+      viewMode
+      linksOut={linksOut}
+      onApiReady={(ready) => {
+        api.current = ready;
+      }}
+      onChange={({ elements, appState }) => {
+        // Once, when the scene is in: a drawing larger than the pane opens
+        // whole, not on its first shape.
+        if (fitted.current || appState.isLoading || !api.current) return;
+        fitted.current = true;
+        api.current.scrollToContent(elements, { fitToContent: true });
+      }}
+    />
+  );
 }

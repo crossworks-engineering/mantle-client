@@ -63,14 +63,20 @@ export async function uploadNewSceneFiles(
   return next;
 }
 
+const ownFilePath = (nodeId: string) => `/api/files/files/${nodeId}?raw=1`;
+
 /**
  * Resolve `file_refs` back into BinaryFiles for the canvas: fetch each file
  * node's raw bytes (assetUrl carries the asset token in split deployments)
  * and re-encode as the dataURL Excalidraw wants. Missing/failed files are
  * skipped — the canvas shows its built-in broken-image placeholder rather
- * than failing the load.
+ * than failing the load. `filePath`: where the bytes are, for a drawing of
+ * another box.
  */
-export async function loadSceneFiles(refs: Record<string, string>): Promise<BinaryFileData[]> {
+export async function loadSceneFiles(
+  refs: Record<string, string>,
+  filePath: (nodeId: string) => string = ownFilePath,
+): Promise<BinaryFileData[]> {
   const out: BinaryFileData[] = [];
   // Once, before any of the fetches: a scene loads as soon as the canvas
   // mounts, which in a detached client is routinely BEFORE the shell has
@@ -81,7 +87,7 @@ export async function loadSceneFiles(refs: Record<string, string>): Promise<Bina
   await Promise.all(
     Object.entries(refs).map(async ([fileId, nodeId]) => {
       try {
-        const res = await fetch(assetUrl(`/api/files/files/${nodeId}?raw=1`));
+        const res = await fetch(assetUrl(filePath(nodeId)));
         if (!res.ok) return;
         const blob = await res.blob();
         const dataURL = await new Promise<string>((resolve, reject) => {

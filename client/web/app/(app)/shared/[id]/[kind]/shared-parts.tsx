@@ -22,10 +22,14 @@ export function SharedReadState({
     );
   }
   const why = query.error instanceof ApiError ? query.error.message : null;
+  // How a box from before this screen's read refuses it.
+  const old = why?.includes('is not a parameter of this tool');
   return (
     <div className="space-y-3 p-10 text-center text-sm text-muted-foreground">
       <p>
-        Could not read this from {boxName}.{why && ` ${why}`}
+        {old
+          ? `${boxName} runs a version that cannot show this here yet. Ask its Admin to update it.`
+          : `Could not read this from ${boxName}.${why ? ` ${why}` : ''}`}
       </p>
       <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
         Try again

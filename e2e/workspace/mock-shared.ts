@@ -3,9 +3,18 @@
  * workspaces"), made up: GET /api/shared and the reads of a box behind it.
  * Each read answers in the shape of the box's own tool.
  */
-type Kind = 'files' | 'notes' | 'pages' | 'present' | 'apps';
-type Folder = { id: string; slug: string; name: string; kind: Kind; color?: string; icon?: string };
-type Item = {
+import { workAnswer, workItems, workPicture, type WorkKind } from './mock-shared-work';
+
+type Kind = 'files' | 'notes' | 'pages' | 'present' | 'apps' | WorkKind;
+export type Folder = {
+  id: string;
+  slug: string;
+  name: string;
+  kind: Kind;
+  color?: string;
+  icon?: string;
+};
+export type Item = {
   id: string;
   title: string;
   folder?: string;
@@ -16,12 +25,14 @@ type Item = {
   color?: string;
   /** A page's: another page it links to. */
   link?: string;
+  /** The date a task or an event row carries. */
+  meta?: { due?: string; start?: string; done?: boolean };
 };
 type Workspace = {
   id: string;
   name: string;
   folders: Folder[];
-  items: Partial<Record<Kind | 'tables', Item[]>>;
+  items: Partial<Record<Kind | 'contacts', Item[]>>;
   /** Its knowledge base: sections, each a folder's items or picked ones. */
   kb?: {
     title: string;
@@ -59,6 +70,7 @@ export function newMockShared(): MockSharedBox[] {
   const talks = folder('notes', 'Toolbox talks', 'amber');
   const lessons = folder('present', 'Lessons', 'teal');
   const start = id();
+  const pumps = folder('tables', 'Pumps', 'blue');
   const boxes: MockSharedBox[] = [
     {
       id: '60000000-0000-4000-8000-000000000001',
@@ -119,9 +131,15 @@ export function newMockShared(): MockSharedBox[] {
         },
         {
           id: '61000000-0000-4000-8000-000000000002',
-          name: 'Tables only',
+          name: 'Contacts only',
           folders: [],
-          items: { tables: [{ id: id(), title: 'Rates', updatedAt: day(1) }] },
+          items: { contacts: [{ id: id(), title: 'Ada', updatedAt: day(1) }] },
+        },
+        {
+          id: '61000000-0000-4000-8000-000000000003',
+          name: 'Plant work',
+          folders: [pumps],
+          items: workItems(pumps.id),
         },
       ],
     },
@@ -364,7 +382,8 @@ export function sharedAnswer(
         })),
       );
     case 'search': {
-      const kind = args.type === 'present' ? 'present' : `${String(args.type)}s`;
+      const type = String(args.type);
+      const kind = ['present', 'draw'].includes(type) ? type : `${type}s`;
       const q = String(args.q ?? '').toLowerCase();
       return ok(
         itemsOf(kind)
@@ -380,22 +399,29 @@ export function sharedAnswer(
       );
     }
   }
+  const work = workAnswer(String(m[2]), args, itemsOf);
+  if (work !== null) return typeof work === 'string' ? failed(work) : ok(work);
   return failed(`not mocked: ${m[2]}`);
 }
 
 /** The bytes of a shared picture: a drawing of its name. Null for any other
  *  path or file. */
-export function sharedPicture(boxes: MockSharedBox[], path: string): string | null {
+export function sharedPicture(
+  boxes: MockSharedBox[],
+  path: string,
+  task: string | null,
+): string | null {
   const m = /^\/api\/shared\/[^/]+\/files\/([^/]+)/.exec(path);
   const file = boxes
     .flatMap((b) => b.workspaces.flatMap((w) => w.items.files ?? []))
     .find((f) => f.id === m?.[1] && f.title.endsWith('.png'));
-  if (!file) return null;
+  const title = file?.title ?? workPicture(m?.[1], task);
+  if (!title) return null;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
 <rect width="640" height="400" fill="#eef4fb"/>
 <path d="M80 300h200V120h160v180h120M280 210h160" fill="none" stroke="#2563a8" stroke-width="8"/>
 <circle cx="360" cy="210" r="34" fill="#fff" stroke="#2563a8" stroke-width="8"/>
-<text x="80" y="360" font-family="sans-serif" font-size="28" fill="#1d3a5f">${file.title}</text>
+<text x="80" y="360" font-family="sans-serif" font-size="28" fill="#1d3a5f">${title}</text>
 </svg>`;
 }
 
@@ -593,6 +619,7 @@ function treeAnswer(args: Record<string, unknown>, all: Folder[], items: Item[])
     updatedAt: i.updatedAt,
     workspaces: [],
     hasLink: false,
+    ...(i.meta ? { meta: i.meta } : {}),
   });
   const byName = (a: Item, b: Item) => a.title.localeCompare(b.title);
   if (args.view === 'tags') {

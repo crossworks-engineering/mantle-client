@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SHARED_KINDS,
   folderTrail,
   folderWalk,
   itemOnBox,
@@ -13,6 +14,7 @@ import {
   sharedRefOf,
   sharedScreenOf,
   sharedScreens,
+  sharedTaskFilePath,
   sharedWorkspacesOf,
   withBulletins,
   withKbs,
@@ -73,6 +75,12 @@ describe('the address of a shared workspace', () => {
     );
   });
 
+  it("names the task that holds a task's file", () => {
+    expect(sharedTaskFilePath({ box: BOX, ws: WS }, WS, FILE, 'thumb')).toBe(
+      `/api/shared/${BOX}/files/${FILE}?thumb=1&ws=${WS}&task=${WS}`,
+    );
+  });
+
   it('opens an item on its own box', () => {
     expect(itemOnBox(box(), 'pages', FILE)).toBe(`https://site.example.com/pages/${FILE}`);
     expect(itemOnBox(box(), 'files')).toBe('https://site.example.com/files');
@@ -82,8 +90,9 @@ describe('the address of a shared workspace', () => {
 describe('the screens of a shared workspace', () => {
   it('are the kinds that hold something, the Bulletin first', () => {
     const w = { id: WS, name: 'Safety' };
-    expect(sharedScreens({ ...w, items: { apps: 2, files: 1, tables: 4 } })).toEqual([
+    expect(sharedScreens({ ...w, items: { apps: 2, files: 1, tables: 4, contacts: 3 } })).toEqual([
       'files',
+      'tables',
       'apps',
     ]);
     expect(sharedScreens({ ...w, items: { pages: 1 }, bulletin: true })).toEqual([
@@ -92,13 +101,13 @@ describe('the screens of a shared workspace', () => {
     ]);
     expect(sharedScreens({ ...w, items: {} })).toEqual([]);
     // A box that cannot say what it holds.
-    expect(sharedScreens(w)).toEqual(['files', 'notes', 'pages', 'present', 'apps']);
+    expect(sharedScreens(w)).toEqual([...SHARED_KINDS]);
   });
 
   it('are known by name', () => {
     expect(sharedScreenOf('pages')).toBe('pages');
     expect(sharedScreenOf('bulletin')).toBe('bulletin');
-    for (const no of [null, undefined, '_', 'tables', 'toString']) {
+    for (const no of [null, undefined, '_', 'contacts', 'toString']) {
       expect(sharedScreenOf(no)).toBeNull();
     }
   });
@@ -280,8 +289,8 @@ describe('a shared page', () => {
     expect(hrefs).toEqual([
       `https://site.example.com/pages/${FILE}`,
       'https://site.example.com/pages',
-      `https://site.example.com/draw/${FILE}`,
-      // A canvas runs here.
+      // A drawing and a canvas open here.
+      `/shared/${BOX}.${WS}/draw?item=${FILE}`,
       `/shared/${BOX}.${WS}/present?item=${FILE}`,
       'https://site.example.com/notes/1',
       '//e.com',

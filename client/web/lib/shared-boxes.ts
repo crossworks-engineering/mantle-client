@@ -90,6 +90,13 @@ export type SharedTool =
   | 'note_get'
   | 'app_list'
   | 'present_get'
+  | 'table_get'
+  | 'draw_get'
+  | 'formula_get'
+  | 'formula_evaluate'
+  | 'task_list'
+  | 'task_get'
+  | 'event_get'
   | 'search'
   | 'bulletin_read'
   | 'kb_read'
@@ -154,6 +161,16 @@ export function sharedFilePath(
   return `/api/shared/${ref.box}/files/${encodeURIComponent(fileId)}?${q.toString()}`;
 }
 
+/** A file on a shared task. It is in no folder of the workspace, so the task
+ *  that holds it must be named. */
+export const sharedTaskFilePath = (
+  ref: SharedRef,
+  taskId: string,
+  fileId: string,
+  part: FilePart,
+  name?: string,
+): string => `${sharedFilePath(ref, fileId, part, name)}&task=${encodeURIComponent(taskId)}`;
+
 /** The API base of a shared canvas on this brain: its frame, and the ticket
  *  the frame opens with, which names the workspace. */
 export const sharedCanvasBase = (ref: SharedRef, id: string): string =>
@@ -170,7 +187,18 @@ export function sharedAssetPath(ref: SharedRef, stored: string): string | null {
 
 /** The kinds a shared workspace shows, a screen each, in the order of this
  *  box's own menu. */
-export const SHARED_KINDS = ['files', 'notes', 'pages', 'present', 'apps'] as const;
+export const SHARED_KINDS = [
+  'files',
+  'notes',
+  'pages',
+  'draw',
+  'present',
+  'tables',
+  'formulas',
+  'apps',
+  'tasks',
+  'events',
+] as const;
 export type SharedKind = (typeof SHARED_KINDS)[number];
 
 /** The front page, before the kinds (lib/bulletin.ts). */
@@ -182,8 +210,13 @@ export const SHARED_SCREEN_NAMES: Record<SharedScreen, string> = {
   files: 'Files',
   notes: 'Notes',
   pages: 'Pages',
+  draw: 'Draw',
   present: 'Present',
+  tables: 'Tables',
+  formulas: 'Formulas',
   apps: 'Apps',
+  tasks: 'Tasks',
+  events: 'Events',
 };
 
 export function sharedScreenOf(value: string | null | undefined): SharedScreen | null {
@@ -348,9 +381,9 @@ const link = (text: string, href: string): DocNode => ({
 /**
  * A shared page's document for this box's reader. What it points at is the
  * other box's: a link into that box opens there, and a block that asks a
- * brain for its content (a page card, a folder index, a drawing) becomes a
- * link to it there, since this brain has no such item. A canvas is a link to
- * the shared Present screen here, which runs it.
+ * brain for its content (a page card, a folder index) becomes a link to it
+ * there, since this brain has no such item. A drawing or a canvas is a link
+ * to its shared screen here.
  */
 export function sharedPageDoc(node: DocNode, box: Pick<SharedBox, 'url'>, at: SharedRef): DocNode {
   const base = boxBase(box);
@@ -364,12 +397,12 @@ export function sharedPageDoc(node: DocNode, box: Pick<SharedBox, 'url'>, at: Sh
   }
   if (node.type === 'folderIndex') return link('A list of pages', `${base}/pages`);
   if (node.type === 'image') {
-    const draw = id(a.drawId);
-    if (draw) return link(named(a.alt, 'A drawing'), `${base}/draw/${draw}`);
-    const present = typeof a.presentId === 'string' && a.presentId;
-    if (present) {
-      return link(named(a.alt, 'A canvas'), sharedHref(at, 'present', { item: present }));
-    }
+    const here = (screen: SharedKind, item: unknown, fallback: string) =>
+      typeof item === 'string' && item
+        ? link(named(a.alt, fallback), sharedHref(at, screen, { item }))
+        : null;
+    const embed = here('draw', a.drawId, 'A drawing') ?? here('present', a.presentId, 'A canvas');
+    if (embed) return embed;
   }
   return {
     ...node,

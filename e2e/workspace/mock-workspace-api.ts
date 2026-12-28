@@ -1253,7 +1253,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     }
     // A shared picture: an <img> carries no bearer (a real brain reads its
     // cookie).
-    const picture = sharedPicture(state.shared ?? [], path);
+    const picture = sharedPicture(state.shared ?? [], path, url.searchParams.get('task'));
     if (picture) return send(res, 200, 'image/svg+xml', picture);
     // The frame of a shared canvas opens with its ticket, not a bearer.
     const canvas = sharedCanvasFrame(state.shared ?? [], method, path, url.searchParams);

@@ -25,7 +25,7 @@ import {
 } from '@mantle/web-ui/ui/alert-dialog';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { apiSend, ApiError } from '@mantle/web-ui/api-fetch';
-import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
+import { HeaderPill, ItemHeader, type HeaderTool } from '@/components/layout/item-header';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { useNow } from '@/components/use-now';
 import {
@@ -196,7 +196,6 @@ export function EventDetail({
   className?: string;
 }) {
   const toast = useToast();
-  const now = useNow(1000);
   const [meta, setMeta] = useState(event);
   const [editingState, setEditingState] = useState(false);
   const editing = editingProp ?? editingState;
@@ -302,8 +301,6 @@ export function EventDetail({
     );
   }
 
-  const ics = buildIcsHref(meta);
-
   return (
     <div className={className}>
       {/* The item header (contract 2026-10-21): one row; tags behind Info,
@@ -314,19 +311,7 @@ export function EventDetail({
         visual={<CalendarClock className="size-4 text-primary-ink" aria-hidden />}
         title={meta.title}
         access={<AccessSlot type="event" nodeId={meta.id} canShare shares={meta} />}
-        tools={
-          ics
-            ? [
-                {
-                  key: 'ics',
-                  label: 'Add to calendar',
-                  icon: <CalendarPlus />,
-                  href: ics,
-                  download: `${meta.title || 'event'}.ics`,
-                },
-              ]
-            : []
-        }
+        tools={calendarTool(meta)}
         onDelete={() => setDeleteOpen(true)}
         deleteLabel="Delete event"
         move={{ kind: 'events', item: { id: meta.id, title: meta.title } }}
@@ -334,60 +319,75 @@ export function EventDetail({
         info={{ tags: meta.tags }}
         infoLabel="About this event"
       />
-      <div className="space-y-4 p-4 md:p-6">
-        <SectionCard title="Details">
-          <div className="flex flex-col-reverse gap-5 sm:flex-row sm:items-center">
-            <div className="min-w-0 flex-1 space-y-2">
+      <EventBody event={meta} />
+      {deleteDialog}
+    </div>
+  );
+}
+
+/** "Add to calendar", for an event with a time. */
+export function calendarTool(event: EventRow): HeaderTool[] {
+  const href = buildIcsHref(event);
+  if (!href) return [];
+  const download = `${event.title || 'event'}.ics`;
+  return [{ key: 'ics', label: 'Add to calendar', icon: <CalendarPlus />, href, download }];
+}
+
+/** An event under its header: when and where, the countdown, and its text. */
+export function EventBody({ event }: { event: EventRow }) {
+  const now = useNow(1000);
+  return (
+    <div className="space-y-4 p-4 md:p-6">
+      <SectionCard title="Details">
+        <div className="flex flex-col-reverse gap-5 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1 space-y-2">
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="size-4 shrink-0" aria-hidden />
+              <span>
+                {formatDateTime(event.startsAt)}
+                {event.endsAt && ` → ${formatDateTime(event.endsAt)}`}
+              </span>
+            </p>
+            {event.location && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Clock className="size-4 shrink-0" aria-hidden />
-                <span>
-                  {formatDateTime(meta.startsAt)}
-                  {meta.endsAt && ` → ${formatDateTime(meta.endsAt)}`}
-                </span>
+                <MapPin className="size-4 shrink-0" aria-hidden /> {event.location}
               </p>
-              {meta.location && (
-                <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <MapPin className="size-4 shrink-0" aria-hidden /> {meta.location}
-                </p>
-              )}
+            )}
+            <p className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Bell className="size-3.5 shrink-0" aria-hidden />
+              {event.reminderSentAt
+                ? `Reminder sent ${formatDateTime(event.reminderSentAt)}`
+                : `Reminder ${
+                    event.remindMinutesBefore === 0
+                      ? 'at start'
+                      : `${event.remindMinutesBefore}m before`
+                  } · fires ${formatDateTime(event.remindAt)}`}
+            </p>
+            {event.recur !== 'none' && (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Bell className="size-3.5 shrink-0" aria-hidden />
-                {meta.reminderSentAt
-                  ? `Reminder sent ${formatDateTime(meta.reminderSentAt)}`
-                  : `Reminder ${
-                      meta.remindMinutesBefore === 0
-                        ? 'at start'
-                        : `${meta.remindMinutesBefore}m before`
-                    } · fires ${formatDateTime(meta.remindAt)}`}
+                <Repeat className="size-3.5 shrink-0" aria-hidden />
+                <span className="capitalize">{event.recur}</span>
+                {event.recurUntil && (
+                  <span className="lowercase">until {formatDateTime(event.recurUntil)}</span>
+                )}
               </p>
-              {meta.recur !== 'none' && (
-                <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Repeat className="size-3.5 shrink-0" aria-hidden />
-                  <span className="capitalize">{meta.recur}</span>
-                  {meta.recurUntil && (
-                    <span className="lowercase">until {formatDateTime(meta.recurUntil)}</span>
-                  )}
-                </p>
-              )}
-            </div>
-
-            <Countdown event={meta} now={now} />
+            )}
           </div>
+
+          <Countdown event={event} now={now} />
+        </div>
+      </SectionCard>
+
+      {event.body && (
+        <SectionCard title="Description">
+          <pre className="whitespace-pre-wrap font-sans text-sm">{event.body}</pre>
         </SectionCard>
-
-        {meta.body && (
-          <SectionCard title="Description">
-            <pre className="whitespace-pre-wrap font-sans text-sm">{meta.body}</pre>
-          </SectionCard>
-        )}
-        {meta.summary && (
-          <SectionCard title="Indexed summary">
-            <p className="text-sm text-muted-foreground">{meta.summary}</p>
-          </SectionCard>
-        )}
-
-        {deleteDialog}
-      </div>
+      )}
+      {event.summary && (
+        <SectionCard title="Indexed summary">
+          <p className="text-sm text-muted-foreground">{event.summary}</p>
+        </SectionCard>
+      )}
     </div>
   );
 }

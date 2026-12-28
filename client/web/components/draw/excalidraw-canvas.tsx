@@ -34,6 +34,7 @@ import type {
   BinaryFiles,
   ExcalidrawImperativeAPI,
   ExcalidrawInitialDataState,
+  ExcalidrawProps,
 } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import dynamic from 'next/dynamic';
@@ -78,6 +79,9 @@ type ExcalidrawCanvasProps = {
   /** Offer the image tool (default on). A member's personal drawing turns it
    *  off: its routes store no scene images. */
   imageTool?: boolean;
+  /** Every link opens in a new tab, one Excalidraw takes for this app's own
+   *  included. */
+  linksOut?: boolean;
 };
 
 export function ExcalidrawCanvas({
@@ -86,6 +90,7 @@ export function ExcalidrawCanvas({
   viewMode = false,
   onApiReady,
   imageTool = true,
+  linksOut = false,
 }: ExcalidrawCanvasProps) {
   const { resolvedTheme } = useTheme();
 
@@ -101,6 +106,7 @@ export function ExcalidrawCanvas({
             ? (elements, appState, files) => onChange({ elements, appState, files })
             : undefined
         }
+        onLinkOpen={linksOut ? openOut : undefined}
         // Mermaid is not supported. This is Excalidraw's own switch for the
         // feature and it closes every door at once: the "Text to diagram" menu
         // item, both command-palette commands (including "Mermaid to
@@ -122,3 +128,8 @@ export function ExcalidrawCanvas({
     </div>
   );
 }
+
+const openOut: NonNullable<ExcalidrawProps['onLinkOpen']> = ({ link }, event) => {
+  event.preventDefault();
+  if (link) window.open(link, '_blank', 'noopener,noreferrer');
+};

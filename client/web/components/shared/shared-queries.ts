@@ -27,7 +27,12 @@ export function sharedRead<T>(
   tool: SharedTool,
   args: Record<string, unknown> = {},
 ): Promise<T> {
-  return apiFetch<SharedReadResponse<T>>(sharedReadUrl(ref, tool, args)).then((r) => r.result);
+  return apiFetch<SharedReadResponse<T>>(sharedReadUrl(ref, tool, args)).then((r) => {
+    // Every read a screen makes answers an object or a list. The brain cuts an
+    // answer that is too long, and what is left of it is text.
+    if (typeof r.result === 'string') throw new ApiError('It is too large to show here.', 413);
+    return r.result;
+  });
 }
 
 /** That read as a query. A box that does not answer costs its time out, so

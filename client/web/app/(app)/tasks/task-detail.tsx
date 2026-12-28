@@ -30,7 +30,7 @@ import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { NO_IMAGES } from '@mantle/web-ui/no-images';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { decideTaskPaste } from '@/lib/task-files';
-import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
+import { HeaderPill, ItemHeader, type HeaderInfo } from '@/components/layout/item-header';
 import { TaskForm, taskToForm, type TaskPayload } from './task-form';
 import { PRIORITY_BADGE, STATUSES, STATUS_BADGE, STATUS_LABEL, type Status } from './task-meta';
 import { TaskTodos } from './task-todos';
@@ -99,7 +99,6 @@ export function TaskDetail({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const done = task.status === 'done';
   const archived = !!task.archivedAt;
-  const overdue = !!task.dueAt && new Date(task.dueAt) < new Date() && !done;
   const toast = useToast();
   const { files, uploading, upload, remove } = useTaskFiles(task.id);
   const submitTargets = useSubmitTargets();
@@ -315,37 +314,7 @@ export function TaskDetail({
           deleteLabel="Delete task"
           move={{ kind: 'tasks', item: { id: task.id, title: task.title } }}
           edit={{ onSelect: () => setEditing(true), label: 'Edit task' }}
-          info={{
-            tags: task.tags,
-            rows: [
-              {
-                label: 'Priority',
-                value: (
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5',
-                      PRIORITY_BADGE[task.priority],
-                    )}
-                  >
-                    <Flag className="size-3" /> {task.priority}
-                  </span>
-                ),
-              },
-              ...(task.dueAt
-                ? [
-                    {
-                      label: 'Due',
-                      value: (
-                        <span className={cn(overdue && 'font-medium text-destructive-ink')}>
-                          {formatDateTime(task.dueAt)}
-                          {overdue && ' · overdue'}
-                        </span>
-                      ),
-                    },
-                  ]
-                : []),
-            ],
-          }}
+          info={taskInfo(task)}
           infoLabel="About this task"
         />
         <div className="space-y-4 p-4 md:p-6">
@@ -376,9 +345,7 @@ export function TaskDetail({
           <TaskFilesCard
             taskId={task.id}
             files={files}
-            uploading={uploading}
-            onUpload={upload}
-            onRemove={(fileId) => void remove(fileId)}
+            write={{ uploading, upload, remove: (fileId) => void remove(fileId) }}
           />
 
           {!task.submission && submitTargets.length > 0 && (
@@ -406,4 +373,40 @@ export function TaskDetail({
       </div>
     </div>
   );
+}
+
+/** What a task's header says behind Info: its tags, priority and due date. */
+export function taskInfo(task: TaskRow): HeaderInfo {
+  const overdue = !!task.dueAt && new Date(task.dueAt) < new Date() && task.status !== 'done';
+  return {
+    tags: task.tags,
+    rows: [
+      {
+        label: 'Priority',
+        value: (
+          <span
+            className={cn(
+              'inline-flex items-center gap-1 rounded-full px-2 py-0.5',
+              PRIORITY_BADGE[task.priority],
+            )}
+          >
+            <Flag className="size-3" /> {task.priority}
+          </span>
+        ),
+      },
+      ...(task.dueAt
+        ? [
+            {
+              label: 'Due',
+              value: (
+                <span className={cn(overdue && 'font-medium text-destructive-ink')}>
+                  {formatDateTime(task.dueAt)}
+                  {overdue && ' · overdue'}
+                </span>
+              ),
+            },
+          ]
+        : []),
+    ],
+  };
 }

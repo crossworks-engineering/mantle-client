@@ -12,7 +12,8 @@ import type { TaskTodo } from '@mantle/client-types';
 /**
  * The checklist inside a task ("task breakup"). Fully controlled: every edit
  * calls `onChange` with the complete next list and the parent PATCHes
- * `{todos}` (full replace — the server assigns ids to new items).
+ * `{todos}` (full replace — the server assigns ids to new items). No
+ * `onChange`: the list to read, with nothing to tick or add.
  */
 export function TaskTodos({
   todos,
@@ -20,7 +21,7 @@ export function TaskTodos({
   disabled,
 }: {
   todos: TaskTodo[];
-  onChange: (next: TaskTodo[]) => void;
+  onChange?: (next: TaskTodo[]) => void;
   disabled?: boolean;
 }) {
   const [draft, setDraft] = useState('');
@@ -31,7 +32,7 @@ export function TaskTodos({
     if (!text) return;
     setDraft('');
     // Temp id keeps React keys stable until the server row comes back.
-    onChange([...todos, { id: `tmp-${Date.now()}`, text, done: false }]);
+    onChange?.([...todos, { id: `tmp-${Date.now()}`, text, done: false }]);
   };
 
   return (
@@ -51,13 +52,19 @@ export function TaskTodos({
             <li key={item.id} className="group flex items-center gap-2">
               <Checkbox
                 checked={item.done}
-                disabled={disabled}
+                disabled={disabled || !onChange}
                 onCheckedChange={(checked) =>
-                  onChange(
+                  onChange?.(
                     todos.map((t) => (t.id === item.id ? { ...t, done: checked === true } : t)),
                   )
                 }
-                aria-label={item.done ? `Reopen "${item.text}"` : `Complete "${item.text}"`}
+                aria-label={
+                  !onChange
+                    ? item.text
+                    : item.done
+                      ? `Reopen "${item.text}"`
+                      : `Complete "${item.text}"`
+                }
               />
               <span
                 className={cn(
@@ -67,40 +74,44 @@ export function TaskTodos({
               >
                 {item.text}
               </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={disabled}
-                className="opacity-0 transition-opacity group-hover:opacity-100"
-                onClick={() => onChange(todos.filter((t) => t.id !== item.id))}
-                aria-label={`Remove "${item.text}"`}
-              >
-                <X />
-              </Button>
+              {onChange && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled}
+                  className="opacity-0 transition-opacity group-hover:opacity-100"
+                  onClick={() => onChange(todos.filter((t) => t.id !== item.id))}
+                  aria-label={`Remove "${item.text}"`}
+                >
+                  <X />
+                </Button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      <div className="flex items-center gap-2">
-        <Input
-          value={draft}
-          disabled={disabled}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              add();
-            }
-          }}
-          placeholder="Add a step…"
-          className="h-9"
-        />
-        <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={add}>
-          <Plus /> Add
-        </Button>
-      </div>
+      {onChange && (
+        <div className="flex items-center gap-2">
+          <Input
+            value={draft}
+            disabled={disabled}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                add();
+              }
+            }}
+            placeholder="Add a step…"
+            className="h-9"
+          />
+          <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={add}>
+            <Plus /> Add
+          </Button>
+        </div>
+      )}
     </SectionCard>
   );
 }

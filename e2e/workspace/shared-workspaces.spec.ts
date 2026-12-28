@@ -49,7 +49,10 @@ test('the menu shows a heading for each shared workspace, with the kinds that ho
   // Nothing in them, or nothing a screen here shows.
   await expect(row(page, library, 'App Library', 'pages')).toHaveCount(0);
   await expect(row(page, library, 'App Library', 'bulletin')).toHaveCount(0);
-  await expect(nav(page).getByText('Tables only')).toHaveCount(0);
+  await expect(nav(page).getByText('Contacts only')).toHaveCount(0);
+  for (const screen of ['draw', 'tables', 'formulas', 'tasks', 'events']) {
+    await expect(row(page, library, 'Plant work', screen)).toBeVisible();
+  }
   for (const screen of ['bulletin', 'files', 'notes', 'pages', 'present']) {
     await expect(row(page, training, 'Safety', screen)).toBeVisible();
   }
@@ -108,6 +111,93 @@ test('a shared canvas runs beside its tree, with its source', async ({ page }) =
   await shot(page, 'present');
   await page.getByRole('button', { name: 'Source (read only)' }).click();
   await expect(page.getByLabel('Canvas source (read only)')).toContainText('<h1>');
+});
+
+test('a shared table shows its formats, its tabs and the rest of a long one', async ({ page }) => {
+  await signIn(page, 'admin');
+  await row(page, boxes[0]!, 'Plant work', 'tables').click();
+  const tree = page.getByRole('tree');
+  await tree.getByRole('button', { name: 'Unfold Pumps' }).click();
+  await tree.getByRole('treeitem', { name: 'Pump register' }).click();
+  await expect(page.getByText('USD 1250.50')).toBeVisible();
+  await shot(page, 'table');
+  await page.getByRole('tab', { name: 'Spares' }).click();
+  await expect(page.getByText('Seal kit')).toBeVisible();
+  await tree.getByRole('treeitem', { name: 'Flow readings' }).click();
+  await expect(page.getByText('showing 1,000 of 1,500 rows')).toBeVisible();
+  await page.getByRole('button', { name: 'Load more rows' }).click();
+  await expect(page.getByText('showing 1,000 of 1,500 rows')).toHaveCount(0);
+});
+
+test('a shared drawing opens on its canvas, with its picture', async ({ page }) => {
+  await signIn(page, 'admin');
+  await row(page, boxes[0]!, 'Plant work', 'draw').click();
+  const picture = page.waitForResponse((r) => /\/api\/shared\/[^/]+\/files\//.test(r.url()));
+  await page.getByRole('tree').getByRole('treeitem', { name: 'Pump loop' }).click();
+  expect((await picture).status()).toBe(200);
+  await expect(page.locator('.excalidraw canvas').first()).toBeVisible();
+  // The box put HTML in it, which never runs here.
+  await expect(page.locator('.excalidraw iframe')).toHaveCount(0);
+  await shot(page, 'drawing');
+});
+
+test('a shared formula calculates on its own box', async ({ page }) => {
+  await signIn(page, 'admin');
+  await row(page, boxes[0]!, 'Plant work', 'formulas').click();
+  await page.getByRole('tree').getByRole('treeitem', { name: 'Pump power' }).click();
+  await page.getByRole('textbox', { name: /^Q/ }).fill('60');
+  await page.getByRole('textbox', { name: /^H/ }).fill('30');
+  await page.getByRole('button', { name: 'Evaluate formula' }).click();
+  await expect(page.getByText('7.01', { exact: true })).toBeVisible();
+  await shot(page, 'formula');
+  await page.getByRole('textbox', { name: /^Q/ }).fill('0');
+  await page.getByRole('button', { name: 'Evaluate formula' }).click();
+  await expect(page.getByRole('alert').getByText(/missing required input/)).toBeVisible();
+});
+
+test('shared tasks show in their tree and on the board, with nothing to change', async ({
+  page,
+}) => {
+  await signIn(page, 'admin');
+  await row(page, boxes[0]!, 'Plant work', 'tasks').click();
+  await page
+    .getByRole('tree')
+    .getByRole('treeitem', { name: /Replace the seal/ })
+    .click();
+  await expect(page.getByText('Order the seal kit')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Isolate the pump' })).toBeDisabled();
+  await expect(page.getByPlaceholder('Add a step…')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Attach' })).toHaveCount(0);
+  // Its file is asked for with the task that holds it.
+  const picture = page.getByRole('img', { name: 'Leak at the seal.png' });
+  await expect(picture).toBeVisible();
+  await expect.poll(() => picture.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeTruthy();
+  // A link in its text opens on its own box.
+  await expect(page.getByRole('link', { name: 'the guide' })).toHaveAttribute(
+    'href',
+    'https://library-box.example.invalid/pages/seal',
+  );
+  await shot(page, 'task');
+  await page.getByRole('button', { name: 'Board view' }).click();
+  await expect(page.getByRole('heading', { name: 'In progress' })).toBeVisible();
+  await expect(page.getByText('Order gaskets')).toBeVisible();
+  await shot(page, 'task-board');
+  await page.getByText('Check the relief valves').click();
+  await expect(page.getByRole('heading', { name: 'Check the relief valves' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Check the relief valves' })).toHaveCount(0);
+});
+
+test('a shared event shows its time and can go to a calendar', async ({ page }) => {
+  await signIn(page, 'admin');
+  await row(page, boxes[0]!, 'Plant work', 'events').click();
+  await page
+    .getByRole('tree')
+    .getByRole('treeitem', { name: /Pump shutdown/ })
+    .click();
+  await expect(page.getByText('Pump house')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add to calendar' })).toBeVisible();
+  await shot(page, 'event');
 });
 
 test('shared apps show as a gallery and in their folders', async ({ page }) => {
