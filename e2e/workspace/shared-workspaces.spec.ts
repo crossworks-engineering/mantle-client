@@ -122,6 +122,7 @@ test('shared pages open on the knowledge base when the workspace has one', async
   const safety = training.workspaces[0]!;
   const [start, height, confined] = safety.items.pages!;
   const drawings = safety.folders.find((f) => f.name === 'Drawings')!;
+  const lockOut = safety.items.present!.find((c) => c.title === 'Lock out in four steps')!;
   // A page links another page of its box: it is read here, beside the menu.
   start!.link = confined!.id;
   safety.kb = {
@@ -129,6 +130,7 @@ test('shared pages open on the knowledge base when the workspace has one', async
     sections: [
       { id: 'first', title: 'Before you start', items: [start!.id, height!.id] },
       { id: 'pictures', title: 'Drawings', folder: drawings.id },
+      { id: 'training', title: 'Training', items: [lockOut.id] },
     ],
   };
   await signIn(page, 'admin');
@@ -159,6 +161,17 @@ test('shared pages open on the knowledge base when the workspace has one', async
   await expect(page.getByRole('heading', { level: 1, name: 'Drawings' })).toBeVisible();
   await page.getByRole('link', { name: 'Site map.png' }).click();
   await expect(page.getByRole('link', { name: 'Download' })).toBeVisible();
+
+  // A present runs here, in a frame of this box.
+  await page.getByRole('link', { name: 'Safety handbook' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Safety handbook' })).toBeVisible();
+  // A section with one item opens that item.
+  await page.getByRole('link', { name: /Training/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: lockOut.title })).toBeVisible();
+  const canvas = page.frameLocator(`iframe[title="${lockOut.title}"]`);
+  await expect(canvas.getByText(/your lock/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Full screen' })).toBeEnabled();
+  await shot(page, 'kb-present');
 });
 
 test('the shared Bulletin and the old addresses open', async ({ page }) => {

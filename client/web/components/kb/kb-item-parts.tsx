@@ -1,8 +1,16 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useMemo, useRef, type ComponentProps, type ReactNode } from 'react';
-import { Download } from 'lucide-react';
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import { Download, Expand, RotateCcw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { JSONContent } from '@tiptap/react';
 import { buildPageToc } from '@mantle/content-core/page-toc';
@@ -12,6 +20,7 @@ import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import { PageOutline } from '@mantle/web-ui/page-outline';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Skeleton } from '@mantle/web-ui/ui/skeleton';
+import { useToast } from '@mantle/web-ui/ui/toast';
 import { FilePreviewBody } from '@/app/(app)/files/file-preview-body';
 import type { FileRow } from '@/app/(app)/files/files-shared';
 import { NoteMarkdown } from '@/components/note-markdown';
@@ -60,7 +69,7 @@ export function ItemTitle({
   );
 }
 
-export const updated = (at: string) => `Updated ${formatDayMonthYear(at)}`;
+const updated = (at: string) => `Updated ${formatDayMonthYear(at)}`;
 
 /** A page's published text, with its outline. A link to another item the view
  *  can show is read here too, not in its own screen. */
@@ -173,6 +182,78 @@ export function FileArticle({
           {content}
         </pre>
       )}
+    </>
+  );
+}
+
+/** How a present runs here: what the canvas in it takes. */
+type PresentRun = {
+  title: string;
+  /** A new value starts it again. */
+  reloadKey: string;
+  frameRef: Ref<HTMLIFrameElement>;
+  onReady: () => void;
+  onDown: () => void;
+};
+
+/** A present, running. */
+export function PresentArticle({
+  title,
+  description,
+  summary,
+  updatedAt,
+  rev,
+  canvas,
+}: {
+  title: string;
+  description: string | null;
+  summary: string | null;
+  updatedAt: string;
+  rev: number;
+  canvas: (run: PresentRun) => ReactNode;
+}) {
+  const toast = useToast();
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const [run, setRun] = useState(0);
+  // Full screen needs the running frame.
+  const [up, setUp] = useState(false);
+  const about = description ?? summary;
+  return (
+    <>
+      <ItemTitle
+        title={title}
+        about={`Present. ${updated(updatedAt)}`}
+        actions={
+          <>
+            <Button
+              disabled={!up}
+              onClick={() =>
+                frame.current
+                  ?.requestFullscreen()
+                  .then(() => frame.current?.focus())
+                  .catch(() => toast.error('Full screen is not available here'))
+              }
+            >
+              <Expand aria-hidden />
+              Full screen
+            </Button>
+            <Button variant="outline" onClick={() => setRun((n) => n + 1)}>
+              <RotateCcw aria-hidden />
+              Start again
+            </Button>
+          </>
+        }
+      />
+      {about && <p className="mb-5 max-w-3xl text-pretty">{about}</p>}
+      <div className="relative h-[70dvh] min-h-80 overflow-hidden rounded-xl border">
+        {canvas({
+          title,
+          reloadKey: `${rev}:${run}`,
+          frameRef: frame,
+          onReady: () => setUp(true),
+          onDown: () => setUp(false),
+        })}
+      </div>
     </>
   );
 }

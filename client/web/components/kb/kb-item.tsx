@@ -1,8 +1,7 @@
 'use client';
 
-import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Expand, FolderTree, Pencil, RotateCcw } from 'lucide-react';
+import { FolderTree, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import type { JSONContent } from '@tiptap/react';
 import type { PageRow } from '@mantle/client-types';
@@ -11,14 +10,13 @@ import { apiFetch, apiUrl, withAuth } from '@mantle/web-ui/api-fetch';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
-import { useToast } from '@mantle/web-ui/ui/toast';
 import { ownFileBytes } from '@/app/(app)/files/file-preview-body';
 import type { FileRow } from '@/app/(app)/files/files-shared';
 import type { PresentDetail } from '@/app/(app)/present/present-view';
 import { itemAccess } from '@/lib/item-access';
 import { ownerNoteAssetPath } from '@/lib/note-media';
 import type { KbKind } from '@/lib/kb';
-import { BodyLoading, FileArticle, ItemTitle, PageArticle, updated } from './kb-item-parts';
+import { BodyLoading, FileArticle, PageArticle, PresentArticle } from './kb-item-parts';
 import type { KbHref } from './kb-parts';
 
 /** An item of this box, as a reader reads it: a page's published text, never
@@ -96,11 +94,6 @@ function FileBody({ id }: { id: string }) {
 }
 
 function PresentBody({ id }: { id: string }) {
-  const toast = useToast();
-  const frame = useRef<HTMLIFrameElement | null>(null);
-  const [run, setRun] = useState(0);
-  // Full screen needs the running frame.
-  const [up, setUp] = useState(false);
   const { data: present, isPending } = useQuery({
     queryKey: ['presents', id],
     queryFn: () =>
@@ -108,47 +101,18 @@ function PresentBody({ id }: { id: string }) {
   });
   if (isPending) return <BodyLoading />;
   if (!present) return <Unread />;
-  const about = present.description ?? present.summary;
   return (
-    <>
-      <ItemTitle
-        title={present.title}
-        about={`Present. ${updated(present.updatedAt)}`}
-        actions={
-          <>
-            <Button
-              disabled={!up}
-              onClick={() =>
-                frame.current
-                  ?.requestFullscreen()
-                  .then(() => frame.current?.focus())
-                  .catch(() => toast.error('Full screen is not available here'))
-              }
-            >
-              <Expand aria-hidden />
-              Full screen
-            </Button>
-            <Button variant="outline" onClick={() => setRun((n) => n + 1)}>
-              <RotateCcw aria-hidden />
-              Start again
-            </Button>
-          </>
-        }
-      />
-      {about && <p className="mb-5 max-w-3xl text-pretty">{about}</p>}
-      <div className="relative h-[70dvh] min-h-80 overflow-hidden rounded-xl border">
+    <PresentArticle
+      {...present}
+      canvas={(run) => (
         <CanvasSandbox
-          reloadKey={`${present.rev}:${run}`}
           presentId={id}
           apiBase={apiUrl(`/api/presents/${id}`)}
           fetcher={(input, init) => fetch(input, withAuth(init))}
-          title={present.title}
-          frameRef={frame}
           loader={<Spinner />}
-          onReady={() => setUp(true)}
-          onDown={() => setUp(false)}
+          {...run}
         />
-      </div>
-    </>
+      )}
+    />
   );
 }

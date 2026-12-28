@@ -9,7 +9,7 @@ import type { ItemProps } from './shared-item';
 import { SharedReadState } from './shared-parts';
 
 /** The box's `present_get`. */
-type Canvas = {
+export type SharedPresentDetail = {
   title: string;
   description: string | null;
   summary: string | null;
@@ -25,7 +25,9 @@ type Canvas = {
  *  own (present-view.tsx). */
 export function PresentItem(props: ItemProps) {
   const { at, box, id } = props;
-  const query = useQuery(sharedQuery<Canvas>(at, 'present_get', { id, source: false }));
+  const query = useQuery(
+    sharedQuery<SharedPresentDetail>(at, 'present_get', { id, source: false }),
+  );
   if (!query.data) return <SharedReadState query={query} boxName={box.name} />;
   return <CanvasView {...props} canvas={query.data} onReplay={() => void query.refetch()} />;
 }
@@ -36,7 +38,7 @@ function CanvasView({
   id,
   canvas,
   onReplay,
-}: ItemProps & { canvas: Canvas; onReplay: () => void }) {
+}: ItemProps & { canvas: SharedPresentDetail; onReplay: () => void }) {
   const { tools, showSource, frame } = useCanvasTools({ rev: canvas.rev, onReplay });
   const source = useQuery({
     ...sharedQuery<{ source: string }>(at, 'present_get', { id, source: true }),

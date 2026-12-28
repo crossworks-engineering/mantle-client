@@ -401,8 +401,9 @@ export function sharedPicture(boxes: MockSharedBox[], path: string): string | nu
 
 /** The box's `kb_read` of one workspace. */
 function kbAnswer(w: Workspace, args: Record<string, unknown>): Answer {
-  const all = (['pages', 'files'] as const).flatMap((k) =>
-    (w.items[k] ?? []).map((i) => ({ ...i, kind: k === 'pages' ? 'page' : 'file' })),
+  const kinds = { pages: 'page', files: 'file', present: 'present' } as const;
+  const all = (['pages', 'files', 'present'] as const).flatMap((k) =>
+    (w.items[k] ?? []).map((i) => ({ ...i, kind: kinds[k] })),
   );
   const sections = (w.kb?.sections ?? []).map((s) => ({
     ...s,

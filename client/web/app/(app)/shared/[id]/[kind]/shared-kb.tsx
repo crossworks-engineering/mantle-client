@@ -2,17 +2,17 @@ import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import type { JSONContent } from '@tiptap/core';
-import { BookOpen, ExternalLink } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
-import { Button } from '@mantle/web-ui/ui/button';
 import type { FileRow } from '@/app/(app)/files/files-shared';
 import { KbFrame } from '@/components/kb/kb-frame';
-import { FileArticle, PageArticle } from '@/components/kb/kb-item-parts';
+import { FileArticle, PageArticle, PresentArticle } from '@/components/kb/kb-item-parts';
 import type { KbHref } from '@/components/kb/kb-parts';
 import { KbScreens } from '@/components/kb/kb-screens';
 import { FoldersBar, PagesViewSwitch } from '@/components/kb/pages-view-switch';
 import type { KbSource } from '@/components/kb/use-kb';
 import { EmptyState } from '@/components/layout/empty-state';
+import { SharedCanvas } from '@/components/shared/shared-canvas';
 import { sharedQuery, sharedRead } from '@/components/shared/shared-queries';
 import {
   kbParams,
@@ -35,6 +35,7 @@ import {
   type SharedWorkspace,
 } from '@/lib/shared-boxes';
 import { SharedReadState } from './shared-parts';
+import type { SharedPresentDetail } from './shared-present';
 
 /**
  * The knowledge base of a shared workspace: the Pages screen opens on it, as
@@ -106,7 +107,7 @@ export function SharedKb({
           ) : kind === 'file' ? (
             <SharedFile key={id} at={at} box={box} id={id} />
           ) : (
-            <OnItsBox box={box} id={id} />
+            <SharedPresent key={id} at={at} box={box} id={id} />
           )
         }
         empty={() => (
@@ -179,18 +180,17 @@ function SharedFile({ at, box, id }: ItemProps) {
   );
 }
 
-/** A present runs on its own box. */
-const OnItsBox = ({ box, id }: { box: SharedBox; id: string }) => (
-  <EmptyState
-    icon={ExternalLink}
-    title={`This present opens on ${box.name}`}
-    description="It cannot run here yet."
-    action={
-      <Button asChild>
-        <a href={`${boxBase(box)}/present/${id}`} target="_blank" rel="noopener noreferrer">
-          Open on {box.name}
-        </a>
-      </Button>
-    }
-  />
-);
+function SharedPresent({ at, box, id }: ItemProps) {
+  const query = useQuery(
+    sharedQuery<SharedPresentDetail>(at, 'present_get', { id, source: false }),
+  );
+  const present = query.data;
+  if (!present) return <SharedReadState query={query} boxName={box.name} />;
+  return (
+    <PresentArticle
+      {...present}
+      updatedAt={present.updated_at}
+      canvas={(run) => <SharedCanvas at={at} id={id} {...run} />}
+    />
+  );
+}
