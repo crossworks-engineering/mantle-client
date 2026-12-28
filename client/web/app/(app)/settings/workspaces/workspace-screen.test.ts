@@ -131,7 +131,11 @@ const options = (c: QueryClient) => {
 
 describe('the linked boxes a workspace reads', () => {
   const box = { kind: 'peer', id: 'p-1', name: 'Site box', write: false } as const;
-  const view = (resources: WorkspaceDetail['resources'], manage: boolean) =>
+  const view = (
+    resources: WorkspaceDetail['resources'],
+    manage: boolean,
+    shares?: { id: string; name: string }[],
+  ) =>
     render(
       createElement(WorkspaceSections, {
         detail: detail({}, { resources }),
@@ -145,6 +149,10 @@ describe('the linked boxes a workspace reads', () => {
             { id: 'p-2', displayName: 'Head office' },
           ],
         });
+        if (!shares) return;
+        const held = { id: 'p-1', name: 'Site box', url: 'https://site.example.com/' };
+        c.setQueryData(['shared'], { boxes: [{ ...held, workspaces: [] }] });
+        c.setQueryData(['shared', 'p-1', null, 'workspaces'], { workspaces: shares });
       },
     );
 
@@ -154,6 +162,19 @@ describe('the linked boxes a workspace reads', () => {
     expect(html).toContain('aria-label="Remove Site box"');
     expect(html).not.toContain('Writable: Site box');
     expect(html).toContain('id="workspace-add-peer"');
+  });
+
+  it('a box names what it shares, and opens', () => {
+    const w = (n: number, name: string) => ({
+      id: `00000000-0000-4000-8000-00000000000${n}`,
+      name,
+    });
+    const html = view([box], false, [w(1, 'Safety'), w(2, 'Training')]);
+    expect(html).toContain('Shares Safety, Training.');
+    expect(html).toContain('href="https://site.example.com"');
+    expect(view([box], false, [])).toContain('Shares nothing yet.');
+    // Not one of the viewer's own workspaces: the box is not asked for them.
+    expect(view([box], true)).not.toContain('Shares');
   });
 
   it('others see the boxes, and nothing when there are none', () => {

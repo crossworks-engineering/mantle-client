@@ -3,16 +3,14 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ExternalLink, RefreshCw } from 'lucide-react';
 import { cn } from '@mantle/web-ui/lib/utils';
+import { Button } from '@mantle/web-ui/ui/button';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
 import { EmptyState } from '@/components/layout/empty-state';
 import { SetPageTitle } from '@/components/layout/page-title';
-import { useZenMode } from '@/components/layout/zen-mode';
 import { treeSearchOf } from '@/components/item-tree/use-tree-search';
 import { useRouteParams } from '@/lib/route-params';
-import { kbHref } from '@/lib/kb';
 import {
   BULLETIN,
-  boxBase,
   SHARED_SCREEN_NAMES,
   itemOnBox,
   sharedHref,
@@ -89,7 +87,6 @@ function SharedScreenView({
 }) {
   const router = useRouter();
   const params = useSearchParams();
-  const { zen } = useZenMode();
   const place: SharedPlace = {
     folder: params.get('folder'),
     item: params.get('item'),
@@ -110,39 +107,16 @@ function SharedScreenView({
       }),
     );
   const Screen = SCREENS[screen];
-  const holders = box.workspaces.map((w) => w.name).join(', ');
 
   return (
     <div
       className={cn(
         'flex h-full min-h-0 flex-col',
-        // The Bulletin's own colour, under the bar too.
+        // The Bulletin's own colour.
         screen === BULLETIN && 'bg-card',
       )}
     >
       <SetPageTitle title={`${SHARED_SCREEN_NAMES[screen]} · ${workspace.name}`} />
-      {!zen && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-info/10 px-6 py-2 text-sm text-info-ink">
-          <p className="min-w-0 flex-1 basis-72">
-            <strong className="font-semibold">{workspace.name}</strong>, shared from {box.name}.
-            Read only and live; nothing is stored here.
-            {holders && ` Linked to: ${holders}.`}
-          </p>
-          <a
-            href={
-              kb
-                ? `${boxBase(box)}${kbHref(workspace.id, kb)}`
-                : itemOnBox(box, screen, (screen === BULLETIN ? at.ws : place.item) ?? undefined)
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1.5 font-medium hover:underline"
-          >
-            Open on {box.name}
-            <ExternalLink className="size-3.5" aria-hidden />
-          </a>
-        </div>
-      )}
       <div className="min-h-0 flex-1">
         {screen === 'pages' && workspace.kb === undefined ? (
           // Its box has not said yet whether they open on a knowledge base.
@@ -156,6 +130,18 @@ function SharedScreenView({
             icon={RefreshCw}
             title={`${box.name} needs an update`}
             description={`It runs a version that cannot show its folders here yet. Ask its Admin to update it. Until then, open the workspace on ${box.name}.`}
+            action={
+              <Button asChild>
+                <a
+                  href={itemOnBox(box, screen, place.item ?? undefined)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open on {box.name}
+                  <ExternalLink aria-hidden />
+                </a>
+              </Button>
+            }
           />
         ) : (
           <Screen at={at} box={box} workspace={workspace} place={place} go={go} />

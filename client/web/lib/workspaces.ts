@@ -702,7 +702,7 @@ export const RESOURCE_KINDS: readonly ResourceKind[] = [
     kind: 'peer',
     label: 'Reads from boxes',
     noun: 'linked box',
-    hint: 'Everyone here reads what the box shares with this one, live and read only: each workspace it shares has its own heading in the menu.',
+    hint: 'Everyone here reads what the box shares with this one, live and read only. Nothing is stored here. Each workspace it shares has its own heading in the menu.',
     writable: false,
   },
 ];

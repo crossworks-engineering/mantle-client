@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Archive, UserMinus, X } from 'lucide-react';
+import { Archive, ExternalLink, UserMinus, X } from 'lucide-react';
 import type { ContactRow } from '@mantle/content-core/contacts-format';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import {
@@ -101,10 +101,12 @@ import {
   useWorkspaceActions,
   useWorkspaceDetail,
 } from '@/components/workspaces/workspace-queries';
+import { useSharedBoxes } from '@/components/shared/shared-queries';
 import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces';
 import { TeamSettingsSections } from '@/components/workspaces/team-settings';
 import { WorkspaceSection as Section } from '@/components/workspaces/workspace-section';
 import { play } from '@/lib/sounds/play';
+import { boxBase } from '@/lib/shared-boxes';
 import { isBoxLogin, splitBoxLogins } from '@/lib/box-login';
 
 /** A contact is set, but this login does not read contacts. */
@@ -1100,6 +1102,7 @@ function ResourceRow({
     >
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium">{r.name}</div>
+        {r.kind === 'peer' ? <BoxShares id={r.id} /> : null}
       </div>
       {!writable ? null : editable ? (
         <span className="flex justify-center" title={`${WRITABLE_LABEL}: ${r.name}`}>
@@ -1136,6 +1139,30 @@ function ResourceRow({
         </span>
       ) : null}
     </li>
+  );
+}
+
+/** What a linked box shares with the person who looks, by name. A box only
+ *  other workspaces hold is not asked, so nothing is said of it. */
+function BoxShares({ id }: { id: string }) {
+  const { states } = useSharedBoxes();
+  const state = states.find((s) => s.box.id === id);
+  if (!state) return null;
+  const { box, workspaces } = state;
+  const names = workspaces?.map((w) => w.name).join(', ');
+  return (
+    <div className="text-xs text-muted-foreground">
+      {workspaces === null ? 'No answer.' : names ? `Shares ${names}.` : 'Shares nothing yet.'}{' '}
+      <a
+        href={boxBase(box)}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-foreground underline underline-offset-2"
+      >
+        Open the box
+        <ExternalLink className="size-3" aria-hidden />
+      </a>
+    </div>
   );
 }
 

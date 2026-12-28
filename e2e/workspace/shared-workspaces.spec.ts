@@ -162,6 +162,7 @@ test('a silent box and an older box say so', async ({ page }) => {
   await expect(nav(page).getByText('No answer')).toBeVisible();
   await row(page, boxes[1]!, 'Safety', 'pages').click();
   await expect(page.getByText('Training box needs an update')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open on Training box' })).toBeVisible();
   await shot(page, 'old-and-silent');
 });
 
