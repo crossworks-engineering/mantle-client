@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newMockShared, type MockSharedBox } from './mock-shared';
+import { newMockShared, sharedPeers, type MockSharedBox } from './mock-shared';
 import {
   LOGINS,
   WORKSPACES,
@@ -50,7 +50,7 @@ test('the menu shows a heading for each shared workspace, with the kinds that ho
   await expect(row(page, library, 'App Library', 'pages')).toHaveCount(0);
   await expect(row(page, library, 'App Library', 'bulletin')).toHaveCount(0);
   await expect(nav(page).getByText('Contacts only')).toHaveCount(0);
-  for (const screen of ['draw', 'tables', 'formulas', 'tasks', 'events', 'recall']) {
+  for (const screen of ['draw', 'tables', 'formulas', 'tasks', 'events', 'recall', 'secrets']) {
     await expect(row(page, library, 'Plant work', screen)).toBeVisible();
   }
   for (const screen of ['bulletin', 'files', 'notes', 'pages', 'present']) {
@@ -231,6 +231,46 @@ test('a user who is no Admin user reads a shared Recall map, with no switch', as
   await page.getByRole('tree').getByRole('treeitem', { name: 'Pump work' }).click();
   await expect(page.getByText(/Every pump job starts/)).toBeVisible();
   await expect(page.getByRole('switch')).toHaveCount(0);
+});
+
+test('a shared secret shows its value only once the person presses Reveal', async ({ page }) => {
+  await signIn(page, 'member');
+  await row(page, boxes[0]!, 'Plant work', 'secrets').click();
+  await page.getByRole('tree').getByRole('treeitem', { name: 'Pump panel PIN' }).click();
+  await expect(page.getByText('Opens the control panel of pump P-101.')).toBeVisible();
+  await expect(page.getByText('2 fields + note · sealed')).toBeVisible();
+  expect(boxes[0]!.reveals).toBeUndefined();
+  await shot(page, 'secret-sealed');
+  const value = page.getByText('mock-pin-4711');
+  await page.getByRole('button', { name: 'Reveal' }).click();
+  await expect(value).toBeVisible();
+  expect(boxes[0]!.reveals).toHaveLength(1);
+  // An agent's look paints the value over.
+  await expect(page.locator('[data-secret]').filter({ has: value })).toHaveCount(1);
+  await shot(page, 'secret-revealed');
+  await page.getByRole('button', { name: 'Hide', exact: true }).click();
+  await expect(value).toHaveCount(0);
+  // Turned off on its box: the reveal says so, and nothing shows.
+  boxes[0]!.sealed = true;
+  await page.getByRole('button', { name: 'Reveal' }).click();
+  await expect(page.getByText(/must first let this box reveal secrets/)).toBeVisible();
+  await expect(value).toHaveCount(0);
+});
+
+test('an Admin user lets a linked box reveal secrets, off by default', async ({ page }) => {
+  await page.route('**/api/peers', (route) =>
+    route.fulfill({ json: { peers: sharedPeers(boxes, LOGINS.member.loginId) } }),
+  );
+  await signIn(page, 'admin');
+  await page.goto(`/settings/peers?selected=${boxes[1]!.id}`);
+  const reveal = page.getByRole('switch', { name: 'Reveal secrets' });
+  await expect(reveal).not.toBeChecked();
+  await reveal.click();
+  await expect(reveal).toBeChecked();
+  expect(boxes.map((b) => b.revealSecrets)).toEqual([undefined, true]);
+  await page.getByText('Saved', { exact: true }).waitFor({ state: 'hidden' });
+  await reveal.scrollIntoViewIfNeeded();
+  await shot(page, 'secret-switch');
 });
 
 test('shared apps show as a gallery and in their folders', async ({ page }) => {

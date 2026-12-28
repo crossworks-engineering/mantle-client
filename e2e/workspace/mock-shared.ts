@@ -3,7 +3,13 @@
  * workspaces"), made up: GET /api/shared and the reads of a box behind it.
  * Each read answers in the shape of the box's own tool.
  */
-import { workAnswer, workItems, workPicture, type WorkKind } from './mock-shared-work';
+import {
+  SHARED_SECRET,
+  workAnswer,
+  workItems,
+  workPicture,
+  type WorkKind,
+} from './mock-shared-work';
 
 type Kind = 'files' | 'notes' | 'pages' | 'present' | 'apps' | WorkKind;
 export type Folder = {
@@ -46,6 +52,12 @@ export type MockSharedBox = {
   /** The Recall maps accepted for the agents here. */
   maps?: { id: string }[];
   workspaces: Workspace[];
+  /** Reveals its box answered: which secret. Never a value. */
+  reveals?: string[];
+  /** An Admin user there turned reveals off after the menu was read. */
+  sealed?: boolean;
+  /** Whether this box lets it reveal the secrets here (Settings > Peers). */
+  revealSecrets?: boolean;
   /** `old`: from before `contents` and `tree_folder_items`. `silent`: down. */
   state?: 'old' | 'silent';
 };
@@ -261,6 +273,19 @@ export function sharedAnswer(
       },
     };
   }
+  const secret = /^\/api\/shared\/([^/]+)\/secrets\/([^/]+)\/reveal$/.exec(path);
+  if (secret) {
+    const box = boxes.find((b) => b.id === secret[1]);
+    if (!box || secret[2] !== SHARED_SECRET.id) {
+      return { status: 404, body: { error: 'not found', code: 'not_found' } };
+    }
+    if (box.sealed) {
+      const error = 'An Admin user of that box must first let this box reveal secrets.';
+      return { status: 403, body: { error, code: 'forbidden' } };
+    }
+    (box.reveals ??= []).push(secret[2]);
+    return { status: 200, body: { payload: SHARED_SECRET.payload } };
+  }
   const m = /^\/api\/shared\/([^/]+)\/(\w+)$/.exec(path);
   if (!m) return null;
   const box = boxes.find((b) => b.id === m[1]);
@@ -407,16 +432,42 @@ export function sharedAnswer(
   return failed(`not mocked: ${m[2]}`);
 }
 
-/** PATCH /api/peers/:id with `recallMap`: an Admin user's choice for the
- *  agents here. Null for any other call. */
-export function sharedMapAccept(
+/** The linked boxes on Settings > Peers. */
+export const sharedPeers = (boxes: MockSharedBox[], actsAsLoginId: string) =>
+  boxes.map((b) => ({
+    id: b.id,
+    displayName: b.name,
+    baseUrl: `https://${b.name.toLowerCase().replace(/\s+/g, '-')}.example.invalid`,
+    status: 'active',
+    enabled: true,
+    hasOutboundToken: true,
+    lastContactedAt: day(27),
+    lastSeenAt: day(27),
+    createdAt: day(1),
+    updatedAt: day(1),
+    actsAsLoginId,
+    writeEnabled: false,
+    allowedRiskyTools: [],
+    revealSecrets: b.revealSecrets ?? false,
+  }));
+
+/** PATCH /api/peers/:id with `recallMap` (an Admin user's choice for the
+ *  agents here) or `revealSecrets`. Null for any other call. */
+export function sharedPeerChange(
   boxes: MockSharedBox[],
   method: string,
   path: string,
   body: unknown,
 ): Answer | null {
   const box = boxes.find((b) => method === 'PATCH' && path === `/api/peers/${b.id}`);
-  const map = (body as { recallMap?: { id: string; accept: boolean } } | null)?.recallMap;
+  const { recallMap: map, revealSecrets } = (body ?? {}) as {
+    recallMap?: { id: string; accept: boolean };
+    revealSecrets?: boolean;
+  };
+  if (box && revealSecrets !== undefined) {
+    box.revealSecrets = revealSecrets;
+    return { status: 200, body: { ok: true } };
+  }
   if (!box || !map) return null;
   box.maps = (box.maps ?? []).filter((m) => m.id !== map.id);
   if (map.accept) box.maps.push({ id: map.id });

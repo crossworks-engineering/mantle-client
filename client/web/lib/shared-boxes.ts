@@ -11,6 +11,8 @@
  *  - GET, POST /api/shared/:box/apps/:id      an app to adopt (lib/app-adopt.ts)
  *  - /api/shared/:box/presents/:id/frame...   a canvas, run in a frame of this
  *                                             box (components/shared/shared-canvas.tsx)
+ *  - POST /api/shared/:box/secrets/:id/reveal?ws=  a secret's value, for the
+ *                                             person who asks (shared-secret.tsx)
  *
  * Nothing of it is stored on this box, and every id in it is the other box's:
  * never send one to a route of this brain's own items.
@@ -106,7 +108,8 @@ export type SharedTool =
   | 'search'
   | 'bulletin_read'
   | 'kb_read'
-  | 'tree_folder_items';
+  | 'tree_folder_items'
+  | 'node_read';
 
 // ── Addresses ───────────────────────────────────────────────────────────────
 
@@ -182,6 +185,38 @@ export const sharedTaskFilePath = (
 export const sharedCanvasBase = (ref: SharedRef, id: string): string =>
   `/api/shared/${ref.box}/presents/${encodeURIComponent(id)}`;
 
+/** Where a person asks for the value of a shared secret. */
+export const sharedRevealUrl = (ref: SharedRef, id: string): string =>
+  `/api/shared/${ref.box}/secrets/${encodeURIComponent(id)}/reveal${ref.ws ? `?ws=${ref.ws}` : ''}`;
+
+/** A shared secret without its value. */
+export type SharedSecret = {
+  title: string;
+  description: string;
+  kind: string | null;
+  tags: string[];
+  hasNote: boolean;
+  fieldCount: number;
+  updatedAt: string | null;
+};
+
+/** A shared secret in its box's `node_read` answer. Checked: another box
+ *  wrote it. */
+export function sharedSecretOf(node: unknown): SharedSecret {
+  const { title, tags, data, updatedAt } = (node ?? {}) as Record<string, unknown>;
+  const d = (data ?? {}) as Record<string, unknown>;
+  const text = (v: unknown) => (typeof v === 'string' ? v : '');
+  return {
+    title: text(title),
+    description: text(d.description),
+    kind: text(d.kind) || null,
+    tags: Array.isArray(tags) ? tags.filter((t) => typeof t === 'string') : [],
+    hasNote: d.has_note === true,
+    fieldCount: typeof d.field_count === 'number' ? d.field_count : 0,
+    updatedAt: text(updatedAt) || null,
+  };
+}
+
 /** The path `/api/files/files/<id>?raw=1` a page or a note stores for a
  *  picture of its own box, as the shared file's path here. Another path of
  *  that box has no route here: null. An address of the web stays. */
@@ -205,6 +240,7 @@ export const SHARED_KINDS = [
   'tasks',
   'events',
   'recall',
+  'secrets',
 ] as const;
 export type SharedKind = (typeof SHARED_KINDS)[number];
 
@@ -225,6 +261,7 @@ export const SHARED_SCREEN_NAMES: Record<SharedScreen, string> = {
   tasks: 'Tasks',
   events: 'Events',
   recall: 'Recall',
+  secrets: 'Secrets',
 };
 
 export function sharedScreenOf(value: string | null | undefined): SharedScreen | null {

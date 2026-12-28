@@ -9,7 +9,7 @@ import { SharedCards, SharedNone, SharedReadState, type SharedRow } from './shar
 /** The type its box's `search` calls each kind. Apps have no search inside:
  *  their screen filters its own list. Nor have Recall maps: an agent finds
  *  one by its line, a person by its name. */
-export type SearchKind = Exclude<SharedKind, 'apps' | 'recall'>;
+export type SearchKind = Exclude<SharedKind, 'apps' | 'recall' | 'secrets'>;
 const TYPE_OF: Record<SearchKind, string> = {
   files: 'file',
   pages: 'page',

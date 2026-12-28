@@ -445,6 +445,7 @@ function PeerDetail({
     actsAsLoginId: peer.actsAsLoginId ?? null,
     writeEnabled: peer.writeEnabled ?? false,
     allowedRiskyTools: peer.allowedRiskyTools ?? [],
+    revealSecrets: peer.revealSecrets ?? null,
   };
   const login = usePeerLogins(access);
 

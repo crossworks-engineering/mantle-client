@@ -312,13 +312,13 @@ const PERSON_CONTROLS: readonly (readonly [string, string, string])[] = [
     'checked={settings.egressGate}',
     onWhen("settings.egressGate ? 'person' : undefined"),
   ],
-  // POST /api/secrets/:id/reveal
-  [`${APP}/secrets/secret-detail.tsx`, 'onClick={reveal}', MARK],
+  // POST /api/secrets/:id/reveal, and that of a shared workspace's secret.
+  [`${APP}/secrets/secret-value.tsx`, 'onClick={onReveal}', MARK],
   // Edit is the item header's pencil: the mark is on the header, so every
   // control of a secret's header (Edit, Delete, Move, Access) is a person's.
   [`${APP}/secrets/secret-detail.tsx`, 'onSelect: startEdit', MARK],
   // A revealed value's Show, Hide and Copy.
-  [`${APP}/secrets/secret-detail.tsx`, '<div className="space-y-4" data-agent-risk', MARK],
+  [`${APP}/secrets/secret-value.tsx`, '<div className="space-y-4" data-agent-risk', MARK],
   // POST /api/network/deactivate
   [
     `${APP}/settings/(hub)/network/network-client.tsx`,
@@ -354,6 +354,12 @@ const PERSON_CONTROLS: readonly (readonly [string, string, string])[] = [
     'client/web/components/share/grant-access-view.tsx',
     'onCheckedChange={on.onMcpAccess}',
     onWhen("view.app.mcpAccess ? undefined : 'person'"),
+  ],
+  // PATCH /api/peers/:id: revealSecrets
+  [
+    `${APP}/settings/peers/peer-access.tsx`,
+    'save({ revealSecrets: v }',
+    onWhen("access.revealSecrets ? undefined : 'person'"),
   ],
   // POST /api/telegram/pair: the confirm, not the look-up
   ['client/web/components/telegram/telegram-pair-form.tsx', 'onClick={confirm}', MARK],

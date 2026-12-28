@@ -10,6 +10,7 @@ import {
   pagesAdapter,
   presentAdapter,
   recallAdapter,
+  secretsAdapter,
   tablesAdapter,
 } from '@/components/item-tree/kinds/simple';
 import type { SharedView } from './shared-client';
@@ -18,6 +19,7 @@ import { EventItem } from './shared-event';
 import { SharedFoldersBar } from './shared-kb';
 import { NoteItem, PageItem } from './shared-item';
 import { PresentItem } from './shared-present';
+import { SecretItem } from './shared-secret';
 import { SharedTreeScreen } from './shared-tree-screen';
 
 const loading = () => (
@@ -194,6 +196,23 @@ export function SharedRecall(view: SharedView) {
       layout={{ id: 'recall-v2', detailFills: true }}
     >
       {(id) => <RecallItem key={id} {...view} id={id} />}
+    </SharedTreeScreen>
+  );
+}
+
+/** The shared secrets, laid out as the Secrets screen (secrets-client.tsx).
+ *  Its box lists them only once an Admin user there lets this box reveal
+ *  them. */
+export function SharedSecrets(view: SharedView) {
+  return (
+    <SharedTreeScreen
+      view={view}
+      kind="secrets"
+      adapter={secretsAdapter}
+      next="Select a secret."
+      layout={{ id: 'secrets' }}
+    >
+      {(id) => <SecretItem key={id} {...view} id={id} />}
     </SharedTreeScreen>
   );
 }

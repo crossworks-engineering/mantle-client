@@ -1,11 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { Check, Copy, Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { FormShell } from '@mantle/web-ui/ui/form-shell';
-import { SectionCard } from '@mantle/web-ui/ui/section-card';
-import { RowButton } from '@mantle/web-ui/ui/row-button';
-import { Button } from '@mantle/web-ui/ui/button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,14 +16,8 @@ import {
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { apiSend } from '@mantle/web-ui/api-fetch';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
-import {
-  SecretForm,
-  type Field,
-  type Kind,
-  type SecretBody,
-  type SecretFormValues,
-} from './secret-form';
-import { copyText } from '@mantle/web-ui/lib/secure-context-fallbacks';
+import { SecretForm, type Kind, type SecretBody, type SecretFormValues } from './secret-form';
+import { SecretValue, type SecretPayload } from './secret-value';
 import { play } from '@/lib/sounds/play';
 import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
 import { AccessSlot } from '@/components/share/access-slot';
@@ -53,8 +44,6 @@ export type SecretRow = {
   // leaves every control on and refuses in its own words.
 } & ItemCaps & { workspaces?: unknown; hasLink?: boolean };
 
-type Payload = { note: string; fields: Field[] };
-
 /**
  * A secret's detail: the item header (contract 2026-10-21), then reveal
  * (decrypt on demand), edit and delete. Used in the master-detail right pane
@@ -67,8 +56,7 @@ type Payload = { note: string; fields: Field[] };
  * Delete, Move and Access need `mayManage`. The screen adds no rule.
  *
  * A revealed value lives in this component's state only: never in the query
- * cache, the address, a toast or an error text, and always inside a
- * `data-secret` box, which an agent's look paints over (docs/agent-ui.md).
+ * cache, the address, a toast or an error text (secret-value.tsx shows it).
  */
 export function SecretDetail({
   secret,
@@ -85,9 +73,7 @@ export function SecretDetail({
 }) {
   const toast = useToast();
   const [meta, setMeta] = useState(secret);
-  const [revealed, setRevealed] = useState<Payload | null>(null);
-  const [visibleIdx, setVisibleIdx] = useState<Set<number>>(new Set());
-  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState<SecretPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editInitial, setEditInitial] = useState<SecretFormValues | null>(null);
@@ -96,9 +82,9 @@ export function SecretDetail({
   const access = itemAccess(meta);
   const readNote = readOnlyNote(access);
 
-  const fetchPayload = async (): Promise<Payload | null> => {
+  const fetchPayload = async (): Promise<SecretPayload | null> => {
     try {
-      const { payload } = await apiSend<{ payload: Payload }>(
+      const { payload } = await apiSend<{ payload: SecretPayload }>(
         `/api/secrets/${meta.id}/reveal`,
         'POST',
       );
@@ -113,31 +99,10 @@ export function SecretDetail({
     setLoading(true);
     try {
       const payload = await fetchPayload();
-      if (!payload) return;
-      setRevealed(payload);
-      setVisibleIdx(new Set(payload.fields.map((_, i) => i))); // one click = show all
+      if (payload) setRevealed(payload);
     } finally {
       setLoading(false);
     }
-  };
-
-  const hide = () => {
-    setRevealed(null);
-    setVisibleIdx(new Set());
-    setCopiedIdx(null);
-  };
-
-  const toggleField = (i: number) =>
-    setVisibleIdx((prev) => {
-      const next = new Set(prev);
-      next.has(i) ? next.delete(i) : next.add(i);
-      return next;
-    });
-
-  const copyField = async (i: number, value: string) => {
-    await copyText(value);
-    setCopiedIdx(i);
-    setTimeout(() => setCopiedIdx((c) => (c === i ? null : c)), 1500);
   };
 
   const startEdit = async () => {
@@ -178,7 +143,6 @@ export function SecretDetail({
     updated = withKeptCaps(updated, meta);
     setMeta(updated);
     setRevealed({ note: body.note, fields: body.fields });
-    setVisibleIdx(new Set(body.fields.map((_, i) => i)));
     setEditing(false);
     onUpdated?.(updated);
   };
@@ -264,100 +228,15 @@ export function SecretDetail({
     <div className="flex h-full min-h-0 flex-col">
       {header}
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto scrollbar-thin p-4 md:p-6">
-        {/* data-agent-risk: Reveal reads the value, and Show, Hide and Copy
-            of a revealed value are a person's own acts; an agent presses
-            none of them (lib/agent-ui). */}
-        <SectionCard
-          title="Fields"
-          description="Fields are encrypted."
-          data-agent-risk="person"
-          actions={
-            revealed ? (
-              <Button variant="outline" size="sm" onClick={hide}>
-                <EyeOff /> Hide
-              </Button>
-            ) : null
-          }
-        >
-          {!revealed ? (
-            <div className="py-3 text-center">
-              <p className="mb-3 text-sm text-muted-foreground">
-                {meta.fieldCount} field{meta.fieldCount === 1 ? '' : 's'}
-                {meta.hasNote ? ' + note' : ''} · sealed
-              </p>
-              {/* data-agent-risk: Reveal reads the value; it must stay out of an
-              agent's turn (lib/agent-ui). */}
-              <Button data-agent-risk="person" onClick={reveal} disabled={loading}>
-                {loading ? <Loader2 className="animate-spin" /> : <Eye />}
-                {loading ? 'Decrypting…' : 'Reveal'}
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4" data-agent-risk="person">
-              {/* data-secret: an agent driving the window never reads a
-              revealed value (ui_look blanks the area; docs/agent-ui.md). */}
-              {revealed.fields.length > 0 && (
-                <div data-secret="" className="rounded-md border border-border">
-                  {revealed.fields.map((f, i) => {
-                    const visible = visibleIdx.has(i);
-                    return (
-                      <div
-                        key={i}
-                        className="flex items-center gap-3 border-b border-border px-3 py-2 last:border-b-0"
-                      >
-                        <div className="w-24 shrink-0 truncate text-xs font-medium uppercase tracking-wider text-muted-foreground sm:w-32">
-                          {f.label || '(unlabeled)'}
-                        </div>
-                        <code className="min-w-0 flex-1 truncate font-mono text-sm">
-                          {visible ? f.value : '•'.repeat(Math.min(f.value.length, 24))}
-                        </code>
-                        <RowButton
-                          onClick={() => toggleField(i)}
-                          className="text-muted-foreground hover:text-foreground"
-                          aria-label={visible ? 'Hide field' : 'Show field'}
-                        >
-                          {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                        </RowButton>
-                        <RowButton
-                          onClick={() => copyField(i, f.value)}
-                          className="text-muted-foreground hover:text-foreground"
-                          aria-label="Copy"
-                        >
-                          {copiedIdx === i ? (
-                            <Check className="size-4 text-success-ink" />
-                          ) : (
-                            <Copy className="size-4" />
-                          )}
-                        </RowButton>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {revealed.note && (
-                <div className="space-y-1.5">
-                  {/* A caption, not a <Label>: this is read-only output with no
-                  control to label, and a dangling <label> is worse than none. */}
-                  <p className="text-sm font-medium">Note</p>
-                  <pre
-                    data-secret=""
-                    className="whitespace-pre-wrap rounded-md border border-border bg-field p-3 font-mono text-sm"
-                  >
-                    {revealed.note}
-                  </pre>
-                </div>
-              )}
-
-              {revealed.fields.length === 0 && !revealed.note && (
-                <p className="rounded-md border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-                  No fields or note.
-                  {access.edit ? ' Click the pencil to add some.' : ''}
-                </p>
-              )}
-            </div>
-          )}
-        </SectionCard>
+        <SecretValue
+          fieldCount={meta.fieldCount}
+          hasNote={meta.hasNote}
+          revealed={revealed}
+          loading={loading}
+          onReveal={reveal}
+          onHide={() => setRevealed(null)}
+          emptyHint={access.edit ? ' Click the pencil to add some.' : ''}
+        />
       </div>
 
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>

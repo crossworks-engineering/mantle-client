@@ -10,7 +10,7 @@ import { fleetAnswer, type MockFleet } from './mock-fleet';
 import {
   sharedAnswer,
   sharedCanvasFrame,
-  sharedMapAccept,
+  sharedPeerChange,
   sharedPicture,
   type MockSharedBox,
 } from './mock-shared';
@@ -1462,7 +1462,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
       return;
     }
     if (role === 'admin' && method === 'PATCH' && path.startsWith('/api/peers/')) {
-      const answer = sharedMapAccept(
+      const answer = sharedPeerChange(
         state.shared ?? [],
         method,
         path,

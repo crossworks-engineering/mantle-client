@@ -1,10 +1,10 @@
 /**
- * The made-up tables, drawings, formulas, tasks, events and Recall maps of the shared
- * workspaces (mock-shared.ts), each in the answer of the box's own tool.
+ * The made-up tables, drawings, formulas, tasks, events, Recall maps and
+ * secrets of the shared workspaces (mock-shared.ts), each in the answer of the box's own tool.
  */
 import type { Item } from './mock-shared';
 
-export type WorkKind = 'draw' | 'tables' | 'formulas' | 'tasks' | 'events' | 'recall';
+export type WorkKind = 'draw' | 'tables' | 'formulas' | 'tasks' | 'events' | 'recall' | 'secrets';
 
 const id = (n: number) => `71000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const DAY = 86_400_000;
@@ -359,6 +359,30 @@ function card(args: Record<string, unknown>) {
   };
 }
 
+const SECRET = {
+  id: id(70),
+  title: 'Pump panel PIN',
+  tags: ['pumps'],
+  data: {
+    description: 'Opens the control panel of pump P-101.',
+    kind: 'password',
+    has_note: true,
+    field_count: 2,
+  },
+  updatedAt: inDays(-4),
+};
+/** Its value: made up, and never in the answer of a tool. */
+export const SHARED_SECRET = {
+  id: SECRET.id,
+  payload: {
+    note: 'The panel locks after three wrong tries.',
+    fields: [
+      { label: 'User', value: 'operator' },
+      { label: 'PIN', value: 'mock-pin-4711' },
+    ],
+  },
+};
+
 /** The items of the workspace, as its folders list them. */
 export const workItems = (folder: string): Record<WorkKind, Item[]> => ({
   tables: TABLES.map((t) => ({
@@ -384,6 +408,7 @@ export const workItems = (folder: string): Record<WorkKind, Item[]> => ({
     meta: { start: e.startsAt },
   })),
   recall: [{ id: MAP.id, title: MAP.title, updatedAt: inDays(-5) }],
+  secrets: [{ id: SECRET.id, title: SECRET.title, tags: SECRET.tags, updatedAt: SECRET.updatedAt }],
 });
 
 /** The box's answer to a read of one of these; a string is its error, null a
@@ -419,6 +444,8 @@ export function workAnswer(
     case 'recall_open':
     case 'recall_go':
       return held('recall').length ? card(args) : 'not found';
+    case 'node_read':
+      return held('secrets').some((i) => i.id === args.node_id) ? SECRET : 'not found';
     case 'event_get':
       return (here('events') && EVENTS.find((e) => e.id === args.id)) || 'not found';
   }

@@ -33,6 +33,7 @@ import {
   SharedPages,
   SharedPresents,
   SharedRecall,
+  SharedSecrets,
   SharedTables,
 } from './shared-lists';
 import { SharedTasks } from './shared-tasks';
@@ -76,6 +77,7 @@ const SCREENS = {
   tasks: SharedTasks,
   events: SharedEvents,
   recall: SharedRecall,
+  secrets: SharedSecrets,
 } satisfies Record<SharedScreen, (view: SharedView) => React.ReactNode>;
 
 export function SharedClient() {

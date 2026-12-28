@@ -8,6 +8,8 @@
  * (peer-risky-tools.ts). Every change saves at once through
  * PATCH /api/peers/:id; the brain checks the login. Since W8 the peer keeps
  * only the login, and acts as that login is now.
+ * Reveal secrets is off until an Admin user turns it on (brain
+ * docs/federation.md, "Secrets of a shared workspace").
  * Binding a peer to the owner always mints a new inbound token (the brain
  * re-keys a peer that moves into the owner's binding), so that choice asks
  * first; the answer carries the token and the reveal shows it once, here in
@@ -74,6 +76,9 @@ const CATALOG = new Set(RISKY_TOOL_GROUPS.flatMap((g) => g.tools));
 export type PeerAccess = ActsAsBinding & {
   writeEnabled: boolean;
   allowedRiskyTools: string[];
+  /** Its people may reveal the secrets shared with it: never for a peer that
+   *  acts as an Admin user. Null: this brain is from before shared secrets. */
+  revealSecrets: boolean | null;
 };
 
 /**
@@ -157,6 +162,7 @@ export function PeerToolAccess({
           actsAsLoginId: p.actsAsLoginId,
           writeEnabled: p.writeEnabled,
           allowedRiskyTools: p.allowedRiskyTools,
+          revealSecrets: p.revealSecrets ?? null,
         });
       }
       play('success');
@@ -239,6 +245,17 @@ export function PeerToolAccess({
             disabled={saving}
             onCheckedChange={(v) => save({ writeEnabled: v }, { writeEnabled: v })}
           />
+          {access.revealSecrets !== null && !logins.asOwner ? (
+            <FlagRow
+              id={`peer-secrets-${peerId}`}
+              label="Reveal secrets"
+              hint="People there may reveal secrets you share in a workspace. Each reveal is logged. Agents never can."
+              checked={access.revealSecrets}
+              data-agent-risk={access.revealSecrets ? undefined : 'person'}
+              disabled={saving}
+              onCheckedChange={(v) => save({ revealSecrets: v }, { revealSecrets: v })}
+            />
+          ) : null}
         </div>
       ) : null}
       {bound && access.writeEnabled && logins.asOwner ? (

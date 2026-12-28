@@ -88,6 +88,7 @@ export function FlagRow({
   disabled,
   onCheckedChange,
   mono = false,
+  'data-agent-risk': risk,
 }: {
   id: string;
   label: ReactNode;
@@ -97,9 +98,11 @@ export function FlagRow({
   onCheckedChange: (on: boolean) => void;
   /** A tool name: set in the mono face. */
   mono?: boolean;
+  /** `person`: an agent driving the window may not flip it (lib/agent-ui). */
+  'data-agent-risk'?: 'person';
 }) {
   return (
-    <div className={cn('flex items-center gap-3', mono ? 'py-1' : 'py-1.5')}>
+    <div className={cn('flex items-center gap-3', mono ? 'py-1' : 'py-1.5')} data-agent-risk={risk}>
       <Label
         htmlFor={id}
         className={cn(

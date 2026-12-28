@@ -13,7 +13,9 @@ import {
   sharedReadUrl,
   sharedRefOf,
   sharedScreenOf,
+  sharedRevealUrl,
   sharedScreens,
+  sharedSecretOf,
   sharedTaskFilePath,
   sharedWorkspacesOf,
   withBulletins,
@@ -295,5 +297,30 @@ describe('a shared page', () => {
       'https://site.example.com/notes/1',
       '//e.com',
     ]);
+  });
+});
+
+describe('a shared secret', () => {
+  it('is revealed in the workspace that shares it', () => {
+    expect(sharedRevealUrl({ box: BOX, ws: WS }, FILE)).toBe(
+      `/api/shared/${BOX}/secrets/${FILE}/reveal?ws=${WS}`,
+    );
+  });
+
+  it('is text and counts, whatever its box answers', () => {
+    const data = { description: 'The gate', kind: 'password', has_note: true, field_count: 2 };
+    expect(sharedSecretOf({ title: 'PIN', tags: ['gate', 7], data, updatedAt: 'now' })).toEqual({
+      title: 'PIN',
+      description: 'The gate',
+      kind: 'password',
+      tags: ['gate'],
+      hasNote: true,
+      fieldCount: 2,
+      updatedAt: 'now',
+    });
+    const none = { title: '', description: '', kind: null, tags: [], hasNote: false };
+    for (const bad of [null, 'x', {}, { title: {}, tags: 'x', data: { kind: 3 } }]) {
+      expect(sharedSecretOf(bad)).toEqual({ ...none, fieldCount: 0, updatedAt: null });
+    }
   });
 });
