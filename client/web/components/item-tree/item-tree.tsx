@@ -8,7 +8,6 @@ import {
   type MoveTarget as GrantMoveTarget,
 } from '@/components/share/grant-dialogs';
 import { grantErrorText, moveChangesAccess, type MovePreview } from '@/lib/grants';
-import { useListWorkspace } from '@/components/workspaces/use-list-workspace';
 import { useWorkspaceJump } from '@/components/workspaces/workspace-hit-tag';
 import { guardedNavigate } from '@/lib/nav-guard';
 import { itemFavoriteHref, useNavFavorites } from '@/lib/nav-favorites';
@@ -151,6 +150,7 @@ import {
   Sentinel,
   TreeRowShell,
   useFolderRows,
+  useTreeWorkspace,
   VirtualRows,
 } from './tree-rows';
 import { FolderPickerDialog } from './folder-picker';
@@ -292,9 +292,9 @@ export function ItemTree({
   fileDrop,
 }: {
   kind: TreeKind;
-  /** Who it is read as: the owner (default), a member (manage mode covers
-   *  only its own folders and drafts, folder plan phase 5), or a client
-   *  (always read mode). Readers get no marks, filters or live updates. */
+  /** Where it is read: this brain (default), or a workspace another box
+   *  shares, always in read mode. That one has every view, sort and filter,
+   *  but no pins, no share marks and no live updates. */
   source?: TreeSource;
   adapter: TreeKindAdapter;
   mode?: 'manage' | 'read';
@@ -339,7 +339,7 @@ export function ItemTree({
 }) {
   const spec = TREE_KIND_SPECS[kind];
   const qc = useQueryClient();
-  const ws = useListWorkspace();
+  const ws = useTreeWorkspace(source);
   const toast = useToast();
   // One tree for every login since W6b: the brain answers in the login's
   // scope and refuses (403, in its own words) what the login may not change.
@@ -402,9 +402,9 @@ export function ItemTree({
   const ordering = sort === 'custom' && view === 'tree' && !searching && !filtering;
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const tagsQ = useQuery({
-    queryKey: tagsKey(kind, ws),
-    queryFn: () => fetchTags(kind, ws),
-    enabled: filterMenuOpen && owner,
+    queryKey: tagsKey(kind, ws, source),
+    queryFn: () => fetchTags(kind, ws, source),
+    enabled: filterMenuOpen,
     staleTime: 60_000,
   });
 
@@ -577,9 +577,9 @@ export function ItemTree({
 
   const listView = view === 'recent' || view === 'used' ? view : null;
   const marksQ = useQuery({
-    queryKey: marksKey(kind, listView ?? 'recent'),
-    queryFn: () => fetchMarks(kind, listView ?? 'recent'),
-    enabled: owner && !searching && listView !== null,
+    queryKey: marksKey(kind, listView ?? 'recent', source),
+    queryFn: () => fetchMarks(kind, listView ?? 'recent', source),
+    enabled: !searching && listView !== null,
   });
 
   // A to Z is the empty search; a search is the same query with a term; a
@@ -613,10 +613,10 @@ export function ItemTree({
     } else {
       onOpenItem(item, where);
     }
-    // Recent and Most used count the owner's opens only.
-    if (owner && item.state !== 'private') {
-      void recordTreeItemOpened(item.id).then(() =>
-        qc.invalidateQueries({ queryKey: ['tree', kind, 'marks'] }),
+    // Recent and Most used.
+    if (item.state !== 'private') {
+      void recordTreeItemOpened(kind, item.id, source).then(() =>
+        qc.invalidateQueries({ queryKey: [...treeKey(kind, source), 'marks'] }),
       );
     }
   };
@@ -1139,7 +1139,7 @@ export function ItemTree({
                       ? `No ${adapter.noun.many} match this filter.`
                       : `No ${adapter.noun.many} yet.`,
                   // This box matches names only; the palette searches inside.
-                  ...(searching && searchInside
+                  ...(searching && searchInside && owner
                     ? { action: { label: 'Search inside (⌘K)', run: () => openSearch(query) } }
                     : {}),
                 },
@@ -1477,99 +1477,83 @@ export function ItemTree({
                 >
                   <ChevronsDownUp />
                 </Button>
-                <Button
-                  variant={showShares ? 'secondary' : 'outline'}
-                  size="icon-xs"
-                  // A toggle: the name stays, aria-pressed says whether it is on.
-                  aria-pressed={showShares}
-                  aria-label="Show shares"
-                  title="Show shares: the workspaces under each name"
-                  onClick={() => setShowShares(!showShares)}
-                >
-                  <Layers />
-                </Button>
-                {(owner || (view === 'tree' && spec.sorts.length > 1)) && (
-                  <DropdownMenu open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant={filtering ? 'secondary' : 'outline'}
-                        size="icon-xs"
-                        aria-label={
-                          !owner
-                            ? 'Sort'
-                            : filtering
-                              ? 'Sort and filter (filter on)'
-                              : 'Sort and filter'
-                        }
-                        title={
-                          owner
-                            ? `Sort: ${SORT_LABEL[sort]}. Filter by state or tag`
-                            : `Sort: ${SORT_LABEL[sort]}`
-                        }
-                      >
-                        <ListFilter />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      className="max-h-96 w-52 overflow-y-auto scrollbar-thin"
-                    >
-                      {view === 'tree' && !filtering && sorts.length > 1 && (
-                        <>
-                          <DropdownMenuLabel>Sort {adapter.noun.many}</DropdownMenuLabel>
-                          <DropdownMenuRadioGroup
-                            value={sort}
-                            onValueChange={(v) => setSort(v as TreeSort)}
-                          >
-                            {sorts.map((s) => (
-                              <DropdownMenuRadioItem key={s} value={s}>
-                                {SORT_LABEL[s]}
-                              </DropdownMenuRadioItem>
-                            ))}
-                          </DropdownMenuRadioGroup>
-                          {owner && <DropdownMenuSeparator />}
-                        </>
-                      )}
-                      {/* Tags are the owner's to filter by. Levels are gone (W5b):
-                          the workspace switcher narrows the lists instead. */}
-                      {owner && (
-                        <>
-                          <DropdownMenuLabel>Tag</DropdownMenuLabel>
-                          <DropdownMenuRadioGroup
-                            value={filter.tag ?? ''}
-                            onValueChange={(v) =>
-                              setFilter((f) => ({ ...f, tag: v === '' ? undefined : v }))
-                            }
-                          >
-                            <DropdownMenuRadioItem value="">Any</DropdownMenuRadioItem>
-                            {filter.tag && !tagsQ.data?.tags.some((t) => t.tag === filter.tag) && (
-                              <DropdownMenuRadioItem value={filter.tag}>
-                                {filter.tag}
-                              </DropdownMenuRadioItem>
-                            )}
-                            {tagsQ.data?.tags.map((t) => (
-                              <DropdownMenuRadioItem key={t.tag} value={t.tag}>
-                                <span className="min-w-0 flex-1 truncate">{t.tag}</span>
-                                <span className="text-[11px] tabular-nums text-muted-foreground">
-                                  {t.count}
-                                </span>
-                              </DropdownMenuRadioItem>
-                            ))}
-                          </DropdownMenuRadioGroup>
-                          {tagsQ.isPending && (
-                            <DropdownMenuItem disabled>Loading tags…</DropdownMenuItem>
-                          )}
-                          {tagsQ.isError && (
-                            <DropdownMenuItem disabled>Couldn’t load the tags.</DropdownMenuItem>
-                          )}
-                          {tagsQ.data && tagsQ.data.tags.length === 0 && (
-                            <DropdownMenuItem disabled>No tags yet.</DropdownMenuItem>
-                          )}
-                        </>
-                      )}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                {owner && (
+                  <Button
+                    variant={showShares ? 'secondary' : 'outline'}
+                    size="icon-xs"
+                    // A toggle: the name stays, aria-pressed says whether it is on.
+                    aria-pressed={showShares}
+                    aria-label="Show shares"
+                    title="Show shares: the workspaces under each name"
+                    onClick={() => setShowShares(!showShares)}
+                  >
+                    <Layers />
+                  </Button>
                 )}
+                <DropdownMenu open={filterMenuOpen} onOpenChange={setFilterMenuOpen}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant={filtering ? 'secondary' : 'outline'}
+                      size="icon-xs"
+                      aria-label={filtering ? 'Sort and filter (filter on)' : 'Sort and filter'}
+                      title={`Sort: ${SORT_LABEL[sort]}. Filter by state or tag`}
+                    >
+                      <ListFilter />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="max-h-96 w-52 overflow-y-auto scrollbar-thin"
+                  >
+                    {view === 'tree' && !filtering && sorts.length > 1 && (
+                      <>
+                        <DropdownMenuLabel>Sort {adapter.noun.many}</DropdownMenuLabel>
+                        <DropdownMenuRadioGroup
+                          value={sort}
+                          onValueChange={(v) => setSort(v as TreeSort)}
+                        >
+                          {sorts.map((s) => (
+                            <DropdownMenuRadioItem key={s} value={s}>
+                              {SORT_LABEL[s]}
+                            </DropdownMenuRadioItem>
+                          ))}
+                        </DropdownMenuRadioGroup>
+                        <DropdownMenuSeparator />
+                      </>
+                    )}
+                    {/* Levels are gone (W5b): the workspace switcher narrows
+                          the lists instead. */}
+                    <DropdownMenuLabel>Tag</DropdownMenuLabel>
+                    <DropdownMenuRadioGroup
+                      value={filter.tag ?? ''}
+                      onValueChange={(v) =>
+                        setFilter((f) => ({ ...f, tag: v === '' ? undefined : v }))
+                      }
+                    >
+                      <DropdownMenuRadioItem value="">Any</DropdownMenuRadioItem>
+                      {filter.tag && !tagsQ.data?.tags.some((t) => t.tag === filter.tag) && (
+                        <DropdownMenuRadioItem value={filter.tag}>
+                          {filter.tag}
+                        </DropdownMenuRadioItem>
+                      )}
+                      {tagsQ.data?.tags.map((t) => (
+                        <DropdownMenuRadioItem key={t.tag} value={t.tag}>
+                          <span className="min-w-0 flex-1 truncate">{t.tag}</span>
+                          <span className="text-[11px] tabular-nums text-muted-foreground">
+                            {t.count}
+                          </span>
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                    {tagsQ.isPending && <DropdownMenuItem disabled>Loading tags…</DropdownMenuItem>}
+                    {tagsQ.isError && (
+                      <DropdownMenuItem disabled>Couldn’t load the tags.</DropdownMenuItem>
+                    )}
+                    {tagsQ.data && tagsQ.data.tags.length === 0 && (
+                      <DropdownMenuItem disabled>No tags yet.</DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
           )}
@@ -1750,7 +1734,6 @@ export function ItemTree({
       />
       <FolderPickerDialog
         kind={kind}
-        source={source}
         adapter={adapter}
         sort={sort}
         open={moveTarget !== null}

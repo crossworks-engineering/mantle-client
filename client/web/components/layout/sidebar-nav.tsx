@@ -42,9 +42,9 @@ import { withFleet } from '@/lib/fleet';
 import { withShared } from '@/lib/shared-boxes';
 import { useSharedNav } from '@/components/shared/shared-queries';
 import { useSyncOff } from '@/lib/use-sync-off';
-import { withEditionFeatures } from '@/lib/edition-features';
+import { withBulletin } from '@/lib/bulletin';
 import { withSync } from '@/lib/sync';
-import { useEditionFeatures } from '@/lib/use-edition-features';
+import { useBulletinShown } from '@/components/bulletin/use-bulletin';
 import { useSecretsOffered } from '@/lib/use-secrets-offered';
 import { withSecrets } from '@/lib/secrets-screen';
 import {
@@ -55,13 +55,22 @@ import {
 
 /** A rendered nav item may carry a live badge (e.g. Pending approvals). A
  *  row of the Favorites group carries its stored `entry`, and an item's row
- *  its `look` (its own icon and colour). */
-type NavItem = BaseNavItem & { badge?: number; entry?: string; look?: NavFavoriteItem };
+ *  its `look` (its own icon and colour). `place`: the shared workspace a row
+ *  belongs to, said wherever its heading is not beside it. */
+type NavItem = BaseNavItem & {
+  badge?: number;
+  entry?: string;
+  look?: NavFavoriteItem;
+  place?: string;
+};
+
+const fullName = (item: NavItem) => (item.place ? `${item.name} · ${item.place}` : item.name);
 
 const FAVORITES = 'Favorites';
 
-/** `title`: the heading, where it is not the label the code keys on. */
-type NavGroup = BaseNavGroup & { items: NavItem[]; title?: string };
+/** `title`: the heading, where it is not the label the code keys on;
+ *  `subtitle`: small, under it (the box a shared workspace is on). */
+type NavGroup = BaseNavGroup & { items: NavItem[]; title?: string; subtitle?: string };
 
 export function SidebarNav({
   pendingApprovals,
@@ -114,7 +123,7 @@ export function SidebarNav({
   // Email and contacts: hidden only while the brain says the
   // Sync service is off (lib/sync.ts).
   const syncOff = useSyncOff();
-  const editionOn = useEditionFeatures();
+  const bulletinShown = useBulletinShown();
   // Secrets: offered as the brain says (the keys area, or `secrets` among
   // the shell's tree kinds; lib/secrets-screen.ts).
   const secretsShown = useSecretsOffered();
@@ -122,11 +131,11 @@ export function SidebarNav({
   const sharedNav = useSharedNav();
   const scope = scopeInPlay(storedScope, fleetShown);
   const scopes = navScopes(fleetShown);
-  const groups: NavGroup[] = withShared(
+  const groups: NavGroup[] = withShared<NavGroup>(
     withFleet(
       withCompanySignIn(
         withSecrets(
-          withEditionFeatures(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), editionOn),
+          withBulletin(withSync(navWithAreas(NAV_GROUPS, areas), syncOff), bulletinShown),
           secretsShown,
         ),
         ssoSetupShown,
@@ -160,7 +169,7 @@ export function SidebarNav({
           entry: e.entry,
           look: e.item,
         }
-      : { ...e.nav, entry: e.entry },
+      : { ...e.nav, name: fullName(e.nav), place: undefined, entry: e.entry },
   );
   const favoritesGroup: NavGroup = { label: FAVORITES, items: favoriteRows };
 
@@ -186,13 +195,14 @@ export function SidebarNav({
   const isActive = (item: NavItem) => item.href === activeHref;
 
   // Filter by item name (case-insensitive substring), dropping now-empty groups.
+  // A shared workspace is found by its own name too, with all its rows.
   // The filter is an expanded-only affordance — at icon-rail width there's no
   // box to type in, so a collapsed rail is never filtered.
   const q = query.trim().toLowerCase();
   const filtering = !collapsed && q.length > 0;
   const visibleGroups = filtering
     ? searchGroups
-        .map((g) => ({ ...g, items: g.items.filter((i) => i.name.toLowerCase().includes(q)) }))
+        .map((g) => ({ ...g, items: g.items.filter((i) => fullName(i).toLowerCase().includes(q)) }))
         .filter((g) => g.items.length > 0)
     : browseGroups;
 
@@ -242,7 +252,8 @@ export function SidebarNav({
         data-tour={`nav:${item.href}`}
         onClick={() => onNavigate?.()}
         aria-current={active ? 'page' : undefined}
-        title={collapsed ? undefined : item.name}
+        aria-label={item.place && collapsed ? fullName(item) : undefined}
+        title={collapsed ? undefined : fullName(item)}
         className={cn(className, !collapsed && 'min-w-0 flex-1')}
       >
         {inner}
@@ -257,7 +268,7 @@ export function SidebarNav({
         <Tooltip key={item.entry ?? item.href}>
           <TooltipTrigger asChild>{trigger}</TooltipTrigger>
           <TooltipContent side="right" className="flex items-center gap-2">
-            {item.name}
+            {fullName(item)}
             {hasBadge && (
               <span className="rounded bg-primary-foreground/20 px-1 text-[10px] tabular-nums">
                 {item.badge! > 99 ? '99+' : item.badge}
@@ -304,7 +315,9 @@ export function SidebarNav({
           onClick={() => toggleFavorite(item.href)}
           aria-pressed={starred}
           aria-label={
-            starred ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`
+            starred
+              ? `Remove ${fullName(item)} from favorites`
+              : `Add ${fullName(item)} to favorites`
           }
           title={starred ? 'Remove from favorites' : 'Add to favorites'}
           className={cn(
@@ -479,7 +492,12 @@ function NavGroupBlock({
       {/* Hidden at icon-rail width, where a text label has nowhere to go. The
           group's items still render — losing the heading is not losing them. */}
       <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground group-data-[nav-collapsed=true]/shell:hidden">
-        {group.title ?? group.label}
+        <span className="block truncate">{group.title ?? group.label}</span>
+        {group.subtitle && (
+          <span className="block truncate text-[10px] font-normal normal-case tracking-normal">
+            {group.subtitle}
+          </span>
+        )}
       </p>
       {sortable && onMove ? (
         <FavoritesSortable

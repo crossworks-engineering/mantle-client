@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ShieldUser, type LucideIcon } from 'lucide-react';
 import type { NavGroup } from '@mantle/web-ui/layout/nav-items';
+import { isSharedGroup } from '@/lib/shared-boxes';
 
 /**
  * How much of the menu to show at once.
@@ -12,7 +13,8 @@ import type { NavGroup } from '@mantle/web-ui/layout/nav-items';
  *
  *  - `favorites` the login's own short list (nav-favorites.ts): starred
  *                screens and workspace items, in the login's order.
- *  - `work`      the daily surfaces: Workspace, Shared and Review, whole.
+ *  - `work`      the daily surfaces: Workspace, the workspaces other boxes
+ *                share, and Review, whole.
  *  - `settings`  everything else: every setting and the System group.
  *  - `cc`        the Control Center group, alone. Offered only on a box that
  *                is a Control Center (owner, 2026-11-11).
@@ -56,7 +58,8 @@ const KEY = 'mantle_nav_scope_v1';
 
 /** Groups shown whole under `work`, matched by LABEL, which is what the
  *  shared nav list gives us to key on. */
-const WORK_GROUPS = new Set(['Workspace', 'Shared', 'Review']);
+const isWork = (label: string) =>
+  label === 'Workspace' || label === 'Review' || isSharedGroup(label);
 
 /** The one group `cc` shows (CONTROL_CENTER_GROUP in the nav list). */
 const CC_GROUP = 'Control Center';
@@ -75,7 +78,7 @@ export function scopeGroups<G extends NavGroup>(groups: G[], scope: NavScope): G
   if (scope === 'favorites') return [];
   if (scope === 'cc') return groups.filter((group) => group.label === CC_GROUP);
   return groups.filter(
-    (group) => group.label !== CC_GROUP && WORK_GROUPS.has(group.label) === (scope === 'work'),
+    (group) => group.label !== CC_GROUP && isWork(group.label) === (scope === 'work'),
   );
 }
 

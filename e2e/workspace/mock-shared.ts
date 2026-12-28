@@ -1,0 +1,477 @@
+/**
+ * The workspaces other boxes share (brain docs/federation.md, "Shared
+ * workspaces"), made up: GET /api/shared and the reads of a box behind it.
+ * Each read answers in the shape of the box's own tool.
+ */
+type Kind = 'files' | 'notes' | 'pages' | 'apps';
+type Folder = { id: string; slug: string; name: string; kind: Kind; color?: string; icon?: string };
+type Item = {
+  id: string;
+  title: string;
+  folder?: string;
+  tags?: string[];
+  updatedAt: string;
+  text?: string;
+  icon?: string;
+  color?: string;
+};
+type Workspace = {
+  id: string;
+  name: string;
+  folders: Folder[];
+  items: Partial<Record<Kind | 'tables', Item[]>>;
+  cards?: { id: string; kind: 'page' | 'note' | 'file'; title: string; summary: string }[];
+};
+export type MockSharedBox = {
+  id: string;
+  name: string;
+  workspaces: Workspace[];
+  /** `old`: from before `contents` and `tree_folder_items`. `silent`: down. */
+  state?: 'old' | 'silent';
+};
+
+let n = 0;
+/** A made-up id, the same on every run. */
+const id = () => `70000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+const day = (d: number) => `2026-12-${String(d).padStart(2, '0')}T09:00:00.000Z`;
+const folder = (kind: Kind, name: string, color?: string, icon?: string): Folder => ({
+  id: id(),
+  slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+  name,
+  kind,
+  color,
+  icon,
+});
+
+export function newMockShared(): MockSharedBox[] {
+  const appF = [folder('apps', 'Inspection', 'teal'), folder('apps', 'Planning', 'amber')];
+  const manuals = folder('files', 'Manuals', 'blue');
+  const drawings = folder('files', 'Drawings', 'violet');
+  const guides = folder('pages', 'Guides', 'green');
+  const rules = folder('pages', 'Site rules', 'red');
+  const talks = folder('notes', 'Toolbox talks', 'amber');
+  const start = id();
+  const boxes: MockSharedBox[] = [
+    {
+      id: '60000000-0000-4000-8000-000000000001',
+      name: 'Library box',
+      workspaces: [
+        {
+          id: '61000000-0000-4000-8000-000000000001',
+          name: 'App Library',
+          folders: [...appF, manuals],
+          items: {
+            apps: [
+              {
+                id: id(),
+                title: 'Pipe wall check',
+                folder: appF[0]!.id,
+                tags: ['inspection', 'thickness'],
+                updatedAt: day(20),
+                text: 'Enter the readings and see which points are below the limit.',
+                icon: 'lucide:gauge',
+                color: 'teal',
+              },
+              {
+                id: id(),
+                title: 'Valve register',
+                folder: appF[0]!.id,
+                tags: ['inspection'],
+                updatedAt: day(18),
+                text: 'Every valve, its type and when it was last tested.',
+                icon: 'lucide:list-checks',
+                color: 'blue',
+              },
+              {
+                id: id(),
+                title: 'Shift handover',
+                folder: appF[1]!.id,
+                tags: ['planning'],
+                updatedAt: day(22),
+                text: 'What the next shift needs to know, in one page.',
+                icon: 'lucide:repeat',
+                color: 'amber',
+              },
+              {
+                id: id(),
+                title: 'Permit tracker',
+                folder: appF[1]!.id,
+                tags: ['planning', 'safety'],
+                updatedAt: day(12),
+                text: 'Open permits, who holds them and when they end.',
+                icon: 'lucide:clipboard-check',
+                color: 'violet',
+              },
+            ],
+            files: [
+              { id: id(), title: 'App guide.pdf', folder: manuals.id, updatedAt: day(10) },
+              { id: id(), title: 'Checklist.xlsx', folder: manuals.id, updatedAt: day(21) },
+            ],
+          },
+        },
+        {
+          id: '61000000-0000-4000-8000-000000000002',
+          name: 'Tables only',
+          folders: [],
+          items: { tables: [{ id: id(), title: 'Rates', updatedAt: day(1) }] },
+        },
+      ],
+    },
+    {
+      id: '60000000-0000-4000-8000-000000000002',
+      name: 'Training box',
+      workspaces: [
+        {
+          id: '62000000-0000-4000-8000-000000000001',
+          name: 'Safety',
+          folders: [guides, rules, talks, manuals, drawings].map((f) =>
+            f === manuals ? { ...f, id: id(), name: 'Procedures', slug: 'procedures' } : f,
+          ),
+          items: {
+            pages: [
+              {
+                id: start,
+                title: 'Start here',
+                tags: ['safety'],
+                updatedAt: day(23),
+                icon: '📘',
+                text: 'Read this first. It says where the rules are and who to ask.',
+              },
+              {
+                id: id(),
+                title: 'Work at height',
+                folder: guides.id,
+                tags: ['safety', 'training'],
+                updatedAt: day(15),
+                text: 'Use a harness above two metres. Check it before each use.',
+              },
+              {
+                id: id(),
+                title: 'Confined spaces',
+                folder: guides.id,
+                tags: ['training'],
+                updatedAt: day(21),
+                text: 'Test the air first. One person stays outside.',
+              },
+              {
+                id: id(),
+                title: 'Hot work',
+                folder: rules.id,
+                tags: ['safety'],
+                updatedAt: day(8),
+                text: 'A permit is needed for each job.',
+              },
+            ],
+            notes: [
+              {
+                id: id(),
+                title: 'Ladders',
+                folder: talks.id,
+                updatedAt: day(19),
+                text: '## Ladders\n\nThree points of contact, **always**.',
+              },
+              { id: id(), title: 'Weather stops', updatedAt: day(11), text: 'Stop at 40 km/h.' },
+            ],
+          },
+          cards: [
+            {
+              id: start,
+              kind: 'page',
+              title: 'New safety guide',
+              summary: 'The guide has a new part on work at height.',
+            },
+          ],
+        },
+      ],
+    },
+  ];
+  // The Safety files sit in its own folders.
+  const safety = boxes[1]!.workspaces[0]!;
+  const at = (name: string) => safety.folders.find((f) => f.name === name)!.id;
+  safety.items.files = [
+    { id: id(), title: 'Lock out procedure.pdf', folder: at('Procedures'), updatedAt: day(20) },
+    { id: id(), title: 'Alarm test.docx', folder: at('Procedures'), updatedAt: day(9) },
+    { id: id(), title: 'Pump house.png', folder: at('Drawings'), updatedAt: day(17) },
+    { id: id(), title: 'Site map.png', folder: at('Drawings'), updatedAt: day(4) },
+  ];
+  return boxes;
+}
+
+type Answer = { status: number; body: unknown };
+const ok = (result: unknown): Answer => ({ status: 200, body: { result } });
+const failed = (error: string): Answer => ({ status: 502, body: { error, code: 'upstream' } });
+
+/** The answer, or null for a path that is not a shared one. */
+export function sharedAnswer(
+  boxes: MockSharedBox[],
+  path: string,
+  query: URLSearchParams,
+): Answer | null {
+  if (path === '/api/shared') {
+    return {
+      status: 200,
+      body: {
+        boxes: boxes.map((b) => ({
+          id: b.id,
+          name: b.name,
+          url: `https://${b.name.toLowerCase().replace(/\s+/g, '-')}.example.invalid`,
+          workspaces: [{ id: 'w', name: 'Team' }],
+        })),
+      },
+    };
+  }
+  const m = /^\/api\/shared\/([^/]+)\/(\w+)$/.exec(path);
+  if (!m) return null;
+  const box = boxes.find((b) => b.id === m[1]);
+  if (!box) return { status: 404, body: { error: 'not found', code: 'not_found' } };
+  if (box.state === 'silent') return failed('The linked box did not answer.');
+  const args = JSON.parse(query.get('args') ?? '{}') as Record<string, unknown>;
+  const held = box.workspaces.filter((w) => !query.get('ws') || w.id === query.get('ws'));
+  const itemsOf = (kind: string) => held.flatMap((w) => w.items[kind as Kind] ?? []);
+  const folders = held.flatMap((w) => w.folders);
+  switch (m[2]) {
+    case 'workspaces_list':
+      if (args.contents && box.state === 'old') return failed('unknown argument: contents');
+      return ok({
+        workspaces: held.map((w) => ({
+          id: w.id,
+          name: w.name,
+          ...(args.contents
+            ? {
+                items: Object.fromEntries(
+                  Object.entries(w.items).flatMap(([k, v]) => (v?.length ? [[k, v.length]] : [])),
+                ),
+              }
+            : {}),
+        })),
+      });
+    case 'bulletin_read': {
+      if (!args.workspace) {
+        return ok({
+          workspaces: held.map((w) => ({
+            id: w.id,
+            name: w.name,
+            on: !!w.cards,
+            cards: w.cards?.length ?? 0,
+          })),
+        });
+      }
+      const w = held.find((x) => x.id === args.workspace)!;
+      return ok({
+        workspace: { id: w.id, name: w.name },
+        title: `${w.name} news`,
+        intro: 'What is new this month.',
+        cards: (w.cards ?? []).map((c) => ({
+          ...c,
+          label: 'Update',
+          pinned: false,
+          draft: false,
+          at: day(23),
+          cover: null,
+          mime: null,
+        })),
+      });
+    }
+    case 'tree_folder_items':
+      return box.state === 'old'
+        ? failed('unknown tool: tree_folder_items')
+        : ok(treeAnswer(args, folders, itemsOf(String(args.kind))));
+    case 'folder_list':
+      return ok([
+        folderRow({ id: 'root', slug: 'files', name: 'Files', kind: 'files' }, 'files', 0),
+        ...folders
+          .filter((f) => f.kind === 'files')
+          .map((f) => folderRow(f, `files.${f.slug}`, childrenOf(itemsOf('files'), f.id).length)),
+      ]);
+    case 'file_list': {
+      const at = folders.find((f) => `files.${f.slug}` === args.parent_path);
+      const files = childrenOf(itemsOf('files'), at?.id).map((f) =>
+        fileRow(f, String(args.parent_path)),
+      );
+      return ok(args.limit ? { files, nextCursor: null } : files);
+    }
+    case 'file_get': {
+      const f = itemsOf('files').find((x) => x.id === args.file_id);
+      const at = folders.find((x) => x.id === f?.folder);
+      return f ? ok(fileRow(f, `files.${at?.slug}`)) : failed('file not found');
+    }
+    case 'page_get': {
+      const p = itemsOf('pages').find((x) => x.id === args.id);
+      return p ? ok({ ...p, icon: p.icon ?? null, summary: null, createdAt: day(1), doc: pageDoc(p) }) : failed('page not found'); // prettier-ignore
+    }
+    case 'note_get': {
+      const v = itemsOf('notes').find((x) => x.id === args.id);
+      return v ? ok({ ...v, tags: v.tags ?? [], summary: null, createdAt: day(1), content: v.text ?? '' }) : failed('note not found'); // prettier-ignore
+    }
+    case 'app_list':
+      return ok(
+        itemsOf('apps').map((a) => ({
+          id: a.id,
+          name: a.title,
+          description: a.text ?? null,
+          icon: a.icon ?? null,
+          color: a.color ?? null,
+          tags: a.tags ?? [],
+          folder: folders.find((f) => f.id === a.folder)?.name ?? null,
+          hasBuild: true,
+          updatedAt: a.updatedAt,
+        })),
+      );
+    case 'search': {
+      const kind = `${String(args.type)}s`;
+      const q = String(args.q ?? '').toLowerCase();
+      return ok(
+        itemsOf(kind)
+          .filter((i) => `${i.title} ${i.text ?? ''}`.toLowerCase().includes(q))
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+          .map((i) => ({
+            id: i.id,
+            title: i.title,
+            summary: i.text ?? null,
+            updatedAt: i.updatedAt,
+            path: `${kind}.${folders.find((f) => f.id === i.folder)?.slug ?? ''}`,
+          })),
+      );
+    }
+  }
+  return failed(`not mocked: ${m[2]}`);
+}
+
+/** The bytes of a shared picture: a drawing of its name. Null for any other
+ *  path or file. */
+export function sharedPicture(boxes: MockSharedBox[], path: string): string | null {
+  const m = /^\/api\/shared\/[^/]+\/files\/([^/]+)/.exec(path);
+  const file = boxes
+    .flatMap((b) => b.workspaces.flatMap((w) => w.items.files ?? []))
+    .find((f) => f.id === m?.[1] && f.title.endsWith('.png'));
+  if (!file) return null;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+<rect width="640" height="400" fill="#eef4fb"/>
+<path d="M80 300h200V120h160v180h120M280 210h160" fill="none" stroke="#2563a8" stroke-width="8"/>
+<circle cx="360" cy="210" r="34" fill="#fff" stroke="#2563a8" stroke-width="8"/>
+<text x="80" y="360" font-family="sans-serif" font-size="28" fill="#1d3a5f">${file.title}</text>
+</svg>`;
+}
+
+const childrenOf = (items: Item[], folderId: string | undefined) =>
+  items.filter((i) => i.folder === folderId);
+
+const folderRow = (f: Folder, path: string, fileCount: number) => ({
+  id: f.id,
+  path,
+  title: f.name,
+  slug: f.slug,
+  description: '',
+  indexing: null,
+  icon: f.icon ?? null,
+  color: f.color ?? null,
+  childFolderCount: 0,
+  fileCount,
+  createdAt: day(1),
+  updatedAt: day(1),
+});
+
+const MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+};
+const fileRow = (f: Item, parentPath: string) => {
+  const extension = f.title.split('.').at(-1)!;
+  return {
+    id: f.id,
+    parentPath,
+    filename: f.title,
+    extension,
+    mimeType: MIME[extension] ?? 'application/octet-stream',
+    sizeBytes: 48_000 + f.title.length * 1_300,
+    isText: false,
+    summary: null,
+    indexing: null,
+    indexingApplied: null,
+    createdAt: day(1),
+    updatedAt: f.updatedAt,
+  };
+};
+
+const pageDoc = (p: Item) => ({
+  type: 'doc',
+  content: [
+    ...['What it is', 'What to do', 'Who to ask'].flatMap((text, i) => [
+      { type: 'heading', attrs: { level: 2, id: `h${i}` }, content: [{ type: 'text', text }] },
+      { type: 'paragraph', content: [{ type: 'text', text: p.text ?? 'No text yet.' }] },
+    ]),
+  ],
+});
+
+/** The box's `tree_folder_items`. */
+function treeAnswer(args: Record<string, unknown>, all: Folder[], items: Item[]) {
+  const kind = args.kind as Kind;
+  const folders = all
+    .filter((f) => f.kind === kind)
+    .map((f) => ({
+      id: f.id,
+      path: `${kind}.${f.slug}`,
+      name: f.name,
+      icon: f.icon ?? null,
+      color: f.color ?? null,
+      depth: 1,
+      parentId: null,
+      system: false,
+      folderCount: 0,
+      itemCount: childrenOf(items, f.id).length,
+      workspaces: [],
+      hasLink: false,
+    }));
+  const row = (i: Item) => ({
+    id: i.id,
+    title: i.title,
+    icon: i.icon ?? null,
+    color: i.color ?? null,
+    subtype: kind === 'files' ? i.title.split('.').at(-1)! : null,
+    state: null,
+    updatedAt: i.updatedAt,
+    workspaces: [],
+    hasLink: false,
+  });
+  const byName = (a: Item, b: Item) => a.title.localeCompare(b.title);
+  if (args.view === 'tags') {
+    const counts = new Map<string, number>();
+    for (const t of items.flatMap((i) => i.tags ?? [])) counts.set(t, (counts.get(t) ?? 0) + 1);
+    return { kind, tags: [...counts].map(([tag, count]) => ({ tag, count })) };
+  }
+  if (args.view === 'names') {
+    const q = String(args.q ?? '').toLowerCase();
+    const ids = args.ids as string[] | undefined;
+    const found = items
+      .filter((i) => i.title.toLowerCase().includes(q))
+      .filter((i) => !args.tag || i.tags?.includes(String(args.tag)))
+      .filter((i) => !ids || ids.includes(i.id))
+      .sort(byName);
+    return {
+      kind,
+      folders: q
+        ? folders.filter((f) => f.name.toLowerCase().includes(q)).map((f) => ({ ...f, crumbs: [] }))
+        : [],
+      items: found.map((i) => {
+        const at = folders.find((f) => f.id === i.folder);
+        return { ...row(i), crumbs: at ? [{ id: at.id, name: at.name }] : [] };
+      }),
+      nextCursor: null,
+    };
+  }
+  const here = args.folder_id as string | undefined;
+  const newest = (a: Item, b: Item) => b.updatedAt.localeCompare(a.updatedAt);
+  return {
+    kind,
+    folder: folders.find((f) => f.id === here) ?? null,
+    crumbs: [],
+    folders: here ? [] : folders,
+    items: childrenOf(items, here)
+      .sort(args.sort === 'updated' ? newest : byName)
+      .map(row),
+    sort: args.sort ?? 'custom',
+    nextCursor: null,
+  };
+}

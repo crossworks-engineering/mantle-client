@@ -17,9 +17,9 @@ import {
 import { ALL_NAV_ITEMS } from '@mantle/web-ui/layout/nav-items';
 import { companySignInOffered } from '@/lib/sso-setup';
 import { fleetOffered } from '@/lib/fleet';
-import { editionOffered } from '@/lib/edition-features';
+import { bulletinOffered } from '@/lib/bulletin';
 import { syncOffered } from '@/lib/sync';
-import { useEditionFeatures } from '@/lib/use-edition-features';
+import { useBulletinShown } from '@/components/bulletin/use-bulletin';
 import { useSecretsOffered } from '@/lib/use-secrets-offered';
 import { secretsOffered } from '@/lib/secrets-screen';
 import { useSyncOff } from '@/lib/use-sync-off';
@@ -151,7 +151,7 @@ export function SearchPalette({
   const ssoSetupShown = useSsoSetupShown(shellAreas);
   const fleetShown = useFleetShown(shellAreas);
   const syncOff = useSyncOff();
-  const editionOn = useEditionFeatures();
+  const bulletinShown = useBulletinShown();
   const secretsShown = useSecretsOffered();
   const navMatches = filterNavItems(
     ALL_NAV_ITEMS.filter(
@@ -159,7 +159,7 @@ export function SearchPalette({
         companySignInOffered(i.href, ssoSetupShown) &&
         fleetOffered(i.href, fleetShown) &&
         syncOffered(i.href, syncOff) &&
-        editionOffered(i.href, editionOn) &&
+        bulletinOffered(i.href, bulletinShown) &&
         secretsOffered(i.href, secretsShown),
     ),
     query,

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sent = vi.hoisted(() => [] as Array<{ url: string; method: string; body: unknown }>);
+const asked = vi.hoisted(() => [] as string[]);
 const fetched = vi.hoisted(() => ({ answer: null as unknown }));
 /** What each move call answers, in turn (an Error is thrown); empty = moved 1. */
 const moveAnswers = vi.hoisted(() => [] as unknown[]);
@@ -17,7 +18,10 @@ vi.mock('@mantle/web-ui/api-fetch', () => {
   }
   return {
     ApiError,
-    apiFetch: vi.fn(async () => fetched.answer),
+    apiFetch: vi.fn(async (url: string) => {
+      asked.push(url);
+      return fetched.answer;
+    }),
     apiSend: vi.fn(async (url: string, method: string, body?: unknown) => {
       sent.push({ url, method, body });
       if (url.endsWith('/move') && moveAnswers.length) {
@@ -35,16 +39,23 @@ import {
   createTreeFolder,
   deleteTreeFolder,
   fetchFolderPage,
+  fetchMarks,
+  fetchSearch,
+  fetchTags,
   MOVE_BATCH,
   moveTreeItems,
   moveProgress,
   movesLeft,
   moveTreeItemsBatched,
   patchTreeFolder,
+  recordTreeItemOpened,
+  sharedSource,
+  treeKey,
 } from './tree-api';
 
 beforeEach(() => {
   sent.length = 0;
+  asked.length = 0;
   moveAnswers.length = 0;
 });
 
@@ -215,5 +226,65 @@ describe('a move of many items', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.body).toMatchObject({ confirm: true, seen: 9 });
     expect((calls[0]!.body as { ids: string[] }).ids[0]).toBe('i400');
+  });
+});
+
+describe('the tree of a workspace another box shares', () => {
+  const BOX = '11111111-1111-4111-8111-111111111111';
+  const WS = '22222222-2222-4222-8222-222222222222';
+  const at = sharedSource({ box: BOX, ws: WS });
+  /** The read the last call made: its path, its workspace and its arguments. */
+  const read = () => {
+    const url = new URL(asked.at(-1)!, 'http://x');
+    return {
+      path: url.pathname,
+      ws: url.searchParams.get('ws'),
+      args: JSON.parse(url.searchParams.get('args')!) as unknown,
+    };
+  };
+  const from = { path: `/api/shared/${BOX}/tree_folder_items`, ws: WS };
+
+  it('reads each list from that box, and never takes the switcher’s workspace', async () => {
+    fetched.answer = { result: { items: [], nextCursor: null } };
+    await fetchFolderPage('pages', 'f1', 'updated', 'c1', at, 'mine');
+    expect(read()).toEqual({
+      ...from,
+      args: { kind: 'pages', view: 'folder', folder_id: 'f1', sort: 'updated', cursor: 'c1' },
+    });
+    await fetchFolderPage('pages', null, 'custom', null, at);
+    expect(read().args).toEqual({ kind: 'pages', view: 'folder', sort: 'custom' });
+    await fetchSearch('notes', ' pump ', null, { tag: 'safety' }, at, 'mine');
+    expect(read()).toEqual({
+      ...from,
+      args: { kind: 'notes', view: 'names', q: 'pump', tag: 'safety' },
+    });
+    await fetchTags('apps', 'mine', at);
+    expect(read()).toEqual({ ...from, args: { kind: 'apps', view: 'tags' } });
+  });
+
+  it('caches under its own key', () => {
+    expect(treeKey('pages', at)).not.toEqual(treeKey('pages'));
+  });
+
+  it('keeps Recent and Most used here, and asks the box for the items', async () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => void store.set(k, v),
+      },
+    });
+    expect((await fetchMarks('pages', 'recent', at)).items).toEqual([]);
+    expect(asked).toEqual([]);
+    await recordTreeItemOpened('pages', 'a', at);
+    await recordTreeItemOpened('pages', 'a', at);
+    await recordTreeItemOpened('pages', 'gone', at);
+    await recordTreeItemOpened('pages', 'b', at);
+    expect(sent).toEqual([]);
+    // By name, as the box answers; one it no longer shares is not there.
+    fetched.answer = { result: { items: [{ id: 'a' }, { id: 'b' }] } };
+    expect((await fetchMarks('pages', 'used', at)).items.map((i) => i.id)).toEqual(['a', 'b']);
+    expect(read().args).toMatchObject({ kind: 'pages', view: 'names', limit: 3 });
+    vi.unstubAllGlobals();
   });
 });

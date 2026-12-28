@@ -3,8 +3,7 @@
 import { useRememberLastOpened } from '@/components/last-opened/last-opened';
 import dynamic from 'next/dynamic';
 import { PaneLoading } from '@/components/layout/pane-loading';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { revealInFolds } from '@mantle/share-ui/heading-fold-dom';
+import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRouteParams } from '@/lib/route-params';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -51,20 +50,18 @@ import type { TreeFolder } from '@mantle/web-ui/types/tree';
 import { CanvasEmbedHost } from '@/components/page-editor/canvas-embed';
 import { shareMarksOf } from '@/components/share/access-stack';
 import { AccessSlot } from '@/components/share/access-slot';
-import { PageOutline } from '@mantle/web-ui/page-outline';
-import { buildPageToc } from '@mantle/content-core/page-toc';
 import { HeaderPill, ItemHeader } from '@/components/layout/item-header';
 import { useZenMode } from '@/components/layout/zen-mode';
 import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { MeasurePane } from '@mantle/web-ui/ui/measure-pane';
 import { useExportTool } from '@/components/export/export-menu';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
-import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import type { PageRow } from '@mantle/client-types';
 import { KbFromFolders } from '@/components/kb/pages-view-switch';
 import { PAGES_FOLDERS } from '@/lib/kb';
 import { play } from '@/lib/sounds/play';
-import { OUTLINE_ASIDE, PAGE_BODY, solidPane, usePageSolid, useSolidTool } from './page-layout';
+import { solidPane, usePageSolid, useSolidTool } from './page-layout';
+import { PageReadBody } from './page-read-body';
 
 // The editor and the reader carry the page engine (TipTap, ProseMirror, the
 // math and code renderers): about a megabyte. They load when a page opens,
@@ -425,7 +422,6 @@ function PagePreview({
   // set to `here` lists. Undefined until loaded.
   const [folderId, setFolderId] = useState<string | null | undefined>(undefined);
   const [loading, setLoading] = useState(true);
-  const bodyRef = useRef<HTMLDivElement>(null);
   // Export is a route only an Admin user may call (W6b).
   const isAdminUser = useIsAdminUser();
   // The login's caps on the page (W6b fix round): no Edit without
@@ -436,21 +432,6 @@ function PagePreview({
   const download = useExportTool(row.id);
   const exportTool = isAdminUser ? download : null;
   const solidTool = useSolidTool();
-
-  // The outline reads the SAME doc the preview renders — the draft when there
-  // is one, so the headings match what is on screen rather than what was last
-  // committed.
-  const toc = useMemo(() => (doc ? buildPageToc(doc) : []), [doc]);
-
-  // PageView renders through TipTap, which writes block ids as `data-block-id`
-  // (block-id.ts avoids the native `id` on purpose). PageOutline's default jump
-  // uses getElementById, which only works on the server-rendered share/print
-  // surface — so this surface supplies its own.
-  const jumpToBlock = useCallback((id: string) => {
-    const el = bodyRef.current?.querySelector(`[data-block-id="${CSS.escape(id)}"]`);
-    revealInFolds(el); // a heading in a folded section opens first
-    el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -520,21 +501,9 @@ function PagePreview({
             <Skeleton className="h-4 w-5/6" />
           </div>
         ) : doc ? (
-          // Outline rail (left, wide screens) + content that fills the rest.
-          // The rail shrinks to its button when collapsed, so the text moves
-          // left with it.
-          <div className="flex w-full gap-6" ref={bodyRef}>
-            {toc.length > 0 && (
-              <aside className={OUTLINE_ASIDE}>
-                <div className="sticky top-6 max-h-[calc(100vh-9rem)] overflow-y-auto scrollbar-thin">
-                  <PageOutline entries={toc} onJump={jumpToBlock} />
-                </div>
-              </aside>
-            )}
-            <div className={PAGE_BODY} data-testid="page-body">
-              <PageView content={doc} folderId={folderId} />
-            </div>
-          </div>
+          <PageReadBody doc={doc}>
+            <PageView content={doc} folderId={folderId} />
+          </PageReadBody>
         ) : (
           <p className="text-sm italic text-muted-foreground">Couldn’t load this page.</p>
         )}

@@ -7,6 +7,7 @@ import { newMockStatus, statusAnswer, type MockStatus } from './mock-status';
 import { newMockSsoSetup, ssoSetupAnswer, type MockSsoSetup } from './mock-sso-setup';
 import { loginSignInAnswer, newMockLoginSignIn, type MockLoginSignIn } from './mock-login-sign-in';
 import { fleetAnswer, type MockFleet } from './mock-fleet';
+import { sharedAnswer, sharedPicture, type MockSharedBox } from './mock-shared';
 import { switchboardAnswer, type MockSwitchboard } from './mock-switchboard';
 
 /**
@@ -283,6 +284,9 @@ export type MockWorkspaceApi = {
   /** The edition's Switchboard (mock-switchboard.ts); null: its switch is
    *  off, and the shell does not name it. */
   switchboard: MockSwitchboard | null;
+  /** Boxes that share a workspace with this one (mock-shared.ts); null: no
+   *  box is linked. */
+  shared: MockSharedBox[] | null;
   /** A login's disable and archive, by login id, as the Users screen reads
    *  them (GET /api/users) and PATCH /api/users/:id { disabled } sets them. */
   loginState: Record<string, { disabledAt: string | null; archivedAt: string | null }>;
@@ -436,6 +440,7 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     loginSignIn: newMockLoginSignIn(),
     fleet: null,
     switchboard: null,
+    shared: null,
     loginState: {},
     loginPatches: [],
     updateNotice: { on: false, version: 'mock' },
@@ -1246,6 +1251,10 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
       }
       return json(res, 200, { ok: true });
     }
+    // A shared picture: an <img> carries no bearer (a real brain reads its
+    // cookie).
+    const picture = sharedPicture(state.shared ?? [], path);
+    if (picture) return send(res, 200, 'image/svg+xml', picture);
     if (!role) return json(res, 401, { error: 'Unauthorized' });
 
     if (await state.chats.handle(req, res, url, path, json, cors, readBody)) return;
@@ -1438,6 +1447,11 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     // Shared secrets (mock-secrets.ts), open to every login.
     if (await state.secrets.handle(req, res, url, path, role, json, readBody)) {
       return;
+    }
+    // The workspaces other boxes share (mock-shared.ts), open to every login.
+    if (path.startsWith('/api/shared')) {
+      const answer = sharedAnswer(state.shared ?? [], path, url.searchParams);
+      if (answer) return json(res, answer.status, answer.body);
     }
     // The brain's gates (W6b): a member keeps its own /api/member/* routes; a
     // member uses the owner routes the brain opened to it; an

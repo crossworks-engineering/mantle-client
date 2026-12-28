@@ -19,7 +19,7 @@ import {
 import type { TreeFolder, TreeKind, TreeSort } from '@mantle/web-ui/types/tree';
 import { TREE_ROW_PAD } from '@/components/app-nav/tree-guides';
 import type { TreeKindAdapter } from './kinds/types';
-import { createTreeFolder, treeKey, type TreeSource } from './tree-api';
+import { createTreeFolder, treeKey, type TreeWriter } from './tree-api';
 import type { TreeRow } from './tree-model';
 import { TreeContext, type TreeCtx } from './tree-context';
 import { FolderTile, FolderTreeRow, useFolderRows, VirtualRows } from './tree-rows';
@@ -48,7 +48,7 @@ export function FolderPickerDialog({
 }: {
   kind: TreeKind;
   /** Whose tree it browses (a member picks among the folders it sees). */
-  source?: TreeSource;
+  source?: TreeWriter;
   adapter: TreeKindAdapter;
   sort: TreeSort;
   title: string;

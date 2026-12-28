@@ -105,6 +105,12 @@ function readFolderLoad(
   };
 }
 
+/** The switcher's workspace, which narrows this brain's own lists only. */
+export function useTreeWorkspace(source: TreeSource): string | null {
+  const ws = useListWorkspace();
+  return source === 'owner' ? ws : null;
+}
+
 /** Keeps one folder's pages loaded and fresh; draws nothing. */
 function FolderLoader({
   kind,
@@ -120,7 +126,7 @@ function FolderLoader({
   handles: Map<string, FolderHandle>;
 }) {
   const qc = useQueryClient();
-  const ws = useListWorkspace();
+  const ws = useTreeWorkspace(source);
   const q = useInfiniteQuery({
     queryKey: folderKey(kind, folderId, sort, source, ws),
     queryFn: ({ pageParam }) => fetchFolderPage(kind, folderId, sort, pageParam, source, ws),
@@ -128,7 +134,9 @@ function FolderLoader({
     getNextPageParam: (last) => last.nextCursor,
     // A 404 is a folder deleted elsewhere (or no longer shared with a
     // reader): it does not get better by asking again.
-    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,
+    // Nor does a box that did not answer: that costs its time out each time.
+    retry: (count, err) =>
+      source === 'owner' && !(err instanceof ApiError && err.status === 404) && count < 2,
     // A reader's tree hears of no change (the realtime stream is the
     // owner's): coming back to the window is when it asks again.
     refetchOnWindowFocus: source !== 'owner',
@@ -230,7 +238,7 @@ export function useFolderRows({
   goneText?: string;
 }): { rows: TreeRow[]; loaders: ReactNode; handles: Map<string, FolderHandle> } {
   const qc = useQueryClient();
-  const ws = useListWorkspace();
+  const ws = useTreeWorkspace(source);
   useFolderCacheVersion(kind, source);
   const handles = useRef(new Map<string, FolderHandle>()).current;
   const { rows, needed } = flattenTree(

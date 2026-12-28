@@ -13,17 +13,15 @@ serves every box, the desktop app (which builds the client in) shows the
 screen on an edition box, and an edition box runs the public client image.
 The server half (routes, tools) stays in the edition.
 
-The brain sends its switches in `GET /api/shell` `features.edition`. The
-one list here is `EDITION_FEATURE_HREFS` in `client/web/lib/edition-features.ts`:
-each screen and its switch key. The sidebar and the search palette show an
-edition screen only when the brain says `true` for its key; a base box, or
-a brain before the field, sends none, so nothing shows. The screen itself
-says so when its switch is off. Its path gets its row in `PATH_AREAS`
+The brain sends its switches in `GET /api/shell` `features.edition`. A screen
+asks `useEditionFeatures()` (`client/web/lib/use-edition-features.ts`) and
+shows its part only when the brain says `true` for its key; a brain before
+the field sends none, so nothing shows. The Switchboard's cards are the
+example. A screen of its own gets its row in `PATH_AREAS`
 (`client/web/lib/workspaces.ts`) as any base screen does.
 
-The workspaces' Bulletin is the first: `/bulletin`, switch `atlas`. The same
-switch adds a Bulletin tab to a shared workspace (`/shared/[id]`), and
-`features.sharedName` names the menu's Shared group.
+The workspaces' Bulletin was the first. It is a base feature since
+2026-12-28: a Moderator turns it on for a workspace (mantle docs/bulletin.md).
 
 ## The one stub
 

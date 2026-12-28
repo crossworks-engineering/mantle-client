@@ -1,16 +1,24 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CopyPlus } from 'lucide-react';
+import { ArrowLeft, CopyPlus, LayoutGrid } from 'lucide-react';
 import { Button } from '@mantle/web-ui/ui/button';
 import { TagPill } from '@mantle/web-ui/tag-pill';
+import { MasterDetail } from '@mantle/web-ui/ui/master-detail';
 import { AdoptAppDialog } from '@/components/app-nav/adopt-app-dialog';
-import { AppCover, GallerySections } from '@/components/app-nav/apps-gallery';
+import { AppCover, AppsGalleryView } from '@/components/app-nav/apps-gallery';
+import { appsAdapter } from '@/components/item-tree/kinds/apps';
+import { useTreeSearch } from '@/components/item-tree/use-tree-search';
+import { useZenMode } from '@/components/layout/zen-mode';
 import { sharedQuery } from '@/components/shared/shared-queries';
 import { sharedAppRows, type SharedAppPreview, type SharedAppRow } from '@/lib/app-adopt';
-import { gallerySections, type WithCover } from '@/lib/apps-gallery';
+import { appsViewKey, parseAppsView, type AppsView, type WithCover } from '@/lib/apps-gallery';
 import { sharedFilePath, type SharedBox, type SharedRef } from '@/lib/shared-boxes';
+import { usePersistedState } from '@/lib/use-persisted-state';
+import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces';
 import type { SharedView } from './shared-client';
+import { AppItem } from './shared-item';
 import { SharedNone, SharedReadState } from './shared-parts';
+import { SharedTree } from './shared-tree';
 
 /** The most rows the box lists at once (its app_list). */
 const LIST_LIMIT = 200;
@@ -21,29 +29,104 @@ function pictureOf(at: SharedRef, id: string, part: 'cover' | 'preview', set?: s
   return set ? `${sharedFilePath(at, id, part)}&at=${encodeURIComponent(set)}` : null;
 }
 
-/** The workspace's apps as the Gallery shows this box's own. A search
- *  filters the cards: every app is here already. */
-export function SharedApps({ at, box, place, go }: SharedView) {
-  const query = useQuery(sharedQuery<SharedAppRow[]>(at, 'app_list', { limit: LIST_LIMIT }));
-  if (!query.data) return <SharedReadState query={query} boxName={box.name} />;
-  const { rows, list } = sharedAppRows(query.data);
-  if (rows.length === 0) return <SharedNone>No apps in this workspace.</SharedNone>;
-  const sections = gallerySections(rows, list, { q: place.q }, (id: string, app?: WithCover) =>
-    pictureOf(at, id, 'cover', app?.coverAt),
+/** The tree's row says no R or R/W pill: that is this box's own apps'. */
+const treeAdapter = { ...appsAdapter, status: () => null };
+
+/** The workspace's apps, laid out as the Apps screen (apps-client.tsx):
+ *  Gallery or Folders, the choice the login made there. */
+export function SharedApps(view: SharedView) {
+  const { at, box, place, go } = view;
+  const { zen } = useZenMode();
+  const loginId = useShellWorkspaces()?.loginId ?? null;
+  const [look, setLook] = usePersistedState<AppsView>(
+    appsViewKey(loginId),
+    'gallery',
+    parseAppsView,
   );
-  if (sections.length === 0) return <SharedNone>No app matches “{place.q}”.</SharedNone>;
-  return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8">
-      <GallerySections
-        sections={sections}
-        showAll={place.q !== ''}
-        onOpen={(item) => go({ q: place.q, item })}
+  const query = useQuery({
+    ...sharedQuery<SharedAppRow[]>(at, 'app_list', { limit: LIST_LIMIT }),
+    enabled: look === 'gallery',
+  });
+  const apps = useMemo(() => sharedAppRows(query.data ?? []), [query.data]);
+  const cover = useCallback(
+    (id: string, app?: WithCover) => pictureOf(at, id, 'cover', app?.coverAt),
+    [at],
+  );
+  const open = place.item ? <AppItem key={place.item} {...view} id={place.item} /> : null;
+
+  if (look === 'folders') {
+    return (
+      <MasterDetail
+        id="apps"
+        defaultListSize="340px"
+        detailFills
+        listCollapsed={zen}
+        itemOpen={!!open}
+        onBack={() => go({})}
+        list={
+          <SharedTree
+            view={view}
+            kind="apps"
+            adapter={treeAdapter}
+            actions={
+              <Button
+                variant="outline"
+                size="icon-sm"
+                aria-label="Gallery view"
+                title="Gallery view"
+                onClick={() => setLook('gallery')}
+              >
+                <LayoutGrid />
+              </Button>
+            }
+          />
+        }
+        detail={open ?? <SharedNone>Select an app.</SharedNone>}
       />
-      {query.data.length >= LIST_LIMIT && (
-        <SharedNone>These are the newest {LIST_LIMIT} apps.</SharedNone>
-      )}
-    </div>
+    );
+  }
+  if (open) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        {zen ? null : (
+          <div className="border-b px-2 py-1">
+            <Button variant="ghost" size="sm" onClick={() => go({})}>
+              <ArrowLeft />
+              All apps
+            </Button>
+          </div>
+        )}
+        <div className="min-h-0 flex-1">{open}</div>
+      </div>
+    );
+  }
+  return (
+    <SharedGallery
+      rows={apps.rows}
+      list={apps.list}
+      coverPath={cover}
+      state={query.data ? null : <SharedReadState query={query} boxName={box.name} />}
+      empty={<SharedNone>No apps in this workspace.</SharedNone>}
+      foot={
+        (query.data?.length ?? 0) >= LIST_LIMIT ? (
+          <SharedNone>
+            These are the newest {LIST_LIMIT} apps. The Folders view has every app.
+          </SharedNone>
+        ) : null
+      }
+      onOpen={(item) => go({ item })}
+      view={look}
+      onView={setLook}
+    />
   );
+}
+
+/** The Gallery with its search in the address, as the tree's. */
+function SharedGallery(
+  props: Omit<ComponentProps<typeof AppsGalleryView>, 'query' | 'onQueryChange'>,
+) {
+  const [q, setQ] = useTreeSearch();
+  return <AppsGalleryView {...props} query={q} onQueryChange={setQ} />;
 }
 
 /** One shared app before it is adopted: how it looks, what it is and what a

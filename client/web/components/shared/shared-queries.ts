@@ -1,15 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
 import { queryOptions, useQueries, useQuery } from '@tanstack/react-query';
-import { Boxes } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { ApiError, apiFetch } from '@mantle/web-ui/api-fetch';
-import type { NavGroup } from '@mantle/web-ui/layout/nav-items';
-import { useSharedName } from '@/lib/use-edition-features';
+import { NAV_GROUPS } from '@mantle/web-ui/layout/nav-items';
 import {
   sharedMenu,
   sharedReadUrl,
   sharedWorkspacesOf,
+  withBulletins,
+  type SharedBox,
   type SharedBoxesResponse,
   type SharedBoxState,
   type SharedReadResponse,
@@ -42,11 +42,23 @@ export function sharedQuery<T>(
   });
 }
 
+/** What each workspace of a box holds. A box from before `contents` refuses
+ *  it, so both are asked at once: one that is down costs one time out. */
+async function readWorkspaces(ref: SharedRef): Promise<unknown> {
+  const [full, plain] = await Promise.allSettled([
+    sharedRead(ref, 'workspaces_list', { contents: true }),
+    sharedRead(ref, 'workspaces_list'),
+  ]);
+  if (full.status === 'fulfilled') return full.value;
+  if (plain.status === 'fulfilled') return plain.value;
+  throw plain.reason;
+}
+
 /**
- * The boxes this login's workspaces hold, each with the workspaces it shares:
- * the Shared menu and its screens read the one answer. `workspaces` is null
- * for a box that did not answer; a box still being asked is not in the list
- * (`pending`).
+ * The boxes this login's workspaces hold, each with the workspaces it shares
+ * and what they hold: the menu and the shared screens read the one answer.
+ * `workspaces` is null for a box that did not answer; a box still being asked
+ * is not in the list (`pending`).
  */
 export function useSharedBoxes(): {
   states: SharedBoxState[];
@@ -64,31 +76,49 @@ export function useSharedBoxes(): {
     staleTime: FIVE_MINUTES,
     retry: false,
   });
-  const list = boxes.data?.boxes;
-  return useQueries({
-    queries: (list ?? []).map((b) => ({
-      ...sharedQuery<unknown>({ box: b.id, ws: null }, 'workspaces_list'),
+  const list = boxes.data?.boxes ?? NO_BOXES;
+  const workspaces = useQueries({
+    queries: list.map((b) => ({
+      queryKey: ['shared', b.id, null, 'workspaces'],
+      queryFn: () => readWorkspaces({ box: b.id, ws: null }),
+      staleTime: FIVE_MINUTES,
+      retry: false,
+    })),
+  });
+  // A box from before the Bulletin was on every box may refuse the read: then
+  // its workspaces show none.
+  const bulletins = useQueries({
+    queries: list.map((b) => ({
+      ...sharedQuery<unknown>({ box: b.id, ws: null }, 'bulletin_read'),
       staleTime: FIVE_MINUTES,
     })),
-    combine: (answers) => ({
-      states: answers.flatMap((a, i) =>
-        a.isPending ? [] : [{ box: list![i]!, workspaces: sharedWorkspacesOf(a.data) }],
-      ),
-      pending: boxes.isPending || answers.some((a) => a.isPending),
-      error: boxes.isError,
-    }),
   });
+  return {
+    states: list.flatMap((box, i) => {
+      const asked = workspaces[i]!;
+      if (asked.isPending) return [];
+      const found = sharedWorkspacesOf(asked.data);
+      return [{ box, workspaces: found && withBulletins(found, bulletins[i]!.data) }];
+    }),
+    pending:
+      boxes.isPending || workspaces.some((a) => a.isPending) || bulletins.some((a) => a.isPending),
+    error: boxes.isError,
+  };
 }
+const NO_BOXES: SharedBox[] = [];
 
-/** The Shared group of the menu, under the edition's own name for it when it
- *  has one (`title`); null while no box shares a workspace. */
-export function useSharedNav(): (NavGroup & { title?: string }) | null {
+/** The icons this box's own rows have, by address. */
+const ICONS = new Map(NAV_GROUPS.flatMap((g) => g.items).map((i) => [i.href, i.icon]));
+
+/** The shared workspaces as groups of the menu. */
+export function useSharedNav() {
   const { states } = useSharedBoxes();
-  const title = useSharedName() ?? undefined;
-  return useMemo(() => {
-    const rows = sharedMenu(states);
-    return rows.length > 0
-      ? { label: 'Shared', title, items: rows.map((r) => ({ ...r, icon: Boxes })) }
-      : null;
-  }, [states, title]);
+  return sharedMenu(states).map((g) => ({
+    ...g,
+    items: g.items.map(({ screen, ...row }) => ({
+      ...row,
+      icon: ICONS.get(`/${screen}`) ?? CircleAlert,
+      place: g.title,
+    })),
+  }));
 }

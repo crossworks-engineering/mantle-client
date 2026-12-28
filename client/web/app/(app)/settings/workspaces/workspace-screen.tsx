@@ -34,6 +34,7 @@ import { SubmitButton } from '@mantle/web-ui/ui/submit-button';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { useToast } from '@mantle/web-ui/ui/toast';
 import { HeaderIconButton, HeaderInfoButton, ItemHeader } from '@/components/layout/item-header';
+import { BulletinSection } from '@/components/workspaces/bulletin-section';
 import { LandingSection } from '@/components/workspaces/landing-section';
 import { AppLookPicker, type AppLook } from '@/components/app-nav/app-look-picker';
 import { WorkspaceTile } from '@/components/workspaces/workspace-tile';
@@ -243,6 +244,7 @@ export function WorkspaceSections({
         />
       ))}
       <LandingSection workspace={ws} landingApp={detail.landingApp} />
+      <BulletinSection workspace={ws} />
       {showsMemberSettings(ws, areas) ? <TeamSettingsSections /> : null}
     </div>
   );

@@ -1,15 +1,14 @@
 import { useCallback, useMemo, type ReactNode } from 'react';
-import { cn } from '@mantle/web-ui/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import type { JSONContent } from '@tiptap/core';
 import { Download, FileText, StickyNote } from 'lucide-react';
 import { describeFile } from '@mantle/web-ui/lib/mime-label';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
-import { BackLink } from '@mantle/web-ui/layout/back-link';
 import { FilePreviewBody } from '@/app/(app)/files/file-preview-body';
 import { fmtSize, type FileRow } from '@/app/(app)/files/files-shared';
-import { PAGE_BODY, solidPane, usePageSolid, useSolidTool } from '@/app/(app)/pages/page-layout';
+import { useSolidTool } from '@/app/(app)/pages/page-layout';
+import { PageReadBody } from '@/app/(app)/pages/page-read-body';
 import { ItemHeader, type HeaderInfo, type HeaderTool } from '@/components/layout/item-header';
 import { AppTile } from '@/components/app-nav/app-tile';
 import { NoteMarkdown } from '@/components/note-markdown';
@@ -21,7 +20,6 @@ import {
   boxBase,
   sharedAssetPath,
   sharedFilePath,
-  sharedHref,
   sharedPageDoc,
   type DocNode,
 } from '@/lib/shared-boxes';
@@ -31,52 +29,21 @@ import { SharedReadState } from './shared-parts';
 
 type ItemProps = SharedView & { id: string };
 
-/** One shared file, page, note or app, read only. */
-export function SharedItem(props: ItemProps) {
-  const { tab } = props.place;
-  return tab === 'files' ? (
-    <FileItem {...props} />
-  ) : tab === 'pages' ? (
-    <PageItem {...props} />
-  ) : tab === 'apps' ? (
-    <AppItem {...props} />
-  ) : (
-    <NoteItem {...props} />
-  );
-}
-
-/** The item's header, with the way back to the list it was opened from. */
+/** The item under the header every screen has. */
 function Frame({
-  at,
-  place,
-  title,
-  visual,
-  info,
-  tools,
-  className,
   children,
-}: ItemProps & {
+  ...header
+}: {
+  section: string;
   title: string;
   visual: ReactNode;
   info?: HeaderInfo;
   tools?: HeaderTool[];
-  className?: string;
   children: ReactNode;
 }) {
-  const back = new URLSearchParams({ tab: place.from ?? place.tab });
-  if (place.folder) back.set('folder', place.folder);
-  if (place.q) back.set('q', place.q);
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col', className)}>
-      <ItemHeader
-        lead={<BackLink href={`${sharedHref(at)}?${back.toString()}`}>Back</BackLink>}
-        visual={visual}
-        title={title}
-        info={info}
-        infoLabel="About this item"
-        tools={tools}
-        focus={false}
-      />
+    <div className="flex h-full min-h-0 flex-col">
+      <ItemHeader {...header} infoLabel="About this item" />
       {children}
     </div>
   );
@@ -87,7 +54,8 @@ const times = (row: { createdAt: string; updatedAt: string }) => [
   { label: 'Created', value: formatDateTime(row.createdAt) },
 ];
 
-function FileItem(props: ItemProps) {
+/** One shared file, read only. */
+export function FileItem(props: ItemProps) {
   const { at, box, id } = props;
   const toAsset = useAssetUrl();
   const query = useQuery(sharedQuery<FileRow>(at, 'file_get', { file_id: id }));
@@ -96,7 +64,7 @@ function FileItem(props: ItemProps) {
   const { icon: Icon, label } = describeFile(file.mimeType, file.filename);
   return (
     <Frame
-      {...props}
+      section="Files"
       title={file.filename}
       visual={<Icon className="size-4" aria-hidden />}
       info={{
@@ -149,13 +117,15 @@ function TextFile({ at, box, id, file }: ItemProps & { file: FileRow }) {
   );
 }
 
-function PageItem(props: ItemProps) {
+/** One shared page, as the Pages screen reads its own. Its pane scrolls. */
+export function PageItem(props: ItemProps) {
   const { at, box, id } = props;
   const query = useQuery(
     sharedQuery<{
       title: string;
       icon: string | null;
       summary: string | null;
+      tags?: string[];
       doc: DocNode;
       createdAt: string;
       updatedAt: string;
@@ -163,7 +133,6 @@ function PageItem(props: ItemProps) {
   );
   const page = query.data;
   const doc = useMemo(() => page && (sharedPageDoc(page.doc, box) as JSONContent), [page, box]);
-  const [solid] = usePageSolid();
   const solidTool = useSolidTool();
   // PageView asks for stable functions.
   const picture = useCallback((path: string) => sharedAssetPath(at, path) ?? '', [at]);
@@ -171,29 +140,34 @@ function PageItem(props: ItemProps) {
   if (!page || !doc) return <SharedReadState query={query} boxName={box.name} />;
   const emoji = page.icon && !page.icon.includes(':') ? page.icon : null;
   return (
-    <Frame
-      {...props}
-      title={page.title}
-      visual={emoji ?? <FileText className="size-4" aria-hidden />}
-      info={{ description: page.summary, rows: times(page) }}
-      tools={[solidTool]}
-      className={solidPane(solid)}
-    >
-      <Prose bare>
-        <PageView content={doc} mapAssetPath={picture} fileEmbedPath={embed} />
-      </Prose>
-    </Frame>
+    <div>
+      <ItemHeader
+        sticky
+        section="Pages"
+        visual={emoji ?? <FileText className="size-4" aria-hidden />}
+        title={page.title}
+        info={{ description: page.summary, tags: page.tags, rows: times(page) }}
+        infoLabel="About this page"
+        tools={[solidTool]}
+      />
+      <div className="p-6">
+        <PageReadBody doc={doc}>
+          <PageView content={doc} mapAssetPath={picture} fileEmbedPath={embed} />
+        </PageReadBody>
+      </div>
+    </div>
   );
 }
 
-function AppItem(props: ItemProps) {
+/** One shared app: what it is, and a copy to adopt. */
+export function AppItem(props: ItemProps) {
   const { at, box, id } = props;
   const query = useQuery(sharedAppQuery({ peerId: at.box, appId: id, ws: at.ws ?? undefined }));
   const app = query.data;
   if (!app) return <SharedReadState query={query} boxName={box.name} />;
   return (
     <Frame
-      {...props}
+      section="Apps"
       title={app.title}
       visual={<AppTile icon={app.icon} color={app.color} size="sm" />}
     >
@@ -202,7 +176,8 @@ function AppItem(props: ItemProps) {
   );
 }
 
-function NoteItem(props: ItemProps) {
+/** One shared note, read only. */
+export function NoteItem(props: ItemProps) {
   const { at, box, id } = props;
   const query = useQuery(
     sharedQuery<{
@@ -219,7 +194,7 @@ function NoteItem(props: ItemProps) {
   if (!note) return <SharedReadState query={query} boxName={box.name} />;
   return (
     <Frame
-      {...props}
+      section="Notes"
       title={note.title}
       visual={<StickyNote className="size-4" aria-hidden />}
       info={{ description: note.summary, tags: note.tags, rows: times(note) }}
@@ -235,17 +210,11 @@ function NoteItem(props: ItemProps) {
   );
 }
 
-/** A readable column that scrolls. `bare`: its child brings its own type. */
-function Prose({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
+/** A readable column that scrolls. */
+function Prose({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin p-6">
-      <article
-        className={
-          bare
-            ? PAGE_BODY
-            : 'prose dark:prose-invert prose-accent prose-document mx-auto max-w-[52rem]'
-        }
-      >
+    <div className="min-h-0 flex-1 overflow-y-auto scrollbar-thin p-4 md:p-6">
+      <article className="prose prose-sm dark:prose-invert max-w-none prose-accent prose-document">
         {children}
       </article>
     </div>

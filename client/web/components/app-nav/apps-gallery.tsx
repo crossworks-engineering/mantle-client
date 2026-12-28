@@ -11,7 +11,7 @@
  * With no app at all, the screen says so and offers the first step
  * (EmptyState).
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { FolderTree, LayoutGrid, Plus, Search } from 'lucide-react';
 import { apiFetch } from '@mantle/web-ui/api-fetch';
@@ -30,6 +30,7 @@ import { fetchSearch, treeKey } from '@/components/item-tree/tree-api';
 import {
   GALLERY_SECTION_CARDS,
   galleryTags,
+  type appCoverPath,
   gallerySections,
   type AppsView,
   type GalleryCard,
@@ -97,15 +98,95 @@ export function AppsGallery({
     queryFn: () => readList(ws),
   });
 
+  return (
+    <AppsGalleryView
+      rows={tree.data ?? NO_ROWS}
+      list={list.data ?? NO_LIST}
+      state={
+        tree.isPending || list.isPending ? (
+          <div className="flex justify-center py-16">
+            <Spinner />
+          </div>
+        ) : tree.isError || list.isError ? (
+          <p className="py-16 text-center text-sm text-muted-foreground">
+            The apps could not be loaded. Try again in a moment.
+          </p>
+        ) : null
+      }
+      empty={
+        <EmptyState
+          icon={LayoutGrid}
+          title="No apps yet"
+          description="An app is a small tool your team uses every day, like a permit tracker or a timesheet. It keeps its own data and runs here."
+          action={
+            onCreate ? (
+              <Button onClick={onCreate}>
+                <Plus />
+                Create your first app
+              </Button>
+            ) : null
+          }
+          tip={
+            <>
+              <span className="font-medium">Or ask your agent.</span> With this box connected over
+              MCP, say: “Build me a MantleOS app that tracks shift handovers.”
+            </>
+          }
+        />
+      }
+      onOpen={onOpen}
+      onCreate={onCreate}
+      query={q}
+      onQueryChange={setQ}
+      view={view}
+      onView={onView}
+    />
+  );
+}
+const NO_ROWS: GalleryTreeRow[] = [];
+const NO_LIST: GalleryListRow[] = [];
+
+/** The Gallery itself: search, tags, the view switch and the cards. This
+ *  box's own apps and a shared workspace's read the same. */
+export function AppsGalleryView({
+  rows,
+  list,
+  coverPath,
+  state,
+  empty,
+  foot,
+  onOpen,
+  onCreate,
+  query: q,
+  onQueryChange: setQ,
+  view,
+  onView,
+}: {
+  rows: GalleryTreeRow[];
+  list: GalleryListRow[];
+  /** Where a header picture is read, for apps of another box. */
+  coverPath?: typeof appCoverPath;
+  /** In place of the cards while the apps load, or when they did not. */
+  state: ReactNode;
+  /** In place of the cards when there is no app at all. */
+  empty: ReactNode;
+  /** Under the cards. */
+  foot?: ReactNode;
+  onOpen: (id: string) => void;
+  onCreate?: () => void;
+  query: string;
+  onQueryChange: (q: string) => void;
+  view: AppsView;
+  onView: (v: AppsView) => void;
+}) {
   const [tag, setTag] = useState<string | null>(null);
 
   const sections = useMemo(
-    () => gallerySections(tree.data ?? [], list.data ?? [], { q, tag }),
-    [tree.data, list.data, q, tag],
+    () => gallerySections(rows, list, { q, tag }, coverPath),
+    [rows, list, q, tag, coverPath],
   );
-  const tags = useMemo(() => galleryTags(list.data ?? []), [list.data]);
-  const total = tree.data?.length ?? 0;
-  const loading = tree.isPending || list.isPending;
+  const tags = useMemo(() => galleryTags(list), [list]);
+  const total = rows.length;
 
   return (
     <div className="scrollbar-thin h-full min-h-0 overflow-y-auto">
@@ -157,43 +238,19 @@ export function AppsGallery({
           ) : null}
         </header>
 
-        {loading ? (
-          <div className="flex justify-center py-16">
-            <Spinner />
-          </div>
-        ) : tree.isError || list.isError ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">
-            The apps could not be loaded. Try again in a moment.
-          </p>
-        ) : total === 0 ? (
-          <EmptyState
-            icon={LayoutGrid}
-            title="No apps yet"
-            description="An app is a small tool your team uses every day, like a permit tracker or a timesheet. It keeps its own data and runs here."
-            action={
-              onCreate ? (
-                <Button onClick={onCreate}>
-                  <Plus />
-                  Create your first app
-                </Button>
-              ) : null
-            }
-            tip={
-              <>
-                <span className="font-medium">Or ask your agent.</span> With this box connected over
-                MCP, say: “Build me a MantleOS app that tracks shift handovers.”
-              </>
-            }
-          />
-        ) : sections.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">No app matches.</p>
-        ) : (
-          <GallerySections
-            sections={sections}
-            showAll={q.trim() !== '' || tag !== null}
-            onOpen={onOpen}
-          />
-        )}
+        {state ??
+          (total === 0 ? (
+            empty
+          ) : sections.length === 0 ? (
+            <p className="py-16 text-center text-sm text-muted-foreground">No app matches.</p>
+          ) : (
+            <GallerySections
+              sections={sections}
+              showAll={q.trim() !== '' || tag !== null}
+              onOpen={onOpen}
+            />
+          ))}
+        {foot}
       </div>
     </div>
   );

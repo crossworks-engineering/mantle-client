@@ -22,7 +22,6 @@ import { EmptyState } from '@/components/layout/empty-state';
 import { useListWorkspace } from '@/components/workspaces/use-list-workspace';
 import { useShellWorkspaces } from '@/components/workspaces/use-shell-workspaces';
 import { boardToOpen, bulletinHref, type BulletinEntry } from '@/lib/bulletin';
-import { useEditionFeaturesLoaded } from '@/lib/use-edition-features';
 import { workspaceLabel } from '@/lib/workspaces';
 
 const Loading = () => (
@@ -32,19 +31,6 @@ const Loading = () => (
 );
 
 export function BulletinClient() {
-  const on = useEditionFeaturesLoaded();
-  if (on === null) return <Loading />;
-  if (on.has('atlas')) return <Boards />;
-  return (
-    <EmptyState
-      icon={Megaphone}
-      title="The Bulletin is not part of this box"
-      description="It belongs to an edition of MantleOS this box does not run."
-    />
-  );
-}
-
-function Boards() {
   const boards = useBulletins();
   const asked = useSearchParams().get('workspace');
   const current = useListWorkspace();
@@ -62,7 +48,7 @@ function Boards() {
       <EmptyState
         icon={Megaphone}
         title="No Bulletin yet"
-        description="A Bulletin is the front page of a workspace: its news, training and updates. A Moderator of your workspace can make one."
+        description="A Bulletin is the front page of a workspace: its news, training and updates. A Moderator turns it on for the workspace, in Settings > Workspaces."
       />
     );
   }
@@ -109,7 +95,7 @@ function Board({ entry, boards }: { entry: BulletinEntry; boards: BulletinEntry[
         actions={
           settings && (
             <div className="flex items-center gap-2">
-              {!settings.on && <Badge variant="outline">Off: only Moderators see it</Badge>}
+              {!board.on && <Badge variant="outline">Off: only Moderators see it</Badge>}
               {board.cards.length > 0 && add}
               <Button
                 variant="outline"

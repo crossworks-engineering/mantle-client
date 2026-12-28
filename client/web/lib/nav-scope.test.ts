@@ -123,10 +123,16 @@ describe('work', () => {
     expect(labels(work)).toEqual(['Workspace', 'Review']);
   });
 
-  it('shows the Shared group, which only Work holds', () => {
-    const groups = withShared(NAV_GROUPS, { label: 'Shared', items: [] });
-    expect(labels(scopeGroups(groups, 'work'))).toEqual(['Workspace', 'Shared', 'Review']);
-    expect(labels(scopeGroups(groups, 'settings'))).not.toContain('Shared');
+  it('shows every shared workspace, which only Work holds', () => {
+    const shared = ['shared:a.1', 'shared:b.2'].map((label) => ({ label, items: [] }));
+    const groups = withShared(NAV_GROUPS, shared);
+    expect(labels(scopeGroups(groups, 'work'))).toEqual([
+      'Workspace',
+      'shared:a.1',
+      'shared:b.2',
+      'Review',
+    ]);
+    expect(labels(scopeGroups(groups, 'settings')).join()).not.toContain('shared:');
   });
 
   it('keeps those groups WHOLE: it selects groups, it does not thin them', () => {

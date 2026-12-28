@@ -7,8 +7,7 @@
  *  - PUT /api/bulletin                 change one (a Moderator)
  *
  * A shared workspace's board is the same shape, read from its own box with
- * the `bulletin_read` tool (lib/shared-boxes.ts). An edition feature behind
- * the `atlas` switch (lib/edition-features.ts), so the shapes are not in the
+ * the `bulletin_read` tool (lib/shared-boxes.ts). The shapes are not in the
  * published client types.
  */
 import type { AppTint } from '@mantle/client-types/app-nav';
@@ -83,6 +82,25 @@ export type BulletinBoard = {
 };
 
 export type BulletinEntry = { id: string; name: string; on: boolean; moderator: boolean };
+
+const HREF = '/bulletin';
+
+/** Whether the menu and the search palette offer `href`: any other screen,
+ *  or the Bulletin once a workspace of the login has turned it on. */
+export function bulletinOffered(href: string, shown: boolean): boolean {
+  return shown || href !== HREF;
+}
+
+/** The menu without the Bulletin while no workspace of the login shows one. */
+export function withBulletin<G extends { items: { href: string }[] }>(
+  groups: readonly G[],
+  shown: boolean,
+): G[] {
+  return groups.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => bulletinOffered(i.href, shown)),
+  }));
+}
 
 /** The body of PUT /api/bulletin. */
 export type BulletinChange = Partial<BulletinSettings> & {

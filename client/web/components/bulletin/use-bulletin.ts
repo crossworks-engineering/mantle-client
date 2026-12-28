@@ -12,7 +12,15 @@ export function useBulletins() {
   return useQuery({
     queryKey: LIST,
     queryFn: () => apiFetch<{ workspaces: BulletinEntry[] }>('/api/bulletin'),
+    staleTime: 60_000,
+    retry: false,
   });
+}
+
+/** Whether a workspace of this login shows its Bulletin: then the menu has
+ *  the row. Not while the list is unread, nor on an older box without it. */
+export function useBulletinShown(): boolean {
+  return !!useBulletins().data?.workspaces.some((b) => b.on);
 }
 
 export function useBulletin(ws: string) {

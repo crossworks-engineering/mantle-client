@@ -1,11 +1,11 @@
 import { Suspense } from 'react';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
-import { SharedClient } from './shared-client';
+import { SharedEntry } from './shared-entry';
 
 /**
- * /shared/[id]: a workspace another box shares, read only and live from that
- * box (lib/shared-boxes.ts). `[id]` is `<box>.<workspace>`; the tab, the
- * folder, the search and the open item are in the query.
+ * /shared/[id]: a workspace another box shares, `[id]` being
+ * `<box>.<workspace>`. It opens the first of its screens that has something
+ * to show, /shared/[id]/[kind], or says why there is none.
  */
 export default function SharedPage() {
   return (
@@ -16,7 +16,7 @@ export default function SharedPage() {
         </div>
       }
     >
-      <SharedClient />
+      <SharedEntry />
     </Suspense>
   );
 }

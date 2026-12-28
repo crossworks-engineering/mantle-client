@@ -28,16 +28,40 @@ export type SharedBoxesResponse = { boxes: SharedBox[] };
 export type SharedReadResponse<T> = { result: T };
 
 /** A workspace the box shares, as its `workspaces_list` names it. */
-export type SharedWorkspace = { id: string; name: string; description?: string | null };
+export type SharedWorkspace = {
+  id: string;
+  name: string;
+  description?: string | null;
+  /** How many items of each kind it holds, a kind with none left out. Absent:
+   *  the box runs a version that cannot say, nor list a workspace's folders. */
+  items?: Record<string, number>;
+  /** It has a Bulletin with a card to show (`withBulletins`). */
+  bulletin?: boolean;
+};
 
 /** The workspaces in a box's `workspaces_list` answer; null when it is not
  *  one. Checked, since the menu is on every screen and another box wrote it. */
 export function sharedWorkspacesOf(answer: unknown): SharedWorkspace[] | null {
   const list = (answer as { workspaces?: unknown } | null | undefined)?.workspaces;
   if (!Array.isArray(list)) return null;
-  return list.filter(
-    (w): w is SharedWorkspace => typeof w?.id === 'string' && typeof w.name === 'string',
-  );
+  return list
+    .filter((w): w is SharedWorkspace => typeof w?.id === 'string' && typeof w.name === 'string')
+    .map(({ id, name, description, items }) => ({
+      id,
+      name,
+      description,
+      ...(items && typeof items === 'object' ? { items } : {}),
+    }));
+}
+
+/** The workspaces, each with whether it has a Bulletin to show, from the
+ *  box's `bulletin_read` list. No answer: a box without Bulletins. */
+export function withBulletins(workspaces: SharedWorkspace[], answer: unknown): SharedWorkspace[] {
+  const list = (answer as { workspaces?: unknown } | null | undefined)?.workspaces;
+  if (!Array.isArray(list)) return workspaces;
+  // An older box does not count the cards: its Bulletin shows.
+  const shown = new Set(list.filter((b) => b?.on === true && b.cards !== 0).map((b) => b.id));
+  return workspaces.map((w) => (shown.has(w.id) ? { ...w, bulletin: true } : w));
 }
 
 /** The reads a screen asks of a box (the brain refuses any other). */
@@ -47,13 +71,12 @@ export type SharedTool =
   | 'file_list'
   | 'file_get'
   | 'file_read'
-  | 'page_list'
   | 'page_get'
-  | 'note_list'
   | 'note_get'
   | 'app_list'
   | 'search'
-  | 'bulletin_read';
+  | 'bulletin_read'
+  | 'tree_folder_items';
 
 // ── Addresses ───────────────────────────────────────────────────────────────
 
@@ -71,8 +94,17 @@ export function sharedRefOf(segment: string | undefined): SharedRef | null {
   return UUID.test(ws) ? { box, ws } : null;
 }
 
-export function sharedHref(ref: SharedRef): string {
-  return `/shared/${ref.ws ? `${ref.box}.${ref.ws}` : ref.box}`;
+/** A shared workspace's address, or that of one of its screens: `query` says
+ *  the folder, the search and the open item. */
+export function sharedHref(
+  ref: SharedRef,
+  screen?: SharedScreen,
+  query: Partial<Record<string, string | null>> = {},
+): string {
+  const q = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (value) q.set(key, value);
+  const at = `/shared/${ref.ws ? `${ref.box}.${ref.ws}` : ref.box}${screen ? `/${screen}` : ''}`;
+  return q.size > 0 ? `${at}?${q.toString()}` : at;
 }
 
 /** One read of a shared workspace. */
@@ -114,30 +146,43 @@ export function sharedAssetPath(ref: SharedRef, stored: string): string | null {
   return /^https?:\/\//i.test(stored) ? stored : null;
 }
 
-/** The kinds a shared workspace shows, one tab each. */
-export const SHARED_TABS = ['files', 'pages', 'notes', 'apps'] as const;
-export type SharedTab = (typeof SHARED_TABS)[number];
+/** The kinds a shared workspace shows, a screen each, in the order of this
+ *  box's own menu. */
+export const SHARED_KINDS = ['files', 'notes', 'pages', 'apps'] as const;
+export type SharedKind = (typeof SHARED_KINDS)[number];
 
-/** The front page, before the kinds, while the workspace has one to show
- *  (lib/bulletin.ts). */
-export const BULLETIN_TAB = 'bulletin';
-export type SharedScreen = SharedTab | typeof BULLETIN_TAB;
+/** The front page, before the kinds (lib/bulletin.ts). */
+export const BULLETIN = 'bulletin';
+export type SharedScreen = SharedKind | typeof BULLETIN;
 
-/** The tab an address names; without one, the front page when there is one. */
-export function sharedTabOf(value: string | null, bulletin = false): SharedScreen {
-  if (bulletin && (value === null || value === BULLETIN_TAB)) return BULLETIN_TAB;
-  return SHARED_TABS.find((t) => t === value) ?? 'files';
+export const SHARED_SCREEN_NAMES: Record<SharedScreen, string> = {
+  bulletin: 'Bulletin',
+  files: 'Files',
+  notes: 'Notes',
+  pages: 'Pages',
+  apps: 'Apps',
+};
+
+export function sharedScreenOf(value: string | null | undefined): SharedScreen | null {
+  return value && Object.hasOwn(SHARED_SCREEN_NAMES, value) ? (value as SharedScreen) : null;
+}
+
+/** The screens a workspace has something to show on. A box that does not say
+ *  what it holds shows every kind. */
+export function sharedScreens({ items, bulletin }: SharedWorkspace): SharedScreen[] {
+  const kinds = SHARED_KINDS.filter((k) => !items || (items[k] ?? 0) > 0);
+  return bulletin ? [BULLETIN, ...kinds] : kinds;
 }
 
 /** A box's address, with no slash at its end. */
 export const boxBase = (box: Pick<SharedBox, 'url'>) => box.url.replace(/\/+$/, '');
 
 /** An item's page on its own box; for the Bulletin, `id` is its workspace. */
-export function itemOnBox(box: Pick<SharedBox, 'url'>, tab: SharedScreen, id?: string): string {
+export function itemOnBox(box: Pick<SharedBox, 'url'>, screen: SharedScreen, id?: string): string {
   const base = boxBase(box);
-  if (id && tab === BULLETIN_TAB) return `${base}/bulletin?workspace=${id}`;
-  if (!id) return `${base}/${tab}`;
-  return tab === 'files' ? `${base}/files?file=${id}` : `${base}/${tab}/${id}`;
+  if (id && screen === BULLETIN) return `${base}/bulletin?workspace=${id}`;
+  if (!id) return `${base}/${screen}`;
+  return screen === 'files' ? `${base}/files?file=${id}` : `${base}/${screen}/${id}`;
 }
 
 // ── The menu ────────────────────────────────────────────────────────────────
@@ -145,37 +190,59 @@ export function itemOnBox(box: Pick<SharedBox, 'url'>, tab: SharedScreen, id?: s
 /** What one box answered: its workspaces, or that it did not answer. */
 export type SharedBoxState = { box: SharedBox; workspaces: SharedWorkspace[] | null };
 
-/** The rows of the Shared menu header, one per shared workspace, by name. A
- *  name two boxes use carries the box too. A box that did not answer keeps
- *  one row of its own, so it does not vanish without a word. */
-export function sharedMenu(states: readonly SharedBoxState[]): { name: string; href: string }[] {
+/** One shared workspace in the menu: its name, its box in small type under
+ *  it, and the screens it has something on. */
+export type SharedMenuGroup = {
+  /** What the menu's code keys on (`isSharedGroup`), unique per workspace. */
+  label: string;
+  title: string;
+  subtitle?: string;
+  items: { name: string; href: string; screen: SharedScreen | null }[];
+};
+
+const GROUP = 'shared:';
+export const isSharedGroup = (label: string): boolean => label.startsWith(GROUP);
+
+/**
+ * The menu's shared workspaces, by name, then by box. One with nothing to
+ * show is left out. A box that did not answer keeps a heading of its own, so
+ * it does not vanish without a word.
+ */
+export function sharedMenu(states: readonly SharedBoxState[]): SharedMenuGroup[] {
   const all = states.flatMap(({ box, workspaces }) =>
-    (workspaces ?? []).map((w) => ({ box, w, key: w.name.trim().toLowerCase() })),
+    (workspaces ?? []).map((w): SharedMenuGroup => {
+      const at = { box: box.id, ws: w.id };
+      return {
+        label: `${GROUP}${at.box}.${at.ws}`,
+        title: w.name,
+        subtitle: box.name,
+        items: sharedScreens(w).map((screen) => ({
+          name: SHARED_SCREEN_NAMES[screen],
+          href: sharedHref(at, screen),
+          screen,
+        })),
+      };
+    }),
   );
-  const uses = new Map<string, number>();
-  for (const { key } of all) uses.set(key, (uses.get(key) ?? 0) + 1);
-  const rows = all.map(({ box, w, key }) => ({
-    name: (uses.get(key) ?? 0) > 1 ? `${w.name} (${box.name})` : w.name,
-    href: sharedHref({ box: box.id, ws: w.id }),
-  }));
   const silent = states
     .filter((s) => s.workspaces === null)
-    .map(({ box }) => ({
-      name: `${box.name} (no answer)`,
-      href: sharedHref({ box: box.id, ws: null }),
+    .map(({ box }): SharedMenuGroup => ({
+      label: `${GROUP}${box.id}`,
+      title: box.name,
+      items: [{ name: 'No answer', href: sharedHref({ box: box.id, ws: null }), screen: null }],
     }));
-  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
-  return [...rows.sort(byName), ...silent.sort(byName)];
+  const byName = (a: SharedMenuGroup, b: SharedMenuGroup) =>
+    a.title.localeCompare(b.title) || (a.subtitle ?? '').localeCompare(b.subtitle ?? '');
+  return [...all.filter((g) => g.items.length > 0).sort(byName), ...silent.sort(byName)];
 }
 
-/** The nav with the Shared group after Workspace; unchanged with no rows. */
+/** The nav with the shared workspaces after Workspace. */
 export function withShared<G extends { label: string }>(
   groups: readonly G[],
-  shared: G | null,
+  shared: readonly G[],
 ): G[] {
-  if (!shared) return [...groups];
   const at = groups.findIndex((g) => g.label === 'Workspace');
-  return [...groups.slice(0, at + 1), shared, ...groups.slice(at + 1)];
+  return [...groups.slice(0, at + 1), ...shared, ...groups.slice(at + 1)];
 }
 
 // ── Folders ─────────────────────────────────────────────────────────────────

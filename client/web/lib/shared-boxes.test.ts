@@ -11,8 +11,10 @@ import {
   sharedPageDoc,
   sharedReadUrl,
   sharedRefOf,
-  sharedTabOf,
+  sharedScreenOf,
+  sharedScreens,
   sharedWorkspacesOf,
+  withBulletins,
   withShared,
   type SharedBox,
 } from './shared-boxes';
@@ -39,9 +41,17 @@ describe('the address of a shared workspace', () => {
     }
   });
 
+  it('names one screen of it, with only what the query holds', () => {
+    const ref = { box: BOX, ws: WS };
+    expect(sharedHref(ref, 'pages')).toBe(`/shared/${BOX}.${WS}/pages`);
+    expect(sharedHref(ref, 'files', { folder: null, item: FILE, q: 'a b' })).toBe(
+      `/shared/${BOX}.${WS}/files?item=${FILE}&q=a+b`,
+    );
+  });
+
   it('names the workspace on every read and every file', () => {
     const ref = { box: BOX, ws: WS };
-    expect(sharedReadUrl(ref, 'page_list')).toBe(`/api/shared/${BOX}/page_list?ws=${WS}`);
+    expect(sharedReadUrl(ref, 'app_list')).toBe(`/api/shared/${BOX}/app_list?ws=${WS}`);
     const url = new URL(sharedReadUrl(ref, 'page_get', { id: FILE }), 'http://x');
     expect(JSON.parse(url.searchParams.get('args')!)).toEqual({ id: FILE });
     expect(url.searchParams.get('ws')).toBe(WS);
@@ -68,15 +78,28 @@ describe('the address of a shared workspace', () => {
   });
 });
 
-describe('the tabs of a shared workspace', () => {
-  it('opens on the Bulletin when there is one, else on Files', () => {
-    expect(sharedTabOf(null, true)).toBe('bulletin');
-    expect(sharedTabOf(null)).toBe('files');
-    expect(sharedTabOf('pages', true)).toBe('pages');
-    expect(sharedTabOf('apps')).toBe('apps');
-    // A link to a Bulletin that is no more.
-    expect(sharedTabOf('bulletin')).toBe('files');
-    expect(sharedTabOf('gossip', true)).toBe('files');
+describe('the screens of a shared workspace', () => {
+  it('are the kinds that hold something, the Bulletin first', () => {
+    const w = { id: WS, name: 'Safety' };
+    expect(sharedScreens({ ...w, items: { apps: 2, files: 1, tables: 4 } })).toEqual([
+      'files',
+      'apps',
+    ]);
+    expect(sharedScreens({ ...w, items: { pages: 1 }, bulletin: true })).toEqual([
+      'bulletin',
+      'pages',
+    ]);
+    expect(sharedScreens({ ...w, items: {} })).toEqual([]);
+    // A box that cannot say what it holds.
+    expect(sharedScreens(w)).toEqual(['files', 'notes', 'pages', 'apps']);
+  });
+
+  it('are known by name', () => {
+    expect(sharedScreenOf('pages')).toBe('pages');
+    expect(sharedScreenOf('bulletin')).toBe('bulletin');
+    for (const no of [null, undefined, '_', 'tables', 'toString']) {
+      expect(sharedScreenOf(no)).toBeNull();
+    }
   });
 
   it("opens the Bulletin's own screen on its box", () => {
@@ -96,42 +119,78 @@ describe('what a box answers for its workspaces', () => {
   });
 });
 
-describe('the Shared menu', () => {
+describe('which workspaces have a Bulletin to show', () => {
+  const list = [
+    { id: WS, name: 'Safety' },
+    { id: FILE, name: 'Engineering' },
+  ];
+  const shown = (answer: unknown) =>
+    withBulletins(list, answer)
+      .filter((w) => w.bulletin)
+      .map((w) => w.name);
+
+  it('are the ones that are on and have a card', () => {
+    expect(shown({ workspaces: [{ id: WS, on: true, cards: 3 }] })).toEqual(['Safety']);
+    expect(shown({ workspaces: [{ id: WS, on: true, cards: 0 }] })).toEqual([]);
+    expect(shown({ workspaces: [{ id: WS, on: false, cards: 3 }] })).toEqual([]);
+    // An older box does not count its cards.
+    expect(shown({ workspaces: [{ id: WS, on: true }] })).toEqual(['Safety']);
+  });
+
+  it('are none when the box has no Bulletins', () => {
+    for (const bad of [undefined, null, 'x', {}]) expect(shown(bad)).toEqual([]);
+  });
+});
+
+describe('the menu of shared workspaces', () => {
   const other = '44444444-4444-4444-8444-444444444444';
 
-  it('has a row per workspace, with its box where two share a name', () => {
-    const rows = sharedMenu([
+  it('has a heading per workspace with its box, and a row per kind that holds items', () => {
+    const groups = sharedMenu([
       {
         box: box(),
         workspaces: [
-          { id: WS, name: 'Safety' },
-          { id: FILE, name: 'Engineering' },
+          { id: WS, name: 'Safety', items: { pages: 2 }, bulletin: true },
+          { id: FILE, name: 'Empty', items: {} },
         ],
       },
-      { box: box({ id: other, name: 'Head office' }), workspaces: [{ id: WS, name: 'safety' }] },
+      {
+        box: box({ id: other, name: 'Head office' }),
+        workspaces: [
+          { id: WS, name: 'Safety', items: { files: 1 } },
+          { id: FILE, name: 'App Library', items: { apps: 9, files: 2 } },
+        ],
+      },
     ]);
-    expect(rows.map((r) => r.name)).toEqual([
-      'Engineering',
-      'safety (Head office)',
-      'Safety (Site)',
+    expect(groups.map((g) => [g.title, g.subtitle, g.items.map((i) => i.name)])).toEqual([
+      ['App Library', 'Head office', ['Files', 'Apps']],
+      ['Safety', 'Head office', ['Files']],
+      ['Safety', 'Site', ['Bulletin', 'Pages']],
     ]);
+    expect(groups[2]!.items[1]!.href).toBe(`/shared/${BOX}.${WS}/pages`);
+    expect(new Set(groups.map((g) => g.label)).size).toBe(3);
   });
 
-  it('says it when a box does not answer; a box that shares nothing has no row', () => {
+  it('says it when a box does not answer; a box that shares nothing has no heading', () => {
     expect(sharedMenu([{ box: box(), workspaces: null }])).toEqual([
-      { name: 'Site (no answer)', href: `/shared/${BOX}` },
+      {
+        label: `shared:${BOX}`,
+        title: 'Site',
+        items: [{ name: 'No answer', href: `/shared/${BOX}`, screen: null }],
+      },
     ]);
     expect(sharedMenu([{ box: box(), workspaces: [] }])).toEqual([]);
   });
 
   it('sits after Workspace', () => {
     const groups = [{ label: 'Workspace' }, { label: 'Review' }];
-    expect(withShared(groups, { label: 'Shared' }).map((g) => g.label)).toEqual([
+    expect(withShared(groups, [{ label: 'a' }, { label: 'b' }]).map((g) => g.label)).toEqual([
       'Workspace',
-      'Shared',
+      'a',
+      'b',
       'Review',
     ]);
-    expect(withShared(groups, null)).toEqual(groups);
+    expect(withShared(groups, [])).toEqual(groups);
   });
 });
 

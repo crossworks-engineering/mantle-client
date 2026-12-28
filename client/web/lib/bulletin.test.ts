@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   boardLayout,
   boardToOpen,
+  bulletinOffered,
   bulletinHref,
   labelsOf,
   sharedBoardOf,
   showsFilter,
+  withBulletin,
   type BulletinCard,
   type BulletinEntry,
 } from './bulletin';
@@ -26,6 +28,18 @@ const card = (id: string, over: Partial<BulletinCard> = {}): BulletinCard => ({
 const many = (n: number, over: Partial<BulletinCard> = {}) =>
   Array.from({ length: n }, (_, i) => card(`c${i}`, over));
 const ids = (cards: BulletinCard[]) => cards.map((c) => c.id);
+
+describe('the Bulletin in the menu', () => {
+  it('shows only while a workspace of the login has it on', () => {
+    const groups = [{ label: 'Workspace', items: [{ href: '/pages' }, { href: '/bulletin' }] }];
+    expect(withBulletin(groups, true)).toEqual(groups);
+    expect(withBulletin(groups, false)).toEqual([
+      { label: 'Workspace', items: [{ href: '/pages' }] },
+    ]);
+    expect(bulletinOffered('/pages', false)).toBe(true);
+    expect(bulletinOffered('/bulletin', false)).toBe(false);
+  });
+});
 
 describe('how a board falls into place', () => {
   it('has no lead when it is empty, and one lead alone', () => {

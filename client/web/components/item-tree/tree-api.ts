@@ -4,6 +4,9 @@
  * `['tree', kind]`, so one invalidation refreshes every open folder, the
  * flat views and the pins together.
  */
+import { sharedRead } from '@/components/shared/shared-queries';
+import { sharedRefOf, type SharedRef } from '@/lib/shared-boxes';
+import { openedIds, recordOpened } from '@/lib/shared-opens';
 import { noteListAnswer } from '@/lib/workspace-filter';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import type { AppTint } from '@mantle/client-types/app-nav';
@@ -19,16 +22,36 @@ import type {
   TreeTagList,
 } from '@mantle/web-ui/types/tree';
 
-/**
- * Who the tree is read as: since workspaces W6b every login reads and writes
- * /api/tree in its own scope (the member tree, /api/member/tree, is gone and
- * answers 410). Kept as a type so a later reader of its own has one place.
- */
-export type TreeSource = 'owner';
+/** Who writes, and this brain's own tree: /api/tree, which every login reads
+ *  and writes in its own scope (W6b). */
+export type TreeWriter = 'owner';
 
-const BASE: Record<TreeSource, string> = {
+const BASE: Record<TreeWriter, string> = {
   owner: '/api/tree',
 };
+
+/**
+ * Where the tree is read. `owner`: this brain's own. `shared:<box>.<workspace>`:
+ * a workspace another box shares (lib/shared-boxes.ts), read only and live
+ * from that box by its `tree_folder_items` tool, which answers in the same
+ * shapes.
+ */
+export type TreeSource = TreeWriter | `shared:${string}`;
+
+const SHARED = 'shared:';
+export const sharedSource = (at: SharedRef): TreeSource => `${SHARED}${at.box}.${at.ws}`;
+
+/** One list of a shared workspace's items. */
+function readShared<T>(
+  source: TreeSource,
+  kind: TreeKind,
+  args: { view: 'folder' | 'names' | 'tags' } & Record<string, unknown>,
+): Promise<T> {
+  const at = sharedRefOf(source.slice(SHARED.length));
+  if (!at) return Promise.reject(new Error(`${source}: not a shared workspace`));
+  const given = Object.entries(args).filter(([, v]) => v !== null && v !== undefined && v !== '');
+  return sharedRead<T>(at, 'tree_folder_items', { kind, ...Object.fromEntries(given) });
+}
 
 /** The cache scope of a kind's tree: the kind for the owner, prefixed for a
  *  reader, so the two never share a cached folder. */
@@ -59,11 +82,11 @@ export const searchKey = (
 
 /** `ws`: the switcher's workspace (null = all), as on the folder and
  *  search keys: the tag counts follow it. */
-export const tagsKey = (kind: TreeKind, ws: string | null = null) =>
-  ['tree', kind, 'tags', ws ?? 'all'] as const;
+export const tagsKey = (kind: TreeKind, ws: string | null = null, source: TreeSource = 'owner') =>
+  ['tree', treeScope(kind, source), 'tags', ws ?? 'all'] as const;
 
-export const marksKey = (kind: TreeKind, view: TreeMarkView) =>
-  ['tree', kind, 'marks', view] as const;
+export const marksKey = (kind: TreeKind, view: TreeMarkView, source: TreeSource = 'owner') =>
+  ['tree', treeScope(kind, source), 'marks', view] as const;
 
 function query(params: Record<string, string | null | undefined>): string {
   const sp = new URLSearchParams();
@@ -77,10 +100,10 @@ export function folderUrl(
   folderId: string | null,
   sort: TreeSort,
   cursor: string | null,
-  source: TreeSource = 'owner',
+  source: TreeWriter = 'owner',
   ws: string | null = null,
 ): string {
-  return `${BASE[source]}/${kind}${query({ folder: folderId, sort, cursor, ws: source === 'owner' ? ws : null })}`;
+  return `${BASE[source]}/${kind}${query({ folder: folderId, sort, cursor, ws })}`;
 }
 
 /** An empty `q` is the A to Z view: every item by name, no folders. A
@@ -93,16 +116,13 @@ export function searchUrl(
   q: string,
   cursor: string | null,
   filter: TreeFilter = {},
-  source: TreeSource = 'owner',
+  source: TreeWriter = 'owner',
   ws: string | null = null,
 ): string {
-  // A reader's search takes no tag or workspace (it is not offered one). The
-  // level filter is gone (W5b2 contract 29): `ws` narrows by workspace.
+  // The level filter is gone (W5b2 contract 29): `ws` narrows by workspace.
   // Across also brings matching folders under a workspace (a folders-only picker gets them): intended.
   const across = ws && q.trim() ? '1' : null;
-  const rest = query(
-    source === 'owner' ? { cursor, tag: filter.tag, ws, across } : { cursor },
-  ).replace(/^\?/, '&');
+  const rest = query({ cursor, tag: filter.tag, ws, across }).replace(/^\?/, '&');
   return `${BASE[source]}/${kind}/search?q=${encodeURIComponent(q.trim())}${rest}`;
 }
 
@@ -118,6 +138,9 @@ export const fetchFolderPage = (
   source: TreeSource = 'owner',
   ws: string | null = null,
 ): Promise<TreeFolderPage> => {
+  if (source !== 'owner') {
+    return readShared(source, kind, { view: 'folder', folder_id: folderId, sort, cursor });
+  }
   const url = folderUrl(kind, folderId, sort, cursor, source, ws);
   return apiFetch<TreeFolderPage>(url).then((r) => noteListAnswer(r, ws));
 };
@@ -130,6 +153,9 @@ export const fetchSearch = (
   source: TreeSource = 'owner',
   ws: string | null = null,
 ): Promise<TreeSearchResult> => {
+  if (source !== 'owner') {
+    return readShared(source, kind, { view: 'names', q: q.trim(), tag: filter.tag, cursor });
+  }
   const url = searchUrl(kind, q, cursor, filter, source, ws);
   return apiFetch<TreeSearchResult>(url).then((r) => noteListAnswer(r, ws));
 };
@@ -140,11 +166,32 @@ export function tagsUrl(kind: TreeKind, ws: string | null = null): string {
 
 /** The tags of a kind's items, counted in the switcher's workspace when
  *  one is picked (the brain's `?ws=` on /tags). */
-export const fetchTags = (kind: TreeKind, ws: string | null = null) =>
-  apiFetch<TreeTagList>(tagsUrl(kind, ws)).then((r) => noteListAnswer(r, ws));
+export const fetchTags = (
+  kind: TreeKind,
+  ws: string | null = null,
+  source: TreeSource = 'owner',
+): Promise<TreeTagList> =>
+  source === 'owner'
+    ? apiFetch<TreeTagList>(tagsUrl(kind, ws)).then((r) => noteListAnswer(r, ws))
+    : readShared(source, kind, { view: 'tags' });
 
-export const fetchMarks = (kind: TreeKind, view: TreeMarkView) =>
-  apiFetch<TreeMarkList>(marksUrl(kind, view));
+/** A shared workspace's marks are this browser's (lib/shared-opens.ts): it
+ *  keeps the ids, and the box is asked for the items themselves. */
+export async function fetchMarks(
+  kind: TreeKind,
+  view: TreeMarkView,
+  source: TreeSource = 'owner',
+): Promise<TreeMarkList> {
+  if (source === 'owner') return apiFetch<TreeMarkList>(marksUrl(kind, view));
+  const ids = openedIds(treeScope(kind, source), view);
+  if (ids.length === 0) return { kind, view, items: [] };
+  const found = await readShared<TreeSearchResult>(source, kind, {
+    view: 'names',
+    ids,
+    limit: ids.length,
+  });
+  return { kind, view, items: ids.flatMap((id) => found.items.find((i) => i.id === id) ?? []) };
+}
 
 export type TreeFolderPatch = {
   name?: string;
@@ -161,9 +208,6 @@ export type TreeFolderPatch = {
    *  refused again with the new list. */
   seen?: number;
 };
-
-/** Who writes: /api/tree, for every login (W6b). */
-export type TreeWriter = TreeSource;
 
 /** A new folder's look, chosen in the create dialog: only what was set. */
 export type TreeFolderLook = { icon?: string; color?: AppTint | null };
@@ -297,7 +341,15 @@ export const setTreeItemPinned = (id: string, pinned: boolean) =>
 
 /** Count an open for Recent and Most used. Fire-and-forget: it must never
  *  delay or fail the open itself, and a private item has no counter. */
-export function recordTreeItemOpened(id: string): Promise<void> {
+export function recordTreeItemOpened(
+  kind: TreeKind,
+  id: string,
+  source: TreeSource = 'owner',
+): Promise<void> {
+  if (source !== 'owner') {
+    recordOpened(treeScope(kind, source), id);
+    return Promise.resolve();
+  }
   return apiSend(`/api/tree/items/${id}/opened`, 'POST').then(
     () => undefined,
     () => undefined,

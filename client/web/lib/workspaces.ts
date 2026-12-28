@@ -80,8 +80,7 @@ export const PATH_AREAS: ReadonlyArray<readonly [prefix: string, area: Area | nu
   ['/files', null],
   ['/notes', null],
   ['/pages', null],
-  // The workspaces' Bulletins (an edition feature, lib/edition-features.ts):
-  // the brain shows a login the boards of its own workspaces.
+  // The workspaces' Bulletins (lib/bulletin.ts): the brain shows a login the boards of its own workspaces.
   ['/bulletin', null],
   // A workspace another box shares (lib/shared-boxes.ts): the brain lists the
   // boxes the login's own workspaces hold.
@@ -703,7 +702,7 @@ export const RESOURCE_KINDS: readonly ResourceKind[] = [
     kind: 'peer',
     label: 'Reads from boxes',
     noun: 'linked box',
-    hint: 'Everyone here reads what the box shares with this one, live and read only: it shows under Shared in the menu.',
+    hint: 'Everyone here reads what the box shares with this one, live and read only: each workspace it shares has its own heading in the menu.',
     writable: false,
   },
 ];
