@@ -196,6 +196,9 @@ export function flowStoppedMessage(result: string): string {
       return 'This login holds another company account. Remove that link first.';
     case 'wrong-account':
       return 'You signed in with another account. Use the company account linked to this login.';
+    // The box's country list (brain docs/policy.md, "Sign-in countries").
+    case 'policy_signin_country':
+      return 'Sign-in from your country is blocked. If you use a VPN, switch it off and try again, or ask your Admin.';
     default:
       return 'Company sign-in did not finish. Try again.';
   }

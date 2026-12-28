@@ -185,6 +185,14 @@ describe('acceptOutcome', () => {
     });
   });
 
+  it('says that sign-in is blocked from this country', () => {
+    const error = 'Your IP address is in France. Sign-in from this country is blocked.';
+    expect(acceptOutcome(403, { error, code: 'policy_signin_country' })).toEqual({
+      kind: 'error',
+      message: error,
+    });
+  });
+
   it('says to wait on a 429', () => {
     expect(acceptOutcome(429, {}).kind).toBe('error');
     expect((acceptOutcome(429, {}) as { message: string }).message).toMatch(/Too many/);

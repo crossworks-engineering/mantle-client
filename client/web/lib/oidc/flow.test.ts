@@ -108,9 +108,18 @@ describe('signInStoppedPath', () => {
 
 describe('flowStoppedMessage', () => {
   it('says each reason in its own words, and never echoes what came in', () => {
-    const words = ['expired', 'cancelled', 'unavailable', 'not-linked', 'not-allowed', 'taken'];
+    const words = [
+      'expired',
+      'cancelled',
+      'unavailable',
+      'not-linked',
+      'not-allowed',
+      'taken',
+      'policy_signin_country',
+    ];
     const said = words.map(flowStoppedMessage);
     expect(new Set(said).size).toBe(words.length);
+    expect(flowStoppedMessage('policy_signin_country')).toContain('your country is blocked');
     expect(flowStoppedMessage('<script>')).toBe('Company sign-in did not finish. Try again.');
   });
 });

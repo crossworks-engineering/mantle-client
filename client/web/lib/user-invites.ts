@@ -134,7 +134,7 @@ export type AcceptOutcome =
 export function acceptOutcome(status: number, body: unknown): AcceptOutcome {
   const b =
     body && typeof body === 'object'
-      ? (body as { error?: unknown; email?: unknown; linkRequired?: unknown })
+      ? (body as { error?: unknown; code?: unknown; email?: unknown; linkRequired?: unknown })
       : {};
   const error = typeof b.error === 'string' && b.error ? b.error : null;
   if (status >= 200 && status < 300) {
@@ -147,7 +147,10 @@ export function acceptOutcome(status: number, body: unknown): AcceptOutcome {
   if (status === 401) return { kind: 'bad-code', message: CODE_NOT_VALID };
   if (status === 429)
     return { kind: 'error', message: error ?? 'Too many attempts. Try again in a minute.' };
-  if (status === 400 && error) return { kind: 'error', message: error };
+  // A rule on the password, or sign-in blocked from this country: the brain's words.
+  if (error && (status === 400 || b.code === 'policy_signin_country')) {
+    return { kind: 'error', message: error };
+  }
   return { kind: 'error', message: 'Could not accept the invite. Try again.' };
 }
 
