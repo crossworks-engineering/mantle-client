@@ -112,6 +112,9 @@ export function MeasurePane({
 
   const width = edge === null || left === null ? fallback : Math.max(min, edge - left);
   const room = () => outerRef.current?.clientWidth ?? Number.POSITIVE_INFINITY;
+  // The rendered width, not the stored one: a stored width wider than the room
+  // starts a resize from the edge that the reader sees.
+  const shown = () => innerRef.current?.offsetWidth ?? width;
   const roomLeft = () => outerRef.current?.getBoundingClientRect().left ?? 0;
   /** Show the column at this width: the handle's place on screen. */
   const setWidth = (w: number) => setEdge(roomLeft() + w);
@@ -183,10 +186,7 @@ export function MeasurePane({
             tabIndex={0}
             className="group absolute inset-y-0 left-full z-10 -ml-1 w-4 cursor-col-resize outline-none"
             onPointerDown={(e) => {
-              // The rendered width, not the stored one: a stored width wider
-              // than the room starts the drag from the edge under the pointer.
-              const startWidth = innerRef.current?.offsetWidth ?? width;
-              drag.current = { pointerId: e.pointerId, startX: e.clientX, startWidth };
+              drag.current = { pointerId: e.pointerId, startX: e.clientX, startWidth: shown() };
               e.currentTarget.setPointerCapture(e.pointerId);
               setDragging(true);
             }}
@@ -226,8 +226,8 @@ export function MeasurePane({
               window.localStorage.removeItem(key);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') apply(width + KEY_STEP);
-              else if (e.key === 'ArrowLeft') apply(width - KEY_STEP);
+              if (e.key === 'ArrowRight') apply(shown() + KEY_STEP);
+              else if (e.key === 'ArrowLeft') apply(shown() - KEY_STEP);
               else if (e.key === 'Home') apply(min);
               else if (e.key === 'End') apply(Number.POSITIVE_INFINITY);
               else return;
