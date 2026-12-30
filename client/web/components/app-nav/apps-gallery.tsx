@@ -346,8 +346,9 @@ function AppCard({ card, onOpen }: { card: GalleryCard; onOpen: (id: string) => 
 
 /** The card's header: the app's icon, large, on its own tint (Jason's
  *  pick 2: no model call, so every app looks complete from day one). With a
- *  header picture, the picture covers it; one that does not load leaves the
- *  icon. */
+ *  header picture, the picture takes its place: a wide one fills the header,
+ *  any other (a logo) shows whole on the tint. One that does not load leaves
+ *  the icon. */
 export function AppCover({
   icon,
   color,
@@ -363,6 +364,8 @@ export function AppCover({
   const src = cover ? assetUrl(cover) : null;
   // By address: a new picture, or a new token, is tried again.
   const [failed, setFailed] = useState<string | null>(null);
+  const [shown, setShown] = useState<{ src: string; wide: boolean } | null>(null);
+  const up = src !== null && shown?.src === src ? shown : null;
   return (
     <span
       aria-hidden
@@ -375,20 +378,30 @@ export function AppCover({
       <span
         className={cn('absolute inset-0 opacity-60', color ? TINT_CLASSES[color] : 'bg-muted')}
       />
-      <AppTile
-        icon={icon}
-        color={color}
-        size="lg"
-        className="relative size-16 rounded-2xl shadow-md ring-4 ring-background/70 [&_svg]:size-8 text-3xl"
-      />
+      {up ? null : (
+        <AppTile
+          icon={icon}
+          color={color}
+          size="lg"
+          className="relative size-16 rounded-2xl shadow-md ring-4 ring-background/70 [&_svg]:size-8 text-3xl"
+        />
+      )}
       {src && failed !== src ? (
         // eslint-disable-next-line @next/next/no-img-element -- the brain serves it, sized already
         <img
           src={src}
           alt=""
           loading="lazy"
+          onLoad={(e) => {
+            const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+            setShown({ src, wide: w >= h * 1.4 && w <= h * 2.3 });
+          }}
           onError={() => setFailed(src)}
-          className="absolute inset-0 size-full object-cover"
+          className={cn(
+            'absolute inset-0 size-full',
+            up?.wide === false ? 'object-contain p-[6%]' : 'object-cover',
+            !up && 'opacity-0',
+          )}
         />
       ) : null}
     </span>

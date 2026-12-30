@@ -437,10 +437,10 @@ function AppPreview({
   // without mayManage, no Open (the editor) without mayEdit.
   const access = itemAccess(app);
   // The Info panel (About, History, Activity) is an Admin's, as the editor
-  // is; a member keeps the Info popover, and has About for an app adopted from
-  // another box. A restore there reloads the app.
+  // is; a member keeps the Info popover, and has About for an app they may
+  // change and one adopted from another box. A restore there reloads the app.
   const adopted = (app as AppDetail & WithAdopted).adoptedFrom ?? null;
-  const infoPanel = admin || adopted !== null;
+  const infoPanel = admin || access.edit || adopted !== null;
   const [infoOpen, setInfoOpen] = useState(false);
   const [runKey, setRunKey] = useState(0);
   const info = {

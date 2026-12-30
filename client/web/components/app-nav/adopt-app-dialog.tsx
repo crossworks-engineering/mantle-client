@@ -1,14 +1,14 @@
 'use client';
 
 /**
- * Adopt a copy of an app that a linked box shares (brain task f06dfc45,
+ * Install an app that a linked box shares: a copy of it (brain task f06dfc45,
  * phase 3): its name here and the workspace it lands in, then the new app
  * opens.
  */
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { CopyPlus } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { ApiError } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
 import {
@@ -72,12 +72,12 @@ function AdoptForm({ app, title }: { app: SharedAppRef; title: string }) {
       void queryClient.invalidateQueries({ queryKey: ['apps'] });
       void queryClient.invalidateQueries({ queryKey: treeKey('apps') });
       if (made.buildOk) toast.success(`“${made.title}” is yours now. Publish it to use it.`);
-      else toast.info(`“${made.title}” is copied, but it does not build here yet.`);
+      else toast.info(`“${made.title}” is installed, but it does not build here yet.`);
       // The Apps screen, for a member too: `/apps/<id>` is a member's runner,
       // which runs a published app only.
       router.push(`/apps?id=${made.id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not adopt this app. Try again.');
+      setError(err instanceof ApiError ? err.message : 'Could not install this app. Try again.');
       setBusy(false);
     }
   }
@@ -85,10 +85,10 @@ function AdoptForm({ app, title }: { app: SharedAppRef; title: string }) {
   return (
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
-        <DialogTitle>Adopt a copy</DialogTitle>
+        <DialogTitle>Install App</DialogTitle>
         <DialogDescription>
-          The copy is a new app here, with no data. It is a draft: it runs for no one until you
-          publish it.
+          It becomes your own copy of the app here, with no data. It is a draft: it runs for no one
+          until you publish it.
         </DialogDescription>
       </DialogHeader>
       <form
@@ -129,8 +129,8 @@ function AdoptForm({ app, title }: { app: SharedAppRef; title: string }) {
           {error ? <FieldError>{error}</FieldError> : null}
           <div className="flex justify-end">
             <Button type="submit" disabled={busy}>
-              {busy ? <Spinner /> : <CopyPlus />}
-              {busy ? 'Copying and building' : 'Adopt a copy'}
+              {busy ? <Spinner /> : <Download />}
+              {busy ? 'Copying and building' : 'Install App'}
             </Button>
           </div>
         </FieldGroup>

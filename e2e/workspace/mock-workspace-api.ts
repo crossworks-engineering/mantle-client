@@ -9,6 +9,7 @@ import { loginSignInAnswer, newMockLoginSignIn, type MockLoginSignIn } from './m
 import { fleetAnswer, type MockFleet } from './mock-fleet';
 import {
   sharedAnswer,
+  sharedAppAnswer,
   sharedCanvasFrame,
   sharedPeerChange,
   sharedPicture,
@@ -1262,6 +1263,14 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
     // cookie).
     const picture = sharedPicture(state.shared ?? [], path, url.searchParams.get('task'));
     if (picture) return send(res, 200, 'image/svg+xml', picture);
+    // A shared app's page and run: its picture and its frame carry no bearer.
+    const shown = sharedAppAnswer(state.shared ?? [], method, path, url.searchParams);
+    if (typeof shown === 'string') {
+      const svg = shown.startsWith('<svg');
+      if (!svg) res.setHeader('allow-csp-from', '*');
+      return send(res, 200, svg ? 'image/svg+xml' : 'text/html', shown);
+    }
+    if (role && shown) return json(res, 200, shown);
     // The frame of a shared canvas opens with its ticket, not a bearer.
     const canvas = sharedCanvasFrame(state.shared ?? [], method, path, url.searchParams);
     if (typeof canvas === 'string') {

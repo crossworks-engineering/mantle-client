@@ -9,10 +9,11 @@
  *
  * The shapes are local until the contract pin moves past them.
  */
-import { ApiError, apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
+import { ApiError, apiFetch, apiSend, apiUrl, withAuth } from '@mantle/web-ui/api-fetch';
 import type { AppTint } from '@mantle/client-types/app-nav';
 import type { ShellWorkspace } from '@/lib/workspaces';
 import type { GalleryListRow, GalleryTreeRow } from '@/lib/apps-gallery';
+import { sharedFilePath, type SharedRef } from '@/lib/shared-boxes';
 
 /** Where an adopted app came from. */
 export type AppAdoptedFrom = {
@@ -30,9 +31,11 @@ export type WithAdopted = {
   adoptedFrom?: AppAdoptedFrom | null;
   /** The source's version that waits in the draft. */
   adoptedNextVersion?: number | null;
-  /** When the picture of the running app was taken. */
-  previewAt?: string | null;
+  guide?: AppGuide | null;
 };
+
+/** The Page or the Present that explains an app. It opens by its own access. */
+export type AppGuide = { id: string; kind: 'page' | 'present'; title: string };
 
 export type SharedAppPreview = {
   id: string;
@@ -42,7 +45,10 @@ export type SharedAppPreview = {
   color: AppTint | null;
   tags: string[];
   coverAt: string | null;
-  previewAt: string | null;
+  /** The picture an older brain keeps apart from the header. */
+  previewAt?: string | null;
+  /** Absent from an older brain. */
+  guide?: AppGuide | null;
   published: boolean;
   version: number;
   hasData: boolean;
@@ -76,6 +82,55 @@ export const sharedAppQuery = (ref: SharedAppRef) => ({
     ),
   retry: false as const,
 });
+
+/** The app's picture on its box. The time is in the path, so a new picture
+ *  shows at once. */
+export function sharedAppPicture(
+  at: SharedRef,
+  id: string,
+  part: 'cover' | 'preview',
+  set?: string | null,
+): string | null {
+  return set ? `${sharedFilePath(at, id, part)}&at=${encodeURIComponent(set)}` : null;
+}
+
+/** What a preview shows: the data on the app's own box, read only, or none. */
+export type SharedAppData = 'source' | 'empty';
+
+/**
+ * The `apiBase` and `fetcher` of an AppSandbox that runs a shared app before
+ * anyone installs it (mantle docs/federation.md, "Preview it first"). It has
+ * no tools: such a call is answered here. `onTicket`: what the preview shows,
+ * or why it did not start.
+ */
+export function sharedAppSandboxProps(
+  ref: SharedAppRef,
+  onTicket: (told: { data: SharedAppData } | { error: string }) => void,
+): { apiBase: string; fetcher: (input: string, init?: RequestInit) => Promise<Response> } {
+  const apiBase = apiUrl(sharedAppPath(ref));
+  return {
+    apiBase,
+    fetcher: async (input, init) => {
+      if (input === `${apiBase}/tool-broker`) {
+        return Response.json({ ok: false, error: 'Tools are off in a preview.' });
+      }
+      if (input !== `${apiBase}/frame-ticket`) return fetch(input, withAuth(init));
+      const from = ref.ws ? `?from=${encodeURIComponent(ref.ws)}` : '';
+      const res = await fetch(`${input}${from}`, withAuth(init));
+      const body = (await res
+        .clone()
+        .json()
+        .catch(() => ({}))) as { data?: unknown; error?: unknown };
+      if (res.ok) onTicket({ data: body.data === 'source' ? 'source' : 'empty' });
+      else {
+        onTicket({
+          error: typeof body.error === 'string' ? body.error : 'The preview did not start.',
+        });
+      }
+      return res;
+    },
+  };
+}
 
 /** Make the copy. `ws`: the workspace here it lands in. */
 export const adoptApp = (ref: SharedAppRef, title: string, ws: string | null) =>

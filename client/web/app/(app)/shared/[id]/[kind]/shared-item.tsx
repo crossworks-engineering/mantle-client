@@ -2,6 +2,7 @@ import { useCallback, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { JSONContent } from '@tiptap/core';
 import { Download, FileText, StickyNote } from 'lucide-react';
+import { MeasurePane } from '@mantle/web-ui/ui/measure-pane';
 import { describeFile } from '@mantle/web-ui/lib/mime-label';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
 import { useAssetUrl } from '@mantle/web-ui/hooks/use-asset-url';
@@ -23,7 +24,7 @@ import {
   sharedPageDoc,
   type DocNode,
 } from '@/lib/shared-boxes';
-import { SharedAppPage } from './shared-apps';
+import { SharedAppPage } from './shared-app-page';
 import type { SharedView } from './shared-client';
 import { SharedReadState } from './shared-parts';
 
@@ -35,6 +36,8 @@ function Frame({
   ...header
 }: {
   section: string;
+  /** Before the title: the way back to a list that is not beside it. */
+  lead?: ReactNode;
   title: string;
   visual: ReactNode;
   info?: HeaderInfo;
@@ -162,20 +165,30 @@ export function PageItem(props: ItemProps) {
   );
 }
 
-/** One shared app: what it is, and a copy to adopt. */
-export function AppItem(props: ItemProps) {
-  const { at, box, id } = props;
+/** One shared app: what it is, a preview of it, and a copy to install. Its
+ *  width is the reader's to set. */
+export function AppItem(props: ItemProps & { lead?: ReactNode }) {
+  const { at, box, id, lead } = props;
   const query = useQuery(sharedAppQuery({ peerId: at.box, appId: id, ws: at.ws ?? undefined }));
   const app = query.data;
-  if (!app) return <SharedReadState query={query} boxName={box.name} />;
   return (
-    <Frame
-      section="Apps"
-      title={app.title}
-      visual={<AppTile icon={app.icon} color={app.color} size="sm" />}
-    >
-      <SharedAppPage at={at} box={box} app={app} />
-    </Frame>
+    <MeasurePane id="shared-app" defaultSize="1100px" minSize="480px">
+      {app ? (
+        <Frame
+          section="Apps"
+          lead={lead}
+          title={app.title}
+          visual={<AppTile icon={app.icon} color={app.color} size="sm" />}
+        >
+          <SharedAppPage at={at} box={box} app={app} />
+        </Frame>
+      ) : (
+        <>
+          {lead && <div className="flex h-11 items-center border-b px-4">{lead}</div>}
+          <SharedReadState query={query} boxName={box.name} />
+        </>
+      )}
+    </MeasurePane>
   );
 }
 

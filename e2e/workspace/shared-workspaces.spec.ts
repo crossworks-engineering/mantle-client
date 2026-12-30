@@ -280,6 +280,58 @@ test('shared apps show as a gallery and in their folders', async ({ page }) => {
   await shot(page, 'apps-gallery');
 });
 
+test('a shared app shows its guide and runs before someone installs it', async ({ page }) => {
+  const library = boxes[0]!.workspaces[0]!;
+  const app = library.items.apps![0]!;
+  const lockOut = boxes[1]!.workspaces[0]!.items.present!.find(
+    (c) => c.title === 'Lock out in four steps',
+  )!;
+  const guide = { ...lockOut, title: 'How the wall check works' };
+  library.items.present = [guide];
+  library.appPages = {
+    [app.id]: {
+      cover: true,
+      data: true,
+      guide: { id: guide.id, kind: 'present', title: guide.title },
+    },
+  };
+  await signIn(page, 'admin');
+  await row(page, boxes[0]!, 'App Library', 'apps').click();
+  await page.getByRole('button', { name: /Pipe wall check/ }).click();
+  const main = page.getByRole('main');
+  const header = main.getByTestId('item-header');
+  await expect(header.getByRole('button', { name: 'All apps' })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Install App' })).toBeVisible();
+  await shot(page, 'app-page');
+
+  // The page is as wide as its handle says.
+  const handle = main.getByRole('separator', { name: 'Page width' });
+  const wide = (await header.boundingBox())!.width;
+  await handle.press('ArrowLeft');
+  await expect.poll(async () => (await header.boundingBox())!.width).toBeLessThan(wide);
+  await handle.dblclick();
+
+  await main.getByRole('tab', { name: guide.title }).click();
+  await expect(main.getByRole('button', { name: 'Full screen' })).toBeEnabled();
+  await main.getByRole('button', { name: 'Full screen' }).scrollIntoViewIfNeeded();
+  await shot(page, 'app-guide');
+
+  await main.getByRole('button', { name: 'Preview App' }).click();
+  await expect(main.getByText('You see the data on Library box, read only.')).toBeVisible();
+  const frame = main.getByTestId('shared-app-trial').frameLocator('iframe');
+  await expect(frame.getByText('Point A7: 7.4 mm')).toBeVisible();
+  await expect(frame.getByText('Tools are off in a preview.')).toBeVisible();
+  await shot(page, 'app-preview');
+  await main.getByRole('button', { name: 'Close preview' }).click();
+
+  await main.getByRole('button', { name: 'Install App' }).click();
+  await expect(page.getByRole('dialog', { name: 'Install App' })).toBeVisible();
+  await shot(page, 'app-install');
+  await page.keyboard.press('Escape');
+  await header.getByRole('button', { name: 'All apps' }).click();
+  await expect(main.getByRole('button', { name: /Valve register/ })).toBeVisible();
+});
+
 test('shared pages open on the knowledge base when the workspace has one', async ({ page }) => {
   const training = boxes[1]!;
   const safety = training.workspaces[0]!;

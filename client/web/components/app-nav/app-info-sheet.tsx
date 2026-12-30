@@ -4,11 +4,12 @@
  * An app's Info panel (apps gallery plan, phase 2): a side sheet beside the
  * running app with three tabs. About holds the header picture of the app's
  * card, where an adopted app came from, what the Info popover held and the
- * picture that a linked box sees. History
+ * Page or Present that explains the app. History
  * is the editor's History line (versions and snapshots, who made each and
  * when, restore with its warning and its undo snapshot). Activity is the
- * access log. The panel is for an Admin, as the editor is; others keep the
- * popover, and see About alone for an adopted app.
+ * access log. The panel is for an Admin, as the editor is; a user who may
+ * change the app sees About alone, and so does any user of an adopted app.
+ * Others keep the popover.
  */
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -24,9 +25,9 @@ import { AppAccessLog } from '@mantle/web-ui/app-sandbox/access-log';
 import type { AppDetail } from '@mantle/client-types';
 import { InfoBody, type HeaderInfo } from '../layout/item-header';
 import { AppCoverEditor } from './app-cover-editor';
+import { AppGuideEditor } from './app-guide-editor';
 import { AppHistory } from './app-history';
 import { AppOrigin } from './app-origin';
-import { AppPreviewEditor } from './app-preview-editor';
 import { appCodeWhy } from '@/lib/apps-screen';
 import { itemAccess } from '@/lib/item-access';
 
@@ -45,8 +46,7 @@ export function AppInfoSheet({
   info: HeaderInfo;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The login has the app editor. Without it: About alone, for an adopted
-   *  app's origin and its updates. */
+  /** The login has the app editor. Without it: About alone. */
   editor: boolean;
   /** After a restore: the running app reloads. */
   onRestored: () => void;
@@ -84,10 +84,10 @@ export function AppInfoSheet({
             value="about"
             className="mt-0 min-h-0 flex-1 overflow-y-auto p-4 text-sm scrollbar-thin"
           >
-            {editor ? <AppCoverEditor app={app} /> : null}
+            <AppCoverEditor app={app} generate={editor} />
             <AppOrigin app={app} editor={editor} />
             <InfoBody info={info} />
-            <AppPreviewEditor app={app} />
+            <AppGuideEditor app={app} />
           </TabsContent>
           <TabsContent
             value="history"

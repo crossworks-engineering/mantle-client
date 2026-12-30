@@ -39,6 +39,17 @@ type Workspace = {
   name: string;
   folders: Folder[];
   items: Partial<Record<Kind | 'contacts', Item[]>>;
+  /** What its apps show before someone installs one, by app. */
+  appPages?: Record<
+    string,
+    {
+      guide?: { id: string; kind: 'page' | 'present'; title: string };
+      /** It has a header picture. */
+      cover?: boolean;
+      /** Its box lets this one read its data. */
+      data?: boolean;
+    }
+  >;
   /** Its knowledge base: sections, each a folder's items or picked ones. */
   kb?: {
     title: string;
@@ -407,6 +418,7 @@ export function sharedAnswer(
           folder: folders.find((f) => f.id === a.folder)?.name ?? null,
           hasBuild: true,
           updatedAt: a.updatedAt,
+          coverAt: held.some((w) => w.appPages?.[a.id]?.cover) ? day(20) : null,
         })),
       );
     case 'search': {
@@ -593,6 +605,68 @@ export function sharedCanvasFrame(
   const ready = `addEventListener('load',()=>parent.postMessage({v:1,kind:'ready',n:'n-${canvas.id}'},'*'))`;
   return `<!doctype html><script>${ready}</script>${canvasSource(canvas.title)}`;
 }
+
+/** What the brain answers for a shared app before it is installed: what it
+ *  is, and a run of it (ticket, frame, rows). Null for any other path. */
+export function sharedAppAnswer(
+  boxes: MockSharedBox[],
+  method: string,
+  path: string,
+  query: URLSearchParams,
+): object | string | null {
+  const m =
+    /^\/api\/shared\/([^/]+)\/(?:apps\/([^/]+?)(?:\/(frame-ticket|frame|db-broker))?|files\/([^/]+))$/.exec(
+      path,
+    );
+  const id = m?.[2] ?? m?.[4];
+  const w = boxes.find((b) => b.id === m?.[1])?.workspaces.find((x) => find(x, id));
+  const app = w && find(w, id);
+  if (!m || !w || !app) return null;
+  const page = w.appPages?.[app.id];
+  if (m[4]) return page?.cover ? APP_FACE.replace('$', app.title) : null;
+  if (m[3] === 'frame') {
+    if (query.get('t') !== `t-${app.id}`) return null;
+    return `<!doctype html><style>body{margin:0;font:16px sans-serif;background:#f3f7fa;color:#173247}
+h1{background:#173247;color:#fff;margin:0;padding:24px 32px;font-size:24px}p{margin:0;padding:18px 32px;border-bottom:1px solid #d5e0e8}</style>
+<h1>${app.title}</h1><p id="rows">Reading</p><p id="tool">Reading</p><script>
+const say=(m)=>parent.postMessage({v:1,...m},'*');
+addEventListener('message',(e)=>{const m=e.data;
+if(m.id===1)rows.textContent=m.ok?'Point A7: '+m.output[0].v+' mm':m.error;
+if(m.id===2)tool.textContent=m.ok?'':m.error});
+say({kind:'ready'});say({id:1,kind:'db.query',sql:'select v from readings',params:[]});
+say({id:2,kind:'tool.call',slug:'page_get',input:{}});</script>`;
+  }
+  if (m[3] === 'db-broker') return { ok: true, output: [{ v: 7.4 }] };
+  if (query.get('from') !== w.id) return null;
+  if (m[3] === 'frame-ticket') {
+    return method === 'POST'
+      ? { ticket: `t-${app.id}`, data: page?.data ? 'source' : 'empty' }
+      : null;
+  }
+  return {
+    id: app.id,
+    title: app.title,
+    description: app.text ?? null,
+    icon: app.icon ?? null,
+    color: app.color ?? null,
+    tags: app.tags ?? [],
+    coverAt: page?.cover ? day(20) : null,
+    guide: page?.guide ?? null,
+    published: true,
+    version: 4,
+    hasData: true,
+    tools: { here: [], missing: [] },
+  };
+}
+const find = (w: Workspace, id: string | undefined) => w.items.apps?.find((a) => a.id === id);
+
+/** A header picture: a made-up screen of an app. */
+const APP_FACE = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#f3f7fa"/><rect width="1280" height="96" fill="#173247"/>
+<text x="48" y="62" font-family="sans-serif" font-size="36" fill="#fff">$</text>
+<g fill="#fff" stroke="#d5e0e8" stroke-width="2"><rect x="48" y="144" width="380" height="140" rx="16"/><rect x="450" y="144" width="380" height="140" rx="16"/><rect x="852" y="144" width="380" height="140" rx="16"/><rect x="48" y="316" width="1184" height="356" rx="16"/></g>
+<path d="M96 600L260 520L424 548L588 440L752 470L916 392L1080 420L1184 372" fill="none" stroke="#12a08a" stroke-width="8"/>
+<path d="M96 500H1184" stroke="#e0693e" stroke-width="4" stroke-dasharray="14 10"/></svg>`;
 
 const childrenOf = (items: Item[], folderId: string | undefined) =>
   items.filter((i) => i.folder === folderId);

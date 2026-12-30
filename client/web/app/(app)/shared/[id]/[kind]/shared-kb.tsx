@@ -124,7 +124,7 @@ export function SharedKb({
 
 type ItemProps = { at: SharedRef; box: SharedBox; id: string };
 
-function SharedPage({ at, box, id, href }: ItemProps & { href: KbHref }) {
+export function SharedPage({ at, box, id, href }: ItemProps & { href: KbHref }) {
   const query = useQuery(
     sharedQuery<{ title: string; doc: DocNode | null; updatedAt: string }>(at, 'page_get', { id }),
   );
@@ -180,7 +180,7 @@ function SharedFile({ at, box, id }: ItemProps) {
   );
 }
 
-function SharedPresent({ at, box, id }: ItemProps) {
+export function SharedPresent({ at, box, id }: ItemProps) {
   const query = useQuery(
     sharedQuery<SharedPresentDetail>(at, 'present_get', { id, source: false }),
   );

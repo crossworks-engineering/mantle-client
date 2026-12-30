@@ -4,6 +4,7 @@ import {
   adoptTargets,
   hasNewerVersion,
   sharedAppRows,
+  sharedAppSandboxProps,
   updateFromSource,
 } from './app-adopt';
 import { gallerySections } from './apps-gallery';
@@ -86,5 +87,35 @@ describe('the apps of a shared workspace', () => {
       [[], [['two', null, null]]],
       [['Work', 'Reports'], [['one', 'pic:one', 'A report']]],
     ]);
+  });
+});
+
+describe('a preview of a shared app', () => {
+  const ref = { peerId: BOX, appId: APP, ws: WS };
+
+  it('asks for the ticket in the shared workspace and says what it shows', async () => {
+    const calls = answer({ ticket: 't', data: 'source' });
+    const told = vi.fn();
+    const { apiBase, fetcher } = sharedAppSandboxProps(ref, told);
+    const res = await fetcher(`${apiBase}/frame-ticket`, { method: 'POST' });
+    expect(calls[0]!.url).toContain(`/api/shared/${BOX}/apps/${APP}/frame-ticket?from=${WS}`);
+    expect(await res.json()).toEqual({ ticket: 't', data: 'source' });
+    expect(told).toHaveBeenCalledWith({ data: 'source' });
+  });
+
+  it('says why it did not start', async () => {
+    answer({ error: 'The linked box did not answer.' }, 409);
+    const told = vi.fn();
+    const { apiBase, fetcher } = sharedAppSandboxProps(ref, told);
+    await fetcher(`${apiBase}/frame-ticket`, { method: 'POST' });
+    expect(told).toHaveBeenCalledWith({ error: 'The linked box did not answer.' });
+  });
+
+  it('has no tools: the call never leaves', async () => {
+    const calls = answer({});
+    const { apiBase, fetcher } = sharedAppSandboxProps(ref, () => {});
+    const res = await fetcher(`${apiBase}/tool-broker`, { method: 'POST', body: '{}' });
+    expect(await res.json()).toMatchObject({ ok: false });
+    expect(calls).toEqual([]);
   });
 });
