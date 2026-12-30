@@ -816,6 +816,13 @@ intrinsic height) in a pane that was 400px tall.
   hard-coded `max-w-*` the reader cannot touch, or — the first cut of this
   component — a left-pinned panel-plus-spacer that could never reach the
   middle of the window.
+- **A front page offers its width as a choice** (`components/layout/view-width`):
+  the Gallery of `/apps` and the knowledge base of `/pages` stand centred at a
+  fixed width, at the left in a `<MeasurePane>` with its handle, or at full
+  width. Full width IS that pane, locked, so a drag to the edge and the lock
+  button move the switch too. Put `<ViewWidthSwitch>` beside the view's other
+  switch and `<ViewWidthPane>` around its scroller; take the view's own
+  `mx-auto max-w-*` off when the width is not `centred`.
 - **`id` is the persistence key**, saved to `localStorage`. Unique per screen,
   and per _view_ where a screen has more than one: `tasks` and `tasks-board`
   are separate, because a board wants far more room than a 340px list.

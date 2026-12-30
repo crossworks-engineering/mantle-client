@@ -11,6 +11,7 @@ import { countLabel, kindLabel, type KbHome, type KbItem, type KbSectionCard } f
 import {
   ItemRow,
   KB_LINK,
+  KB_LIST,
   KindIcon,
   ListHeading,
   SECTION_ICONS,
@@ -252,7 +253,7 @@ function Hits({
     <section
       aria-label="Search results"
       aria-busy={state === 'busy'}
-      className={cn('max-w-3xl', state === 'busy' && 'opacity-60')}
+      className={cn(KB_LIST, state === 'busy' && 'opacity-60')}
     >
       <ListHeading>{countLabel(hits.length, [...new Set(hits.map((h) => h.kind))])}</ListHeading>
       <ul>

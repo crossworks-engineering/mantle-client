@@ -120,6 +120,50 @@ test('a section leads to its items, and a search comes and goes', async ({ page 
   await expect(page).toHaveURL(`/pages?kb=${WS}`);
 });
 
+test('the reader sets the width: centred, left with a handle, or full', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await serveKb(page);
+  await signIn(page, 'member');
+  await page.goto(`/pages?kb=${WS}`);
+  await page.getByRole('link', { name: /Get the permit/ }).click();
+  const list = page.getByRole('region', { name: head.title });
+  const box = async () => (await list.boundingBox())!;
+  const handle = page.getByRole('separator', { name: 'Page width' });
+  const unlock = page.getByRole('button', { name: 'Unlock page width' });
+  const choice = (name: string) =>
+    page.getByRole('radiogroup', { name: 'Width' }).getByRole('radio', { name });
+  await expect(choice('Centred')).toBeChecked();
+  await expect(handle).toHaveCount(0);
+
+  // Left: a handle, and a drag to the edge locks, which is full width.
+  await choice('Left').click();
+  await expect(handle).toBeVisible();
+  const left = await box();
+  const grip = (await handle.boundingBox())!;
+  await page.mouse.move(grip.x + 5, 400);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 195, 400, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round(left.width - (await box()).width)).toBe(200);
+  expect((await box()).x).toBe(left.x);
+  await page.mouse.move(grip.x - 195, 400);
+  await page.mouse.down();
+  await page.mouse.move(1919, 400, { steps: 4 });
+  await page.mouse.up();
+  await expect(choice('Full width')).toBeChecked();
+  await expect(handle).toHaveCount(0);
+  expect((await box()).width).toBeGreaterThan(left.width);
+
+  // The choice stays, and the lock on the edge gives the handle back.
+  await page.reload();
+  await expect(choice('Full width')).toBeChecked();
+  await unlock.click();
+  await expect(choice('Left')).toBeChecked();
+  await expect(handle).toBeVisible();
+  await choice('Centred').click();
+  await expect(handle).toHaveCount(0);
+});
+
 test('a Moderator changes the layout, and it is saved whole', async ({ page }) => {
   const changes = await serveKb(page);
   await signIn(page, 'member');

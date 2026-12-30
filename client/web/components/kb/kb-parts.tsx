@@ -49,6 +49,11 @@ export function KindIcon({ kind, className }: { kind: KbKind; className?: string
 export const KB_LINK =
   'rounded-sm outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring';
 
+/** Reading text and one list: a line that reads well in the centred view, the
+ *  whole column where the reader sets its width (`KbFrame`). */
+export const KB_TEXT = 'max-w-[52rem] group-data-wide/kb:max-w-none';
+export const KB_LIST = 'max-w-3xl group-data-wide/kb:max-w-none';
+
 /** The place an item opens at, in the section it is shown in. */
 export const itemPlace = (item: KbItem, section: string | null = item.section): KbPlace => ({
   section,

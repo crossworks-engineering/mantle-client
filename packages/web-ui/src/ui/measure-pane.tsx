@@ -42,6 +42,10 @@ function px(value: string, fallback: number): number {
  * with the page.
  *
  * Below `md` there is no handle: a phone has no room to split.
+ *
+ * A screen that offers its widths as a choice (`ViewWidthPane`) holds the lock
+ * itself (`locked`, `onLockedChange`), and turns the measure `off` for a
+ * layout that sets its own width. Neither remounts the children.
  */
 export function MeasurePane({
   id,
@@ -49,6 +53,9 @@ export function MeasurePane({
   defaultSize = '900px',
   minSize = '480px',
   className,
+  off = false,
+  locked: heldLock,
+  onLockedChange,
 }: {
   /** Persistence key. Unique per route: two routes sharing one share a width. */
   id: string;
@@ -58,6 +65,11 @@ export function MeasurePane({
   defaultSize?: string;
   minSize?: string;
   className?: string;
+  /** No measure and no handle: the children fill the room. */
+  off?: boolean;
+  /** The lock, where the screen holds it. Without it, the pane keeps its own. */
+  locked?: boolean;
+  onLockedChange?: (locked: boolean) => void;
 }) {
   const isDesktop = useMediaQuery(DESKTOP);
   // The handle's place on screen (px from the window's left edge). Not the
@@ -68,9 +80,9 @@ export function MeasurePane({
   const min = px(minSize, 480);
 
   // Reading localStorage in the initializer is hydration-safe here: the first
-  // render (server and client both) takes the `!isDesktop` return below, which
-  // does not depend on `width` or `locked`: the measure itself only mounts
-  // after `useMediaQuery` resolves in an effect.
+  // render (server and client both) is `plain` below, which does not depend on
+  // `width` or `locked`: the measure itself only shows after `useMediaQuery`
+  // resolves in an effect.
   const [edge, setEdge] = useState<number | null>(() => {
     if (typeof window === 'undefined') return null;
     const saved = Number.parseFloat(window.localStorage.getItem(key) ?? '');
@@ -79,9 +91,11 @@ export function MeasurePane({
   // Where the room starts on screen: it moves when the folders or the nav
   // collapse, and the column's width follows so the handle stays put.
   const [left, setLeft] = useState<number | null>(null);
-  const [locked, setLocked] = useState<boolean>(
+  const [ownLock, setOwnLock] = useState<boolean>(
     () => typeof window !== 'undefined' && window.localStorage.getItem(lockKey) === '1',
   );
+  const locked = heldLock ?? ownLock;
+  const plain = !isDesktop || off;
   // While a drag is in the lock zone: the lock shows on the handle.
   const [lockNear, setLockNear] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -120,7 +134,9 @@ export function MeasurePane({
   const setWidth = (w: number) => setEdge(roomLeft() + w);
   const save = (w: number) => window.localStorage.setItem(key, String(Math.round(roomLeft() + w)));
   const lock = (on: boolean) => {
-    setLocked(on);
+    onLockedChange?.(on);
+    if (heldLock !== undefined) return;
+    setOwnLock(on);
     if (on) window.localStorage.setItem(lockKey, '1');
     else window.localStorage.removeItem(lockKey);
   };
@@ -141,24 +157,24 @@ export function MeasurePane({
     lock(false);
   };
 
-  if (!isDesktop) return <div className={cn('h-full min-h-0', className)}>{children}</div>;
-
   return (
     <div
       ref={outerRef}
       className={cn('relative h-full min-h-0 w-full', dragging && 'select-none', className)}
       style={dragging ? { cursor: 'col-resize' } : undefined}
-      data-measure-locked={locked ? 'true' : 'false'}
+      data-measure-locked={plain ? undefined : locked ? 'true' : 'false'}
     >
       <div
         ref={innerRef}
         className="relative h-full min-h-0 w-full"
         // Unlocked, never closer than the lock zone to the room's edge, even
         // when the room shrinks below the saved width.
-        style={{ maxWidth: locked ? 'none' : `min(${width}px, calc(100% - ${LOCK_ZONE}px))` }}
+        style={{
+          maxWidth: plain || locked ? 'none' : `min(${width}px, calc(100% - ${LOCK_ZONE}px))`,
+        }}
       >
         {children}
-        {locked ? (
+        {plain ? null : locked ? (
           // The column's edge is Activity's edge now, and Activity's handle
           // moves both. This button, just inside that edge, splits them.
           <button

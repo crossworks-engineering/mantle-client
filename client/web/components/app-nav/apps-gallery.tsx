@@ -1,8 +1,7 @@
 'use client';
 
 /**
- * The apps Gallery (brain task f06dfc45, phase 1): a calm, full-width view of
- * every app the login reads, as cards in one section per folder. It takes the
+ * The apps Gallery (brain task f06dfc45, phase 1): a calm view of every app the login reads, as cards in one section per folder. It takes the
  * place of the folder tree; the Folders view is one click away and the last
  * view a person picks is kept for them (Jason, 2026-12-22).
  *
@@ -25,6 +24,7 @@ import { cn } from '@mantle/web-ui/lib/utils';
 import type { AppListResponse } from '@mantle/client-types';
 import type { TreeSearchResult } from '@mantle/web-ui/types/tree';
 import { EmptyState } from '@/components/layout/empty-state';
+import { ViewWidthPane, ViewWidthSwitch, useViewWidth } from '@/components/layout/view-width';
 import { useListWorkspace } from '@/components/workspaces/use-list-workspace';
 import { fetchSearch, treeKey } from '@/components/item-tree/tree-api';
 import {
@@ -180,6 +180,7 @@ export function AppsGalleryView({
   onView: (v: AppsView) => void;
 }) {
   const [tag, setTag] = useState<string | null>(null);
+  const [width, setWidth] = useViewWidth('apps');
 
   const sections = useMemo(
     () => gallerySections(rows, list, { q, tag }, coverPath),
@@ -189,70 +190,78 @@ export function AppsGalleryView({
   const total = rows.length;
 
   return (
-    <div className="scrollbar-thin h-full min-h-0 overflow-y-auto">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8">
-        <header className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">Apps</h1>
-            <div className="flex items-center gap-2">
-              {onCreate && total > 0 ? (
-                <Button size="sm" onClick={onCreate}>
-                  <Plus />
-                  New app
-                </Button>
-              ) : null}
-              <AppsViewSwitch view={view} onView={onView} />
-            </div>
-          </div>
-          {total > 0 ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative w-full max-w-sm">
-                <Search
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  type="search"
-                  aria-label="Search apps"
-                  placeholder={`Search ${total} ${total === 1 ? 'app' : 'apps'}`}
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  className="pl-9"
-                />
+    <ViewWidthPane id="apps-gallery" width={width} onWidth={setWidth} defaultSize="1152px">
+      <div className="scrollbar-thin h-full min-h-0 overflow-y-auto">
+        <div
+          className={cn(
+            'flex w-full flex-col gap-8 px-4 py-8 sm:px-8',
+            width === 'centred' && 'mx-auto max-w-6xl',
+          )}
+        >
+          <header className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h1 className="text-3xl font-bold tracking-tight">Apps</h1>
+              <div className="flex items-center gap-2">
+                {onCreate && total > 0 ? (
+                  <Button size="sm" onClick={onCreate}>
+                    <Plus />
+                    New app
+                  </Button>
+                ) : null}
+                <ViewWidthSwitch width={width} onWidth={setWidth} />
+                <AppsViewSwitch view={view} onView={onView} />
               </div>
-              {tags.length > 1
-                ? [null, ...tags].map((t) => (
-                    <Button
-                      key={t ?? ''}
-                      size="2xs"
-                      variant={tag === t ? 'default' : 'outline'}
-                      aria-pressed={tag === t}
-                      className="rounded-full px-3"
-                      onClick={() => setTag(t)}
-                    >
-                      {t ?? 'All'}
-                    </Button>
-                  ))
-                : null}
             </div>
-          ) : null}
-        </header>
+            {total > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative w-full max-w-sm">
+                  <Search
+                    aria-hidden
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                  />
+                  <Input
+                    type="search"
+                    aria-label="Search apps"
+                    placeholder={`Search ${total} ${total === 1 ? 'app' : 'apps'}`}
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    className="pl-9"
+                  />
+                </div>
+                {tags.length > 1
+                  ? [null, ...tags].map((t) => (
+                      <Button
+                        key={t ?? ''}
+                        size="2xs"
+                        variant={tag === t ? 'default' : 'outline'}
+                        aria-pressed={tag === t}
+                        className="rounded-full px-3"
+                        onClick={() => setTag(t)}
+                      >
+                        {t ?? 'All'}
+                      </Button>
+                    ))
+                  : null}
+              </div>
+            ) : null}
+          </header>
 
-        {state ??
-          (total === 0 ? (
-            empty
-          ) : sections.length === 0 ? (
-            <p className="py-16 text-center text-sm text-muted-foreground">No app matches.</p>
-          ) : (
-            <GallerySections
-              sections={sections}
-              showAll={q.trim() !== '' || tag !== null}
-              onOpen={onOpen}
-            />
-          ))}
-        {foot}
+          {state ??
+            (total === 0 ? (
+              empty
+            ) : sections.length === 0 ? (
+              <p className="py-16 text-center text-sm text-muted-foreground">No app matches.</p>
+            ) : (
+              <GallerySections
+                sections={sections}
+                showAll={q.trim() !== '' || tag !== null}
+                onOpen={onOpen}
+              />
+            ))}
+          {foot}
+        </div>
       </div>
-    </div>
+    </ViewWidthPane>
   );
 }
 

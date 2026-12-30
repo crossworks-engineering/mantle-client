@@ -13,7 +13,7 @@ import {
   type KbGroup,
   type KbSection,
 } from '@/lib/kb';
-import { ItemRow, ListHeading, SECTION_ICONS, itemPlace, type KbHref } from './kb-parts';
+import { KB_LIST, ItemRow, ListHeading, SECTION_ICONS, itemPlace, type KbHref } from './kb-parts';
 
 /**
  * One section. Up to seven items: one list, a summary with each. More: a
@@ -81,7 +81,7 @@ export function KbSectionView({ data, href }: { data: KbSection; href: KbHref })
           No title here has these words.
         </p>
       ) : shown.length === 1 ? (
-        <section className="max-w-3xl" aria-label={shown[0]!.name ?? section.title}>
+        <section className={KB_LIST} aria-label={shown[0]!.name ?? section.title}>
           {shown[0]!.name && <ListHeading>{shown[0]!.name}</ListHeading>}
           <ul>{row(shown[0]!, true)}</ul>
         </section>

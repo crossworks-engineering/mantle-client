@@ -16,6 +16,7 @@ import type { JSONContent } from '@tiptap/react';
 import { buildPageToc } from '@mantle/content-core/page-toc';
 import { revealInFolds } from '@mantle/share-ui/heading-fold-dom';
 import { formatDayMonthYear } from '@mantle/web-ui/lib/format-datetime';
+import { cn } from '@mantle/web-ui/lib/utils';
 import { scrollBehavior } from '@mantle/web-ui/lib/motion';
 import { PageOutline } from '@mantle/web-ui/page-outline';
 import { Button } from '@mantle/web-ui/ui/button';
@@ -27,7 +28,7 @@ import { NoteMarkdown } from '@/components/note-markdown';
 import type { PageView as PageViewType } from '@/components/page-editor/page-view';
 import { formatBytes } from '@/lib/upload-progress';
 import { kbItemAt, kindLabel } from '@/lib/kb';
-import type { KbHref } from './kb-parts';
+import { KB_TEXT, type KbHref } from './kb-parts';
 
 /**
  * How a knowledge base draws an item, of this box (kb-item.tsx) or of the
@@ -114,7 +115,7 @@ export function PageArticle({
     <>
       <ItemTitle title={title} about={updated(updatedAt)} actions={actions} />
       <div className="flex gap-10">
-        <div ref={bodyRef} className="max-w-[52rem] min-w-0 flex-1" onClickCapture={stay}>
+        <div ref={bodyRef} className={cn(KB_TEXT, 'min-w-0 flex-1')} onClickCapture={stay}>
           {written ? (
             <PageView content={doc!} {...view} />
           ) : (
@@ -174,7 +175,9 @@ export function FileArticle({
       ) : typeof content !== 'string' ? (
         content.waiting
       ) : /\.(md|markdown)$/i.test(file.filename) ? (
-        <div className="prose prose-sm max-w-[52rem] dark:prose-invert prose-accent prose-document">
+        <div
+          className={cn(KB_TEXT, 'prose prose-sm dark:prose-invert prose-accent prose-document')}
+        >
           <NoteMarkdown content={content} {...markdown} />
         </div>
       ) : (
