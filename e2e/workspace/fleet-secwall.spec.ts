@@ -86,6 +86,13 @@ test('shows what each box refused, what needs a look first', async ({ page }) =>
   await expect(table.getByRole('columnheader', { name: 'Boxes' })).toHaveCount(0);
   await shot(page, 'box');
 
+  // Its own read fails: every box's answer stays, and says it may be old.
+  state.boxProblem = true;
+  await main.getByRole('button', { name: 'Refresh' }).click();
+  await expect(main.getByText('Could not read the latest state')).toBeVisible();
+  await expect(table.getByRole('row').nth(1)).toBeVisible();
+  state.boxProblem = false;
+
   await main.getByLabel('Find an address or a list').fill('no such address');
   await expect(main.getByText('No refused caller fits this search.')).toBeVisible();
 

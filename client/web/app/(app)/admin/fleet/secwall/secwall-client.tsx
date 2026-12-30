@@ -129,8 +129,7 @@ function BoxCard({
       </div>
       {row.secwall?.lastReport && (
         <ListCardMeta className="tabular-nums">
-          {num(refusedBy(row, period))} {state === GUARD_STATE.watch ? 'noted' : 'refused'} · report{' '}
-          {ageText(row.secwall.lastReport)}
+          {num(refusedBy(row, period))} refused · report {ageText(row.secwall.lastReport)}
         </ListCardMeta>
       )}
     </ListCard>
@@ -315,9 +314,7 @@ function Refused({
 }) {
   const counts = sumCounts(row ? [row] : data.boxes, period);
   const state = row && guardState(row);
-  const verb = state === 'watch' ? 'noted, none refused' : 'refused';
   const known = !row || row.secwall?.lastReport;
-  // While a box's own answer is on its way, what is here is every box's.
   const blocks = useMemo(
     () => (row ? data.blocks.filter((b) => b.box === row.secwallName) : data.blocks),
     [data, row],
@@ -332,17 +329,17 @@ function Refused({
           {GUARD_STATE[state].help}
         </Callout>
       )}
+      {!row && <p className="text-sm">{boxesLine(data.boxes)}</p>}
       {known && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm">
-            {row ? `${num(total(counts))} requests ${verb}.` : boxesLine(data.boxes)}
+            {num(total(counts))} {total(counts) === 1 ? 'request' : 'requests'} refused.
           </p>
           <PeriodPick value={period} onPick={onPeriod} />
         </div>
       )}
       {known && (
         <Tiles>
-          {!row && <Tile label="Refused requests" value={num(total(counts))} />}
           {REASONS.map((r) => (
             <Tile key={r} label={REASON_LABEL[r]} value={num(counts[r])} />
           ))}
@@ -416,6 +413,9 @@ function Secwall() {
       </div>
     );
   }
+  // The box's own answer; until it is there, its part of every box's.
+  const own = !one.isPlaceholderData && one.data?.problem === null ? one.data : data;
+  const stale = all.isError || one.isError || !!one.data?.problem;
   const busy = all.isFetching || one.isFetching;
   const title = row ? row.name : 'All boxes';
   return (
@@ -475,12 +475,12 @@ function Secwall() {
               </>
             }
           >
-            {(all.isError || one.isError) && (
+            {stale && (
               <Callout tone="warn" title="Could not read the latest state">
                 This may be out of date.
               </Callout>
             )}
-            <Refused data={one.data ?? data} row={row} period={period} onPeriod={setPeriod} />
+            <Refused data={own} row={row} period={period} onPeriod={setPeriod} />
           </DetailPane>
         )
       }

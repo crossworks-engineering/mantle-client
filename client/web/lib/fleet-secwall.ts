@@ -51,7 +51,7 @@ export type SecwallRow = {
   /** Null: secwall knows no box by this one's label or host name. */
   secwallName: string | null;
   secwall: {
-    /** `watch` only notes; null: no report yet. */
+    /** `watch` refuses nobody; null: no report yet. */
     mode: 'on' | 'watch' | null;
     listSize: number | null;
     lastReport: string | null;
@@ -132,7 +132,7 @@ export const GUARD_STATE: Record<
     label: 'Only watches',
     tone: 'wait',
     count: 'only watching',
-    help: 'It notes what it would refuse and lets everybody in. Set MANTLE_EDGE_GUARD=on in its .env to block.',
+    help: 'It refuses nobody yet, so it has no callers to report. Set MANTLE_EDGE_GUARD=on in its .env to block.',
   },
   on: { label: 'Blocks', tone: 'ok', count: 'blocking', help: '' },
 };

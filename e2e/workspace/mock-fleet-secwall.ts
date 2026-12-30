@@ -34,6 +34,8 @@ export type SecwallState = {
   old: boolean;
   address: string | null;
   problem: 'address' | 'key' | 'unreachable' | 'reply' | null;
+  /** A read of one box alone fails. */
+  boxProblem: boolean;
   boxes: Row[];
   blocks: Block[];
   /** Every key vault write: POST bodies and deleted ids. */
@@ -45,6 +47,7 @@ export type SecwallState = {
 const KEY_ID = 'c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1';
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 const counts = (list: number, attack: number, ban: number): Counts => ({ list, attack, ban });
+const NONE = { today: counts(0, 0, 0), last7Days: counts(0, 0, 0), last30Days: counts(0, 0, 0) };
 
 function row(
   name: string,
@@ -73,7 +76,7 @@ const PATHS = ['/.env', '/wp-login.php', '/.git/config', '/api/login', '/vendor/
 const LISTS = ['community blocklist', 'public scanners', 'top attackers'];
 
 function exampleBlocks(): Block[] {
-  const boxes = ['north-plant', 'south-plant', 'harbour', 'archive', 'control-center'];
+  const boxes = ['north-plant', 'south-plant', 'north-plant', 'archive', 'control-center'];
   return Array.from({ length: 140 }, (_, i) => {
     const reason = i % 7 === 3 ? 'attack' : i % 11 === 5 ? 'ban' : 'list';
     return {
@@ -98,11 +101,12 @@ export function secwallState(f: MockFleet): SecwallState {
       old: false,
       address: null,
       problem: null,
+      boxProblem: false,
       boxes: [
         row('Control Center', counts(41, 2, 0), {}, 'self'),
         row('North plant', counts(212, 9, 14)),
         row('South plant', counts(96, 3, 2)),
-        row('Harbour', counts(58, 0, 0), { mode: 'watch' }),
+        row('Harbour', counts(0, 0, 0), { mode: 'watch', requestsRefused: NONE }),
         row('Archive', counts(7, 0, 0), { lastReport: ago(190), reporting: false }),
         row('Training', null),
         row('Test bench', counts(0, 0, 0), {
@@ -110,11 +114,7 @@ export function secwallState(f: MockFleet): SecwallState {
           listSize: null,
           lastReport: null,
           reporting: false,
-          requestsRefused: {
-            today: counts(0, 0, 0),
-            last7Days: counts(0, 0, 0),
-            last30Days: counts(0, 0, 0),
-          },
+          requestsRefused: NONE,
         }),
       ],
       blocks: exampleBlocks(),
@@ -131,14 +131,15 @@ export function secwallAnswer(f: MockFleet, query: URLSearchParams) {
   if (s.old) return { status: 404, body: { error: 'not found' } };
   const box = query.get('box');
   s.reads.push({ box, hours: query.get('hours') });
-  const answers = s.address !== null && s.problem === null;
+  const problem = s.boxProblem && box !== null ? 'unreachable' : s.problem;
+  const answers = s.address !== null && problem === null;
   const from = Date.now() - Number(query.get('hours') ?? 24) * 3_600_000;
   return {
     status: 200,
     body: {
       address: s.address,
       keyId: s.address === null ? null : KEY_ID,
-      problem: s.problem,
+      problem,
       boxes: answers ? s.boxes : [],
       blocks: answers
         ? s.blocks.filter((b) => (box === null || b.box === box) && Date.parse(b.at) >= from)

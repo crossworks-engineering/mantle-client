@@ -23,8 +23,8 @@ import { ConfirmSend } from '../fleet-writes';
 /**
  * The company's secwall server: what it is and how to start (none yet), its
  * address and read key, and the way to disconnect it. Both are one entry of
- * the brain's key vault, so they are saved and removed as every key is. The
- * key is typed again with a new address: it is never sent to another one.
+ * the brain's key vault, so they are saved and removed as every key is.
+ * This form sends both together, so an old key never goes to a new address.
  */
 export function SecwallServer({ data, onChanged }: { data: FleetSecwall; onChanged: () => void }) {
   const toast = useToast();
