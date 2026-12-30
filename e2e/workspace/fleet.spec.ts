@@ -43,6 +43,7 @@ const SCREENS = [
   'Overview',
   'Linked memory cores',
   'Fleet status',
+  'Security',
   'Secwall',
   'Fleet users',
   'Fleet matrix',
