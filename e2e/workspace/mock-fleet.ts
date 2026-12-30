@@ -6,6 +6,7 @@
 
 import { inviteAnswer } from './mock-fleet-invite';
 import { keyStatusAnswer } from './mock-fleet-keys';
+import { secwallAnswer, secwallKeyAnswer } from './mock-fleet-secwall';
 // The label's rule, the brain's own (a copy the unit tests hold to it).
 import {
   MOCK_SSO_LABEL_REFUSED as SSO_LABEL_REFUSED,
@@ -873,6 +874,8 @@ export function fleetAnswer(
   if (path === '/api/models' && method === 'GET' && f) {
     return { status: 200, body: { models: MOCK_DM_MODELS } };
   }
+  // The key vault's entry for the secwall server.
+  if (path.startsWith('/api/keys') && f) return secwallKeyAnswer(f, path, method, body);
   if (!path.startsWith('/api/fleet')) return null;
   if (!f) return { status: 404, body: { error: 'not found' } };
   if (path === '/api/fleet/matrix' && method === 'GET') {
@@ -993,6 +996,7 @@ export function fleetAnswer(
     const stamped = changes.map((c) => ({ ...c, kind: String(c.kind), by: ADMIN, at }));
     return queueWrites(f, path, body, stamped);
   }
+  if (path === '/api/fleet/secwall' && method === 'GET') return secwallAnswer(f, query);
   if (path === '/api/fleet/keys/test' || (path === '/api/fleet/keys' && method === 'GET')) {
     return keyStatusAnswer(f, path, method, body);
   }

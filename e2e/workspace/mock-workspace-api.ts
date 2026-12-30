@@ -1163,7 +1163,8 @@ export async function startMockWorkspaceApi(clientOrigin: string): Promise<MockW
       path.startsWith('/api/fleet') ||
       path === '/api/model-pools' ||
       path === '/api/models' ||
-      path === '/api/switchboard';
+      path === '/api/switchboard' ||
+      (path.startsWith('/api/keys') && method !== 'GET');
     if (!fleetPath && !(patch && method === 'PATCH')) return false;
     const body =
       method === 'GET' || method === 'DELETE'

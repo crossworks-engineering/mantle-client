@@ -1,6 +1,7 @@
 import {
   Activity,
   Bot,
+  BrickWall,
   Building2,
   Grid3x3,
   History,
@@ -168,6 +169,7 @@ export const ADDED_NAV_GROUPS: ReadonlyArray<{ after: string; group: NavGroup }>
         { name: 'Overview', href: CC, icon: Radar },
         { name: 'Linked memory cores', href: `${CC}/boxes`, icon: Server },
         { name: 'Fleet status', href: `${CC}/status`, icon: Activity },
+        { name: 'Secwall', href: `${CC}/secwall`, icon: BrickWall },
         { name: 'Fleet users', href: `${CC}/users`, icon: Users },
         { name: 'Fleet matrix', href: `${CC}/matrix`, icon: Grid3x3 },
         { name: 'Bans', href: `${CC}/bans`, icon: ShieldBan },

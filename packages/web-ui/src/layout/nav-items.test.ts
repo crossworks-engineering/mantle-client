@@ -166,6 +166,7 @@ describe('the Admin group (owner, 2026-11-09)', () => {
       'Overview',
       'Linked memory cores',
       'Fleet status',
+      'Secwall',
       'Fleet users',
       'Fleet matrix',
       'Bans',
