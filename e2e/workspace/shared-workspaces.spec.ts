@@ -324,7 +324,8 @@ test('a shared app shows its guide and runs before someone installs it', async (
     return Math.abs(height - (width * 1754) / 1240);
   };
   await expect.poll(tall).toBeLessThan(30);
-  await lastLine.scrollIntoViewIfNeeded();
+  await canvas.hover({ position: { x: 200, y: 20 } });
+  await page.mouse.wheel(0, 5000);
   await expect(lastLine).toBeInViewport();
   await shot(page, 'app-guide-end');
   const guideWide = (await canvas.boundingBox())!.width;
