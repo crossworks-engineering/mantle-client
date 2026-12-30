@@ -29,6 +29,7 @@ import type { PageView as PageViewType } from '@/components/page-editor/page-vie
 import { formatBytes } from '@/lib/upload-progress';
 import { kbItemAt, kindLabel } from '@/lib/kb';
 import { KB_TEXT, type KbHref } from './kb-parts';
+import { useCanvasHeight } from './use-canvas-height';
 
 /**
  * How a knowledge base draws an item, of this box (kb-item.tsx) or of the
@@ -199,7 +200,7 @@ type PresentRun = {
   onDown: () => void;
 };
 
-/** A present, running. */
+/** A present, running, as tall as it is: the page scrolls, not the present. */
 export function PresentArticle({
   title,
   description,
@@ -220,6 +221,8 @@ export function PresentArticle({
   const [run, setRun] = useState(0);
   // Full screen needs the running frame.
   const [up, setUp] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const tall = useCanvasHeight(frame, box, up);
   const about = description ?? summary;
   return (
     <>
@@ -248,7 +251,11 @@ export function PresentArticle({
         }
       />
       {about && <p className="mb-5 max-w-3xl text-pretty">{about}</p>}
-      <div className="relative h-[70dvh] min-h-80 overflow-hidden rounded-xl border">
+      <div
+        ref={box}
+        className="relative box-content h-[70dvh] min-h-80 overflow-hidden rounded-xl border"
+        style={tall ? { height: `max(70dvh, ${tall}px)` } : undefined}
+      >
         {canvas({
           title,
           reloadKey: `${rev}:${run}`,

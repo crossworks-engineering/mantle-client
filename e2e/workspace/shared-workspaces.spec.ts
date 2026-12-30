@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { newMockShared, sharedPeers, type MockSharedBox } from './mock-shared';
+import { newMockShared, sharedPeers, tallCanvas, type MockSharedBox } from './mock-shared';
 import {
   LOGINS,
   WORKSPACES,
@@ -286,7 +286,7 @@ test('a shared app shows its guide and runs before someone installs it', async (
   const lockOut = boxes[1]!.workspaces[0]!.items.present!.find(
     (c) => c.title === 'Lock out in four steps',
   )!;
-  const guide = { ...lockOut, title: 'How the wall check works' };
+  const guide = { ...lockOut, title: 'How the wall check works', source: tallCanvas };
   library.items.present = [guide];
   library.appPages = {
     [app.id]: {
@@ -315,6 +315,23 @@ test('a shared app shows its guide and runs before someone installs it', async (
   await expect(main.getByRole('button', { name: 'Full screen' })).toBeEnabled();
   await main.getByRole('button', { name: 'Full screen' }).scrollIntoViewIfNeeded();
   await shot(page, 'app-guide');
+
+  // The guide is as tall as its document at any width: the page scrolls.
+  const canvas = main.locator('iframe');
+  const lastLine = canvas.contentFrame().getByText('The last line of the page.');
+  const tall = async () => {
+    const { width, height } = (await canvas.boundingBox())!;
+    return Math.abs(height - (width * 1754) / 1240);
+  };
+  await expect.poll(tall).toBeLessThan(30);
+  await lastLine.scrollIntoViewIfNeeded();
+  await expect(lastLine).toBeInViewport();
+  await shot(page, 'app-guide-end');
+  const guideWide = (await canvas.boundingBox())!.width;
+  for (let i = 0; i < 4; i++) await handle.press('ArrowLeft');
+  await expect.poll(async () => (await canvas.boundingBox())!.width).toBeLessThan(guideWide);
+  await expect.poll(tall).toBeLessThan(30);
+  await handle.dblclick();
 
   await main.getByRole('button', { name: 'Preview App' }).click();
   await expect(main.getByText('You see the data on Library box, read only.')).toBeVisible();

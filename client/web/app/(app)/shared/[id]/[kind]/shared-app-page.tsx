@@ -52,7 +52,7 @@ export function SharedAppPage({ at, box, app }: AppProps) {
           }
         />
       ) : (
-        <div className="@container min-h-0 flex-1 overflow-y-auto scrollbar-thin">
+        <div className="@container min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable] scrollbar-thin">
           <article className="flex w-full flex-col gap-8 px-4 py-6 sm:px-8">
             <div className="flex flex-col gap-6 @3xl:flex-row @3xl:items-center @3xl:gap-8">
               <AppCover

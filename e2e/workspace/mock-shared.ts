@@ -29,6 +29,8 @@ export type Item = {
   text?: string;
   icon?: string;
   color?: string;
+  /** A present's own document. */
+  source?: string;
   /** A page's: another page it links to. */
   link?: string;
   /** The date a task or an event row carries. */
@@ -582,6 +584,23 @@ const canvasSource = (title: string) => `<!doctype html>
 <li><b>3</b>Close it and put on your lock</li><li><b>4</b>Try to start it</li></ol>
 </body></html>`;
 
+/** A one-page document that keeps its layout, takes the width it gets and
+ *  scrolls inside its own frame. */
+export const tallCanvas = `<!doctype html>
+<html><head><title>One page</title><style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: sans-serif }
+  .scroller { position: fixed; inset: 0; overflow-y: scroll }
+  .page { width: 1240px; height: 1754px; box-sizing: border-box; padding: 56px 64px;
+    display: flex; flex-direction: column; justify-content: space-between; font-size: 24px }
+</style></head><body><div class="scroller"><div class="page">
+<h1>One page about this app</h1><p>The middle of the page.</p><p>The last line of the page.</p>
+</div></div><script>
+  const box = document.querySelector('.scroller'), page = document.querySelector('.page');
+  const fit = () => { page.style.zoom = box.clientWidth / 1240 };
+  fit();
+  addEventListener('resize', fit);
+</script></body></html>`;
+
 /** What the brain answers for a shared canvas's frame ticket and frame: the
  *  frame proves itself with the ticket's nonce, as the real one does. Null
  *  for any other path. */
@@ -603,7 +622,9 @@ export function sharedCanvasFrame(
   }
   if (query.get('t') !== `t-${canvas.id}`) return null;
   const ready = `addEventListener('load',()=>parent.postMessage({v:1,kind:'ready',n:'n-${canvas.id}'},'*'))`;
-  return `<!doctype html><script>${ready}</script>${canvasSource(canvas.title)}`;
+  // How tall it is, as the brain's frame document answers it.
+  const height = `addEventListener('message',(e)=>{if(e.source===parent&&e.data?.kind==='height')parent.postMessage({v:1,kind:'height.res',height:document.querySelector('.scroller .page')?.getBoundingClientRect().height??0},'*')})`;
+  return `<!doctype html><script>${ready};${height}</script>${canvas.source ?? canvasSource(canvas.title)}`;
 }
 
 /** What the brain answers for a shared app before it is installed: what it

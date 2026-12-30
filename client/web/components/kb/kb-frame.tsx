@@ -37,7 +37,7 @@ export function KbFrame({
         <ViewWidthPane id="kb" width={width} onWidth={setWidth} defaultSize="1280px">
           <div
             key={[place.edit, place.section, place.item?.id].join(':')}
-            className="group/kb h-full overflow-y-auto scrollbar-thin"
+            className="group/kb h-full overflow-y-auto [scrollbar-gutter:stable] scrollbar-thin"
             // The reader sets the width: text takes it (KB_TEXT, KB_LIST).
             data-wide={width === 'centred' ? undefined : ''}
           >
