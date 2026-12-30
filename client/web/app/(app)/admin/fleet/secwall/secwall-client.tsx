@@ -403,16 +403,10 @@ function Secwall() {
     );
   }
   const changed = () => void queryClient.invalidateQueries({ queryKey: FLEET_SECWALL_KEY });
-  // Nothing to list until secwall answers: the server's own pane alone.
-  if (data.address === null || data.problem !== null) {
-    return (
-      <div className="h-full overflow-y-auto scrollbar-thin">
-        <div className="mx-auto max-w-3xl">
-          <SecwallServer data={data} onChanged={changed} />
-        </div>
-      </div>
-    );
-  }
+  // Until secwall answers there is no box to list: the server alone, in the
+  // same two panes.
+  const connected = data.address !== null && data.problem === null;
+  const server = !connected || param === SERVER;
   // The box's own answer; until it is there, its part of every box's.
   const own = !one.isPlaceholderData && one.data?.problem === null ? one.data : data;
   const stale = all.isError || one.isError || !!one.data?.problem;
@@ -421,39 +415,45 @@ function Secwall() {
   return (
     <MasterDetail
       id="cc-secwall"
-      itemOpen={param !== null}
-      onBack={() => setParam(null)}
+      itemOpen={!connected || param !== null}
+      onBack={connected ? () => setParam(null) : undefined}
       list={
-        <ListPane title={`Boxes (${rows.length})`}>
-          <ListCard selected={!row && param !== SERVER} onClick={() => setParam(ALL)}>
-            <ListCardTitle>All boxes</ListCardTitle>
-            <ListCardMeta className="tabular-nums">
-              {num(total(sumCounts(rows, period)))} refused
-            </ListCardMeta>
-          </ListCard>
-          <ul className="space-y-2" aria-label="Boxes">
-            {rows.map((r) => (
-              <li key={rowId(r)}>
-                <BoxCard
-                  row={r}
-                  period={period}
-                  selected={r === row}
-                  onOpen={() => setParam(rowId(r))}
-                />
-              </li>
-            ))}
-          </ul>
-          <ListCard selected={param === SERVER} onClick={() => setParam(SERVER)}>
+        <ListPane title={connected ? `Boxes (${rows.length})` : 'Secwall'}>
+          {connected && (
+            <>
+              <ListCard selected={!row && !server} onClick={() => setParam(ALL)}>
+                <ListCardTitle>All boxes</ListCardTitle>
+                <ListCardMeta className="tabular-nums">
+                  {num(total(sumCounts(rows, period)))} refused
+                </ListCardMeta>
+              </ListCard>
+              <ul className="space-y-2" aria-label="Boxes">
+                {rows.map((r) => (
+                  <li key={rowId(r)}>
+                    <BoxCard
+                      row={r}
+                      period={period}
+                      selected={r === row}
+                      onOpen={() => setParam(rowId(r))}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <ListCard selected={server} onClick={() => setParam(SERVER)}>
             <div className="flex items-center gap-2">
               <Settings2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               <ListCardTitle>Secwall server</ListCardTitle>
             </div>
-            <ListCardMeta>{new URL(data.address).host}</ListCardMeta>
+            <ListCardMeta>
+              {data.address ? new URL(data.address).host : 'Not connected'}
+            </ListCardMeta>
           </ListCard>
         </ListPane>
       }
       detail={
-        param === SERVER ? (
+        server ? (
           <SecwallServer data={data} onChanged={changed} />
         ) : (
           <DetailPane

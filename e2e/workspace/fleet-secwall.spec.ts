@@ -40,6 +40,8 @@ test('an Admin connects the server, changes a wrong key, and disconnects', async
   await expect(main.getByRole('link', { name: 'Open the guide' })).toBeVisible();
   const connect = main.getByRole('button', { name: 'Connect server' });
   await expect(connect).toBeDisabled();
+  // The same two panes as when it is connected.
+  await expect(main.getByRole('button', { name: 'Secwall server Not connected' })).toBeVisible();
   await main.getByLabel('Address').fill('http://secwall.example.invalid');
   await expect(main.getByText('Type an https address.')).toBeVisible();
   await main.getByLabel('Address').fill('secwall.example.invalid/register');
