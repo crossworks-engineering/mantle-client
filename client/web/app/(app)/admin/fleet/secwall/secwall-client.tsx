@@ -48,6 +48,7 @@ import {
   type SecwallBlock,
   type SecwallRow,
 } from '@/lib/fleet-secwall';
+import { ccHref } from '@/lib/fleet-view';
 import {
   Callout,
   DetailPane,
@@ -56,6 +57,7 @@ import {
   ListPane,
   Part,
   Pill,
+  ScreenLink,
   Tile,
   Tiles,
   useParam,
@@ -468,6 +470,9 @@ function Secwall() {
             }
             actions={
               <>
+                {row?.boxId && (
+                  <ScreenLink href={ccHref('security', row.boxId)}>Security</ScreenLink>
+                )}
                 <Button size="sm" variant="ghost" disabled={busy} onClick={changed}>
                   <RefreshCw className={cn(busy && 'animate-spin')} />
                   <span className="sr-only sm:not-sr-only">Refresh</span>

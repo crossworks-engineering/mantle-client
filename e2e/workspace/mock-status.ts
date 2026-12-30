@@ -69,7 +69,11 @@ export function healthyContainers(): Record<string, MockContainer> {
   };
 }
 
-export type MockStatus = { containers: Record<string, MockContainer> };
+/** `host`: the machine's own security checks (mock-fleet-security.ts). */
+export type MockStatus = {
+  containers: Record<string, MockContainer>;
+  host?: Record<string, unknown>;
+};
 
 export function newMockStatus(): MockStatus {
   return { containers: healthyContainers() };
@@ -203,6 +207,7 @@ function boxStatus(status: MockStatus) {
     containers: status.containers,
     containersCheckedAt: new Date().toISOString(),
     core: false,
+    host: status.host ?? null,
   };
 }
 

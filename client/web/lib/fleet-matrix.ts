@@ -6,6 +6,7 @@
  * prompt, a key or user data. Pure, so it is unit-tested.
  */
 import { FLEET_PATH, FLEET_KEY, reasonText } from './fleet';
+import type { HostCheck } from './fleet-security';
 import {
   healthProbes,
   pctLevel,
@@ -57,6 +58,9 @@ export type FleetFacts = {
   }[];
   counts: { workspaces: number; apps: number };
   backup: { lastRunAt: string; ok: boolean; lastSuccessAt: string | null } | null;
+  /** The machine's own security checks; a box of an earlier release sends
+   *  none. */
+  host?: HostCheck | null;
 };
 
 /** One box's line. `facts`: the last good answer (null: none yet).
