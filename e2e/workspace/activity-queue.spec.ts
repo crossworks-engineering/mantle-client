@@ -4,7 +4,9 @@ import { signIn, startMockWorkspaceApi, type MockWorkspaceApi } from './mock-wor
 /**
  * The Activity column's queue strip: the `queue` block of GET /api/activity
  * (the extract queue of the whole box, as counts). The strip shows while
- * the queue has work; the collapsed rail gets a waiting pip. A server before
+ * the queue has work; the collapsed rail gets a waiting pip. While a provider
+ * outage holds the queue paused, the strip says why and has a Resume button
+ * (POST /api/embedding/recover, the brain's "Try again"). A server before
  * the field sends no block, and the column then looks as it did. The shell
  * mounts the column for an Admin user only, so every case signs in as one. With
  * ACTIVITY_SHOTS=<dir> each state is also saved as a picture. In-memory
@@ -140,3 +142,100 @@ for (const [name, queue] of NO_STRIP) {
     await expect(col.getByRole('button', { name: /waiting in the queue/ })).toHaveCount(0);
   });
 }
+
+/** One open outage that holds the queue paused (GET /api/embedding/recover). */
+const PAUSE = {
+  subject: 'extraction',
+  code: 'auth',
+  permanent: true,
+  reason: 'The provider refused the API key.',
+  provider: 'openrouter',
+  model: null,
+  since: '2026-12-30T19:27:00.000Z',
+  paused: true,
+  nextProbeAt: null,
+  waiting: 2418,
+};
+
+test('a paused queue says why, and Resume asks the brain to try again', async ({ page }) => {
+  // Two reads of the outages 15 s after a press, each inside expect's wait.
+  test.setTimeout(180_000);
+  await activityAnswers(page, {
+    running: 0,
+    waiting: 2418,
+    retrying: 4,
+    doneLast10Min: 0,
+    deadLettered: 0,
+    busy: true,
+  });
+  // The brain: the outage stays open until `fixed`, and counts each "Try again".
+  let fixed = false;
+  let asked = 0;
+  await page.route('**/api/embedding/recover', (route) => {
+    if (route.request().method() === 'POST') {
+      asked += 1;
+      return route.fulfill({ status: 200, json: { ok: true, probing: 1 } });
+    }
+    return route.fulfill({
+      status: 200,
+      json: { alerts: fixed ? [] : [PAUSE], otherAlerts: [] },
+    });
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, 'admin');
+  await page.goto('/pages');
+  await openColumn(page);
+  const col = column(page);
+  const pause = col.getByTestId('queue-pause');
+
+  // "paused", not "busy": nothing is read.
+  await expect(col.getByText('paused', { exact: true })).toBeVisible();
+  await expect(col.getByText('busy', { exact: true })).toHaveCount(0);
+  await expect(col).toContainText('2,418 waiting');
+  await expect(pause).toContainText('Paused: The provider refused the API key.');
+  const resume = pause.getByRole('button', { name: 'Resume' });
+  await expect(resume).toBeVisible();
+  // The button is not in the link to Status, and the strip fits its column.
+  await expect(col.getByRole('link', { name: /2,418 waiting/ }).getByRole('button')).toHaveCount(0);
+  expect(await col.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  await shot(page, 'queue-paused');
+
+  // The provider still refuses: the press is not silent.
+  await resume.click();
+  await expect.poll(() => asked).toBe(1);
+  await expect(page.getByText('The memory core tries the provider now.')).toBeVisible();
+  await expect(page.getByText(/^It still fails: The provider refused the API key\./)).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(pause).toBeVisible();
+
+  // The account is fixed: the next press ends the pause.
+  fixed = true;
+  await resume.click();
+  await expect.poll(() => asked).toBe(2);
+  await expect(pause).toHaveCount(0, { timeout: 30_000 });
+  await expect(col.getByText('paused', { exact: true })).toHaveCount(0);
+  await expect(col.getByText('busy', { exact: true })).toBeVisible();
+  await shot(page, 'queue-resumed');
+});
+
+test('a queue with no outage has no pause line and no Resume', async ({ page }) => {
+  await activityAnswers(page, {
+    running: 2,
+    waiting: 40,
+    retrying: 0,
+    doneLast10Min: 9,
+    deadLettered: 0,
+    busy: false,
+  });
+  await page.route('**/api/embedding/recover', (route) =>
+    route.fulfill({ status: 200, json: { alerts: [], otherAlerts: [] } }),
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await signIn(page, 'admin');
+  await openColumn(page);
+  const col = column(page);
+  await expect(col).toContainText('40 waiting');
+  await expect(col.getByTestId('queue-pause')).toHaveCount(0);
+  await expect(col.getByRole('button', { name: 'Resume' })).toHaveCount(0);
+});

@@ -9,6 +9,8 @@ import {
   Layers,
   PanelRight,
   PanelRightClose,
+  Pause,
+  Play,
 } from 'lucide-react';
 import { AiThinkingOrb } from '@/components/ai-thinking-orb';
 import { GeneratedAvatar } from '@mantle/web-ui/generated-avatar';
@@ -30,7 +32,9 @@ import { ACTIVITY_W_MAX, ACTIVITY_W_MIN } from '@/lib/nav-width';
 import { activityChanges } from '@/lib/sounds/events';
 import { play } from '@/lib/sounds/play';
 import { useViewerAreas } from '@/components/workspaces/use-shell-workspaces';
-import { mayOpenPath } from '@/lib/workspaces';
+import { useProviderAlerts, useProviderRetry } from '@/components/needs-you/use-provider-alerts';
+import { alertFix, nextTryText, queuePauseOf, type ProviderAlert } from '@/lib/provider-alerts';
+import { hasArea, mayOpenPath } from '@/lib/workspaces';
 import { formatElapsed } from './elapsed';
 import {
   badgeText,
@@ -58,7 +62,9 @@ function useJourneyLinks(): boolean {
  * thousands of files they cannot say how many wait. The queue strip under the
  * header can: the extract queue of the whole box as counts (the `queue` block
  * of the same answer, ./activity-queue.ts). It shows only while the queue has
- * work, so a quiet box looks as it did.
+ * work, so a quiet box looks as it did. When a provider outage holds the
+ * queue paused, a login with the settings area sees why, and a Resume
+ * button (ManagedQueueStrip below).
  *
  * Collapses to a narrow icon rail (`collapsed`): just status pips (running,
  * waiting in the queue, failed, recent counts) that expand the panel on
@@ -227,6 +233,9 @@ export function LiveColumn({
   const hasAny = active.length + failures.length + recent.length > 0;
   const journeyLinks = useJourneyLinks();
   const queue = queueOf(data);
+  // The outages and "Resume" are the settings area's (the brain refuses
+  // every other login), so only that login asks for them.
+  const manages = hasArea(useViewerAreas(), 'settings');
 
   return (
     <aside
@@ -304,7 +313,8 @@ export function LiveColumn({
             </Button>
           </div>
 
-          {queueHasWork(queue) && <QueueStrip queue={queue} />}
+          {queueHasWork(queue) &&
+            (manages ? <ManagedQueueStrip queue={queue} /> : <QueueStrip queue={queue} />)}
 
           <div className="flex-1 overflow-y-auto scrollbar-thin">
             {!loaded ? (
@@ -412,16 +422,27 @@ export function LiveColumn({
  * a login that may open Status it is a link to that screen (the screen has
  * no reader of a section hash, so the link names none).
  */
-function QueueStrip({ queue }: { queue: ActivityQueue }) {
+function QueueStrip({
+  queue,
+  pause = null,
+}: {
+  queue: ActivityQueue;
+  pause?: ProviderAlert | null;
+}) {
   const statusLink = mayOpenPath(useViewerAreas(), '/status');
   const left = timeLeftText(queue);
-  const stripClass = 'block border-b px-4 py-2.5';
+  const stripClass = 'block px-4 py-2.5';
   const body = (
     <>
       <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
         <Layers className="size-3 shrink-0" aria-hidden />
         <span>Queue</span>
-        {queue.busy && <span className="ml-auto shrink-0 text-warning-ink">busy</span>}
+        {/* A paused queue reads nothing: "paused" says more than "busy". */}
+        {pause ? (
+          <span className="ml-auto shrink-0 text-destructive-ink">paused</span>
+        ) : (
+          queue.busy && <span className="ml-auto shrink-0 text-warning-ink">busy</span>
+        )}
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm tabular-nums">
         <span>
@@ -450,16 +471,61 @@ function QueueStrip({ queue }: { queue: ActivityQueue }) {
       )}
     </>
   );
-  return statusLink ? (
-    <Link
-      href="/status"
-      title="Open Status"
-      className={cn(stripClass, 'transition-colors hover:bg-foreground/[0.06]')}
-    >
-      {body}
-    </Link>
-  ) : (
-    <div className={stripClass}>{body}</div>
+  return (
+    <div className="border-b">
+      {statusLink ? (
+        <Link
+          href="/status"
+          title="Open Status"
+          className={cn(stripClass, 'transition-colors hover:bg-foreground/[0.06]')}
+        >
+          {body}
+        </Link>
+      ) : (
+        <div className={stripClass}>{body}</div>
+      )}
+      {/* Under the link, not in it: a button inside a link is not valid. */}
+      {pause && <QueuePause pause={pause} />}
+    </div>
+  );
+}
+
+/**
+ * The queue strip for a login with the settings area: it also reads the
+ * open provider outages (GET /api/embedding/recover, the entry every outage
+ * notice shares), and passes the one that holds the queue paused. Its own
+ * component, so no other login asks the brain for them.
+ */
+function ManagedQueueStrip({ queue }: { queue: ActivityQueue }) {
+  return <QueueStrip queue={queue} pause={queuePauseOf(useProviderAlerts())} />;
+}
+
+/**
+ * Why the queue is paused, and "Resume": the brain's own "Try again" (POST
+ * /api/embedding/recover). The brain tries the provider now; when it works
+ * it closes the outage and the queue reads again, within seconds. When it
+ * still fails, a toast says so 15 s later (useProviderRetry). The reason is
+ * fixed text of the brain, never provider text; the fix is its tooltip.
+ */
+function QueuePause({ pause }: { pause: ProviderAlert }) {
+  const { asking, retry } = useProviderRetry(
+    'The memory core tries the provider now. The queue goes on when it works.',
+  );
+  const next = nextTryText(pause);
+  return (
+    <div className="px-4 pb-2.5" data-testid="queue-pause">
+      <p className="flex items-start gap-1.5 text-xs text-destructive-ink" title={alertFix(pause)}>
+        <Pause className="mt-0.5 size-3 shrink-0" aria-hidden />
+        <span className="min-w-0 break-words">Paused: {pause.reason}</span>
+      </p>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Button size="sm" variant="outline" onClick={() => void retry()} disabled={asking}>
+          <Play />
+          Resume
+        </Button>
+        {next && <span className="min-w-0 text-xs text-muted-foreground">{next}</span>}
+      </div>
+    </div>
   );
 }
 

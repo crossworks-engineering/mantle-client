@@ -83,6 +83,20 @@ export function alertProbes(a: ProviderAlert): boolean {
   return a.subject === 'embedding' || a.subject === 'extraction';
 }
 
+/** The outage that holds the extract queue paused, or null: the queue
+ *  pauses only on the subjects the brain probes, so "Resume" can help. */
+export function queuePauseOf(alerts: ProviderAlert[]): ProviderAlert | null {
+  return alerts.find((a) => a.paused === true && alertProbes(a)) ?? null;
+}
+
+/** What to say when the brain tried again and an outage it probes is still
+ *  open: the reason and the fix of the first one. Null when none is left. */
+export function stillFailingText(alerts: ProviderAlert[]): string | null {
+  const left = alerts.find(alertProbes);
+  if (!left) return null;
+  return `It still fails: ${left.reason.replace(/\.$/, '')}. ${alertFix(left)}`;
+}
+
 /** "08:14", or "3 Oct, 08:14" when not today. */
 export function sinceText(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
