@@ -545,8 +545,8 @@ function ModelDetail({ model, provider }: { model: ExplorerModel; provider?: Pro
           </SectionCard>
         )}
 
-        <SectionCard title="Raw API response">
-          <JsonView value={model.raw} maxHeight={480} />
+        <SectionCard title="Raw API response" bodyClassName="p-0 md:p-0">
+          <JsonView value={model.raw} flush maxHeight={480} />
         </SectionCard>
       </div>
     </div>

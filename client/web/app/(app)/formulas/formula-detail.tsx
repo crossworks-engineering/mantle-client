@@ -376,9 +376,9 @@ export function FormulaBody({
             ))}
           </ul>
         </Notice>
-        <Section title="Stored spec">
-          <JsonView value={spec} collapseDepth={3} maxHeight={560} />
-        </Section>
+        <SectionCard title="Stored spec" bodyClassName="p-0 md:p-0">
+          <JsonView value={spec} flush collapseDepth={3} maxHeight={560} />
+        </SectionCard>
       </div>
     );
   }

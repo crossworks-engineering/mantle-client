@@ -14,6 +14,7 @@ import { useCallback, useState } from 'react';
 import { History, Pencil, RotateCcw, Save, X } from 'lucide-react';
 import { apiFetch, apiSend } from '@mantle/web-ui/api-fetch';
 import { formatDateTime } from '@mantle/web-ui/lib/format-datetime';
+import { cn } from '@mantle/web-ui/lib/utils';
 import { Button } from '@mantle/web-ui/ui/button';
 import { Textarea } from '@mantle/web-ui/ui/textarea';
 import { Input } from '@mantle/web-ui/ui/input';
@@ -28,9 +29,14 @@ type Version = {
   createdAt: string;
 };
 
-function Prose({ text }: { text: string }) {
+export function Prose({ text, flush = false }: { text: string; flush?: boolean }) {
   return (
-    <pre className="whitespace-pre-wrap break-words rounded-md border border-border bg-field p-3 font-mono text-sm leading-relaxed text-foreground">
+    <pre
+      className={cn(
+        'whitespace-pre-wrap break-words font-mono text-sm leading-relaxed text-foreground',
+        !flush && 'rounded-md border border-border bg-field p-3',
+      )}
+    >
       {text}
     </pre>
   );
@@ -67,12 +73,15 @@ export function ProseEditor({
   field,
   value,
   onSaved,
+  flush,
 }: {
   entityType: string;
   entityId: string;
   field: string;
   value: string;
   onSaved: () => void;
+  /** The text is all its card holds, so it draws no box of its own. */
+  flush?: boolean;
 }) {
   const [mode, setMode] = useState<'view' | 'edit' | 'history'>('view');
   const [draft, setDraft] = useState(value);
@@ -259,7 +268,7 @@ export function ProseEditor({
           <History className="size-3" /> History
         </Button>
       </div>
-      <Prose text={value || '(empty)'} />
+      <Prose text={value || '(empty)'} flush={flush} />
     </div>
   );
 }

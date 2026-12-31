@@ -138,11 +138,11 @@ export function HeartbeatDetailClient({ id }: { id: string }) {
           </ul>
         </SectionCard>
 
-        <SectionCard title="Current state">
+        <SectionCard title="Current state" bodyClassName={hidden ? undefined : 'p-0 md:p-0'}>
           {hidden ? (
             <p className="text-sm text-muted-foreground">{HIDDEN_STATE_TEXT}</p>
           ) : (
-            <JsonView value={hb.state} />
+            <JsonView value={hb.state} flush />
           )}
         </SectionCard>
 

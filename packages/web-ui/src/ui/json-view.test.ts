@@ -109,3 +109,12 @@ describe('JsonView render', () => {
     expect(out).toContain('max-height:200px');
   });
 });
+
+describe('flush', () => {
+  // A SectionCard is a box already: a second one inside it is a box in a box.
+  it('draws its own box by default, and none when it fills one', () => {
+    const root = (out: string) => out.slice(0, out.indexOf('>'));
+    expect(root(html({ value: { a: 1 } }))).toContain('rounded-md border');
+    expect(root(html({ value: { a: 1 }, flush: true }))).not.toMatch(/rounded|border|bg-/);
+  });
+});

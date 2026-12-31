@@ -348,9 +348,11 @@ export function JourneyDetailClient({ traceId }: { traceId: string }) {
 
       {/* Raw trace data */}
       {Object.keys(data).length > 0 && (
-        <details className="rounded-xl border border-border bg-card p-3 text-xs">
-          <summary className="cursor-pointer text-muted-foreground">Raw trace data</summary>
-          <JsonView value={data} className="mt-2" maxHeight={560} />
+        <details className="rounded-xl border border-border bg-card text-xs">
+          <summary className="cursor-pointer px-4 py-3 text-muted-foreground md:px-5">
+            Raw trace data
+          </summary>
+          <JsonView value={data} flush className="border-t border-border" maxHeight={560} />
         </details>
       )}
     </>

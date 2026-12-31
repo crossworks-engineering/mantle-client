@@ -609,6 +609,10 @@ hand-roll the markup.
   `p-4 md:p-5`. One short line in the header at most.
 - A long form is several section cards stacked with `space-y-4`, one per
   group of fields, not one long bare form.
+- **No box inside the box.** When a viewer is all a card holds, it fills the
+  card and draws no border of its own: `<JsonView flush />` in a card with
+  `bodyClassName="p-0 md:p-0"` (`/models`, "Raw API response"). A viewer keeps
+  its own border where it stands among other content.
 - **References:** `/settings/mcp` (sectioned settings cards) and `/login`
   (brand block + strapline in the header section, the form in the body).
 - **Distinct from §6c:** the master-detail COMPOSER keeps its own

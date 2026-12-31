@@ -595,9 +595,7 @@ function Payload({ label, body }: { label: string; body: string }) {
       <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold md:px-5">
         {label}
       </summary>
-      <div className="border-t border-border p-4 md:p-5">
-        <JsonView value={body} label={label} />
-      </div>
+      <JsonView value={body} flush className="border-t border-border" />
     </details>
   );
 }

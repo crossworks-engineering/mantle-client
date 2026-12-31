@@ -275,11 +275,11 @@ function TraceCard({ trace, index }: { trace: TraceDetail; index: number }) {
       {/* Trace-level data block — shown above the steps so operators
           see the "what was this trace about" context first. */}
       {!isSkipped && Object.keys(trace.data).length > 0 && (
-        <details className="border-b border-border px-3 py-2 text-xs">
-          <summary className="cursor-pointer font-medium text-muted-foreground hover:text-foreground">
+        <details className="border-b border-border text-xs">
+          <summary className="cursor-pointer px-3 py-2 font-medium text-muted-foreground hover:text-foreground">
             Trace data
           </summary>
-          <JsonView value={trace.data} className="mt-2" maxHeight={320} />
+          <JsonView value={trace.data} className="rounded-none border-0 border-t" maxHeight={320} />
         </details>
       )}
 

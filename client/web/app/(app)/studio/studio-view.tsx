@@ -28,7 +28,7 @@ import {
 import { apiFetch } from '@mantle/web-ui/api-fetch';
 import { Badge } from '@mantle/web-ui/ui/badge';
 import { Spinner } from '@mantle/web-ui/ui/spinner';
-import { ProseEditor } from './prose-editor';
+import { Prose, ProseEditor } from './prose-editor';
 import { StructureEditor } from './structure-editor';
 import { SandboxPanel } from './sandbox-panel';
 import {
@@ -50,14 +50,6 @@ import type {
   StudioToolGroupDetail,
   StudioWorkerDetail,
 } from '@mantle/client-types';
-
-function Prose({ text }: { text: string }) {
-  return (
-    <pre className="whitespace-pre-wrap break-words rounded-md border border-border bg-field p-3 font-mono text-sm leading-relaxed text-foreground">
-      {text}
-    </pre>
-  );
-}
 
 function Section({
   title,
@@ -158,7 +150,7 @@ function AgentInspector({
           {raw ? '← labeled view' : 'view raw assembled →'}
         </RowButton>
         {raw ? (
-          <Prose text={agent.composedPrompt} />
+          <Prose text={agent.composedPrompt} flush />
         ) : (
           <div className="flex flex-col gap-2">
             <div className="flex flex-col gap-1">
@@ -226,6 +218,7 @@ function SkillInspector({ skill, onSaved }: { skill: StudioSkillDetail; onSaved:
           field="instructions"
           value={skill.instructions}
           onSaved={onSaved}
+          flush
         />
       </Section>
     </div>
@@ -307,6 +300,7 @@ function WorkerInspector({ worker, onSaved }: { worker: StudioWorkerDetail; onSa
             field="system_prompt"
             value={worker.systemPrompt}
             onSaved={onSaved}
+            flush
           />
         </Section>
       )}
@@ -318,6 +312,7 @@ function WorkerInspector({ worker, onSaved }: { worker: StudioWorkerDetail; onSa
             field="extraction_prompt"
             value={worker.extractionPrompt}
             onSaved={onSaved}
+            flush
           />
         </Section>
       )}

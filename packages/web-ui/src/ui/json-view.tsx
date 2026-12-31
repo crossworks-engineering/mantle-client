@@ -297,6 +297,13 @@ export interface JsonViewProps {
   maxHeight?: number | 'none';
   /** A short title for the header row, e.g. "Input". */
   label?: string;
+  /**
+   * The view fills a box that is already there (a SectionCard, a bordered
+   * `<details>`): it draws no box of its own, and its text lines up with that
+   * box's title. The parent gives it a body with no padding
+   * (`bodyClassName="p-0 md:p-0"`) and the line above it.
+   */
+  flush?: boolean;
   className?: string;
 }
 
@@ -305,6 +312,7 @@ export function JsonView({
   collapseDepth = JSON_DEFAULT_DEPTH,
   maxHeight = 384,
   label,
+  flush = false,
   className,
 }: JsonViewProps) {
   const input = toJsonInput(value);
@@ -318,9 +326,20 @@ export function JsonView({
     entriesOf(input.value).length > 0;
 
   return (
-    <div className={cn('min-w-0 rounded-md border border-border bg-muted/30 text-xs', className)}>
+    <div
+      className={cn(
+        'min-w-0 text-xs',
+        !flush && 'rounded-md border border-border bg-muted/30',
+        className,
+      )}
+    >
       {/* Wraps in a narrow pane: the buttons drop to their own line, never clip. */}
-      <div className="flex flex-wrap items-center gap-x-1.5 border-b border-border py-0.5 pl-2.5 pr-1">
+      <div
+        className={cn(
+          'flex flex-wrap items-center gap-x-1.5 border-b border-border py-0.5',
+          flush ? 'pl-4 pr-2 md:pl-5 md:pr-3' : 'pl-2.5 pr-1',
+        )}
+      >
         {label && <span className="whitespace-nowrap font-medium text-foreground">{label}</span>}
         <span className="whitespace-nowrap text-muted-foreground">{summarize(input)}</span>
         <span className="ml-auto flex flex-wrap items-center justify-end gap-0.5">
@@ -357,7 +376,10 @@ export function JsonView({
         </span>
       </div>
       <div
-        className="overflow-auto scrollbar-thin px-1 py-1.5 font-mono text-xs leading-5"
+        className={cn(
+          'overflow-auto scrollbar-thin py-1.5 font-mono text-xs leading-5',
+          flush ? 'px-2.5 md:px-3.5' : 'px-1',
+        )}
         style={maxHeight === 'none' ? undefined : { maxHeight }}
       >
         {input.kind === 'text' ? (
