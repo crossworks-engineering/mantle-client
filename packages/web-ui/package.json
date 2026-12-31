@@ -156,7 +156,7 @@
     "react-dom": "^19.2.7"
   },
   "dependencies": {
-    "@dicebear/core": "^10.7.0",
+    "@dicebear/core": "10.7.0",
     "@mantle/client-types": "npm:@crossworks/client-types@0.804.18",
     "@mantle/share-ui": "npm:@crossworks/share-ui@0.804.18",
     "@radix-ui/react-alert-dialog": "^1.2.1",

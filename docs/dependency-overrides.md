@@ -21,9 +21,23 @@ gone, then run `bun install` and check `bun why <package>`.
 - **`@tailwindcss/typography>postcss-selector-parser`**: typography 0.5.20 pins
   6.0.10. 7.x only made insertions during iteration safe, and the plugin's CSS
   was compared: byte for byte the same.
+- **`cross-spawn`, `minimatch`, `semver`** (`package@<range>`): floors under
+  eslint, typescript-eslint and Babel, for lint and build tools only. Each
+  parent's own range allows the fixed version, but `bun.lock` came from pnpm's
+  lock and names each dependency of a package by its exact version, so
+  `bun audit fix` can not move it (2026-12-31). Delete a line once the tree
+  resolves past it.
 - **`zod@<4.6.6`**: rides in under `eslint-plugin-react-hooks`, for lint only.
   Below 4.6.6 it has a memory exhaustion bug. The value is a range, not a pin,
   so later 4.x fixes still resolve (2026-10-30).
+
+## Exact pins
+
+- **`@dicebear/core`** (`packages/web-ui`): 10.7.0 exactly. 10.7.2 refuses a
+  style definition without a `canvas` field, and `@dicebear/styles` 10.6.0, the
+  last 10.x, has none: every backdrop throws
+  (`packages/web-ui/src/backdrop.test.ts`). It moves with DiceBear 11, core and
+  styles together (2026-12-31).
 
 ## Patches
 
