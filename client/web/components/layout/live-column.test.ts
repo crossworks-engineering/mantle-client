@@ -36,3 +36,23 @@ describe('the Journey links (a settings screen)', () => {
     expect(src).toMatch(/\{linked \? \(\s*<Link\s+href=\{`\/debug\/journey\/\$\{it\.traceId\}`\}/);
   });
 });
+
+describe('the paused queue and its Resume button (the settings area)', () => {
+  const src = readFileSync(fileURLToPath(new URL('./live-column.tsx', import.meta.url)), 'utf8');
+
+  it('reads the outages only for a login with the settings area', () => {
+    expect(src).toContain("const manages = hasArea(useViewerAreas(), 'settings');");
+    expect(src).toContain(
+      '(manages ? <ManagedQueueStrip queue={queue} /> : <QueueStrip queue={queue} />)',
+    );
+    // One reader of the outages in this file: the strip of that login.
+    expect(src.match(/useProviderAlerts\(\)/g)).toHaveLength(1);
+  });
+
+  it('keeps the button out of the link to Status', () => {
+    expect(src).toMatch(
+      /<\/Link>\s*\) : \(\s*<div className=\{stripClass\}>\{body\}<\/div>\s*\)\}/,
+    );
+    expect(src).toContain('{pause && <QueuePause pause={pause} />}');
+  });
+});

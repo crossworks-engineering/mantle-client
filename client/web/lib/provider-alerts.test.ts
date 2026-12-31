@@ -9,6 +9,8 @@ import {
   alertsTitle,
   nextTryText,
   providerAlertsOf,
+  queuePauseOf,
+  stillFailingText,
   type ProviderAlert,
 } from './provider-alerts';
 
@@ -125,5 +127,41 @@ describe('the rail label for several outages', () => {
     expect(alertsTitle([e, x])).toBe('Embeddings and extraction are failing');
     expect(alertsTitle([d, e])).toBe('Several model calls are failing');
     expect(alertsTitle([d, e, x])).toBe('Several model calls are failing');
+  });
+});
+
+describe("the paused extract queue (the Activity column's Resume)", () => {
+  it('is the outage that holds the queue paused, of a subject the brain probes', () => {
+    const paused = outage({ subject: 'extraction', code: 'auth' });
+    expect(queuePauseOf([outage({ subject: 'decision' }), paused])).toBe(paused);
+    expect(queuePauseOf([outage({ subject: 'embedding' })])?.subject).toBe('embedding');
+  });
+
+  it('is null with no outage, one that does not pause, or one "Resume" cannot help', () => {
+    expect(queuePauseOf([])).toBeNull();
+    expect(queuePauseOf([outage({ paused: false })])).toBeNull();
+    expect(queuePauseOf([outage({ subject: 'model_policy' })])).toBeNull();
+    expect(queuePauseOf([outage({ subject: 'decision' })])).toBeNull();
+  });
+
+  it('says what still fails after a try, with the fix', () => {
+    const a = outage({
+      subject: 'extraction',
+      code: 'auth',
+      provider: 'openrouter',
+      reason: 'The provider refused the API key.',
+    });
+    expect(stillFailingText([a])).toBe(
+      'It still fails: The provider refused the API key. Check the provider key in Settings, Provider keys, or switch provider in Settings, AI workers.',
+    );
+    // A reason with no full stop reads the same.
+    expect(stillFailingText([{ ...a, reason: 'The provider refused the API key' }])).toBe(
+      stillFailingText([a]),
+    );
+  });
+
+  it('says nothing when all works, or when only an outage it does not probe is left', () => {
+    expect(stillFailingText([])).toBeNull();
+    expect(stillFailingText([outage({ subject: 'decision' })])).toBeNull();
   });
 });

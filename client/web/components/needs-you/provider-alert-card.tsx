@@ -10,18 +10,13 @@
  * subject) asks the brain to probe now (POST /api/embedding/recover).
  * When the provider works, the brain closes the alert, resumes indexing,
  * re-drives the failed jobs and sweeps the unindexed files by itself; the
- * live event (or the next read) then removes this card. No restart.
+ * live event (or the next read) then removes this card. No restart. A
+ * press that did not help says so 15 s later (useProviderRetry).
  */
-import { useState } from 'react';
 import Link from 'next/link';
-import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, RotateCw } from 'lucide-react';
-import { apiSend } from '@mantle/web-ui/api-fetch';
 import { Button } from '@mantle/web-ui/ui/button';
-import { useToast } from '@mantle/web-ui/ui/toast';
 import {
-  PROVIDER_ALERTS_KEY,
-  RECOVER_PATH,
   alertFix,
   alertHeadline,
   alertHref,
@@ -30,7 +25,7 @@ import {
   nextTryText,
   type ProviderAlert,
 } from '@/lib/provider-alerts';
-import { useProviderAlerts } from './use-provider-alerts';
+import { useProviderAlerts, useProviderRetry } from './use-provider-alerts';
 
 export function ProviderAlertCard({
   subject,
@@ -53,29 +48,10 @@ export function ProviderAlertCard({
 }
 
 function OneAlert({ alert, showLink }: { alert: ProviderAlert; showLink: boolean }) {
-  const queryClient = useQueryClient();
-  const toast = useToast();
-  const [asking, setAsking] = useState(false);
+  const { asking, retry } = useProviderRetry(
+    'The memory core tries again now. This notice goes away when it works.',
+  );
   const next = nextTryText(alert);
-
-  async function tryAgain() {
-    setAsking(true);
-    try {
-      await apiSend(RECOVER_PATH, 'POST', {});
-      toast.info('The memory core tries again now. This notice goes away when it works.');
-      // The brain probes within seconds; refresh so the card follows.
-      setTimeout(
-        () => void queryClient.invalidateQueries({ queryKey: PROVIDER_ALERTS_KEY }),
-        15_000,
-      );
-    } catch (err) {
-      toast.error(
-        `Could not ask the memory core: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    } finally {
-      setAsking(false);
-    }
-  }
 
   return (
     <div
@@ -93,7 +69,7 @@ function OneAlert({ alert, showLink }: { alert: ProviderAlert; showLink: boolean
       </p>
       <div className="flex flex-wrap items-center gap-2 pt-1">
         {alertProbes(alert) ? (
-          <Button size="sm" variant="outline" onClick={tryAgain} disabled={asking}>
+          <Button size="sm" variant="outline" onClick={() => void retry()} disabled={asking}>
             <RotateCw className="size-3.5" />
             Try again
           </Button>
