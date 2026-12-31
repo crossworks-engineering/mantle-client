@@ -245,7 +245,7 @@ export function PresentArticle({
             </Button>
             <Button variant="outline" onClick={() => setRun((n) => n + 1)}>
               <RotateCcw aria-hidden />
-              Start again
+              Replay from the start
             </Button>
           </>
         }

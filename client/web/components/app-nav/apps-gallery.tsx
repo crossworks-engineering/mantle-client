@@ -334,7 +334,9 @@ function AppCard({ card, onOpen }: { card: GalleryCard; onOpen: (id: string) => 
     <button
       type="button"
       onClick={() => onOpen(card.id)}
-      className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border bg-card text-start text-card-foreground shadow-xs transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+      // The pointer on it says the card opens: the hand, and the card lit in
+      // the theme's primary (a shadow alone does not show on a dark theme).
+      className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-card text-start text-card-foreground shadow-xs transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-primary/80 hover:shadow-md hover:ring-2 hover:ring-primary/35 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none motion-reduce:hover:translate-y-0"
     >
       <AppCover icon={card.icon} color={card.color} cover={card.cover} />
       <span className="flex flex-1 flex-col gap-1 px-4 pt-3 pb-4">

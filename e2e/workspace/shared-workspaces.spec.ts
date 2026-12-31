@@ -278,6 +278,14 @@ test('shared apps show as a gallery and in their folders', async ({ page }) => {
   await row(page, boxes[0]!, 'App Library', 'apps').click();
   await expect(page.getByText('Valve register').first()).toBeVisible();
   await shot(page, 'apps-gallery');
+
+  // The pointer on a card says that the card opens: the hand, and the card lit.
+  const card = page.getByRole('main').getByRole('button', { name: /Valve register/ });
+  const border = await card.evaluate((el) => getComputedStyle(el).borderColor);
+  await card.hover();
+  await expect(card).toHaveCSS('cursor', 'pointer');
+  await expect(card).not.toHaveCSS('border-color', border);
+  await shot(page, 'apps-gallery-hover');
 });
 
 test('a shared app shows its guide and runs before someone installs it', async ({ page }) => {
@@ -313,6 +321,8 @@ test('a shared app shows its guide and runs before someone installs it', async (
 
   await main.getByRole('tab', { name: guide.title }).click();
   await expect(main.getByRole('button', { name: 'Full screen' })).toBeEnabled();
+  // Named as on the Present screen: it is the present that starts again, not the install.
+  await expect(main.getByRole('button', { name: 'Replay from the start' })).toBeVisible();
   await main.getByRole('button', { name: 'Full screen' }).scrollIntoViewIfNeeded();
   await shot(page, 'app-guide');
 
