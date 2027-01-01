@@ -49,10 +49,10 @@
     "e2e"
   ],
   "overrides": {
-    "@mantle/client-types": "npm:@crossworks/client-types@0.804.18",
-    "@mantle/content-core": "npm:@crossworks/content-core@0.804.18",
-    "@mantle/voice-client": "npm:@crossworks/voice-client@0.804.18",
-    "@mantle/share-ui": "npm:@crossworks/share-ui@0.804.18",
+    "@mantle/client-types": "npm:@crossworks/client-types@0.901.48",
+    "@mantle/content-core": "npm:@crossworks/content-core@0.901.48",
+    "@mantle/voice-client": "npm:@crossworks/voice-client@0.901.48",
+    "@mantle/share-ui": "npm:@crossworks/share-ui@0.901.48",
     "@excalidraw/mermaid-to-excalidraw": "file:./stubs/mermaid-to-excalidraw",
     "nanoid@3": "3.3.18",
     "source-map-js": "1.2.2",
@@ -70,6 +70,6 @@
   ],
   "patchedDependencies": {
     "@excalidraw/excalidraw@0.18.1": "patches/@excalidraw__excalidraw@0.18.1.patch",
-    "katex@0.19.1": "patches/katex@0.19.1.patch"
+    "katex@0.19.4": "patches/katex@0.19.4.patch"
   }
 }

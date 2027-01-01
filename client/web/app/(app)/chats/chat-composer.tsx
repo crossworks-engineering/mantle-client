@@ -294,7 +294,8 @@ export function ChatComposer({
     setPicked((cur) => [
       ...cur,
       'person' in c
-        ? { kind: c.person.kind, id: c.person.id, name: c.name }
+        ? // A person on another box is never a row here: their chat has no mentions.
+          { kind: c.person.kind === 'agent' ? 'agent' : 'login', id: c.person.id, name: c.name }
         : c.address.kind === 'desk'
           ? { kind: 'desk', id: c.address.id as 'bug' | 'feature' | 'request', name: c.name }
           : { kind: 'handle', id: c.address.id, name: c.name },
@@ -374,7 +375,7 @@ export function ChatComposer({
                       name={c.name}
                       kind={c.person.kind === 'agent' ? 'agent' : 'person'}
                       face={faceOf({
-                        kind: c.person.kind,
+                        kind: c.person.kind === 'agent' ? 'agent' : 'login',
                         id: c.person.id,
                         avatar: c.person.avatar,
                         photoVersion: c.person.photoVersion,

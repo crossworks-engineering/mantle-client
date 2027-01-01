@@ -32,10 +32,10 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@excalidraw/excalidraw": "0.18.1",
-        "@mantle/client-types": "npm:@crossworks/client-types@0.804.18",
-        "@mantle/content-core": "npm:@crossworks/content-core@0.804.18",
-        "@mantle/share-ui": "npm:@crossworks/share-ui@0.804.18",
-        "@mantle/voice-client": "npm:@crossworks/voice-client@0.804.18",
+        "@mantle/client-types": "npm:@crossworks/client-types@0.901.48",
+        "@mantle/content-core": "npm:@crossworks/content-core@0.901.48",
+        "@mantle/share-ui": "npm:@crossworks/share-ui@0.901.48",
+        "@mantle/voice-client": "npm:@crossworks/voice-client@0.901.48",
         "@mantle/web-ui": "workspace:*",
         "@tanstack/react-query": "^5.105.0",
         "@tanstack/react-table": "^9.3.1",
@@ -59,7 +59,7 @@
         "dagre": "^0.8.5",
         "date-fns": "^4.4.0",
         "diff": "^9.0.0",
-        "katex": "^0.19.1",
+        "katex": "^0.19.4",
         "livekit-client": "2.23.0",
         "lowlight": "^3.3.0",
         "lucide-react": "^1.64.0",
@@ -99,7 +99,7 @@
       "name": "@mantle/e2e",
       "version": "0.0.1",
       "devDependencies": {
-        "@mantle/client-types": "npm:@crossworks/client-types@0.804.18",
+        "@mantle/client-types": "npm:@crossworks/client-types@0.901.48",
         "@playwright/test": "^1.64.1",
         "@types/node": "^26.6.6",
       },
@@ -109,8 +109,8 @@
       "version": "0.0.1",
       "dependencies": {
         "@dicebear/core": "10.7.0",
-        "@mantle/client-types": "npm:@crossworks/client-types@0.804.18",
-        "@mantle/share-ui": "npm:@crossworks/share-ui@0.804.18",
+        "@mantle/client-types": "npm:@crossworks/client-types@0.901.48",
+        "@mantle/share-ui": "npm:@crossworks/share-ui@0.901.48",
         "@radix-ui/react-alert-dialog": "^1.2.1",
         "@radix-ui/react-avatar": "^1.3.1",
         "@radix-ui/react-checkbox": "^1.4.1",
@@ -162,14 +162,14 @@
   ],
   "patchedDependencies": {
     "@excalidraw/excalidraw@0.18.1": "patches/@excalidraw__excalidraw@0.18.1.patch",
-    "katex@0.19.1": "patches/katex@0.19.1.patch",
+    "katex@0.19.4": "patches/katex@0.19.4.patch",
   },
   "overrides": {
     "@excalidraw/mermaid-to-excalidraw": "file:./stubs/mermaid-to-excalidraw",
-    "@mantle/client-types": "npm:@crossworks/client-types@0.804.18",
-    "@mantle/content-core": "npm:@crossworks/content-core@0.804.18",
-    "@mantle/share-ui": "npm:@crossworks/share-ui@0.804.18",
-    "@mantle/voice-client": "npm:@crossworks/voice-client@0.804.18",
+    "@mantle/client-types": "npm:@crossworks/client-types@0.901.48",
+    "@mantle/content-core": "npm:@crossworks/content-core@0.901.48",
+    "@mantle/share-ui": "npm:@crossworks/share-ui@0.901.48",
+    "@mantle/voice-client": "npm:@crossworks/voice-client@0.901.48",
     "@tailwindcss/typography": {
       "postcss-selector-parser": "7.1.8",
     },
@@ -422,17 +422,17 @@
 
     "@mantle/client-host": ["@mantle/client-host@workspace:client/host"],
 
-    "@mantle/client-types": ["@crossworks/client-types@0.804.18", "", {}, "sha512-CswRj2mjr2jdFOU0K5aPvmQaaoreRXAF0KIuBur4sN9oXB2AvBmcUKK/jiOHf/pmI0mzv7+jeWb6BAan+stusg=="],
+    "@mantle/client-types": ["@crossworks/client-types@0.901.48", "", {}, "sha512-ymoc85gx5fAwLrFapVYOtq03GbMGEOI0lKEkXviLW3T/fFfOCo4Y9mJKbwEsVmZ1OjDG3+d6vbtDLy64TzApiA=="],
 
     "@mantle/client-web": ["@mantle/client-web@workspace:client/web"],
 
-    "@mantle/content-core": ["@crossworks/content-core@0.804.18", "", { "dependencies": { "@mantle/client-types": "npm:@crossworks/client-types@0.804.18", "marked": "18.4.1", "mathjs": "15.3.0" } }, "sha512-hjJEqIE6xlGYNWxjJpIQSWtklndFo5GODBUVtSUt86d9Q8ZV2Mu1CUYzHMptYX2HMu8rQ6Zl9ApbEGV+zbL3Wg=="],
+    "@mantle/content-core": ["@crossworks/content-core@0.901.48", "", { "dependencies": { "@mantle/client-types": "npm:@crossworks/client-types@0.901.48", "marked": "^18.4.4", "mathjs": "15.3.0" } }, "sha512-J4QdEaXlbTWtXJ4rYk/tpgKQBatNAG++ICvcHmrG0CnEUR6YyVoVB0F7fz5LXXPxLXDwgZ9LFzzYL+CFBYS5Cw=="],
 
     "@mantle/e2e": ["@mantle/e2e@workspace:e2e"],
 
-    "@mantle/share-ui": ["@crossworks/share-ui@0.804.18", "", { "dependencies": { "@dicebear/core": "10.7.0", "@dicebear/styles": "10.6.0", "@mantle/client-types": "npm:@crossworks/client-types@0.804.18", "@mantle/content-core": "npm:@crossworks/content-core@0.804.18", "@radix-ui/react-label": "2.1.20", "@radix-ui/react-slot": "1.5.3", "class-variance-authority": "0.7.1", "clsx": "2.1.1", "katex": "0.19.1", "lucide-react": "1.91.0", "react-markdown": "10.1.0", "remark-gfm": "4.0.1", "tailwind-merge": "3.7.3" }, "peerDependencies": { "react": "^19.2.7", "react-dom": "^19.2.7" } }, "sha512-34hTNz+a7Fh/hpjxRxsF9qHHb6T9DSApXczPV1tV1Lw6GB0e5/H7JBpYHSuI5zpu3rpO0xaVk1yStdl9OISkgw=="],
+    "@mantle/share-ui": ["@crossworks/share-ui@0.901.48", "", { "dependencies": { "@dicebear/core": "10.7.0", "@dicebear/styles": "^10.6.0", "@mantle/client-types": "npm:@crossworks/client-types@0.901.48", "@mantle/content-core": "npm:@crossworks/content-core@0.901.48", "@radix-ui/react-label": "^2.1.23", "@radix-ui/react-slot": "^1.5.6", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "katex": "0.19.4", "lucide-react": "^1.96.0", "react-markdown": "^10.1.0", "remark-gfm": "^4.0.1", "tailwind-merge": "^3.7.3" }, "peerDependencies": { "react": "^19.2.7", "react-dom": "^19.2.7" } }, "sha512-Fo6+PIzKAhXjJdKdrv1SrCRVMNCiNZRXLMFbteLP/Y6swvq7Bjc0rC25vikuaRUTQ1fTrCVPfemyQ4OpO7N84Q=="],
 
-    "@mantle/voice-client": ["@crossworks/voice-client@0.804.18", "", {}, "sha512-M0Ysq9ZZ4i9n8oKpjGZyWFqjF2qIUn7ig+W9UaKTI1hPnrQ8v99Tmepz6it03nU5W/KlYjOUjsoyBu51aFnRiQ=="],
+    "@mantle/voice-client": ["@crossworks/voice-client@0.901.48", "", {}, "sha512-SNTEAqqxdzrAlrMtql0SkuLWiEYpYP240a5ivGXPPB/ckq88GhpjtWEFbNvo/CvlXZa/eEG9DcppTy0ZMTurjA=="],
 
     "@mantle/web-ui": ["@mantle/web-ui@workspace:packages/web-ui"],
 
@@ -1126,7 +1126,7 @@
 
     "json5": ["json5@2.2.3", "", { "bin": { "json5": "lib/cli.js" } }, "sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg=="],
 
-    "katex": ["katex@0.19.1", "", { "dependencies": { "commander": "15.0.0" }, "bin": { "katex": "cli.js" } }, "sha512-jG8uKntjSEcm2EpQOh0XturpPuuC9r3Sq5HLHdsFdWZT27E672SF19QEi+of0/YeOy15lDgRhKvr5614uRrEfA=="],
+    "katex": ["katex@0.19.4", "", { "dependencies": { "commander": "^15.0.0" }, "bin": { "katex": "cli.js" } }, "sha512-A6BFAST8DIJsneMOcyX59AYfUi7CMul1Mr37YVBLGtXNaSvhY0LBLZPffzlrLtWz2eAtV2DYrR6RkK1rvq2aXw=="],
 
     "keyv": ["keyv@5.6.0", "", { "dependencies": { "@keyv/serialize": "1.1.1" } }, "sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw=="],
 
@@ -1610,14 +1610,6 @@
 
     "@excalidraw/excalidraw/clsx": ["clsx@1.1.1", "", {}, "sha512-6/bPho624p3S2pMyvP5kKBPXnI3ufHLObBFCfgx+LkeR5lg2XYy2hqZqUf45ypD8COn2bhgGJSUE+l5dhNBieA=="],
 
-    "@mantle/content-core/marked": ["marked@18.4.1", "", { "bin": { "marked": "bin/marked.js" } }, "sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA=="],
-
-    "@mantle/share-ui/@radix-ui/react-label": ["@radix-ui/react-label@2.1.20", "", { "dependencies": { "@radix-ui/react-primitive": "2.2.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-JuGDG4uVRqPUiiQ0koRjd2+QMxlBR/gYU69y6uEhL6Ec0XjzJVuF/Gpu1/aYzjoxkvPmQ7cUy5Y4UEb/FpQ2ZA=="],
-
-    "@mantle/share-ui/@radix-ui/react-slot": ["@radix-ui/react-slot@1.5.3", "", { "dependencies": { "@radix-ui/react-compose-refs": "1.1.7", "@radix-ui/utils": "0.0.5" }, "peerDependencies": { "@types/react": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react"] }, "sha512-PUCzX7PM79VFt+jMLiZGZc6zUYrslrWvUt6aqDZJmH8/5Jlt4rio6ctY7IReD3Uyjn8wW11xorBuwX8bvbxL1Q=="],
-
-    "@mantle/share-ui/lucide-react": ["lucide-react@1.91.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-v8ouIvdloBZ/EMVvyCNvQ9wipkMRlo0XKEotm8cQdquuZOwfhUdh8WFSdCJpejPrFGC6Pjv2PbFajRVH8oZ7Ug=="],
-
     "@reduxjs/toolkit/reselect": ["reselect@5.4.0", "", {}, "sha512-ctMQkknXkJENJBshtyFPQ649/icfW2AwdPI5yKPUaRXeCgjm0a+TSfVv+KCin5BrvMp6j58VCnfU4gDXiFEQEQ=="],
 
     "@tailwindcss/postcss/postcss": ["postcss@8.5.33", "", { "dependencies": { "nanoid": "3.3.18", "picocolors": "1.1.1", "source-map-js": "1.2.2" } }, "sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ=="],
@@ -1707,10 +1699,6 @@
     "@excalidraw/excalidraw/@radix-ui/react-tabs/@radix-ui/react-roving-focus": ["@radix-ui/react-roving-focus@1.0.2", "", { "dependencies": { "@babel/runtime": "7.29.7", "@radix-ui/primitive": "1.0.0", "@radix-ui/react-collection": "1.0.1", "@radix-ui/react-compose-refs": "1.0.0", "@radix-ui/react-context": "1.0.0", "@radix-ui/react-direction": "1.0.0", "@radix-ui/react-id": "1.0.0", "@radix-ui/react-primitive": "1.0.1", "@radix-ui/react-use-callback-ref": "1.0.0", "@radix-ui/react-use-controllable-state": "1.0.0" }, "peerDependencies": { "react": "^16.8 || ^17.0 || ^18.0", "react-dom": "^16.8 || ^17.0 || ^18.0" } }, "sha512-HLK+CqD/8pN6GfJm3U+cqpqhSKYAWiOJDe+A+8MfxBnOue39QEeMa43csUn2CXCHQT0/mewh1LrrG4tfkM9DMA=="],
 
     "@excalidraw/excalidraw/@radix-ui/react-tabs/@radix-ui/react-use-controllable-state": ["@radix-ui/react-use-controllable-state@1.0.0", "", { "dependencies": { "@babel/runtime": "7.29.7", "@radix-ui/react-use-callback-ref": "1.0.0" }, "peerDependencies": { "react": "^16.8 || ^17.0 || ^18.0" } }, "sha512-FohDoZvk3mEXh9AWAVyRTYR4Sq7/gavuofglmiXB2g1aKyboUD4YtgWxKj8O5n+Uak52gXQ4wKz5IFST4vtJHg=="],
-
-    "@mantle/share-ui/@radix-ui/react-label/@radix-ui/react-primitive": ["@radix-ui/react-primitive@2.2.3", "", { "dependencies": { "@radix-ui/react-slot": "1.5.3" }, "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-ZjzQ6DzzYzcdRDYq9IuA5sjee7PN+a0/WvFzfTuhrWk8KVSZzheX+9FKi5gytinF0WDf72LLP5xlyDg6dlduIg=="],
-
-    "@mantle/share-ui/@radix-ui/react-slot/@radix-ui/utils": ["@radix-ui/utils@0.0.5", "", { "peerDependencies": { "@types/react": "*", "@types/react-dom": "*", "react": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc", "react-dom": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc" }, "optionalPeers": ["@types/react", "@types/react-dom", "react", "react-dom"] }, "sha512-oWD8ir4kwvjnW3Qk6NJLRSYxnzZeQWuLX1uGu5X3RR3IXMoGIGRipKLoVAXpYE0AGjZIs3rIQI/LTjN+7/ZmeA=="],
 
     "@typescript-eslint/utils/@eslint-community/eslint-utils/eslint-visitor-keys": ["eslint-visitor-keys@3.4.3", "", {}, "sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag=="],
 
